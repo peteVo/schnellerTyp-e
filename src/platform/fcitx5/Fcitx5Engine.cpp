@@ -4,6 +4,7 @@
 #include "app/NativeEngine.hpp"
 #include "core/Types.hpp"
 #include "core/Unicode.hpp"
+#include "core/auto/AutoRuleEngine.hpp"
 
 #include <fcitx-utils/key.h>
 #include <fcitx/addonfactory.h>
@@ -11,6 +12,12 @@
 #include <fcitx/inputcontext.h>
 #include <fcitx/inputpanel.h>
 #include <fcitx/text.h>
+#include <fcitx/statusarea.h>
+#include <fcitx/userinterfacemanager.h>
+
+#include "app/Settings.hpp"
+#include <QString>
+#include <QProcess>
 
 #include <cstdint>
 #include <utility>
@@ -33,6 +40,7 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
     result.rawCode = static_cast<std::uint16_t>(key.code());
     result.ctrl = states.test(fcitx::KeyState::Ctrl);
     result.alt = states.test(fcitx::KeyState::Alt);
+    result.altGr = states.test(fcitx::KeyState::Mod5);
     result.shift = event.rawKey().states().test(fcitx::KeyState::Shift);
     result.meta = states.test(fcitx::KeyState::Super)
         || states.test(fcitx::KeyState::Super2)
@@ -48,12 +56,13 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
     case FcitxKey_ISO_Left_Tab: result.kind = KeyKind::Tab; return result;
     case FcitxKey_space: result.kind = KeyKind::Space; return result;
     case FcitxKey_Escape: result.kind = KeyKind::Escape; return result;
-    case FcitxKey_Left:
-    case FcitxKey_Right:
+    case FcitxKey_Left: result.kind = KeyKind::Left; return result;
+    case FcitxKey_Right: result.kind = KeyKind::Right; return result;
+    case FcitxKey_Home: result.kind = KeyKind::Home; return result;
+    case FcitxKey_End: result.kind = KeyKind::End; return result;
+    case FcitxKey_Delete: result.kind = KeyKind::Delete; return result;
     case FcitxKey_Up:
     case FcitxKey_Down:
-    case FcitxKey_Home:
-    case FcitxKey_End:
     case FcitxKey_Page_Up:
     case FcitxKey_Page_Down:
         result.kind = KeyKind::Navigation;
@@ -62,7 +71,8 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
         break;
     }
 
-    if (key.isModifier()) {
+    if (key.isModifier() || key.sym() == FcitxKey_ISO_Level3_Shift
+        || key.sym() == FcitxKey_ISO_Level5_Shift || key.sym() == FcitxKey_Mode_switch) {
         result.kind = KeyKind::Modifier;
         return result;
     }
@@ -81,8 +91,53 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
 
 } // namespace
 
+class StateAction final : public fcitx::Action {
+public:
+    explicit StateAction(Engine& engine) : engine_(engine) {}
+    std::string shortText(fcitx::InputContext *ic) const override { return engine_.statusText(ic); }
+    std::string icon(fcitx::InputContext *) const override { return "input-keyboard"; }
+    std::string longText(fcitx::InputContext *ic) const override {
+        return ic ? "Client ID for app preferences: " + ic->program() : "Select schnellerTyp-e in Fcitx";
+    }
+private:
+    Engine& engine_;
+};
+
 Engine::Engine(fcitx::Instance *instance) : instance_(instance)
 {
+    statusAction_ = std::make_unique<StateAction>(*this);
+    statusAction_->registerAction("schnellertype-status", &instance_->userInterfaceManager());
+    learnAction_.setShortText("Keep current word literal in Automatic (Ctrl+Alt+L)");
+    learnAction_.setIcon("document-save");
+    learnAction_.registerAction("schnellertype-learn-literal", &instance_->userInterfaceManager());
+    learnConnection_ = learnAction_.connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext *ic) {
+        learnCurrentWord(ic);
+    });
+    vietnameseAction_.setShortText("Vietnamese for this word (Ctrl+Alt+V)");
+    vietnameseAction_.registerAction("schnellertype-word-vietnamese", &instance_->userInterfaceManager());
+    vietnameseConnection_ = vietnameseAction_.connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext *ic) {
+        wordCommand(ic, KeyKind::ForceVietnamese);
+    });
+    undoAction_.setShortText("Undo current-word edit (Ctrl+Alt+Z)");
+    undoAction_.registerAction("schnellertype-word-undo", &instance_->userInterfaceManager());
+    undoConnection_ = undoAction_.connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext *ic) {
+        wordCommand(ic, KeyKind::UndoComposition);
+    });
+    pauseAction_.setShortText("Enable typing assistance");
+    pauseAction_.setCheckable(true);
+    pauseAction_.registerAction("schnellertype-enabled", &instance_->userInterfaceManager());
+    pauseConnection_ = pauseAction_.connect<fcitx::SimpleAction::Activated>([this](fcitx::InputContext *) {
+        Settings settings;
+        settings.setEnabled(!settings.enabled());
+        settings.sync();
+        refreshContexts();
+    });
+    setupAction_.setShortText("Status & Setup…");
+    setupAction_.setIcon("preferences-system");
+    setupAction_.registerAction("schnellertype-setup", &instance_->userInterfaceManager());
+    setupConnection_ = setupAction_.connect<fcitx::SimpleAction::Activated>([](fcitx::InputContext *) {
+        QProcess::startDetached(QStringLiteral("schnellertype-setup"), {});
+    });
     instance_->inputContextManager().registerProperty("schnellerTypEComposition",
                                                       &stateFactory_);
     focusOutHandler_ = instance_->watchEvent(
@@ -108,6 +163,8 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
             auto &event = static_cast<fcitx::CapabilityChangedEvent &>(baseEvent);
             if (bypass(event.newFlags()))
                 discard(event.inputContext());
+            statusAction_->update(event.inputContext());
+            event.inputContext()->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
         });
 }
 
@@ -119,9 +176,21 @@ const fcitx::Configuration *Engine::getConfig() const
 
 void Engine::setConfig(const fcitx::RawConfig &config)
 {
+    // Configuration::load resets invalid options to defaults. Reject malformed
+    // app maps before loading so a typo cannot silently erase saved preferences.
+    if (const auto apps = config.get("ApplicationModes"); apps && !parseApplicationModes(apps->value()))
+        return;
+    Mode mode;
+    if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
+        return;
     config_.readSettings();
     config_.load(config, true);
     config_.writeSettings();
+    refreshContexts();
+}
+
+void Engine::refreshContexts()
+{
     instance_->inputContextManager().foreach([this](fcitx::InputContext *ic) {
         auto *contextState = state(ic);
         if (contextState && contextState->session) {
@@ -129,10 +198,105 @@ void Engine::setConfig(const fcitx::RawConfig &config)
                 discard(ic);
             else
                 finish(ic);
-            contextState->session = std::make_unique<CompositionSession>(loadNativeEngine());
+            configureContext(ic, *contextState);
         }
         return true;
     });
+}
+
+Engine::~Engine()
+{
+    instance_->userInterfaceManager().unregisterAction(&undoAction_);
+    instance_->userInterfaceManager().unregisterAction(&vietnameseAction_);
+    instance_->userInterfaceManager().unregisterAction(&pauseAction_);
+    instance_->userInterfaceManager().unregisterAction(&setupAction_);
+    instance_->userInterfaceManager().unregisterAction(&learnAction_);
+    instance_->userInterfaceManager().unregisterAction(statusAction_.get());
+}
+
+void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextState)
+{
+    Settings settings;
+    contextState.mode = settings.enabled() ? settings.nativeLanguageId(ic->program()).toStdString() : "off";
+    if (!Settings::isNativeMode(contextState.mode)
+        && contextState.mode != "literal" && contextState.mode != "off")
+        contextState.mode = "unsupported";
+    contextState.session = std::make_unique<CompositionSession>(loadNativeEngine(ic->program()));
+    ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, statusAction_.get());
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &learnAction_);
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &vietnameseAction_);
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &undoAction_);
+    pauseAction_.setChecked(settings.enabled());
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &pauseAction_);
+    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &setupAction_);
+    statusAction_->update(ic);
+    ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
+}
+
+std::string Engine::statusText(fcitx::InputContext *ic) const
+{
+    auto *context = state(ic);
+    if (!context || !context->session)
+        return "Inactive";
+    if (bypass(ic->capabilityFlags()))
+        return "Sensitive or disabled field — literal input";
+    if (context->mode == "off") return "Paused";
+    if (context->mode == "literal") return "Literal for this application";
+    if (context->mode == "unsupported") return "Unsupported saved profile — literal input; choose a built-in mode";
+    if (AutoRuleEngine::isAutomatic(context->mode)) {
+        auto text = "Active — " + ModeToString(context->mode == "auto" ? Mode::Automatic : Mode::AutomaticViEn);
+        if (context->session->vietnameseOverride())
+            text += " (Vietnamese for this word)";
+        return text;
+    }
+    return "Active — " + ModeToString(context->mode == "de" ? Mode::German : Mode::Vietnamese);
+}
+
+std::string Engine::subMode(const fcitx::InputMethodEntry&, fcitx::InputContext& ic)
+{
+    return statusText(&ic);
+}
+
+std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::InputContext& ic)
+{
+    auto *context = state(&ic);
+    if (!context || context->mode == "off") return "OFF";
+    if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
+    if (context->mode == "unsupported") return "!";
+    if (context->session && AutoRuleEngine::isAutomatic(context->mode) && context->session->vietnameseOverride()) return "VI*";
+    if (context->mode == "auto-vi-en") return "VI+EN";
+    return context->mode == "auto" ? "AUTO" : context->mode == "de" ? "DE" : "VI";
+}
+
+bool Engine::learnCurrentWord(fcitx::InputContext *ic)
+{
+    auto *context = state(ic);
+    if (!context || !context->hasPreedit || !context->session || !AutoRuleEngine::isAutomatic(context->mode)
+        || bypass(ic->capabilityFlags()))
+        return false;
+    const auto raw = context->session->literalWord();
+    if (raw.empty()) return false;
+    Settings settings;
+    if (!settings.addLiteralWord(QString::fromStdString(unicode::toUtf8(raw))))
+        return false;
+    context->session->reset();
+    ic->commitString(unicode::toUtf8(raw));
+    clearPreedit(ic, *context);
+    refreshContexts();
+    return true;
+}
+
+bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
+{
+    auto* context = state(ic);
+    if (!context || !context->session || !AutoRuleEngine::isAutomatic(context->mode) || bypass(ic->capabilityFlags()))
+        return false;
+    const auto result = context->session->processKey(KeyEvent::of(command));
+    applyResult(ic, *context, result);
+    statusAction_->update(ic);
+    ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
+    return result.handled;
 }
 
 ContextState *Engine::state(fcitx::InputContext *ic) const
@@ -141,14 +305,25 @@ ContextState *Engine::state(fcitx::InputContext *ic) const
 }
 
 void Engine::showPreedit(fcitx::InputContext *ic, ContextState &contextState,
-                         const std::u32string &text)
+                         const std::u32string &text, std::size_t cursor)
 {
     contextState.hasPreedit = true;
     fcitx::Text preedit(unicode::toUtf8(text));
-    preedit.setCursor(static_cast<int>(preedit.toString().size()));
+    preedit.setCursor(static_cast<int>(unicode::toUtf8(std::u32string_view(text).substr(0, cursor)).size()));
     ic->inputPanel().setClientPreedit(preedit);
     ic->updatePreedit();
     contextState.hasPreedit = !text.empty();
+}
+
+void Engine::applyResult(fcitx::InputContext *ic, ContextState& context, const CompositionSession::Result& result)
+{
+    if (result.commit) {
+        // Keep commit and preedit clearing in this order for fast Wayland input.
+        if (!result.text.empty()) ic->commitString(unicode::toUtf8(result.text));
+        clearPreedit(ic, context);
+    } else if (result.handled) {
+        showPreedit(ic, context, result.text, result.cursor);
+    }
 }
 
 void Engine::clearPreedit(fcitx::InputContext *ic, ContextState &contextState)
@@ -206,8 +381,7 @@ void Engine::activate(const fcitx::InputMethodEntry &, fcitx::InputContextEvent 
         auto *contextState = state(ic);
         if (!contextState)
             return;
-        auto engine = loadNativeEngine();
-        contextState->session = std::make_unique<CompositionSession>(std::move(engine));
+        configureContext(ic, *contextState);
     } catch (...) {
         discard(ic);
         try {
@@ -245,20 +419,24 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         auto *contextState = state(ic);
         if (!contextState || !contextState->session)
             return;
-        if (bypass(ic->capabilityFlags())) {
+        if (bypass(ic->capabilityFlags()) || contextState->mode == "off"
+            || contextState->mode == "literal" || contextState->mode == "unsupported") {
             discard(ic);
             return;
         }
 
-        auto result = contextState->session->processKey(toCoreKey(event));
-        if (result.commit) {
-            // Commit before clearing preedit: separate Wayland serial updates
-            // can otherwise invalidate the pending commit at fast typing rates.
-            if (!result.text.empty())
-                ic->commitString(unicode::toUtf8(result.text));
-            clearPreedit(ic, *contextState);
-        } else if (result.handled) {
-            showPreedit(ic, *contextState, result.text);
+        const auto key = toCoreKey(event);
+        if (key.ctrl && key.alt && !key.shift && !key.meta
+            && !key.altGr && unicode::toLowerAscii(key.character) == U'l' && learnCurrentWord(ic)) {
+            event.filterAndAccept();
+            return;
+        }
+        const bool wasForced = contextState->session->vietnameseOverride();
+        auto result = contextState->session->processKey(key);
+        applyResult(ic, *contextState, result);
+        if (wasForced != contextState->session->vietnameseOverride()) {
+            statusAction_->update(ic);
+            ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
         }
 
         if (result.handled)

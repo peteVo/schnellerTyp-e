@@ -1,5 +1,183 @@
 # Verification
 
+See [the 3 November readiness audit](docs/PRODUCTION-READINESS.md) for the
+plain-Fcitx reproduction, validated Chromium XWayland workaround, physical
+keyboard check and published-package lifecycle tests. It narrows the earlier
+Chromium Wayland support claim below. The 13 November logout/login check is
+recorded in the 0.4.0 acceptance section.
+
+## Omarchy Automatic mode verification — 18 November 2026
+
+The branch started at Linux 0.4.0 (`0c220e7`). The Windows handoff patch
+and original commit `733fc63` were unavailable, so the two-language Automatic
+mode was implemented on `codex/linux`. The existing `auto` ID keeps its
+three-language behavior. The new `auto-vi-en` ID excludes German detection and
+conversion and shares Telex/VNI and personal literal-word preferences.
+
+### Private automated checks
+
+- The Release build of the native Fcitx 5 addon and desktop probes passed on
+  TryOmarchy with GCC 16.2.1, Qt 6.12.0, Fcitx 5.1.23 and warnings treated as
+  errors. All seven CTest suites passed, including the English corpus audit
+  and 89 Fcitx adapter checks. The adapter tests exercise saved-mode
+  round trips, reactivation, an exact app override and Ctrl+Alt+L in the
+  two-language mode.
+- Both Automatic modes initially kept `heens` literal. The selector now gives
+  additional weight to a valid, attested Vietnamese spelling when the
+  raw keys have no match in the enabled dictionaries. Both modes commit
+  `hến` from `heens`, and the English audit continues to pass.
+- The staged build passed **180/180 checks** at 20 ms per generated character
+  in private Sway 1.12 with its own D-Bus session, settings and virtual
+  keyboard. Chromium 156.0.8078.79 XWayland used
+  `--ozone-platform=x11 --gtk-version=4` with `GTK_IM_MODULE=fcitx`.
+
+| Client | Checks passed |
+|---|---:|
+| GTK Wayland | 42/42 |
+| Qt Wayland | 45/45 |
+| Qt XWayland | 45/45 |
+| Chromium XWayland | 48/48 |
+
+Every client explicitly selected both modes. With Telex,
+`heens nuawx ww New York Strasse ` committed `hến nữa w New York Strasse `
+in Vietnamese + English and `hến nữa w New York Straße ` in Vietnamese +
+English + German. With VNI, `he6n1 nu7a4 New York Strasse ` committed
+`hến nữa New York Strasse ` and `hến nữa New York Straße ` respectively.
+The matrix also exercised Escape, Ctrl+Alt+V/Z, one-time focus commits,
+independent fields and literal synthetic password input in both modes, plus
+Ctrl+Alt+L in Chromium XWayland under three-language Automatic.
+A GTK rerun exposed a scratch-probe timing issue after leaving the password
+field. The probe now waits for the editor to regain focus and confirms the
+field is empty before typing the next sample.
+
+### Chromium native Wayland diagnostic
+
+With the native text-input-v3 route, Chromium passed 15/15 synthetic password
+transitions at 20 ms per character and 14/15 at 5 ms. In the failed addon
+trial, `hoom` arrived as `hom`. The plain Fcitx keyboard comparison also
+passed 14/15 at 5 ms, with `hoom` arriving as `hm` once. Chromium XWayland
+remains the supported path.
+
+### Live Hyprland physical keyboard
+
+On Hyprland 0.56.2, the operator used the physical keyboard with the staged
+addon in the existing `omarchy-fcitx5.service` and a temporary profile.
+The manual probes generated no keystrokes.
+
+| Scratch client | Telex mode | Exact first-field commit |
+|---|---|---|
+| Qt Wayland | Vietnamese + English | `hến nữa w New York Strasse ` |
+| Chromium XWayland | Vietnamese + English + German | `hến nữa w New York Straße ` |
+
+Both clients committed `hôm ` independently in the second field and kept the
+synthetic password `hoom nuawx` literal. Qt matched all three fields after
+re-entry. Chromium used `--ozone-platform=x11 --gtk-version=4`. After the
+scratch windows closed, the original Fcitx group, source and activation state
+were restored. The saved preference files and active keyboard layouts
+matched their pre-test snapshots. During restoration, a D-Bus-activated Fcitx
+instance took the service name. The duplicate was stopped and the original
+Omarchy unit was restarted. The unit was verified as the sole D-Bus owner,
+with `keyboard-us` selected and every keyboard still on English (US).
+
+## Development candidate 0.4.0 — 6 November 2026
+
+This changes the shared typing logic: weak short English matches can yield to
+Vietnamese, and a word that has visibly become Vietnamese keeps valid tone
+corrections even when the new spelling is absent from the frequency table.
+Ctrl+Alt+V provides a dictionary-independent word override; Ctrl+Alt+Z restores
+the prior current-word state. Neither writes preferences or typing history.
+Automatic's native composition session also supports caret editing before
+commit. Core behavior remains free of Qt/OS dependencies for Windows reuse.
+
+- Seven local CTest suites passed, including new live conversion, correction,
+  undo, override, VNI, caret, boundary and AltGr cases. A deterministic 2,000-key
+  edit sequence also checked text and cursor bounds.
+- The 30,000-word English audit preserved all 7,080 high-frequency words and
+  all longer rare words in English context. Vietnamese won 76 ambiguous short
+  rare-English context cases; this is the deliberate short-word tradeoff.
+- The private four-client matrix passed 140 checks: GTK Wayland 32, Qt Wayland
+  35, Qt XWayland 35 and Chromium XWayland 38. The new cases assert live preedit
+  text, tone replacement/removal, current-word undo, temporary override and
+  caret editing before Space, in addition to the existing regression gates.
+- Windows hook sample coverage now includes the reported short words and
+  live tone corrections. This machine cannot execute that interactive probe;
+  Windows application/runtime compatibility is not claimed by these results.
+
+At the time of this 6 November candidate validation, the installed 0.3.0
+package remained unchanged. The subsequent installed-package acceptance check
+is recorded below.
+
+## Installed package acceptance — 13 November 2026
+
+The Omarchy host has `schnellertype-e-fcitx5 0.4.0-1` installed (built and
+installed 10 November). Its Fcitx module SHA-256 matches the retained package
+archive exactly. The checkout is `codex/linux` at
+`bc9af9078e62997eb16f5148536140fde0451eed`.
+
+- Rebuilt the current checkout with warnings treated as errors. All seven
+  CTest suites passed.
+- The installed-package private desktop matrix passed **140/140 checks** at
+  20 ms per generated character: GTK Wayland 32, Qt Wayland 35, Qt XWayland
+  35, and Chromium XWayland 38. Coverage includes live conversion, tone
+  correction, caret edits, current-word override and undo, focus boundaries,
+  sensitive-field bypass, paste, AltGr, and pause/resume. The isolated Fcitx
+  session reported the installed addon loaded.
+- A separate run of the optional Chromium native Wayland route reproduced
+  dropped input: `hoom nuawx` appeared as `hom nuawx` in the password field.
+  This route remains experimental; Chromium XWayland is the supported path.
+- Read-only checks on the actual Hyprland session found the existing Fcitx
+  service enabled and active, `keyboard-us` selected, and all attached
+  keyboards using English (US).
+- A coordinated physical-keyboard check in the actual Hyprland Qt scratch
+  window passed on the installed package: mixed English/German/Vietnamese
+  text, an independent second field, and literal synthetic password input.
+- After a logout/login, the Fcitx service remained enabled and active, the
+  user's systemd environment retained the GTK/Qt Fcitx modules, Chromium's
+  supported XWayland flags remained configured, and the Fcitx profile retained
+  schnellerTyp-e as its default input method. No app settings file exists, so
+  the default Automatic mode remains in effect. Every keyboard remained on
+  English (US), and Hyprland reported no configuration errors.
+- A second physical-keyboard check after login passed in a fresh Chromium
+  XWayland profile on the installed package, including mixed-language input,
+  an independent field, and literal synthetic password input. The probe
+  restored the previous active source (`keyboard-us`) and Fcitx state.
+
+A reboot cycle and longer ordinary-use session remain pending.
+
+## Development candidate 0.3.0 — 4 November 2026
+
+This candidate adds native Fcitx status/menu controls, Automatic-mode literal
+learning, exact app-ID preferences, explicit unsupported-profile passthrough,
+and a Qt Status & Setup companion with backed-up repairs and a restricted
+diagnostic export. It has not been published as a release.
+
+- All seven local CTest suites passed with warnings treated as errors:
+  65 Fcitx adapter checks, 17 shared-settings checks and 14 setup/privacy
+  checks, plus the existing engine/corpus/regression suites.
+- The expanded private desktop matrix passed 96 checks: GTK Wayland 21,
+  Qt Wayland 24, Qt XWayland 24 and Chromium XWayland 27. New cases cover
+  selection replacement, deletion undo/redo in Qt/Chromium, Unicode paste,
+  typing after paste, actual pointer placement during preedit, held keys,
+  Caps Lock, German-layout Unicode/AltGr, the real Ctrl+Alt+L learning
+  shortcut, and diagnostic export excluding a newly learned word.
+- Rapid Chromium XWayland password comparisons passed 15/15 transitions
+  each with the addon and plain Fcitx at 5 ms per character.
+- The normal and minimum-size setup windows were inspected offscreen. Native
+  Qt controls follow the system palette; no custom theme dependency was added.
+- The Arch candidate package built and ran all seven suites. Setup checks
+  were also read against the live session without altering it.
+- Isolated pacman install/upgrade/reinstall/rollback/upgrade/removal from
+  v0.2.2 to this candidate passed all six stages. Package ownership checks
+  reported 27 intact files and the synthetic preference sentinel survived.
+  As before, dependencies/scripts were skipped only in this empty test root.
+
+These checks use synthetic text in isolated sessions. Undo granularity is
+owned by the client; the undo/redo gate specifically verifies selection
+deletion of already composed text. The earlier physical-keyboard results
+below describe v0.2.2 and have not been repeated for this candidate. Login,
+reboot and longer ordinary-use checks remain pending. The Chromium native
+Wayland limitation remains unchanged.
+
 ## Release v0.2.2 — 2 November 2026
 
 The v0.2.2 Arch package (`schnellertype-e-fcitx5-0.2.2-1-x86_64.pkg.tar.zst`)

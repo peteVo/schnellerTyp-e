@@ -25,6 +25,8 @@ void RuleEngineRegistry::registerBuiltins()
     }
     registerEngine({"auto", "Automatic", "AUTO"},
                    [] { return std::make_unique<AutoRuleEngine>(); });
+    registerEngine({"auto-vi-en", "Automatic (Vietnamese + English)", "VI+EN"},
+                   [] { return std::make_unique<AutoRuleEngine>(AutoRuleEngine::Languages::VietnameseEnglish); });
     registerEngine({"de", "German (Umlaut)", "DE"},
                    [] { return std::make_unique<GermanRuleEngine>(); });
     registerEngine({"vi", "Vietnamese", "VN"},

@@ -1,18 +1,18 @@
 # schnellerTyp-e
 
+A Windows-first typing assistant for mixing English, Vietnamese and German
+without switching language modes between words. C++20, Qt 6 and QML.
+
 ## Downloads and OS branches
 
 | Platform | Published download | Development branch |
 | --- | --- | --- |
 | Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) | `codex/windows` |
-| Linux / Omarchy / Arch x86_64 | [Linux 0.2.2](https://github.com/peteVo/schnellerTyp-e/releases/tag/v0.2.2) | `codex/linux` |
+| Linux / Omarchy / Arch x86_64 | [Linux 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.4.0) | `codex/linux` |
 
 The OS branches share the language engine and core tests. Their release timing
 and binaries are independent; use the platform download above. Future tags use
 `windows-vX.Y.Z` and `linux-vX.Y.Z`. The existing Linux tag remains available.
-
-A Windows-first typing assistant for mixing English, Vietnamese and German
-without switching language modes between words. C++20, Qt 6 and QML.
 
 ## Automatic typing
 
@@ -33,15 +33,29 @@ to `nữa`; literal undo remains literal after Space.
 Automatic compares literal input with Vietnamese and German candidates using
 80,403 offline word-frequency entries and a small amount of language context.
 Known English words, unknown names and ambiguous words favour literal input.
+Weak short English matches such as `nos` and `af` can yield the much stronger
+Vietnamese candidates `nó` and `à`. Rare abbreviations can therefore convert;
+Escape restores their literal spelling for the current occurrence.
 This is a conservative statistical heuristic; identical keys can express
 different intentions, so it cannot promise perfect automatic interpretation.
 
 - Press **Escape before Space** to restore the original keys of the current word.
+- In Automatic mode, **Ctrl+Alt+V** composes the current word as Vietnamese,
+  even when a dictionary or personal literal preference would block it. The
+  override ends with the word and never changes saved preferences.
+- **Ctrl+Alt+Z** undoes the last current-word keystroke, conversion or temporary
+  override. Its history ends when the word is committed or focus changes.
 - Add names or technical terms under **Preferences → Keep these words literal**.
 - Addresses, paths, identifiers and contractions are kept literal once their
   identifying punctuation is typed.
 - German and Vietnamese manual modes and custom JSON profiles remain available.
 - New installations default to Automatic; existing saved mode choices are kept.
+
+In native Automatic composition, plain Left/Right/Home/End move within the
+unfinished word; Backspace/Delete edit at that caret. Space, punctuation,
+Enter or Tab finish composition. Application shortcuts retain their normal
+role; the two composition shortcuts above are handled only while applicable.
+Right Alt/AltGr does not trigger those shortcuts.
 
 Everything needed for typing runs locally. No account, network service or
 typing-history collection is required. Optional debug tracing can include
@@ -77,8 +91,13 @@ zip and its dependencies. tools/package-windows.ps1 is the MSVC packaging path.
 
 Optional native adapters use Fcitx 5 on Linux and InputMethodKit on macOS. They
 share the language engine and saved built-in preferences with the desktop app.
-The Fcitx addon provides its own standard Fcitx configuration dialog, so
-Omarchy users can configure built-in modes without building the legacy app.
+The Fcitx addon provides native status/menu controls and a standard Fcitx
+configuration dialog. **Status & Setup** checks the session and exports a
+diagnostic report without typed text, personal words, app IDs or paths.
+In Automatic mode, **Ctrl+Alt+L** keeps the current word literal and remembers
+its raw spelling. App preferences can choose a mode or literal input for an
+exact client ID. Unsupported saved JSON profiles pass through literally;
+choose a built-in mode to resume assistance.
 See the [native Arch package guide](packaging/linux/fcitx5/README.md) for
 installation, upgrades, rollback and the isolated desktop test harness.
 See [PLATFORMS.md](PLATFORMS.md) for build flags, installation and verification
