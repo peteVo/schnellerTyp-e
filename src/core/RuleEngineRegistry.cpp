@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "core/RuleEngineRegistry.hpp"
 
+#include "core/accent/AccentRuleEngine.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
 #include "core/german/GermanRuleEngine.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
@@ -31,6 +32,8 @@ void RuleEngineRegistry::registerBuiltins()
                    [] { return std::make_unique<GermanRuleEngine>(); });
     registerEngine({"vi", "Vietnamese", "VN"},
                    [] { return std::make_unique<VietnameseRuleEngine>(); });
+    registerEngine({"fr", "French", "FR"},
+                   [] { return std::make_unique<AccentRuleEngine>(accent::Language::French); });
 }
 
 void RuleEngineRegistry::registerEngine(EngineDescriptor descriptor, Factory factory)

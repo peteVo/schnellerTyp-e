@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "core/CompositionSession.hpp"
+#include "core/RuleEngineRegistry.hpp"
 #include "core/accent/AccentRuleEngine.hpp"
 
 #include <iostream>
@@ -182,6 +183,46 @@ void boundaryCases()
     check("native long-token suffix stays literal after Backspace", suffix == U"etudiant");
 }
 
+void frenchCases()
+{
+    auto& registry = st::RuleEngineRegistry::instance();
+    registry.registerBuiltins();
+    auto engine = registry.create("fr");
+    check("French is a selectable standalone engine", engine && engine->id() == "fr"
+          && engine->displayName() == "French" && engine->badge() == "FR");
+    st::CompositionSession session(std::move(engine));
+    for (const auto character : std::u32string_view(U"l’etudiant"))
+        (void)session.processKey(KeyEvent::character_(character));
+    const auto committed = session.processKey(KeyEvent::of(KeyKind::Space));
+    check("French elision commits with its original apostrophe",
+          committed.handled && committed.commit && committed.text == U"l’étudiant ");
+
+    HookReplay inventory(Language::French);
+    inventory.type(U"`'e`ge`^e`:e`ga`^a`:a`^i`:i`^o`:o`gu`^u`:u`:y`,c`&o`&a");
+    check("full French compose inventory", inventory.text == U"éèêëàâäîïôöùûüÿçœæ");
+    inventory.type(U" `'E`gE`^E`:E`gA`^A`:A`^I`:I`^O`:O`gU`^U`:U`:Y`,C`&O`&A");
+    check("full uppercase French compose inventory", inventory.text == U"éèêëàâäîïôöùûüÿçœæ ÉÈÊËÀÂÄÎÏÔÖÙÛÜŸÇŒÆ");
+
+    HookReplay prose(Language::French);
+    prose.type(U"Bonjour, comment ca va? Je suis etudiant. C'est tres interessant! ");
+    check("French lexical restoration in sentences",
+          prose.text == U"Bonjour, comment ça va? Je suis étudiant. C'est très intéressant! ");
+    prose.type(U"(Ca) TRES InTeReSsAnT l'etudiant ");
+    check("French lexical case, parentheses and ASCII elision",
+          prose.text.ends_with(U"(Ça) TRÈS InTéReSsAnT l'étudiant "));
+    prose.type(U"ou a du sur coeur oeuf deja-vu manana tambien moechte heens ");
+    check("French abstains on ambiguity and unrelated languages",
+          prose.text.ends_with(U"ou a du sur coeur oeuf deja-vu manana tambien moechte heens "));
+    prose.type(U"o`gu `ga d`^u s`^ur ");
+    check("explicit accents resolve French homographs", prose.text.ends_with(U"où à dû sûr "));
+    prose.type(U"ÉTUdiant ou\u0300 ");
+    check("precomposed and decomposed spellings stay literal", prose.text.ends_with(U"ÉTUdiant ou\u0300 "));
+    prose.type(U"etudiant");
+    prose.press(KeyEvent::of(KeyKind::Escape));
+    prose.type(U" ");
+    check("French lexical Escape preserves raw through commit", prose.text.ends_with(U"etudiant "));
+}
+
 } // namespace
 
 int main()
@@ -189,6 +230,7 @@ int main()
     primitiveCases();
     editingCases();
     boundaryCases();
+    frenchCases();
     std::cout << checks << " accent checks, " << failures << " failure(s)\n";
     return failures == 0 ? 0 : 1;
 }

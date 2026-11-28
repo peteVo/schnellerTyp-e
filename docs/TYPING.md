@@ -1,0 +1,36 @@
+# French and Spanish typing
+
+Each standalone mode restores accents from its own offline word list. Press
+Escape before ending the current word to keep the original keys. Ctrl+Alt+Z
+recovers a word that the engine changed. You can turn off **Restore accents**
+and keep explicit compose available.
+
+The default compose prefix is the backtick key (``` ` ```). Type the prefix,
+then the mnemonic, then the letter. Use a capital letter for a capital
+result. Press the prefix twice for one literal prefix. Invalid and
+unfinished sequences stay visible as typed.
+
+The alternate prefix is tilde (`~`). Choose the prefix that works with your
+keyboard layout. Existing apostrophes, punctuation and layout shortcuts
+remain available.
+
+## French
+
+Select **French** (`fr`, badge **FR**).
+
+| Mnemonic after the prefix | Letters | Results |
+| --- | --- | --- |
+| `'` | e | é |
+| `g` | e, a, u | è, à, ù |
+| `^` | a, e, i, o, u | â, ê, î, ô, û |
+| `:` | a, e, i, o, u, y | ä, ë, ï, ö, ü, ÿ |
+| `,` | c | ç |
+| `&` | o, a | œ, æ |
+
+Try `Bonjour, comment ca va?`, `Je suis etudiant` and
+`C'est tres interessant!`. For **où**, type `o`, the prefix, `g`, and `u`.
+French retains ordinary apostrophes and can restore the word after a
+recognized elision, as in `l'etudiant` → `l'étudiant`. Forms such as **ou**,
+**a**, **du**, and **sur** stay as typed. The frequency differences for
+**coeur/cœur** and **oeuf/œuf** are small enough to leave the raw forms.
+Use the ligature mnemonic to enter **œ** or **æ** directly.

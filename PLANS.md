@@ -6,7 +6,7 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 | --- | --- | --- | --- |
 | M00 | Validate unified v0.5.0 baseline locally | PR #5 | Passed |
 | M01 | Standalone accent-entry architecture and rules | M00 | Passed |
-| M02 | Individual French typing (fr) | M01 | Pending |
+| M02 | Individual French typing (fr) | M01 | Passed in shared engine |
 | M03 | Individual Spanish typing (es) | M01 | Pending |
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Pending |
 | M05 | Automatic profile/selector refactor | M04 | Blocked until Phase 1 |
@@ -30,9 +30,9 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 - [x] Characterize existing modes before changes. Add tests for cancellation, repeated keys, case, undo, backspace, focus and literal safety. Limit current composition to bounded input, never rewrite committed text. This milestone is not an Automatic profile refactor. Record design trade-offs; commit.
 
 ### M02 — individual French
-- [ ] Implement selectable fr engine under src/core/french (or equivalent shared accent engine), not a mixed-language mode. Support reliable explicit entry of é è ê ë à â ä î ï ô ö ù û ü ÿ ç and œ/æ (including uppercase). Use deterministic mappings, literal escape, already-accented input and ordinary apostrophes/punctuation. Provide easy-to-read mapping guide and practice examples.
-- [ ] Support high-confidence French-only accent restoration (ca -> ça, etudiant -> étudiant, tres -> très, interessant -> intéressant); investigate wordfreq ligatures/elisions and document limitations. Ambiguous ou/où, a/à, du/dû, sur/sûr remain raw absent strong evidence; explicit accent entry can select either. Never rewrite preceding committed text or insert punctuation unsolicited. No Vietnamese/German/Spanish selection.
-- [ ] Test explicit inventory, words and sentences, capitalization, punctuation/elision, literal text, undo/backspace, focus reset, long/invalid input and Unicode. Run full legacy regressions; commit/push.
+- [x] Implement selectable fr engine under src/core/french (or equivalent shared accent engine), not a mixed-language mode. Support reliable explicit entry of é è ê ë à â ä î ï ô ö ù û ü ÿ ç and œ/æ (including uppercase). Use deterministic mappings, literal escape, already-accented input and ordinary apostrophes/punctuation. Provide easy-to-read mapping guide and practice examples.
+- [x] Support high-confidence French-only accent restoration (ca -> ça, etudiant -> étudiant, tres -> très, interessant -> intéressant); investigate wordfreq ligatures/elisions and document limitations. Ambiguous ou/où, a/à, du/dû, sur/sûr remain raw absent strong evidence; explicit accent entry can select either. Never rewrite preceding committed text or insert punctuation unsolicited. No Vietnamese/German/Spanish selection.
+- [x] Test explicit inventory, words and sentences, capitalization, punctuation/elision, literal text, undo/backspace, focus reset, long/invalid input and Unicode. Run full legacy regressions; commit/push.
 
 ### M03 — individual Spanish
 - [ ] Implement selectable es engine using shared accent infrastructure, not mixed-language detection. Support explicit á é í ó ú ü ñ, uppercase and explicit ¿ ¡. Provide mappings and examples including mañana, español, también, corazón, días, pingüino.

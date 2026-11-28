@@ -32,6 +32,13 @@
 - `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6 suites. `cmake --build build-native --parallel 2` and `ctest --test-dir build-native --output-on-failure` passed 9/9 suites. The new suite ran 30 checks. Review probes drove regression tests for combining marks, AltGr, Shift+Escape, long-token Backspace and punctuation inside identifiers. Clang C++20 syntax checking with Werror passed for the new accent code after generating sized string-view literals.
 - Next: register French in M02 and verify its profile, then register Spanish in M03. Native selection and client acceptance are M04. The combined-mode work remains gated there.
 
+## 2026-11-28 23:10 UTC — M02 French shared engine
+
+- Branch `feat/multilingual-typing`, parent `2fec438b944e6934da7091f5e7c045882a3acc5d` (pushed to draft PR #6). Registered standalone `fr` / **French** / **FR** and tested selection by ID. Added the French compose and practice guide in `docs/TYPING.md`.
+- French restored the required words in sentences and preserved mixed case, punctuation, existing Unicode and ambiguous plain forms. The closed elision list preserves both ASCII and curly apostrophes. The source data assigns nearly equal scores to `coeur`/`cœur` and `oeuf`/`œuf`, so those pairs stay raw during lexical restoration. Both ligatures and the complete lowercase and uppercase inventory passed explicit compose checks.
+- `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6. `cmake --build build-native --parallel 2` and `ctest --test-dir build-native --output-on-failure` passed 9/9. The accent suite now reports 40 checks and zero failures. All legacy suites passed.
+- Next: register standalone Spanish and validate its inventory, words and ambiguity in M03. Native global selection and per-app preferences remain M04 work.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
