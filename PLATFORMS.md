@@ -1,10 +1,7 @@
 # Native input methods
 
-Windows is the primary release. Its tray application uses tagged Windows input
-events and checks the target window/input field before applying queued edits.
-Automatic uses offline English, Vietnamese and German word frequencies and one
-word of language context. It is a conservative statistical heuristic, not a
-guarantee of detecting the intention behind every ambiguous key sequence.
+Omarchy/Hyprland is the primary development environment; Windows remains a supported release target. Its tray application uses tagged Windows input events and checks the target before applying queued edits.
+Automatic gives valid complete Vietnamese spellings priority over English; established German context and explicit literal overrides remain. The `auto-vi-en` mode disables German selection entirely. Ambiguous sequences may require Escape or a personal literal word.
 
 The optional native adapters reuse the same engine through `CompositionSession`:
 edits affect an owned preedit buffer. In Automatic mode, plain Left/Right/Home/End

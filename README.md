@@ -1,23 +1,20 @@
 # schnellerTyp-e
 
-A Windows-first typing assistant for mixing English, Vietnamese and German
+An offline cross-platform typing assistant for mixing English, Vietnamese and German
 without switching language modes between words. C++20, Qt 6 and QML.
 
-## Downloads and OS branches
+## Downloads and development
 
-| Platform | Published download | Development branch |
-| --- | --- | --- |
-| Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) | `codex/windows` |
-| Linux / Omarchy / Arch x86_64 | [Linux 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.4.0) | `codex/linux` |
+| Platform | Latest published download |
+| --- | --- |
+| Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) |
+| Linux / Omarchy / Arch x86_64 | [Linux 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.4.0) |
 
-The OS branches share the language engine and core tests. Their release timing
-and binaries are independent; use the platform download above. Future tags use
-`windows-vX.Y.Z` and `linux-vX.Y.Z`. The existing Linux tag remains available.
+The unified source targets the unreleased 0.5.0 candidate. Published 0.4.0 artifacts do not contain the consolidated changes. Develop from `master` using short-lived feature branches once integration is accepted. Platform release tags and binaries remain independent. Omarchy/Hyprland is the primary development environment.
 
 ## Automatic typing
 
-Select **Automatic** once. Type Vietnamese using Telex or VNI and German using
-ae, oe, ue and ss. The current word can adjust as you type; Space settles it.
+Select **Automatic** for Vietnamese, English and German, or **Automatic (Vietnamese + English)** to disable German conversion. Type Vietnamese using Telex or VNI and, in three-language mode, German using ae, oe, ue and ss. The current word can adjust as you type; Space settles it.
 For example, with Telex:
 
     Keys:   hoom nay tooi ddeens New York
@@ -30,14 +27,7 @@ In Vietnamese Telex mode, `w` makes `ư`, `ww` types a literal `w`, and `uww`
 types `uw`. Automatic also resolves delayed Telex input `nuawx` and `nuwax`
 to `nữa`; literal undo remains literal after Space.
 
-Automatic compares literal input with Vietnamese and German candidates using
-80,403 offline word-frequency entries and a small amount of language context.
-Known English words, unknown names and ambiguous words favour literal input.
-Weak short English matches such as `nos` and `af` can yield the much stronger
-Vietnamese candidates `nó` and `à`. Rare abbreviations can therefore convert;
-Escape restores their literal spelling for the current occurrence.
-This is a conservative statistical heuristic; identical keys can express
-different intentions, so it cannot promise perfect automatic interpretation.
+Automatic compares literal input with Vietnamese and German candidates using 80,403 offline word-frequency entries and language context. Both Automatic modes prioritize a valid complete Vietnamese candidate over English, including common collisions (`teen` → `tên`, `queen` → `quên`, `is` → `í`). German retains contextual handling when enabled. Use Escape or personal literal words to preserve English spellings. Identical keystrokes can express different intentions; this is not perfect automatic interpretation.
 
 - Press **Escape before Space** to restore the original keys of the current word.
 - In Automatic mode, **Ctrl+Alt+V** composes the current word as Vietnamese,
@@ -63,6 +53,7 @@ keystrokes; leave SCHNELLERTYPE_DEBUG unset for normal use.
 
 ## Desktop interface
 
+The compact terminal-inspired Qt/QML settings interface follows the system appearance.
 **Typing** contains the mode selector and a live practice field using the real
 configured engine. **Preferences** contains Telex/VNI, German rules, personal
 literal words and shortcuts. **Setup** contains availability, permissions and
@@ -71,7 +62,7 @@ and supports keyboard navigation.
 
 The app stays in the tray when its settings window closes. Left-click the tray
 to pause/resume, double-click for settings, and right-click for its menu.
-Ctrl+Shift cycles Automatic → German → Vietnamese → custom profiles → Off.
+Ctrl+Shift cycles the available built-in and custom profiles, then Off.
 Preferences can change or disable that shortcut. Select Automatic to mix all
 three languages within one mode.
 

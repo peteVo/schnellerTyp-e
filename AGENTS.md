@@ -1,0 +1,11 @@
+# Repository development instructions
+
+- Primary development: ThinkPad, Omarchy/Arch Linux, Hyprland. Windows is an independently validated release target; TryOmarchy is a secondary Linux environment. Keep the macOS adapter buildable.
+- After this integration is merged, start new work from current origin/master. Fetch first, inspect git status, branches and linked worktrees; create a short-lived feature/fix branch. Push and open a PR rather than maintaining divergent OS forks. Do not start new development on the old codex/windows or codex/linux branches.
+- Never discard unpublished work, reset/clean destructively, force-push, pop/delete stashes blindly, commit build outputs or publish personal diagnostics. Preserve existing settings IDs and data attribution.
+- Keep shared selection, composition and language rules in src/core; both Automatic modes prefer complete Vietnamese candidates over English, with explicit literal recovery, per-word override, undo and enabled German contextual behavior. Preserve auto and auto-vi-en IDs; only the former enables German.
+- Native Linux: use the existing Fcitx 5 service; never run two input processors or silently change the user's layout/settings. Chromium XWayland is validated historically; native Chromium Wayland remains experimental. Do not type into real user documents or passwords in tests.
+- Run core tests: cmake -S . -B build-core -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_WERROR=ON; cmake --build build-core --parallel; ctest --test-dir build-core --output-on-failure.
+- For Omarchy, follow PLATFORMS.md and packaging/linux/fcitx5/README.md. Run native addon CTest and isolated GTK/Qt/Chromium matrix before claiming runtime support. On Windows run full build, scratch hook tests and portable startup. CI tests are not physical-keyboard certification.
+- Keep README, release docs and verification reports accurate. Build each OS from the same reviewed source history, with independent tags and assets. Never claim past release binaries contain new source. Do not publish a release or merge an unreviewed PR without authorization.
+- End each task with a concise handoff: branch, commit, tests actually run, blockers and next steps. Keep local-only files local.

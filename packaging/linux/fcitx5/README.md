@@ -1,5 +1,7 @@
 # Fcitx 5 adapter on Omarchy
 
+> The unified source is the unreleased 0.5.0 candidate. Instructions referencing the published 0.4.0 package are historical release/install guidance. Build the candidate locally with makepkg and validate before replacing the installed input method.
+
 The native addon composes English, Vietnamese and German text through Fcitx 5.
 It needs Fcitx 5 and Qt 6 at runtime; libuiohook, XTest, Qt Quick and the
 legacy tray app are not required. The normal settings interface is Fcitx's

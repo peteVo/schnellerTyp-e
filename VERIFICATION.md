@@ -1,5 +1,9 @@
 # Verification
 
+## Unified 0.5.0 candidate — validation pending
+
+The Windows/Linux and terminal UI branches are being consolidated. All reports below describe earlier commits, not the unified candidate. See [historical terminal UI verification](docs/TERMINAL-UI-VERIFICATION.md) and [Windows 0.4.0 verification](docs/WINDOWS-VALIDATION-0.4.0.md). Run all CTest suites and platform runtime gates again; Vietnamese-priority collisions are now intentional, but literal recovery, edit bounds, safety and regression checks remain required.
+
 See [the 3 November readiness audit](docs/PRODUCTION-READINESS.md) for the
 plain-Fcitx reproduction, validated Chromium XWayland workaround, physical
 keyboard check and published-package lifecycle tests. It narrows the earlier
