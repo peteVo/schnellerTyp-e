@@ -17,3 +17,7 @@ __pycache__/
 /schnellerTyp-e/.vs/
 /schnellerTyp-e/x64/
 /schnellerTyp-e/schnellerTyp-e/x64/
+
+# Local linked worktrees and design review outputs
+/.worktrees/
+/.impeccable/review/

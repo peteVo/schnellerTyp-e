@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <string_view>
+#include <vector>
 
 namespace st {
 namespace {
@@ -85,6 +86,21 @@ bool wordCharacter(char32_t c)
     return unicode::isAsciiAlpha(c) || vn::decompose(c).has_value()
            || c == U'ä' || c == U'Ä' || c == U'ö' || c == U'Ö'
            || c == U'ü' || c == U'Ü' || c == U'ß' || c == U'ẞ';
+}
+
+bool validVietnamese(std::u32string_view word)
+{
+    std::vector<vn::Letter> letters;
+    vn::Tone tone = vn::Tone::None;
+    for (const char32_t c : word) {
+        const auto letter = vn::decompose(c);
+        if (!letter)
+            return false;
+        letters.push_back(letter->letter);
+        if (letter->tone != vn::Tone::None)
+            tone = letter->tone;
+    }
+    return vn::isValidSyllable(letters, tone, false);
 }
 
 void apply(std::u32string& screen, const KeyEvent& key, const EngineResult& result)
@@ -201,6 +217,24 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     else if (vietnamese > english + 60 && vietnamese > german)
         language = Language::Vietnamese;
 
+    auto vi = render(vietnamese_, raw_, false);
+    const bool viableVietnamese = vietnamese_.validWord(!final);
+    const bool literalUndo = vietnamese_.hasLiteralUndo();
+    if (final)
+        vi = render(vietnamese_, raw_, true);
+
+    // Prefer a complete Vietnamese candidate even when its raw keys are an
+    // attested English word. Established German context still protects German.
+    // The disabled German dictionary has no influence in bilingual Automatic.
+    // Escape, personal literals and repeated-modifier undo remain explicit.
+    const bool germanContext = germanEnabled_ && context_ == Language::German
+                               && german >= 300 && german > english + 60;
+    if (germanContext || (germanEnabled_ && context_ == Language::German && german >= 300 && vi == raw_))
+        language = Language::German;
+    if (!germanContext && !literalUndo && vi != raw_ && validVietnamese(vi)
+        && (frequency(kVietnameseWords, vi) > 0 || (english == 0 && german == 0)))
+        return {std::move(vi), Language::Vietnamese, 0};
+
     // ponytail: unigram frequencies plus one committed word of language context;
     // add a compact contextual model if held-out mixed prose needs more accuracy.
     auto de = germanEnabled_ ? render(german_, raw_, final) : raw_;
@@ -233,8 +267,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // (gross) and English-context homographs (fuss) still favour literal input.
     const bool sharpS = de.find(U'ß') != std::u32string::npos
                         || de.find(U'ẞ') != std::u32string::npos;
-    // English dictionary evidence protects cars/cans/moon from Telex. Weak
-    // short matches (nos, af) are often abbreviations and must not veto Vietnamese.
+    // Once complete Vietnamese candidates have been considered, English
+    // evidence protects remaining ambiguous or incomplete candidates. Weak
+    // short matches (nos, af) are often abbreviations.
     // At a fresh start only a strongly German sharp-S spelling (Fuss/Weiss) can
     // override it; after English prose even those homographs stay literal.
     const bool weakShortEnglish = english > 0 && english < 400 && raw_.size() <= 3;
@@ -261,11 +296,6 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
             best = {std::move(text), candidateLanguage, score};
     };
 
-    auto vi = render(vietnamese_, raw_, false);
-    const bool viableVietnamese = vietnamese_.validWord(!final);
-    const bool literalUndo = vietnamese_.hasLiteralUndo();
-    if (final)
-        vi = render(vietnamese_, raw_, true);
     // Repeated modifiers explicitly request literal keys (uww -> uw). That
     // result need not be a Vietnamese dictionary word. Known English words
     // retain their protection above; personal literals were checked first.

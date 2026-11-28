@@ -9,8 +9,9 @@
 
 namespace st {
 
-/// Offline word-level selection. Only the current word may be revised; a
-/// separator commits it. Unknown and ambiguous words favour literal input.
+/// Offline word-level selection. Complete Vietnamese candidates take priority
+/// over English; established German context and explicit literal overrides are
+/// preserved. Only the current word may be revised; a separator commits it.
 class AutoRuleEngine final : public LanguageRuleEngine {
 public:
     enum class Languages { VietnameseEnglishGerman, VietnameseEnglish };
