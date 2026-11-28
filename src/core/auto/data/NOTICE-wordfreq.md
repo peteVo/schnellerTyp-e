@@ -63,3 +63,26 @@ Policy. This software gives statistics about words that were commonly used on
 Twitter; it does not display or republish any Twitter content, and does not
 contain any content from after Twitter's sale.
 
+# schnellerTyp-e French and Spanish frequency subsets
+
+`src/core/accent/FrequencyData.inc` adapts the large French and Spanish
+wordfreq 3.1.1 lists. The generator retains up to 30,000 source spellings per
+language. It lowercases and normalizes them to NFC, filters them to the
+supported letters and groups them by ASCII spelling. French `œ` and `æ`
+fold to `oe` and `ae`. Each group retains the attested plain spelling if
+present in the full frequency list and up to three accented spellings.
+The frequency column contains the wordfreq Zipf score multiplied by 100 and
+rounded to the nearest integer. The modified subsets are distributed under
+the [CC BY-SA 4.0 license](LICENSE-CC-BY-SA-4.0.txt).
+
+| Language | Source file | SHA-256 |
+| --- | --- | --- |
+| French | `large_fr.msgpack.gz` | `6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b` |
+| Spanish | `large_es.msgpack.gz` | `14f326b4f68d517f9b8b99c1e26ef56a508d2dc8d0ee7a9e6e8732ddab1aa65e` |
+
+Install `wordfreq==3.1.1` into `build/wordfreq-tools` using the same Python
+interpreter used to run `python tools/generate-frequency-data.py`. Use
+`python tools/generate-frequency-data.py --check` to verify both generated
+files byte-for-byte and `python tests/test_generate_frequency_data.py` to run
+the synthetic grouping fixtures. The runtime uses the generated files offline.
+

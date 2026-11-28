@@ -18,6 +18,20 @@
 - Owner gates include typing on the physical ThinkPad and TryOmarchy, native Windows interactive and portable startup checks, native macOS runtime and release approval. Use the scratch-client commands in `docs/UNIFIED-INTEGRATION.md` and `docs/CODEX-LOCAL.md` for local Linux checks and the Windows probe instructions in `PLATFORMS.md` on Windows.
 - Next: publish the baseline checkpoint as a draft on `integration/unified` and start M01 on `feat/multilingual-typing`.
 
+## 2026-11-28 23:01 UTC — M00 draft published
+
+- The full Qt/QML Release Werror build completed with `cmake --build build-app --parallel 2`, and `ctest --test-dir build-app --output-on-failure` passed 6/6. This is compile and core/settings test evidence for the desktop build.
+- The first push was rejected with GitHub GH007. The unpublished checkpoint was amended with the verified GitHub noreply address already used by the baseline. `git push --set-upstream origin feat/multilingual-typing` succeeded at checkpoint `890e33257cc66240f61be2fe4ffb3e8321278a26`.
+- [Draft PR #6](https://github.com/peteVo/schnellerTyp-e/pull/6) is open at the checkpoint and targets `integration/unified`. Its description includes exact baseline test evidence. M01 now owns the shared standalone accent core.
+
+## 2026-11-28 23:08 UTC — M01 standalone accent core
+
+- Branch `feat/multilingual-typing`, based on M00 checkpoint `890e33257cc66240f61be2fe4ffb3e8321278a26`. The shared accent engine keeps visible pending keys and edits only its current token. Its default prefix is backtick. Tilde is an alternate prefix, doubling either prefix enters it literally, and `g` is the French grave mnemonic. For Spanish ñ with the tilde prefix, use `~nn`. Escape and Ctrl+Alt+Z recover raw keys. Standalone lexical restoration can be disabled while retaining explicit compose.
+- A lookup considers one selected dictionary at a time, with a 32-letter folded key limit and a 64-key token edit limit. Restoration requires a Zipf score of at least 3.25 and leads both the raw spelling and runner-up by at least 0.85. Case is reapplied to the attested NFC spelling. Dot and colon stay pending so extending a token into a domain, path or identifier can recover its ASCII spelling. Existing unsupported grapheme sequences and long tokens leave further deletions to the client.
+- `python3.12 tools/generate-frequency-data.py --check` verified the exact committed-format bytes for both files. The accent include contains 34,750 French and 33,612 Spanish entries in 2,213,179 bytes, SHA-256 `07c532de0df24c56b051a35f4b6f6e87ef95d8f2de97b97e38ad5eb427251232`. The legacy SHA-256 remains `35c2d9275d0ec549582e9b0911cf11c326e49db3a3f07ebecd998d45f804fa1d`. `python tests/test_generate_frequency_data.py` passed 2/2 with system Python 3.14. The wordfreq license notices record upstream attribution, the pinned source digests and the filtering rules.
+- `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6 suites. `cmake --build build-native --parallel 2` and `ctest --test-dir build-native --output-on-failure` passed 9/9 suites. The new suite ran 30 checks. Review probes drove regression tests for combining marks, AltGr, Shift+Escape, long-token Backspace and punctuation inside identifiers. Clang C++20 syntax checking with Werror passed for the new accent code after generating sized string-view literals.
+- Next: register French in M02 and verify its profile, then register Spanish in M03. Native selection and client acceptance are M04. The combined-mode work remains gated there.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

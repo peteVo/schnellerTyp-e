@@ -32,13 +32,15 @@ component.
 
 ## Third-party dependencies
 
-Automatic-mode frequency tables in src/core/auto/FrequencyData.inc are modified,
-filtered subsets of wordfreq 3.1.1 data by Robyn Speer, licensed under CC BY-SA
-4.0. The subsets contain 30,000 English, 40,000 German and 10,403 Vietnamese
-entries. The complete upstream attribution and source-specific conditions are
-preserved in src/core/auto/data/NOTICE-wordfreq.md; the full CC BY-SA 4.0 license
-is beside it. These data files remain CC BY-SA 4.0 and do not change the MIT
-license of independently written application code.
+Frequency tables in `src/core/auto/FrequencyData.inc` and
+`src/core/accent/FrequencyData.inc` are modified, filtered subsets of wordfreq
+3.1.1 data by Robyn Speer, licensed under CC BY-SA 4.0. The legacy subsets
+contain 30,000 English, 40,000 German and 10,403 Vietnamese entries. The accent
+tables contain 34,750 French and 33,612 Spanish rows grouped by ASCII spelling.
+The upstream attribution, source-specific conditions and accent table
+generation details are in [NOTICE-wordfreq.md](src/core/auto/data/NOTICE-wordfreq.md).
+The full CC BY-SA 4.0 license is beside it. The license of independently written
+application code is MIT.
 
 Automatic-mode German sharp-S candidate validation uses a filtered word list
 from [enz/german-wordlist](https://github.com/enz/german-wordlist), licensed

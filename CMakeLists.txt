@@ -151,6 +151,8 @@ add_library(schnellertype_core STATIC
     src/core/RuleEngineRegistry.cpp
     src/core/auto/AutoRuleEngine.cpp
     src/core/CompositionSession.cpp
+    src/core/accent/AccentLexicon.cpp
+    src/core/accent/AccentRuleEngine.cpp
     src/core/german/GermanRuleEngine.cpp
     src/core/vietnamese/VnTables.cpp
     src/core/vietnamese/VietnameseRuleEngine.cpp
@@ -518,6 +520,12 @@ if(SCHNELLERTYPE_BUILD_TESTS)
     target_link_libraries(schnellertype_tests PRIVATE schnellertype_core)
     target_compile_options(schnellertype_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
     add_test(NAME engines COMMAND schnellertype_tests)
+
+    add_executable(schnellertype_accent_tests tests/accent_tests.cpp)
+    set_target_properties(schnellertype_accent_tests PROPERTIES AUTOMOC OFF)
+    target_link_libraries(schnellertype_accent_tests PRIVATE schnellertype_core)
+    target_compile_options(schnellertype_accent_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    add_test(NAME accent-composition COMMAND schnellertype_accent_tests)
     add_executable(schnellertype_auto_corpus_tests tests/auto_corpus_tests.cpp)
     set_target_properties(schnellertype_auto_corpus_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_auto_corpus_tests PRIVATE schnellertype_core)

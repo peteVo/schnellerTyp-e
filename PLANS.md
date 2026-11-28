@@ -1,11 +1,11 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: exact integration baseline verified. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
+Status: unified baseline and standalone accent core verified. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
 
 | ID | Deliverable | Dependencies | State |
 | --- | --- | --- | --- |
-| M00 | Validate unified v0.5.0 baseline locally | PR #5 | Verified, draft publication pending |
-| M01 | Standalone accent-entry architecture and rules | M00 | Pending |
+| M00 | Validate unified v0.5.0 baseline locally | PR #5 | Passed |
+| M01 | Standalone accent-entry architecture and rules | M00 | Passed |
 | M02 | Individual French typing (fr) | M01 | Pending |
 | M03 | Individual Spanish typing (es) | M01 | Pending |
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Pending |
@@ -20,14 +20,14 @@ Status: exact integration baseline verified. Owner goal: Linux-first development
 - [x] Fetch and inspect #5, latest SHA/CI and all local changes/branches/worktrees/stashes. Integrated code commit c7907cc passed all CI jobs; rerun against checked out current integration head. Do not merge #5.
 - [x] Configure build-core and build-native, build with Werror and run every CTest. Execute isolated desktop matrix using detected Chromium binary; record dependencies and counts. Check historical German regressions and both Vietnamese Automatic modes.
 - [x] If actual native UI/physical keyboard/Windows/TryOmarchy gates need owner, log them and give short instructions; proceed on a separate branch after automated baseline is green. Repair reproducible baseline failures first on an isolated feature/fix branch; do not change #5's code unilaterally.
-- [ ] Start feat/multilingual-typing from current origin/master only if #5 is merged; otherwise base on current origin/integration/unified. Create draft feature PR and record base SHA. No feature changes on #5.
+- [x] Start feat/multilingual-typing from current origin/master only if #5 is merged; otherwise base on current origin/integration/unified. Create draft feature PR and record base SHA. No feature changes on #5.
 
 ## Phase 1 — standalone typing only
 
 ### M01 — explicit accent entry and single-language candidates
-- [ ] Audit existing German/Vietnamese engines, custom rule sets, Unicode utilities, composition and adapters. Design reusable dependency-free accent transformation primitives with reliable reversible explicit key sequences. Choose and document sensible configurable mappings (prefer a dedicated compose prefix with escaping over stealing apostrophes, OS chords or AltGr); do not change system keyboard layout. See spec for proposed defaults. Preserve typed punctuation and existing Unicode.
-- [ ] Build a deterministic per-language accent-folded reverse index from licensed/pinned frequency data (do not handwrite a giant table or enumerate combinatorial variants). Extend generator with separate French/Spanish tables, source hashes, notices and deterministic fixture tests. No network at runtime. Single-language restoration compares only candidates of the selected language; keep raw when ambiguous.
-- [ ] Characterize existing modes before changes. Add tests for cancellation, repeated keys, case, undo, backspace, focus and literal safety. Limit current composition to bounded input, never rewrite committed text. This milestone is not an Automatic profile refactor. Record design trade-offs; commit.
+- [x] Audit existing German/Vietnamese engines, custom rule sets, Unicode utilities, composition and adapters. Design reusable dependency-free accent transformation primitives with reliable reversible explicit key sequences. Choose and document sensible configurable mappings (prefer a dedicated compose prefix with escaping over stealing apostrophes, OS chords or AltGr); do not change system keyboard layout. See spec for proposed defaults. Preserve typed punctuation and existing Unicode.
+- [x] Build a deterministic per-language accent-folded reverse index from licensed/pinned frequency data (do not handwrite a giant table or enumerate combinatorial variants). Extend generator with separate French/Spanish tables, source hashes, notices and deterministic fixture tests. No network at runtime. Single-language restoration compares only candidates of the selected language; keep raw when ambiguous.
+- [x] Characterize existing modes before changes. Add tests for cancellation, repeated keys, case, undo, backspace, focus and literal safety. Limit current composition to bounded input, never rewrite committed text. This milestone is not an Automatic profile refactor. Record design trade-offs; commit.
 
 ### M02 — individual French
 - [ ] Implement selectable fr engine under src/core/french (or equivalent shared accent engine), not a mixed-language mode. Support reliable explicit entry of é è ê ë à â ä î ï ô ö ù û ü ÿ ç and œ/æ (including uppercase). Use deterministic mappings, literal escape, already-accented input and ordinary apostrophes/punctuation. Provide easy-to-read mapping guide and practice examples.
