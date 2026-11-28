@@ -37,7 +37,10 @@ fcitx5-configtool
 In the input-method list, add **schnellerTyp-e** (clear the current-language
 filter if needed). Keep the existing keyboard and other input sources so you
 can switch back. Select schnellerTyp-e, then use its configuration button to
-choose Automatic/German/Vietnamese, Telex/VNI, German rules and literal words.
+choose a typing mode, Telex/VNI, German rules and literal words. **Automatic**
+includes Vietnamese, English and German. **Automatic (Vietnamese + English)**
+uses the same Vietnamese input and literal-word settings and keeps spellings
+such as `Strasse` unchanged.
 Fcitx's configured activation shortcut pauses/resumes the source. For the
 supported app launch configuration, set `GTK_IM_MODULE=fcitx` in the user
 environment (for example `~/.config/environment.d/20-schnellertype.conf`) and
@@ -52,7 +55,7 @@ legacy application. Applying settings commits pending ordinary composition
 before replacing the engine and takes effect in existing fields. Sensitive
 composition is discarded. Settings are also read on activation. Custom JSON
 profiles and the legacy app's mode-cycling shortcut are not native-addon
-features; native mode choices are the three built-in modes.
+features. The native addon offers both Automatic modes, German and Vietnamese.
 
 ## Native controls and setup
 
@@ -62,7 +65,7 @@ unsupported-profile message. **Enable typing assistance** changes the saved
 global preference; Fcitx's activation shortcut also pauses the input source.
 Selecting another source is shown as **Not selected** in Status & Setup.
 
-In Automatic mode, while the current word is still underlined, press
+In either Automatic mode, while the current word is still underlined, press
 **Ctrl+Alt+L** or choose **Keep current word literal**. The raw spelling is
 committed once and added to Automatic's personal literal words. This action
 only learns the active word made of letters, never previous text, clipboard
@@ -106,7 +109,8 @@ Fcitx configuration dialog. For example:
 org.example.Editor=literal; example-chat=vi; example-mail=auto
 ```
 
-Modes are `auto`, `de`, `vi` and `literal`. Matching is exact and case-sensitive;
+Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
+(Vietnamese + English), `de`, `vi` and `literal`. Matching is exact and case-sensitive;
 unlisted apps use the global mode. A client ID comes from the toolkit, so two
 windows that report the same ID share one preference. Empty/unknown IDs cannot
 be distinguished reliably. Duplicate IDs or malformed pairs are rejected
@@ -208,7 +212,9 @@ describe the current support boundary and pending login/reboot checks.
 For physical-keyboard verification, `python tools/verify-omarchy-installed.py
 build-native --manual` waits for the operator to type the displayed examples
 and sends no synthetic events. Add `--browser` to use a fresh Chromium
-XWayland scratch profile. Both modes restore Fcitx configuration afterward;
+XWayland scratch profile. Add `--automatic-mode auto-vi-en` or
+`--automatic-mode auto` to verify the corresponding Telex sample with the
+mode already selected in the addon settings. Both clients restore Fcitx configuration afterward;
 coordinate an idle window before running them.
 
 `python tools/verify-arch-lifecycle.py --old OLD.pkg.tar.zst --new NEW.pkg.tar.zst`

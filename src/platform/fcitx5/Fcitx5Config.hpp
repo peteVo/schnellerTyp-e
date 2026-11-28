@@ -8,7 +8,8 @@
 
 namespace st::fcitx5 {
 
-FCITX_CONFIG_ENUM(Mode, Automatic, German, Vietnamese, Unsupported);
+enum class Mode { Automatic, AutomaticViEn, German, Vietnamese, Unsupported };
+FCITX_CONFIG_ENUM_NAME(Mode, "Automatic", "Automatic (Vietnamese + English)", "German", "Vietnamese", "Unsupported");
 
 std::optional<EngineOptions> parseApplicationModes(const std::string& text);
 struct ApplicationModesConstrain {
@@ -20,7 +21,7 @@ FCITX_CONFIG_ENUM(Method, Telex, VNI);
 
 FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<bool> enabled{this, "Enabled", "Enable typing assistance", true};
-    fcitx::Option<Mode> mode{this, "Mode", "Typing mode", Mode::Automatic};
+    fcitx::Option<Mode> mode{this, "Mode", "Typing mode (Automatic includes German)", Mode::Automatic};
     fcitx::Option<Method> method{this, "Method", "Vietnamese input method", Method::Telex};
     fcitx::Option<bool> modernTone{this, "ModernTone", "Modern Vietnamese tone placement", false};
     fcitx::Option<bool> spellCheck{this, "SpellCheck", "Vietnamese spelling check", true};
@@ -33,7 +34,7 @@ FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<std::string> literalWords{this, "LiteralWords", "Keep these words literal (one per line or comma-separated)", ""};
 
     fcitx::Option<std::string, ApplicationModesConstrain> applicationModes{
-        this, "ApplicationModes", "App preferences: exact program=auto/de/vi/literal; separated by semicolons", ""};
+        this, "ApplicationModes", "App preferences: exact program=auto/auto-vi-en/de/vi/literal; separated by semicolons", ""};
 
     void readSettings();
     void writeSettings() const;

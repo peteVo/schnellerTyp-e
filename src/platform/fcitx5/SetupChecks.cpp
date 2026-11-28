@@ -54,7 +54,7 @@ SetupReport collectSetupReport()
     const auto active = controller(QStringLiteral("State"));
     Settings settings;
     const auto mode = settings.languageId();
-    const bool supported = mode == QStringLiteral("auto") || mode == QStringLiteral("de") || mode == QStringLiteral("vi");
+    const bool supported = Settings::isNativeMode(mode.toStdString());
     report.status = !current.isValid() || !active.isValid() ? QStringLiteral("Unavailable — Fcitx is not responding")
         : current.toString() != QStringLiteral("schnellerTyp-e") ? QStringLiteral("Not selected in the last focused field")
         : !settings.enabled() || active.toInt() != 2 ? QStringLiteral("Paused")
@@ -73,7 +73,7 @@ SetupReport collectSetupReport()
     add(QStringLiteral("Login startup"), enabled ? QStringLiteral("enabled") : QStringLiteral("check required"),
         QStringLiteral("Run systemctl --user enable --now omarchy-fcitx5.service if disabled. Reuse this service; do not add a second autostart."));
     add(QStringLiteral("Saved profile"), supported ? QStringLiteral("supported") : QStringLiteral("unsupported"),
-        QStringLiteral("Native modes are Automatic, German and Vietnamese. Custom JSON profiles pass through literally."));
+        QStringLiteral("Native modes include both Automatic modes, German and Vietnamese. Custom JSON profiles pass through literally."));
     for (const auto* name : {"GTK_IM_MODULE", "QT_IM_MODULE"})
         add(QString::fromLatin1(name), environmentState(name), QStringLiteral("Use fcitx. Existing applications must be reopened after environment changes."));
     const auto plugins = QDir(QLibraryInfo::path(QLibraryInfo::PluginsPath) + QStringLiteral("/platforminputcontexts"))

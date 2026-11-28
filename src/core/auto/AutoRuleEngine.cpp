@@ -120,7 +120,8 @@ std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool 
 
 } // namespace
 
-AutoRuleEngine::AutoRuleEngine()
+AutoRuleEngine::AutoRuleEngine(Languages languages)
+    : germanEnabled_(languages == Languages::VietnameseEnglishGerman)
 {
     applyOptions({});
 }
@@ -192,7 +193,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
         return {raw_, Language::Literal, 0};
 
     const int english = frequency(kEnglishWords, raw_);
-    const int german = frequency(kGermanWords, raw_);
+    const int german = germanEnabled_ ? frequency(kGermanWords, raw_) : 0;
     const int vietnamese = frequency(kVietnameseWords, raw_);
     Language language = Language::English;
     if (german > english + 60 && german > vietnamese)
@@ -202,8 +203,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
 
     // ponytail: unigram frequencies plus one committed word of language context;
     // add a compact contextual model if held-out mixed prose needs more accuracy.
-    auto de = render(german_, raw_, final);
-    if (raw_.size() > 1 && std::all_of(raw_.begin(), raw_.end(), [](char32_t c) {
+    auto de = germanEnabled_ ? render(german_, raw_, final) : raw_;
+    if (germanEnabled_ && raw_.size() > 1 && std::all_of(raw_.begin(), raw_.end(), [](char32_t c) {
             return lowerLatin(c) != c;
         })) {
         // Default German uppercase spelling uses SS. The explicit capitalSharpS
@@ -220,12 +221,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // Case-folded frequencies cannot tell Borussia from the invalid Borußia.
     // Accept a sharp-S candidate only when an independent spelling list attests
     // that exact spelling. Absence favours preserving the user's original keys.
-    if (de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos) {
+    if (germanEnabled_ && (de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
         const auto spelling = unicode::toUtf8(lower(de));
         if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling))
             de = raw_;
     }
-    const int deScore = germanFrequency(de);
+    const int deScore = germanEnabled_ ? germanFrequency(de) : 0;
     int literalGerman = german;
     // A folded dictionary entry is evidence for Straße, not evidence that
     // the ASCII spelling Strasse should win over it. Common English words
@@ -278,8 +279,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // usable even for uncommon spellings absent from the frequency table.
     if (vietnameseActive_ && english < 400 && viableVietnamese && vi != raw_)
         return {std::move(vi), Language::Vietnamese, viScore};
-    if (viScore >= 300)
-        consider(std::move(vi), Language::Vietnamese, viScore);
+    if (viScore >= 300) {
+        // A valid, attested conversion can beat the literal fallback even
+        // for a less frequent word when no enabled dictionary attests the raw keys.
+        const int spellingBonus = viableVietnamese && english == 0 && german == 0 && vietnamese == 0 ? 30 : 0;
+        consider(std::move(vi), Language::Vietnamese, viScore + spellingBonus);
+    }
 
     if (deScore >= 300)
         consider(std::move(de), Language::German, deScore);

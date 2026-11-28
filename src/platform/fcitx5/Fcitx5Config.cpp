@@ -37,7 +37,9 @@ void Config::readSettings()
     enabled.setValue(settings.enabled());
     const auto id = settings.languageId();
     mode.setValue(id == QStringLiteral("de") ? Mode::German
-                  : id == QStringLiteral("vi") ? Mode::Vietnamese : id == QStringLiteral("auto") ? Mode::Automatic : Mode::Unsupported);
+                  : id == QStringLiteral("vi") ? Mode::Vietnamese
+                  : id == QStringLiteral("auto-vi-en") ? Mode::AutomaticViEn
+                  : id == QStringLiteral("auto") ? Mode::Automatic : Mode::Unsupported);
     QStringList apps;
     for (const auto& [program, modeId] : settings.applicationModes())
         apps.append(QString::fromStdString(program + "=" + modeId));
@@ -65,7 +67,8 @@ void Config::writeSettings() const
     settings.setEnabled(*enabled);
     if (*mode != Mode::Unsupported)
         settings.setLanguageId(*mode == Mode::German ? QStringLiteral("de")
-                           : *mode == Mode::Vietnamese ? QStringLiteral("vi") : QStringLiteral("auto"));
+                           : *mode == Mode::Vietnamese ? QStringLiteral("vi")
+                           : *mode == Mode::AutomaticViEn ? QStringLiteral("auto-vi-en") : QStringLiteral("auto"));
     if (const auto parsed = parseApplicationModes(*applicationModes))
         settings.setApplicationModes(*parsed);
     settings.setEngineOptions(QStringLiteral("vi"), {

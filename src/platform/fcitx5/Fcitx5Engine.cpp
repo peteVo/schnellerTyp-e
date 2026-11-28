@@ -4,6 +4,7 @@
 #include "app/NativeEngine.hpp"
 #include "core/Types.hpp"
 #include "core/Unicode.hpp"
+#include "core/auto/AutoRuleEngine.hpp"
 
 #include <fcitx-utils/key.h>
 #include <fcitx/addonfactory.h>
@@ -179,8 +180,8 @@ void Engine::setConfig(const fcitx::RawConfig &config)
     // app maps before loading so a typo cannot silently erase saved preferences.
     if (const auto apps = config.get("ApplicationModes"); apps && !parseApplicationModes(apps->value()))
         return;
-    if (const auto mode = config.get("Mode"); mode && mode->value() != "Automatic"
-        && mode->value() != "German" && mode->value() != "Vietnamese" && mode->value() != "Unsupported")
+    Mode mode;
+    if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
     config_.readSettings();
     config_.load(config, true);
@@ -217,7 +218,7 @@ void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextStat
 {
     Settings settings;
     contextState.mode = settings.enabled() ? settings.nativeLanguageId(ic->program()).toStdString() : "off";
-    if (contextState.mode != "auto" && contextState.mode != "de" && contextState.mode != "vi"
+    if (!Settings::isNativeMode(contextState.mode)
         && contextState.mode != "literal" && contextState.mode != "off")
         contextState.mode = "unsupported";
     contextState.session = std::make_unique<CompositionSession>(loadNativeEngine(ic->program()));
@@ -242,10 +243,14 @@ std::string Engine::statusText(fcitx::InputContext *ic) const
         return "Sensitive or disabled field — literal input";
     if (context->mode == "off") return "Paused";
     if (context->mode == "literal") return "Literal for this application";
-    if (context->mode == "unsupported") return "Unsupported saved profile — literal input; choose Automatic, German or Vietnamese";
-    if (context->mode == "auto" && context->session->vietnameseOverride())
-        return "Active — Automatic (Vietnamese for this word)";
-    return "Active — " + std::string(context->mode == "auto" ? "Automatic" : context->mode == "de" ? "German" : "Vietnamese");
+    if (context->mode == "unsupported") return "Unsupported saved profile — literal input; choose a built-in mode";
+    if (AutoRuleEngine::isAutomatic(context->mode)) {
+        auto text = "Active — " + ModeToString(context->mode == "auto" ? Mode::Automatic : Mode::AutomaticViEn);
+        if (context->session->vietnameseOverride())
+            text += " (Vietnamese for this word)";
+        return text;
+    }
+    return "Active — " + ModeToString(context->mode == "de" ? Mode::German : Mode::Vietnamese);
 }
 
 std::string Engine::subMode(const fcitx::InputMethodEntry&, fcitx::InputContext& ic)
@@ -259,14 +264,15 @@ std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::Inpu
     if (!context || context->mode == "off") return "OFF";
     if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
     if (context->mode == "unsupported") return "!";
-    if (context->session && context->mode == "auto" && context->session->vietnameseOverride()) return "VI*";
+    if (context->session && AutoRuleEngine::isAutomatic(context->mode) && context->session->vietnameseOverride()) return "VI*";
+    if (context->mode == "auto-vi-en") return "VI+EN";
     return context->mode == "auto" ? "AUTO" : context->mode == "de" ? "DE" : "VI";
 }
 
 bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 {
     auto *context = state(ic);
-    if (!context || !context->hasPreedit || !context->session || context->mode != "auto"
+    if (!context || !context->hasPreedit || !context->session || !AutoRuleEngine::isAutomatic(context->mode)
         || bypass(ic->capabilityFlags()))
         return false;
     const auto raw = context->session->literalWord();
@@ -284,7 +290,7 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
 {
     auto* context = state(ic);
-    if (!context || !context->session || context->mode != "auto" || bypass(ic->capabilityFlags()))
+    if (!context || !context->session || !AutoRuleEngine::isAutomatic(context->mode) || bypass(ic->capabilityFlags()))
         return false;
     const auto result = context->session->processKey(KeyEvent::of(command));
     applyResult(ic, *context, result);

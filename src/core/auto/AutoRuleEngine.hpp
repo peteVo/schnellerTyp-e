@@ -13,10 +13,15 @@ namespace st {
 /// separator commits it. Unknown and ambiguous words favour literal input.
 class AutoRuleEngine final : public LanguageRuleEngine {
 public:
-    AutoRuleEngine();
-    [[nodiscard]] std::string id() const override { return "auto"; }
-    [[nodiscard]] std::string displayName() const override { return "Automatic"; }
-    [[nodiscard]] std::string badge() const override { return "AUTO"; }
+    enum class Languages { VietnameseEnglishGerman, VietnameseEnglish };
+
+    explicit AutoRuleEngine(Languages languages = Languages::VietnameseEnglishGerman);
+    [[nodiscard]] std::string id() const override { return germanEnabled_ ? "auto" : "auto-vi-en"; }
+    [[nodiscard]] std::string displayName() const override {
+        return germanEnabled_ ? "Automatic" : "Automatic (Vietnamese + English)";
+    }
+    [[nodiscard]] std::string badge() const override { return germanEnabled_ ? "AUTO" : "VI+EN"; }
+    [[nodiscard]] static bool isAutomatic(std::string_view id) { return id == "auto" || id == "auto-vi-en"; }
 
     void reset() noexcept override;
     EngineResult processKey(const KeyEvent& event) override;
@@ -48,6 +53,7 @@ private:
         bool literal, forcedVietnamese, vietnameseActive, learnable;
     };
 
+    const bool germanEnabled_;
     VietnameseRuleEngine vietnamese_;
     GermanRuleEngine german_;
     EngineOptions options_;

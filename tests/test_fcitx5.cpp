@@ -238,6 +238,26 @@ int main(int argc, char **argv)
     check("configuration reads shared mode", saved.get("Mode")->value() == "Vietnamese"
           && saved.get("Method")->value() == "VNI");
     fcitx::RawConfig update;
+    update.setValueByPath("Mode", "Automatic (Vietnamese + English)");
+    update.setValueByPath("Method", "Telex");
+    engine.setConfig(update);
+    reset(client);
+    type(client, "heens nuawx ww New York Strasse ");
+    check("two-language Automatic leaves German spelling literal",
+          client.committed == "hến nữa w New York Strasse ");
+    engine.getConfig()->save(saved);
+    check("two-language Automatic persists and round-trips through Fcitx",
+          st::Settings().languageId() == QStringLiteral("auto-vi-en")
+          && saved.get("Mode")->value() == "Automatic (Vietnamese + English)");
+    reset(client);
+    activate(client);
+    type(client, "Strasse ");
+    check("reactivation keeps saved two-language mode", client.committed == "Strasse ");
+    reset(client);
+    type(client, "heens");
+    check("two-language Automatic can learn a literal", key(client, fcitx::Key(FcitxKey_l,
+          fcitx::KeyStates(fcitx::KeyState::Ctrl) | fcitx::KeyState::Alt)) && client.committed == "heens"
+          && st::Settings().engineOptions(QStringLiteral("auto")).at("literalWords") == "heens");
     update.setValueByPath("Mode", "Automatic");
     update.setValueByPath("Method", "Telex");
     update.setValueByPath("LiteralWords", "hoom");
@@ -313,7 +333,7 @@ int main(int argc, char **argv)
 
     Client editor(instance.inputContextManager(), "test.editor");
     Client chat(instance.inputContextManager(), "test.chat");
-    update.setValueByPath("ApplicationModes", "test.editor=literal; test.chat=de");
+    update.setValueByPath("ApplicationModes", "test.editor=literal; test.chat=de; test.bilingual=auto-vi-en");
     engine.setConfig(update);
     activate(editor);
     activate(chat);
@@ -323,6 +343,12 @@ int main(int argc, char **argv)
     type(chat, "moechte ");
     check("app-specific German mode", chat.committed == "möchte "
           && status->shortText(&chat) == "Active — German");
+    Client bilingual(instance.inputContextManager(), "test.bilingual");
+    activate(bilingual);
+    type(bilingual, "heens Strasse ");
+    check("app-specific two-language Automatic under global three-language Automatic",
+          bilingual.committed == "hến Strasse "
+          && status->shortText(&bilingual) == "Active — Automatic (Vietnamese + English)");
     update.setValueByPath("ApplicationModes", "test.editor=de; test.editor=literal");
     engine.setConfig(update);
     auto modes = st::Settings().applicationModes();

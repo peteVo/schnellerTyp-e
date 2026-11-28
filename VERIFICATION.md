@@ -6,6 +6,79 @@ keyboard check and published-package lifecycle tests. It narrows the earlier
 Chromium Wayland support claim below. The 13 November logout/login check is
 recorded in the 0.4.0 acceptance section.
 
+## Omarchy Automatic mode verification — 18 November 2026
+
+The branch started at Linux 0.4.0 (`0c220e7`). The Windows handoff patch
+and original commit `733fc63` were unavailable, so the two-language Automatic
+mode was implemented on `codex/linux`. The existing `auto` ID keeps its
+three-language behavior. The new `auto-vi-en` ID excludes German detection and
+conversion and shares Telex/VNI and personal literal-word preferences.
+
+### Private automated checks
+
+- The Release build of the native Fcitx 5 addon and desktop probes passed on
+  TryOmarchy with GCC 16.2.1, Qt 6.12.0, Fcitx 5.1.23 and warnings treated as
+  errors. All seven CTest suites passed, including the English corpus audit
+  and 89 Fcitx adapter checks. The adapter tests exercise saved-mode
+  round trips, reactivation, an exact app override and Ctrl+Alt+L in the
+  two-language mode.
+- Both Automatic modes initially kept `heens` literal. The selector now gives
+  additional weight to a valid, attested Vietnamese spelling when the
+  raw keys have no match in the enabled dictionaries. Both modes commit
+  `hến` from `heens`, and the English audit continues to pass.
+- The staged build passed **180/180 checks** at 20 ms per generated character
+  in private Sway 1.12 with its own D-Bus session, settings and virtual
+  keyboard. Chromium 156.0.8078.79 XWayland used
+  `--ozone-platform=x11 --gtk-version=4` with `GTK_IM_MODULE=fcitx`.
+
+| Client | Checks passed |
+|---|---:|
+| GTK Wayland | 42/42 |
+| Qt Wayland | 45/45 |
+| Qt XWayland | 45/45 |
+| Chromium XWayland | 48/48 |
+
+Every client explicitly selected both modes. With Telex,
+`heens nuawx ww New York Strasse ` committed `hến nữa w New York Strasse `
+in Vietnamese + English and `hến nữa w New York Straße ` in Vietnamese +
+English + German. With VNI, `he6n1 nu7a4 New York Strasse ` committed
+`hến nữa New York Strasse ` and `hến nữa New York Straße ` respectively.
+The matrix also exercised Escape, Ctrl+Alt+V/Z, one-time focus commits,
+independent fields and literal synthetic password input in both modes, plus
+Ctrl+Alt+L in Chromium XWayland under three-language Automatic.
+A GTK rerun exposed a scratch-probe timing issue after leaving the password
+field. The probe now waits for the editor to regain focus and confirms the
+field is empty before typing the next sample.
+
+### Chromium native Wayland diagnostic
+
+With the native text-input-v3 route, Chromium passed 15/15 synthetic password
+transitions at 20 ms per character and 14/15 at 5 ms. In the failed addon
+trial, `hoom` arrived as `hom`. The plain Fcitx keyboard comparison also
+passed 14/15 at 5 ms, with `hoom` arriving as `hm` once. Chromium XWayland
+remains the supported path.
+
+### Live Hyprland physical keyboard
+
+On Hyprland 0.56.2, the operator used the physical keyboard with the staged
+addon in the existing `omarchy-fcitx5.service` and a temporary profile.
+The manual probes generated no keystrokes.
+
+| Scratch client | Telex mode | Exact first-field commit |
+|---|---|---|
+| Qt Wayland | Vietnamese + English | `hến nữa w New York Strasse ` |
+| Chromium XWayland | Vietnamese + English + German | `hến nữa w New York Straße ` |
+
+Both clients committed `hôm ` independently in the second field and kept the
+synthetic password `hoom nuawx` literal. Qt matched all three fields after
+re-entry. Chromium used `--ozone-platform=x11 --gtk-version=4`. After the
+scratch windows closed, the original Fcitx group, source and activation state
+were restored. The saved preference files and active keyboard layouts
+matched their pre-test snapshots. During restoration, a D-Bus-activated Fcitx
+instance took the service name. The duplicate was stopped and the original
+Omarchy unit was restarted. The unit was verified as the sole D-Bus owner,
+with `keyboard-us` selected and every keyboard still on English (US).
+
 ## Development candidate 0.4.0 — 6 November 2026
 
 This changes the shared typing logic: weak short English matches can yield to

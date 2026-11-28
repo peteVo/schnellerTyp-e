@@ -21,6 +21,7 @@ ApplicationWindow {
     property string previewOutput: ""
     property string literalWordsDraft: App.literalWords
     property bool literalWordsDirty: false
+    readonly property bool automaticMode: App.languageId === "auto" || App.languageId === "auto-vi-en"
 
     palette.window: Theme.background
     palette.windowText: Theme.textPrimary
@@ -389,7 +390,7 @@ ApplicationWindow {
 
                         Text {
                             Layout.fillWidth: true
-                            visible: App.languageId === "auto"
+                            visible: window.automaticMode
                             text: qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
                             color: Theme.textSecondary
                             font.pixelSize: 12
@@ -429,11 +430,11 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: App.languageId === "auto" || App.languageId === "vi"
+                            visible: window.automaticMode || App.languageId === "vi"
                             spacing: 12
 
                             Text {
-                                text: App.languageId === "auto" ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
+                                text: window.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
                                 color: Theme.accent
                                 font.pixelSize: 17
                                 font.weight: Font.DemiBold
@@ -553,7 +554,7 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: App.languageId === "auto"
+                            visible: window.automaticMode
                             spacing: 10
 
                             Text {

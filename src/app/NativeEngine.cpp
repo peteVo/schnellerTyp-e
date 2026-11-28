@@ -18,10 +18,11 @@ EnginePtr loadNativeEngine(const std::string& program)
         return nullptr;
     auto& registry = RuleEngineRegistry::instance();
     registry.registerBuiltins();
-    auto id = settings.nativeLanguageId(program);
-    if (id != QStringLiteral("auto") && id != QStringLiteral("de") && id != QStringLiteral("vi"))
+    const auto id = settings.nativeLanguageId(program);
+    const auto mode = id.toStdString();
+    if (!Settings::isNativeMode(mode))
         return nullptr;
-    auto engine = registry.create(id.toStdString());
+    auto engine = registry.create(mode);
 
     auto german = GermanRuleEngine::builtinExceptions();
     // Fcitx is the process host, so QStandardPaths::AppConfigLocation would
@@ -35,7 +36,7 @@ EnginePtr loadNativeEngine(const std::string& program)
             german[i].insert(german[i].end(), extra[i].begin(), extra[i].end());
     }
 
-    auto options = settings.engineOptions(id);
+    auto options = settings.engineOptions(AutoRuleEngine::isAutomatic(mode) ? QStringLiteral("auto") : id);
     if (auto* automatic = dynamic_cast<AutoRuleEngine*>(engine.get())) {
         for (const auto* language : {"vi", "de"})
             for (const auto& [key, value] : settings.engineOptions(QString::fromLatin1(language)))

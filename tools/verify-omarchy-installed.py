@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Bounded smoke test of the installed addon in a private Qt scratch window."""
 import argparse
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -16,9 +17,18 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("build_dir", nargs="?", type=Path, default=Path("build-native"))
 parser.add_argument("--manual", action="store_true", help="Wait for real keyboard input; send no synthetic keys")
 parser.add_argument("--browser", action="store_true", help="Use a fresh Chromium XWayland scratch window (manual only)")
+parser.add_argument("--automatic-mode", choices=["auto", "auto-vi-en"],
+                    help="Verify the specified preconfigured Automatic mode with the physical keyboard")
 args = parser.parse_args()
-if args.browser and not args.manual:
-    parser.error("--browser requires --manual")
+if (args.browser or args.automatic_mode) and not args.manual:
+    parser.error("--browser and --automatic-mode require --manual")
+automatic_sample = "heens nuawx ww New York Strasse"
+manual_sample = automatic_sample if args.automatic_mode else "tooi ddeens Berlin und moechte coffee"
+manual_expected = {
+    "auto": "hến nữa w New York Straße ",
+    "auto-vi-en": "hến nữa w New York Strasse ",
+    None: "tôi đến Berlin und möchte coffee ",
+}[args.automatic_mode]
 build = args.build_dir.resolve()
 state_path = build / "omarchy-scratch.json"
 results = []
@@ -75,12 +85,13 @@ try:
     env = {**os.environ, "QT_QPA_PLATFORM": "wayland", "QT_IM_MODULE": "fcitx", "GTK_IM_MODULE": "fcitx"}
     log = (build / "omarchy-scratch.log").open("w")
     logs.append(log)
-    command = [str(build / "schnellertype_qt_probe"), str(state_path), *(["--manual"] if args.manual else [])]
+    manual_flag = "--manual-automatic" if args.automatic_mode else "--manual"
+    command = [str(build / "schnellertype_qt_probe"), str(state_path), *([manual_flag] if args.manual else [])]
     if args.browser:
         import websocket
         profile = Path(tempfile.mkdtemp(prefix="physical-chromium-", dir=build))
         page = profile / "scratch.html"
-        page.write_text('<!doctype html><meta charset="utf-8"><title>Physical typing verification</title><h1>Type each example, then Tab</h1><label>1. tooi ddeens Berlin und moechte coffee, then Space and Tab<input id="normal" autofocus></label><label>2. hoom, then Space and Tab<input id="second"></label><label>3. Synthetic password only: hoom nuawx<input id="password" type="password"></label><style>body{font:18px sans-serif;padding:24px}label,input{display:block;margin:20px;width:90%;font-size:20px}</style>')
+        page.write_text(f'<!doctype html><meta charset="utf-8"><title>Physical typing verification</title><h1>Type each example, then Tab</h1><label>1. {escape(manual_sample)}, then Space and Tab<input id="normal" autofocus></label><label>2. hoom, then Space and Tab<input id="second"></label><label>3. Synthetic password only: hoom nuawx<input id="password" type="password"></label><style>body{{font:18px sans-serif;padding:24px}}label,input{{display:block;margin:20px;width:90%;font-size:20px}}</style>')
         command = ["chromium", "--ozone-platform=x11", "--gtk-version=4", f"--user-data-dir={profile}",
                    "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check",
                    "--disable-background-networking", "--disable-sync", "--disable-extensions",
@@ -134,12 +145,19 @@ try:
         print("PASS Omarchy installed addon:", label, flush=True)
 
     if args.manual:
+        if args.automatic_mode:
+            raw_config = call("GetConfig", "fcitx://config/addon/schnellerTyp-e-fcitx5")
+            config = GLib.Variant.parse(None, raw_config, None, None).get_child_value(0).get_variant().unpack()
+            expected_mode = "Automatic" if args.automatic_mode == "auto" else "Automatic (Vietnamese + English)"
+            if config.get("Mode") != expected_mode or config.get("Method") != "Telex":
+                raise RuntimeError(f"Select {expected_mode} and Telex before running this probe")
         print("MANUAL READY: type the displayed examples in the three fields; only use the synthetic password shown.", flush=True)
         observed = wait(read_state,
-                        lambda value: value["normal"].strip() == "tôi đến Berlin und möchte coffee"
-                        and value["second"].strip() == "hôm" and value["password"] == "hoom nuawx", timeout=300)
+                        lambda value: value["normal"] == manual_expected
+                        and value["second"] == "hôm " and value["password"] == "hoom nuawx", timeout=300)
         results.append({"check": "physical keyboard across normal, second and password fields",
-                        "input": "manual", "client": "chromium-xwayland" if args.browser else "qt-wayland", "passed": True, "actual": observed})
+                        "input": "manual", "mode": args.automatic_mode,
+                        "client": "chromium-xwayland" if args.browser else "qt-wayland", "passed": True, "actual": observed})
         print("PASS physical keyboard verification", flush=True)
     else:
         send({"text": "tooi ddeens Berlin und moechte coffee "})

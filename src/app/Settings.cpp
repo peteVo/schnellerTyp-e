@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "app/Settings.hpp"
+#include "core/auto/AutoRuleEngine.hpp"
 
 #include <QDir>
 #include <QStandardPaths>
@@ -95,6 +96,11 @@ EngineOptions Settings::applicationModes() const
     return result;
 }
 
+bool Settings::isNativeMode(std::string_view mode)
+{
+    return AutoRuleEngine::isAutomatic(mode) || mode == "de" || mode == "vi";
+}
+
 bool Settings::validateApplicationModes(const EngineOptions& modes)
 {
     if (modes.size() > 128)
@@ -102,7 +108,7 @@ bool Settings::validateApplicationModes(const EngineOptions& modes)
     for (const auto& [program, mode] : modes) {
         const auto name = QString::fromStdString(program);
         if (name.isEmpty() || name.size() > 256 || name.contains(QRegularExpression(QStringLiteral("[\\s=;]")))
-            || (mode != "auto" && mode != "de" && mode != "vi" && mode != "literal"))
+            || (!isNativeMode(mode) && mode != "literal"))
             return false;
     }
     return true;

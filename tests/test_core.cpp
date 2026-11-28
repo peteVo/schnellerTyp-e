@@ -269,6 +269,11 @@ void testRegistry()
 void testAutomatic()
 {
     st::AutoRuleEngine engine;
+    st::AutoRuleEngine bilingual(st::AutoRuleEngine::Languages::VietnameseEnglish);
+    check("auto-vi-en/committed-sample", U"heens nuawx ww New York Strasse ",
+          U"hến nữa w New York Strasse ", bilingual);
+    check("auto/committed-sample", U"heens nuawx ww New York Strasse ",
+          U"hến nữa w New York Straße ", engine);
     check("auto/requested-example", U"hoom nay tooi ddeens New York ",
           U"hôm nay tôi đến New York ", engine);
     check("auto/english", U"I have been using new tools at work. ",

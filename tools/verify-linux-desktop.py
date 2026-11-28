@@ -95,6 +95,11 @@ Layout=
         return subprocess.run(command, env=env, check=True, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
+    def set_mode(mode, method="Telex"):
+        run("gdbus", "call", "--session", "--dest", "org.fcitx.Fcitx5", "--object-path",
+            "/controller", "--method", "org.fcitx.Fcitx.Controller1.SetConfig",
+            "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
+
     keyboard = None
 
     def send(command):
@@ -234,6 +239,45 @@ Layout=
                                     "expected": expected, "actual": actual, "passed": passed})
                     print(f"{'PASS' if passed else 'FAIL'} {name} {engine} {key_delay_ms}ms password {attempt + 1}: {actual!r}", flush=True)
             else:
+                if engine == "addon":
+                    for mode, label, street in [
+                        ("Automatic (Vietnamese + English)", "VI + EN", "Strasse"),
+                        ("Automatic", "VI + EN + DE", "Straße"),
+                    ]:
+                        set_mode(mode)
+                        clear()
+                        type_text("heens nuawx ww New York Strasse ")
+                        check(f"{label} Telex committed sample", "normal", f"hến nữa w New York {street} ")
+                        set_mode(mode, "VNI")
+                        clear()
+                        type_text("he6n1 nu7a4 New York Strasse ")
+                        check(f"{label} VNI committed sample", "normal", f"hến nữa New York {street} ")
+                    set_mode("Automatic (Vietnamese + English)")
+                    clear()
+                    type_text("heens")
+                    key("Escape")
+                    type_text(" ")
+                    check("VI + EN Escape restores original keys", "normal", "heens ")
+                    clear()
+                    type_text("as")
+                    send({"key": "v", "ctrl": True, "alt": True})
+                    live_field = "normal" if browser else "normalPreedit"
+                    check("VI + EN force Vietnamese", live_field, "á")
+                    send({"key": "z", "ctrl": True, "alt": True})
+                    check("VI + EN undo the override", live_field, "as")
+                    key("Tab")
+                    check("VI + EN focus loss commits once", "normal", "as")
+                    type_text("nuawx ")
+                    check("VI + EN next field composes independently", "second", "nữa ")
+                    clear()
+                    key("Tab")
+                    type_text("heens nuawx")
+                    check("VI + EN synthetic password stays literal", "password", "heens nuawx")
+                    clear()
+                    for field in ("second", "normal"):
+                        send({"key": "Tab", "shift": True})
+                        wait_for(state, lambda value: value["focus"] == field)
+                    set_mode("Automatic")
                 for label, raw, expected in [
                     ("mixed languages", "tooi ddeens Berlin und moechte coffee ", "tôi đến Berlin und möchte coffee "),
                     ("delayed Telex", "nuawx ", "nữa "),
@@ -298,10 +342,11 @@ Layout=
                 key("Tab")
                 type_text("hoom nuawx")
                 check("password bypass", "password", "hoom nuawx")
-                send({"key": "Tab", "shift": True})
-                send({"key": "Tab", "shift": True})
-                time.sleep(0.2)
+                for field in ("second", "normal"):
+                    send({"key": "Tab", "shift": True})
+                    wait_for(state, lambda value: value["focus"] == field)
                 clear()
+                wait_for(state, lambda value: value["normal"] == "")
                 type_text("hoom ")
                 check("return from password field", "normal", "hôm ", "hoom ")
                 clear()

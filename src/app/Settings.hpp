@@ -35,8 +35,9 @@ public:
     [[nodiscard]] EngineOptions engineOptions(const QString& engineId) const;
     void setEngineOptions(const QString& engineId, const EngineOptions& options);
 
-    /// Exact client program IDs map to auto/de/vi/literal. Invalid maps are rejected.
+    /// Exact client program IDs map to built-in modes or literal input.
     [[nodiscard]] EngineOptions applicationModes() const;
+    static bool isNativeMode(std::string_view mode);
     static bool validateApplicationModes(const EngineOptions& modes);
     bool setApplicationModes(const EngineOptions& modes);
     [[nodiscard]] QString nativeLanguageId(const std::string& program = {}) const;

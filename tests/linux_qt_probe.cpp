@@ -33,9 +33,12 @@ int main(int argc, char **argv)
     password.setEchoMode(QLineEdit::Password);
     for (auto *field : {&normal, &second, &password})
         layout.addWidget(field);
-    if (argc == 3 && QString::fromLocal8Bit(argv[2]) == QStringLiteral("--manual")) {
+    if (argc == 3) {
+        const auto manual = QString::fromLocal8Bit(argv[2]);
         window.setWindowTitle(QStringLiteral("Physical typing test — type each example, then Tab"));
-        normal.setPlaceholderText(QStringLiteral("Type: tooi ddeens Berlin und moechte coffee [Space, Tab]"));
+        normal.setPlaceholderText(manual == QStringLiteral("--manual-automatic")
+            ? QStringLiteral("Type: heens nuawx ww New York Strasse [Space, Tab]")
+            : QStringLiteral("Type: tooi ddeens Berlin und moechte coffee [Space, Tab]"));
         second.setPlaceholderText(QStringLiteral("Type: hoom [Space, Tab]"));
         password.setPlaceholderText(QStringLiteral("Synthetic password only: hoom nuawx"));
     }
