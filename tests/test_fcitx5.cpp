@@ -181,12 +181,13 @@ int main(int argc, char **argv)
     check("edited composition commits once", client.committed == "hô " && client.preedit.empty());
     reset(client);
     type(client, "as");
+    key(client, fcitx::Key(FcitxKey_Escape));
     check("word override shortcut consumed", key(client, fcitx::Key(FcitxKey_v,
           fcitx::KeyStates(fcitx::KeyState::Ctrl) | fcitx::KeyState::Alt)));
     check("word override previews before commit", client.preedit == "á" && client.committed.empty());
     key(client, fcitx::Key(FcitxKey_space));
     type(client, "as ");
-    check("override expires after current word", client.committed == "á as ");
+    check("override expires after current word", client.committed == "á á ");
     reset(client);
     type(client, "hoom");
     other.focusIn();
@@ -292,6 +293,7 @@ int main(int argc, char **argv)
     if (!forceWord || !undoWord) return 1;
     reset(client);
     type(client, "as");
+    key(client, fcitx::Key(FcitxKey_Escape));
     forceWord->activate(&client);
     check("native action overrides only the word", client.preedit == "á" && client.committed.empty()
           && status->shortText(&client).find("Vietnamese for this word") != std::string::npos

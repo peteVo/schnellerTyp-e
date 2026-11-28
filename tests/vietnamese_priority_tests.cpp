@@ -181,8 +181,10 @@ std::size_t runLexiconRoundTrips(st::AutoRuleEngine& engine)
 
 int main()
 {
-    st::AutoRuleEngine engine;
     int failures = 0;
+    for (const auto languages : {st::AutoRuleEngine::Languages::VietnameseEnglishGerman,
+                                 st::AutoRuleEngine::Languages::VietnameseEnglish}) {
+    st::AutoRuleEngine engine(languages);
     for (const auto& test : cases) {
         engine.reset();
         engine.applyOptions({{"method", test.vni ? "vni" : "telex"}});
@@ -195,7 +197,8 @@ int main()
         }
     }
     failures += static_cast<int>(runLexiconRoundTrips(engine));
-    std::printf("Vietnamese Auto priority: %zu focused cases; %d total failure(s)\n",
-                std::size(cases), failures);
+    }
+    std::printf("Vietnamese Auto priority: %zu focused cases across both modes; %d total failure(s)\n",
+                2 * std::size(cases), failures);
     return failures == 0 ? 0 : 1;
 }

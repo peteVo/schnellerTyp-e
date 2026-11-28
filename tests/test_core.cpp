@@ -276,10 +276,12 @@ void testAutomatic()
           U"hến nữa w New York Straße ", engine);
     check("auto/requested-example", U"hoom nay tooi ddeens New York ",
           U"hôm nay tôi đến New York ", engine);
-    check("auto/english", U"I have been using new tools at work. ",
-          U"I have been using new tools at work. ", engine);
-    check("auto/english-triggers", U"as is or of for were own our power flower street class ",
-          U"as is or of for were own our power flower street class ", engine);
+    check("auto/Vietnamese-priority", U"I have been using new tools at work. ",
+          U"I have bên using new tools at work. ", engine);
+    check("auto/Vietnamese-priority-triggers", U"as is or of for were own our power flower street class ",
+          U"á í or of for were ơn our power flower street class ", engine);
+    check("auto-vi-en/priority", U"teen queen Strasse ", U"tên quên Strasse ", bilingual);
+    check("auto/priority", U"teen queen ", U"tên quên ", engine);
     check("auto/names", U"New York Berlin Microsoft Firefox Robert ",
           U"New York Berlin Microsoft Firefox Robert ", engine);
     check("auto/vietnamese", U"tooi yeeu tieengs Vieejt ", U"tôi yêu tiếng Việt ", engine);
@@ -364,7 +366,7 @@ void testLiveComposition()
 {
     st::AutoRuleEngine engine;
     check("auto/live-nos", U"nos", U"nó", engine);
-    check("auto/short-after-English", U"This is nos maf af ", U"This is nó mà à ", engine);
+    check("auto/short-after-English", U"This is nos maf af ", U"Thí í nó mà à ", engine);
     check("auto/live-tone-replacement", U"nosf", U"nò", engine);
     check("auto/live-tone-removal", U"nosz", U"no", engine);
     check("auto/live-repeated-tone", U"noss", U"nos", engine);
@@ -385,7 +387,8 @@ void testLiveComposition()
             result = target.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
         return result;
     };
-    checkTrue("live/common-English-preserved", type(session, U"as").text == U"as");
+    checkTrue("live/common-English-collision-prioritizes-Vietnamese", type(session, U"as").text == U"á");
+    checkTrue("live/explicit-literal-before-override", session.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"as");
     auto result = session.processKey(force);
     checkTrue("live/word-override", result.handled && !result.commit && result.text == U"á" && session.vietnameseOverride());
     result = session.processKey(st::KeyEvent::of(st::KeyKind::Escape));
@@ -394,7 +397,7 @@ void testLiveComposition()
     checkTrue("live/undo-Escape", result.handled && result.text == U"á" && session.vietnameseOverride());
     result = session.processKey(st::KeyEvent::of(st::KeyKind::Space));
     checkTrue("live/override-commits", result.commit && result.text == U"á " && !session.vietnameseOverride());
-    checkTrue("live/override-word-only", type(session, U"as").text == U"as");
+    checkTrue("live/override-word-only", type(session, U"as").text == U"á" && !session.vietnameseOverride());
     session.reset();
     checkTrue("live/no-undo-across-reset", !session.processKey(undo).handled);
     checkTrue("live/empty-override-passes-through", !session.processKey(force).handled);
@@ -441,7 +444,7 @@ void testLiveComposition()
     type(session, U"as");
     auto altGr = force; altGr.altGr = true;
     result = session.processKey(altGr);
-    checkTrue("live/AltGr-does-not-force-mode", !result.handled && result.commit && result.text == U"as");
+    checkTrue("live/AltGr-does-not-force-mode", !result.handled && result.commit && result.text == U"á" && !session.vietnameseOverride());
 
     // The hook's existing end-of-word edit contract uses the same commands.
     engine.applyOptions({{"method", "telex"}, {"literalWords", "nos"}});
@@ -459,6 +462,7 @@ void testLiveComposition()
     engine.reset();
     engine.applyOptions({{"method", "telex"}});
     text = typeKeys(engine, U"as");
+    apply(st::KeyEvent::of(st::KeyKind::Escape));
     auto ctrlDown = st::KeyEvent::of(st::KeyKind::Modifier);
     ctrlDown.ctrl = true;
     auto ctrlAltDown = st::KeyEvent::of(st::KeyKind::Modifier);

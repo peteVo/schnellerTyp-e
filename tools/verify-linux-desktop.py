@@ -260,6 +260,7 @@ Layout=
                     check("VI + EN Escape restores original keys", "normal", "heens ")
                     clear()
                     type_text("as")
+                    key("Escape")
                     send({"key": "v", "ctrl": True, "alt": True})
                     live_field = "normal" if browser else "normalPreedit"
                     check("VI + EN force Vietnamese", live_field, "á")
@@ -278,12 +279,20 @@ Layout=
                         send({"key": "Tab", "shift": True})
                         wait_for(state, lambda value: value["focus"] == field)
                     set_mode("Automatic")
+                    clear()
+                    type_text("teen queen ")
+                    check("Three-language Vietnamese priority", "normal", "tên quên ")
+                    set_mode("Automatic (Vietnamese + English)")
+                    clear()
+                    type_text("teen queen Strasse ")
+                    check("Two-language Vietnamese priority", "normal", "tên quên Strasse ")
+                    set_mode("Automatic")
                 for label, raw, expected in [
                     ("mixed languages", "tooi ddeens Berlin und moechte coffee ", "tôi đến Berlin und möchte coffee "),
                     ("delayed Telex", "nuawx ", "nữa "),
                     ("literal undo", "ww ", "w "),
-                    ("English and identifiers", "This is coffee test@example.com ", "This is coffee test@example.com "),
-                    ("short Vietnamese after English", "This is nos maf af ", "This is nó mà à "),
+                    ("English and identifiers", "This is coffee test@example.com ", "Thí í coffee test@example.com "),
+                    ("short Vietnamese after English", "This is nos maf af ", "Thí í nó mà à "),
                 ]:
                     clear()
                     type_text(raw)
@@ -303,6 +312,7 @@ Layout=
                     check("corrected tone commits once", "normal", "no ")
                     clear()
                     type_text("as")
+                    key("Escape")
                     send({"key": "v", "ctrl": True, "alt": True})
                     check("force Vietnamese without Space", live_field, "á")
                     send({"key": "z", "ctrl": True, "alt": True})
