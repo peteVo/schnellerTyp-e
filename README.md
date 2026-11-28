@@ -1,7 +1,7 @@
 # schnellerTyp-e
 
-An offline cross-platform typing assistant for mixing English, Vietnamese and German
-without switching language modes between words. C++20, Qt 6 and QML.
+An offline cross-platform typing assistant with standalone French and Spanish
+and Automatic typing for English, Vietnamese and German. C++20, Qt 6 and QML.
 
 ## Downloads and development
 
@@ -51,12 +51,22 @@ Everything needed for typing runs locally. No account, network service or
 typing-history collection is required. Optional debug tracing can include
 keystrokes; leave SCHNELLERTYPE_DEBUG unset for normal use.
 
+## Standalone French and Spanish
+
+Select **French** or **Spanish** in the Qt Typing page, tray menu, or Fcitx
+configuration. Each mode restores common accents using its own offline
+word frequencies. The default backtick compose key lets you enter accents
+explicitly, including French ligatures and Spanish inverted punctuation.
+Double the prefix to enter it literally. Compose also works with lexical
+restoration disabled. See the [key maps and examples](docs/TYPING.md).
+
 ## Desktop interface
 
 The compact terminal-inspired Qt/QML settings interface follows the system appearance.
 **Typing** contains the mode selector and a live practice field using the real
-configured engine. **Preferences** contains Telex/VNI, German rules, personal
-literal words and shortcuts. **Setup** contains availability, permissions and
+configured engine. **Preferences** contains Telex/VNI, German rules, French
+and Spanish compose settings, personal literal words and shortcuts.
+**Setup** contains availability, permissions and
 custom-rule recovery. The interface follows the system light/dark appearance
 and supports keyboard navigation.
 

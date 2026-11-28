@@ -75,7 +75,11 @@ struct KeyEvent {
     return key;
 }
 
-enum class PreeditAction { Continue, Commit, FinishAndForward };
+enum class PreeditAction {
+    Continue,
+    Commit,
+    FinishAndForward, ///< Apply the edit to native preedit, then forward the actual key.
+};
 
 /// What the engine wants the hook layer to do about a keystroke.
 ///

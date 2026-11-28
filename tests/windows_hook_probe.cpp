@@ -10,13 +10,13 @@
 #include <windows.h>
 #include <shellapi.h>
 
-#include "core/auto/AutoRuleEngine.hpp"
-#include "core/vietnamese/VietnameseRuleEngine.hpp"
+#include "core/RuleEngineRegistry.hpp"
 #include "hook/HookService.hpp"
 
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <charconv>
 #include <cstdio>
 #include <cstdarg>
 #include <cwchar>
@@ -33,6 +33,35 @@ constexpr DWORD kChildMaxMs = 120'000;
 constexpr DWORD kReadyMaxMs = 8'000;
 constexpr DWORD kDrainMaxMs = 3'000;
 constexpr wchar_t kWindowClass[] = L"SchnellerTypeHookProbeWindow";
+constexpr wchar_t kEndKey = L'\x02';
+
+struct ProbeMode {
+    std::string_view flag;
+    std::string_view engineId;
+    bool vni = false;
+};
+
+constexpr ProbeMode kModes[] = {
+    {"", "auto"},
+    {"--vni", "auto", true},
+    {"--vi", "vi"},
+    {"--vi-en", "auto-vi-en"},
+    {"--vi-en-vni", "auto-vi-en", true},
+    {"--fr", "fr"},
+    {"--es", "es"},
+};
+
+const ProbeMode* findMode(std::string_view flag)
+{
+    const auto mode = std::find_if(std::begin(kModes), std::end(kModes),
+                                   [flag](const ProbeMode& selected) { return selected.flag == flag; });
+    return mode == std::end(kModes) ? nullptr : mode;
+}
+
+std::wstring widenAscii(std::string_view text)
+{
+    return std::wstring(text.begin(), text.end());
+}
 
 void log(bool error, const wchar_t* format, ...)
 {
@@ -176,18 +205,20 @@ bool createScratchWindow(ScratchWindow& scratch, HINSTANCE instance)
 }
 
 bool makeChildCommand(std::wstring& command, const std::wstring& readyName,
-                      const std::wstring& stopName, bool vni, bool vi, bool bilingual)
+                      const std::wstring& stopName, DWORD scratchProcess, const ProbeMode& mode)
 {
     std::array<wchar_t, 32'768> path{};
     const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
     if (length == 0 || length >= path.size())
         return false;
     command = L"\"" + std::wstring(path.data(), length) + L"\" --hook \"" + readyName
-              + L"\" \"" + stopName + L"\"" + (bilingual ? (vni ? L" --vi-en-vni" : L" --vi-en") : vni ? L" --vni" : vi ? L" --vi" : L"");
+              + L"\" \"" + stopName + L"\" " + std::to_wstring(scratchProcess);
+    if (!mode.flag.empty())
+        command += L" " + widenAscii(mode.flag);
     return true;
 }
 
-bool launchHookChild(Handles& handles, bool vni, bool vi, bool bilingual)
+bool launchHookChild(Handles& handles, const ProbeMode& mode)
 {
     const DWORD processId = GetCurrentProcessId();
     const unsigned long long nonce = GetTickCount64();
@@ -204,7 +235,7 @@ bool launchHookChild(Handles& handles, bool vni, bool vi, bool bilingual)
         return false;
 
     std::wstring command;
-    if (!makeChildCommand(command, readyName.data(), stopName.data(), vni, vi, bilingual))
+    if (!makeChildCommand(command, readyName.data(), stopName.data(), processId, mode))
         return false;
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
@@ -212,8 +243,45 @@ bool launchHookChild(Handles& handles, bool vni, bool vi, bool bilingual)
                           nullptr, nullptr, &startup, &handles.child) != FALSE;
 }
 
-int runHookChild(const wchar_t* readyName, const wchar_t* stopName, bool vni, bool vi, bool bilingual)
+// The hidden child uses the production global hook. Restrict probe edits to
+// the parent scratch process even if a different window becomes foreground.
+class ScratchEngine final : public st::LanguageRuleEngine {
+public:
+    ScratchEngine(st::EnginePtr engine, DWORD scratchProcess)
+        : engine_(std::move(engine)), scratchProcess_(scratchProcess) {}
+
+    std::string id() const override { return engine_->id(); }
+    std::string displayName() const override { return engine_->displayName(); }
+    std::string badge() const override { return engine_->badge(); }
+    void reset() noexcept override { engine_->reset(); }
+
+    st::EngineResult processKey(const st::KeyEvent& key) override
+    {
+        DWORD foregroundProcess = 0;
+        GetWindowThreadProcessId(GetForegroundWindow(), &foregroundProcess);
+        if (foregroundProcess != scratchProcess_) {
+            reset();
+            return {};
+        }
+        return engine_->processKey(key);
+    }
+
+private:
+    st::EnginePtr engine_;
+    DWORD scratchProcess_;
+};
+
+int runHookChild(const wchar_t* readyName, const wchar_t* stopName,
+                 DWORD scratchProcess, const ProbeMode& mode)
 {
+    auto& registry = st::RuleEngineRegistry::instance();
+    registry.registerBuiltins();
+    auto engine = registry.create(mode.engineId);
+    if (!engine)
+        return 2;
+    if (mode.vni)
+        engine->applyOptions({{"method", "vni"}});
+
     HANDLE ready = OpenEventW(EVENT_MODIFY_STATE, FALSE, readyName);
     HANDLE stop = OpenEventW(SYNCHRONIZE, FALSE, stopName);
     if (!ready || !stop) {
@@ -226,21 +294,10 @@ int runHookChild(const wchar_t* readyName, const wchar_t* stopName, bool vni, bo
 
     int exitCode = 0;
     try {
-        st::HookService hook;
-        std::unique_ptr<st::LanguageRuleEngine> engine;
-        if (vi) {
-            engine = std::make_unique<st::VietnameseRuleEngine>();
-        } else {
-            auto automatic = std::make_unique<st::AutoRuleEngine>(bilingual
-                ? st::AutoRuleEngine::Languages::VietnameseEnglish
-                : st::AutoRuleEngine::Languages::VietnameseEnglishGerman);
-            if (vni)
-                automatic->applyOptions({{"method", "vni"}});
-            engine = std::move(automatic);
-        }
-        hook.setEngine(std::move(engine));
-        hook.setEnabled(true);
         std::atomic_bool failed{false};
+        st::HookService hook;
+        hook.setEngine(std::make_unique<ScratchEngine>(std::move(engine), scratchProcess));
+        hook.setEnabled(true);
         hook.setStatusCallback([ready, &failed](st::HookService::Status status) {
             if (status.state == st::HookService::State::Running)
                 SetEvent(ready);
@@ -360,6 +417,7 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
     const SHORT mapping = character == L'\n' ? VK_RETURN
                         : character == L'\b' ? VK_BACK
                         : character == 0x1b ? VK_ESCAPE
+                        : character == kEndKey ? VK_END
                         : VkKeyScanExW(character, layout);
     if (mapping == -1)
         return TypeResult::UnsupportedKey;
@@ -375,10 +433,12 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
         events[count++].ki.wVk = VK_SHIFT;
     }
     events[count].type = INPUT_KEYBOARD;
-    events[count++].ki.wVk = key;
+    events[count].ki.wVk = key;
+    const DWORD keyFlags = character == kEndKey ? KEYEVENTF_EXTENDEDKEY : 0;
+    events[count++].ki.dwFlags = keyFlags;
     events[count].type = INPUT_KEYBOARD;
     events[count].ki.wVk = key;
-    events[count++].ki.dwFlags = KEYEVENTF_KEYUP;
+    events[count++].ki.dwFlags = KEYEVENTF_KEYUP | keyFlags;
     if ((modifiers & 1u) != 0) {
         events[count].type = INPUT_KEYBOARD;
         events[count].ki.wVk = VK_SHIFT;
@@ -389,7 +449,7 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
         INPUT release[2]{};
         release[0].type = INPUT_KEYBOARD;
         release[0].ki.wVk = key;
-        release[0].ki.dwFlags = KEYEVENTF_KEYUP;
+        release[0].ki.dwFlags = KEYEVENTF_KEYUP | keyFlags;
         release[1].type = INPUT_KEYBOARD;
         release[1].ki.wVk = VK_SHIFT;
         release[1].ki.dwFlags = KEYEVENTF_KEYUP;
@@ -525,22 +585,8 @@ bool runSample(const ScratchWindow& scratch, const Sample& sample, int& checks)
     return true;
 }
 
-int runParentProbe(bool vni, bool vi, bool bilingual)
+int runParentProbe(const ProbeMode& mode)
 {
-    Handles handles;
-    if (!launchHookChild(handles, vni, vi, bilingual)) {
-        log(true, L"SKIP: could not start the hidden hook child process.\n");
-        printTotals(0, 1);
-        return 2;
-    }
-    if (!waitForHookReady(handles)) {
-        DWORD childCode = 0;
-        GetExitCodeProcess(handles.child.hProcess, &childCode);
-        log(true, L"SKIP: the child hook did not report Running (exit %lu).\n", childCode);
-        printTotals(0, 1);
-        return 2;
-    }
-
     ScratchWindow scratch;
     if (!createScratchWindow(scratch, GetModuleHandleW(nullptr))) {
         log(true, L"FAIL: could not create the private scratch window.\n");
@@ -554,6 +600,20 @@ int runParentProbe(bool vni, bool vi, bool bilingual)
     }
     if (!capsLockIsOff()) {
         log(true, L"SKIP: CapsLock is on; turn it off and rerun the probe.\n");
+        printTotals(0, 1);
+        return 2;
+    }
+
+    Handles handles;
+    if (!launchHookChild(handles, mode)) {
+        log(true, L"SKIP: could not start the hidden hook child process.\n");
+        printTotals(0, 1);
+        return 2;
+    }
+    if (!waitForHookReady(handles)) {
+        DWORD childCode = 0;
+        GetExitCodeProcess(handles.child.hProcess, &childCode);
+        log(true, L"SKIP: the child hook did not report Running (exit %lu).\n", childCode);
         printTotals(0, 1);
         return 2;
     }
@@ -681,11 +741,55 @@ int runParentProbe(bool vni, bool vi, bool bilingual)
         {L"VI+EN VNI English literal", L"The queen will address the blue guide. ", L"The queen will address the blue guide. ", 1},
         {L"VI+EN VNI undo", L"no1\x1a", L"no", 5},
     }};
-    const std::span<const Sample> samples = bilingual
-        ? (vni ? std::span<const Sample>(bilingualVniSamples) : std::span<const Sample>(bilingualTelexSamples))
-        : vi ? std::span<const Sample>(viSamples)
-                                         : vni ? std::span<const Sample>(vniSamples)
-                                               : std::span<const Sample>(telexSamples);
+    const std::array<Sample, 11> frenchSamples{{
+        {L"French lexical restoration", L"Bonjour, comment ca va? Je suis etudiant. C'est tres interessant!",
+         L"Bonjour, comment ça va? Je suis étudiant. C'est très intéressant!", 5},
+        {L"French case and elision", L"TRES l'etudiant ", L"TRÈS l'étudiant ", 5},
+        {L"French explicit accents, lowercase",
+         L"`'e`ge`^e`:e`ga`^a`:a`^i`:i`^o`:o`gu`^u`:u`:y`,c`&o`&a",
+         L"éèêëàâäîïôöùûüÿçœæ", 20},
+        {L"French explicit accents, uppercase",
+         L"`'E`gE`^E`:E`gA`^A`:A`^I`:I`^O`:O`gU`^U`:U`:Y`,C`&O`&A",
+         L"ÉÈÊËÀÂÄÎÏÔÖÙÛÜŸÇŒÆ", 20},
+        {L"French ambiguous words stay literal", L"ou a du sur ", L"ou a du sur ", 5},
+        {L"French Escape restores the raw word", L"etudiant\x1b ", L"etudiant ", 5},
+        {L"French Ctrl+Alt+Z restores compose keystrokes", L"`'E\x1a ", L"`'E ", 5},
+        {L"French Backspace deletes a composed character", L"x`'e\b ", L"x ", 20},
+        {L"French navigation cancels pending compose", L"`g\x02" L"e", L"`ge", 20},
+        {L"French Enter keeps edit order", L"etudiant\nTRES ", L"étudiant\r\nTRÈS ", 20},
+        {L"French technical tokens stay literal",
+         L"etudiant@example.org https://example.org/etudiant C:\\etudiant.txt etudiant() ",
+         L"etudiant@example.org https://example.org/etudiant C:\\etudiant.txt etudiant() ", 5},
+    }};
+    const std::array<Sample, 11> spanishSamples{{
+        {L"Spanish lexical restoration", L"Buenos dias! Manana tambien hablo espanol. Corazon, PINGUINO. ",
+         L"Buenos días! Mañana también hablo español. Corazón, PINGÜINO. ", 5},
+        {L"Spanish explicit accents, lowercase", L"`'a`'e`'i`'o`'u`:u`~n", L"áéíóúüñ", 20},
+        {L"Spanish explicit accents, uppercase", L"`'A`'E`'I`'O`'U`:U`~N", L"ÁÉÍÓÚÜÑ", 20},
+        {L"Spanish explicit inverted punctuation", L"`?Manana? `!Buenos dias! Hola? ",
+         L"¿Mañana? ¡Buenos días! Hola? ", 20},
+        {L"Spanish ambiguous words stay literal", L"si el tu te mas solo ", L"si el tu te mas solo ", 5},
+        {L"Spanish Escape restores the raw word", L"manana\x1b ", L"manana ", 5},
+        {L"Spanish Ctrl+Alt+Z restores compose keystrokes", L"`~N\x1a ", L"`~N ", 5},
+        {L"Spanish Backspace deletes a composed character", L"x`~n\b ", L"x ", 20},
+        {L"Spanish navigation cancels pending compose", L"`~\x02n", L"`~n", 20},
+        {L"Spanish Enter keeps edit order", L"espanol\nMANANA ", L"español\r\nMAÑANA ", 20},
+        {L"Spanish technical tokens stay literal",
+         L"manana@example.org https://example.org/espanol C:\\pinguino.txt manana[0] ",
+         L"manana@example.org https://example.org/espanol C:\\pinguino.txt manana[0] ", 5},
+    }};
+    std::span<const Sample> samples = telexSamples;
+    if (mode.engineId == "auto-vi-en")
+        samples = mode.vni ? std::span<const Sample>(bilingualVniSamples)
+                           : std::span<const Sample>(bilingualTelexSamples);
+    else if (mode.engineId == "vi")
+        samples = viSamples;
+    else if (mode.engineId == "fr")
+        samples = frenchSamples;
+    else if (mode.engineId == "es")
+        samples = spanishSamples;
+    else if (mode.vni)
+        samples = vniSamples;
 
     int checks = 0;
     int failures = 0;
@@ -707,7 +811,7 @@ int runParentProbe(bool vni, bool vi, bool bilingual)
         }
     }
 
-    if (vni || vi || bilingual) {
+    if (!mode.flag.empty()) {
         printTotals(checks, failures);
         return failures == 0 && checks == static_cast<int>(samples.size()) ? 0 : 1;
     }
@@ -741,33 +845,26 @@ int runParentProbe(bool vni, bool vi, bool bilingual)
 
 int probeMain(int argc, char* argv[])
 {
-    if ((argc == 4 || (argc == 5 && (std::string(argv[4]) == "--vni"
-                                     || std::string(argv[4]) == "--vi"
-                                     || std::string(argv[4]) == "--vi-en"
-                                     || std::string(argv[4]) == "--vi-en-vni")))
-        && std::string(argv[1]) == "--hook") {
-        const auto widenAscii = [](const char* text) {
-            std::wstring result;
-            for (; *text; ++text)
-                result.push_back(static_cast<unsigned char>(*text));
-            return result;
-        };
+    if ((argc == 5 || argc == 6) && std::string_view(argv[1]) == "--hook") {
+        const ProbeMode* mode = findMode(argc == 6 ? argv[5] : "");
+        const std::string_view process(argv[4]);
+        DWORD scratchProcess = 0;
+        const auto end = process.data() + process.size();
+        const auto parsed = std::from_chars(process.data(), end, scratchProcess);
+        if (!mode || parsed.ec != std::errc{} || parsed.ptr != end || scratchProcess == 0)
+            return 2;
         const std::wstring ready = widenAscii(argv[2]);
         const std::wstring stop = widenAscii(argv[3]);
-        const std::string flag = argc == 5 ? argv[4] : "";
-        const bool vni = flag == "--vni" || flag == "--vi-en-vni";
-        return runHookChild(ready.c_str(), stop.c_str(), vni, flag == "--vi",
-                            flag == "--vi-en" || flag == "--vi-en-vni");
+        return runHookChild(ready.c_str(), stop.c_str(), scratchProcess, *mode);
     }
-    const std::string flag = argc == 2 ? argv[1] : "";
-    const bool vni = flag == "--vni" || flag == "--vi-en-vni";
-    const bool vi = flag == "--vi";
-    const bool bilingual = flag == "--vi-en" || flag == "--vi-en-vni";
-    if (argc != 1 && !vni && !vi && !bilingual) {
-        log(true, L"Usage: windows_hook_probe.exe [--vni | --vi | --vi-en | --vi-en-vni]\n");
+    const ProbeMode* mode = argc == 1 ? findMode("")
+                          : argc == 2 && argv[1][0] != '\0' ? findMode(argv[1])
+                                                          : nullptr;
+    if (!mode) {
+        log(true, L"Usage: schnellertype_hook_probe.exe [--vni | --vi | --vi-en | --vi-en-vni | --fr | --es]\n");
         return 2;
     }
-    return runParentProbe(vni, vi, bilingual);
+    return runParentProbe(*mode);
 }
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)

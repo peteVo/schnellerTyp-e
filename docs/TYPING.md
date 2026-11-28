@@ -1,5 +1,10 @@
 # French and Spanish typing
 
+Choose the language in **Typing** or the tray menu. In Fcitx, select
+**schnellerTyp-e**, open its configuration and choose the language under
+**Typing mode**. Each language has independent compose and restoration
+settings.
+
 Each standalone mode restores accents from its own offline word list. Press
 Escape before ending the current word to keep the original keys. Ctrl+Alt+Z
 recovers a word that the engine changed. You can turn off **Restore accents**
@@ -51,3 +56,8 @@ Try `Buenos dias`, `Manana tambien hablo espanol`, `corazon`, and
 `pinguino`. The mode leaves **si**, **el**, **tu**, **te**, **mas**, and
 **solo** as typed. Use explicit compose for accents that distinguish
 meanings. Inverted punctuation appears only when you enter it explicitly.
+
+Addresses, paths, and identifiers stay literal when their identifying
+punctuation or digits are typed within the current token. Use Escape or
+disable restoration for code and uncommon plain spellings. Existing accented
+Unicode text stays intact. Compose uses your current keyboard layout.

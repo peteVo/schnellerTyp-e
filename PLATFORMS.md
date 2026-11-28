@@ -12,6 +12,10 @@ forces Vietnamese for the current word; Ctrl+Alt+Z undoes a current-word edit.
 Native hosts
 reload saved built-in mode and language preferences when activated. A saved
 custom JSON mode passes through literally in the native adapters.
+French (`fr`) and Spanish (`es`) are built-in choices in the Qt tray and
+Fcitx configuration. InputMethodKit uses the saved built-in global mode.
+All adapters share the explicit compose and accent settings described in
+the [typing guide](docs/TYPING.md).
 Disable the desktop keyboard hook when using a native input source so there
 is only one processor of your keystrokes.
 
@@ -30,6 +34,8 @@ translate the cursor to UTF-16, as the macOS adapter does. It should own a nativ
 composition buffer rather than backspace across application-owned text.
 Windows interactive hook tests remain opt-in; compilation and shared-core tests
 do not establish compatibility with every Windows application.
+The Windows hook lacks a general sensitive-field capability signal. Pause it
+when entering sensitive text.
 
 ## Omarchy / Linux (Fcitx 5)
 
@@ -112,3 +118,6 @@ On Windows, `SCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON` additionally builds
 Lock off. It creates its own scratch editor and a separate hook process, then
 checks real keyboard capture, event suppression and replacement delivery. It
 never opens or edits user documents; it aborts if its scratch window loses focus.
+Use a US keyboard layout for the `--fr` and `--es` probes. Each option tests
+its standalone mode, including compose, restoration, literal recovery and
+technical tokens.

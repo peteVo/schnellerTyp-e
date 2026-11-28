@@ -4,14 +4,60 @@
 #include <QStringList>
 #include <QRegularExpression>
 
+#include <array>
+
 namespace st::fcitx5 {
 namespace {
+
+struct ModeInfo {
+    std::string_view id;
+    std::string_view badge;
+};
+
+// The order matches the native configuration's Mode enum.
+constexpr std::array modes{
+    ModeInfo{"auto", "AUTO"}, ModeInfo{"auto-vi-en", "VI+EN"}, ModeInfo{"de", "DE"},
+    ModeInfo{"vi", "VI"}, ModeInfo{"fr", "FR"}, ModeInfo{"es", "ES"}, ModeInfo{"", "!"},
+};
+static_assert(modes.size() == static_cast<std::size_t>(Mode::Unsupported) + 1);
+
 const char *boolean(bool value) { return value ? "true" : "false"; }
 bool option(const EngineOptions &options, const char *key, bool fallback)
 {
     const auto it = options.find(key);
     return it == options.end() ? fallback : it->second == "true" || it->second == "1";
 }
+
+ComposePrefix composePrefix(const EngineOptions &options)
+{
+    const auto it = options.find("composePrefix");
+    return it != options.end() && it->second == "~" ? ComposePrefix::Tilde : ComposePrefix::Backtick;
+}
+
+EngineOptions accentOptions(bool restore, ComposePrefix prefix)
+{
+    return {{"restoreAccents", boolean(restore)},
+            {"composePrefix", prefix == ComposePrefix::Tilde ? "~" : "`"}};
+}
+
+}
+
+Mode modeFromId(std::string_view id)
+{
+    for (std::size_t i = 0; i < modes.size(); ++i)
+        if (modes[i].id == id)
+            return static_cast<Mode>(i);
+    return Mode::Unsupported;
+}
+
+std::string_view modeBadge(Mode mode)
+{
+    return modes[static_cast<std::size_t>(mode)].badge;
+}
+
+bool isAccentMode(Mode mode)
+{
+    return mode == Mode::French || mode == Mode::Spanish;
 }
 
 std::optional<EngineOptions> parseApplicationModes(const std::string& text)
@@ -35,11 +81,7 @@ void Config::readSettings()
 {
     Settings settings;
     enabled.setValue(settings.enabled());
-    const auto id = settings.languageId();
-    mode.setValue(id == QStringLiteral("de") ? Mode::German
-                  : id == QStringLiteral("vi") ? Mode::Vietnamese
-                  : id == QStringLiteral("auto-vi-en") ? Mode::AutomaticViEn
-                  : id == QStringLiteral("auto") ? Mode::Automatic : Mode::Unsupported);
+    mode.setValue(modeFromId(settings.languageId().toStdString()));
     QStringList apps;
     for (const auto& [program, modeId] : settings.applicationModes())
         apps.append(QString::fromStdString(program + "=" + modeId));
@@ -57,6 +99,12 @@ void Config::readSettings()
     capitalSharpS.setValue(option(de, "capitalSharpS", false));
     doubleKeyRevert.setValue(option(de, "doubleKeyRevert", true));
     useExceptions.setValue(option(de, "useExceptions", true));
+    const auto fr = settings.engineOptions(QStringLiteral("fr"));
+    const auto es = settings.engineOptions(QStringLiteral("es"));
+    frenchRestore.setValue(option(fr, "restoreAccents", true));
+    frenchPrefix.setValue(composePrefix(fr));
+    spanishRestore.setValue(option(es, "restoreAccents", true));
+    spanishPrefix.setValue(composePrefix(es));
     const auto literals = automatic.find("literalWords");
     literalWords.setValue(literals == automatic.end() ? "" : literals->second);
 }
@@ -65,10 +113,10 @@ void Config::writeSettings() const
 {
     Settings settings;
     settings.setEnabled(*enabled);
-    if (*mode != Mode::Unsupported)
-        settings.setLanguageId(*mode == Mode::German ? QStringLiteral("de")
-                           : *mode == Mode::Vietnamese ? QStringLiteral("vi")
-                           : *mode == Mode::AutomaticViEn ? QStringLiteral("auto-vi-en") : QStringLiteral("auto"));
+    if (*mode != Mode::Unsupported) {
+        const auto id = modes[static_cast<std::size_t>(*mode)].id;
+        settings.setLanguageId(QString::fromLatin1(id.data(), static_cast<qsizetype>(id.size())));
+    }
     if (const auto parsed = parseApplicationModes(*applicationModes))
         settings.setApplicationModes(*parsed);
     settings.setEngineOptions(QStringLiteral("vi"), {
@@ -80,6 +128,8 @@ void Config::writeSettings() const
         {"capitalSharpS", boolean(*capitalSharpS)}, {"doubleKeyRevert", boolean(*doubleKeyRevert)},
         {"useExceptions", boolean(*useExceptions)}});
     settings.setEngineOptions(QStringLiteral("auto"), {{"literalWords", *literalWords}});
+    settings.setEngineOptions(QStringLiteral("fr"), accentOptions(*frenchRestore, *frenchPrefix));
+    settings.setEngineOptions(QStringLiteral("es"), accentOptions(*spanishRestore, *spanishPrefix));
     settings.sync();
 }
 } // namespace st::fcitx5

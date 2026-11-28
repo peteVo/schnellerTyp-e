@@ -90,10 +90,9 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
     } else {
         result = engine_->processKey(key);
     }
-    if (result.preedit == PreeditAction::FinishAndForward)
-        return finish();
-    engineCommitted_ = result.preedit == PreeditAction::Commit;
-    if (result.handled) {
+    const bool forward = result.preedit == PreeditAction::FinishAndForward;
+    engineCommitted_ = result.preedit != PreeditAction::Continue;
+    if (result.handled || forward) {
         const auto count = std::min(preedit_.size(),
                                     static_cast<std::size_t>(std::max(0, result.backspaces)));
         preedit_.resize(preedit_.size() - count);
@@ -118,7 +117,7 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
         cursor_ = 0;
         if (text.size() >= 256)
             engine_->reset();
-        return {true, true, std::move(text)};
+        return {!forward, true, std::move(text)};
     }
     return {true, false, preedit_, cursor_};
 }

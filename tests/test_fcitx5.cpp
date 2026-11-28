@@ -8,6 +8,7 @@
 #include <fcitx/inputmethodentry.h>
 #include <fcitx/inputpanel.h>
 #include <fcitx/action.h>
+#include <fcitx/statusarea.h>
 #include <fcitx/userinterfacemanager.h>
 
 #include "app/Settings.hpp"
@@ -18,6 +19,7 @@
 #include <QTemporaryDir>
 
 #include <cstdio>
+#include <algorithm>
 #include <string>
 
 // An in-memory client exercises real Fcitx callbacks without connecting to a
@@ -389,6 +391,118 @@ int main(int argc, char **argv)
         key(client, fcitx::Key(sym, fcitx::KeyState::CapsLock));
     key(client, fcitx::Key(FcitxKey_space));
     check("Caps Lock symbols retain case", client.committed == "XYZ ");
+
+    struct StandaloneCase {
+        const char* id;
+        const char* name;
+        const char* badge;
+        const char* raw;
+        const char* restored;
+        const char* sequence;
+        const char* composed;
+    };
+    const auto controlAlt = fcitx::KeyStates(fcitx::KeyState::Ctrl) | fcitx::KeyState::Alt;
+    for (const auto& sample : {StandaloneCase{"fr", "French", "FR", "etudiant", "étudiant", "`'E", "É"},
+                               StandaloneCase{"es", "Spanish", "ES", "manana", "mañana", "`?`~N", "¿Ñ"}}) {
+        reset(client);
+        update = fcitx::RawConfig();
+        update.setValueByPath("Mode", sample.name);
+        engine.setConfig(update);
+        saved = fcitx::RawConfig();
+        engine.getConfig()->save(saved);
+        check("standalone config and status round-trip",
+              st::Settings().languageId().toStdString() == sample.id && saved.get("Mode")->value() == sample.name
+              && status->shortText(&client) == std::string("Active — ") + sample.name
+              && engine.subModeLabel(entry, client) == sample.badge);
+        const auto actions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+        check("standalone menu exposes undo and hides Automatic actions",
+              std::find(actions.begin(), actions.end(), undoWord) != actions.end()
+              && std::find(actions.begin(), actions.end(), learn) == actions.end()
+              && std::find(actions.begin(), actions.end(), forceWord) == actions.end());
+        type(client, sample.raw);
+        check("standalone restoration stays in preedit with UTF-8 cursor",
+              client.preedit == sample.restored && client.committed.empty()
+              && client.cursor == static_cast<int>(client.preedit.size()));
+        check("standalone Escape consumes the word", key(client, fcitx::Key(FcitxKey_Escape))
+              && client.preedit == sample.raw);
+        key(client, fcitx::Key(FcitxKey_space));
+        check("standalone Escape stays literal through Space", client.committed == std::string(sample.raw) + " ");
+
+        reset(client);
+        type(client, sample.sequence);
+        check("standalone explicit compose and Unicode cursor", client.preedit == sample.composed
+              && client.cursor == static_cast<int>(client.preedit.size()));
+        undoWord->activate(&client);
+        check("standalone undo action restores the compose keys", client.preedit == sample.sequence);
+        reset(client);
+        type(client, sample.sequence);
+        key(client, fcitx::Key(FcitxKey_BackSpace));
+        check("standalone Backspace deletes one composed character",
+              client.preedit == (std::string(sample.id) == "fr" ? "" : "¿"));
+        reset(client);
+        type(client, sample.raw);
+        check("standalone force Vietnamese is passed through",
+              !key(client, fcitx::Key(FcitxKey_v, controlAlt))
+              && client.committed == sample.restored && client.preedit.empty());
+
+        reset(client);
+        type(client, "`");
+        check("standalone AltGr is passed through after committing the prefix",
+              !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+              && client.committed == "`" && client.preedit.empty());
+
+        reset(client);
+        type(client, sample.raw);
+        check("AltGr address separator makes prior native preedit literal before forwarding",
+              !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
+              && client.committed == sample.raw && client.preedit.empty());
+        type(client, std::string(sample.raw) + " ");
+        check("standalone address suffix stays literal", client.committed == std::string(sample.raw) + sample.raw + " ");
+
+        reset(client);
+        type(client, sample.raw);
+        for (const auto flag : {fcitx::CapabilityFlag::Password, fcitx::CapabilityFlag::Sensitive,
+                                fcitx::CapabilityFlag::Disable}) {
+            client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit) | flag);
+            check("standalone sensitive capability bypasses compose",
+                  !key(client, fcitx::Key(FcitxKey_grave))
+                  && !key(client, fcitx::Key(FcitxKey_z, controlAlt))
+                  && client.preedit.empty() && client.committed.empty());
+            client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
+        }
+    }
+
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "French");
+    update.setValueByPath("FrenchRestoreAccents", "False");
+    update.setValueByPath("FrenchComposePrefix", "Tilde");
+    update.setValueByPath("ApplicationModes", "test.editor=fr; test.chat=es; test.bilingual=auto-vi-en");
+    engine.setConfig(update);
+    reset(editor);
+    reset(chat);
+    activate(editor);
+    activate(chat);
+    type(editor, "ca ~'e ");
+    type(chat, "manana `~n ");
+    check("application-specific French uses its own compose-only options",
+          editor.committed == "ca é " && status->shortText(&editor) == "Active — French");
+    check("application-specific Spanish retains default restoration and prefix",
+          chat.committed == "mañana ñ " && status->shortText(&chat) == "Active — Spanish");
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("standalone options survive settings reload", saved.get("FrenchComposePrefix")->value() == "Tilde"
+          && saved.get("FrenchRestoreAccents")->value() == "False"
+          && saved.get("SpanishComposePrefix")->value() == "Backtick");
+    reset(editor);
+    reset(chat);
+    editor.focusIn();
+    type(editor, "~'");
+    editor.focusOut();
+    chat.focusIn();
+    type(chat, "e ");
+    check("unfinished prefix on focus loss commits once without affecting the next app",
+          editor.committed == "~'" && chat.committed == "e " && editor.preedit.empty());
+    chat.focusOut();
 
     std::printf("%d Fcitx adapter checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;

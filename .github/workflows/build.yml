@@ -13,6 +13,31 @@ jobs:
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
 
+  windows-desktop:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt for MSVC
+        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - name: Build pinned libuiohook
+        run: |
+          git clone --branch 1.2.2 --depth 1 https://github.com/kwhat/libuiohook.git build-deps/libuiohook
+          if ((git -C build-deps/libuiohook rev-parse HEAD) -ne '23acecfe207f8a8b5161bec97a8a6fd6ad0aea88') {
+            throw 'Unexpected libuiohook source revision'
+          }
+          cmake -S build-deps/libuiohook -B build-deps/uiohook-build -A x64 -DBUILD_SHARED_LIBS=ON "-DCMAKE_INSTALL_PREFIX=$env:RUNNER_TEMP/uiohook"
+          cmake --build build-deps/uiohook-build --config Release --parallel 2
+          cmake --install build-deps/uiohook-build --config Release
+      - name: Compile Qt app and Windows scratch probe
+        run: |
+          cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DUIOHOOK_ROOT=$env:RUNNER_TEMP/uiohook" -DSCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON -DSCHNELLERTYPE_WERROR=ON
+          cmake --build build --config Release --parallel 2
+          ctest --test-dir build -C Release --output-on-failure
+
   linux-input-method:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -22,11 +47,12 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON -DCMAKE_INSTALL_PREFIX=/usr
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure
-      - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py
+      - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
+      - run: python3 tests/test_generate_frequency_data.py
       - name: Install desktop verification dependencies
         run: sudo apt-get install -y sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland fcitx5 fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
       - name: Verify supported desktop clients
-        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone
       - name: Compare rapid password input with addon enabled
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --key-delay-ms 5 --password-repeats 15
       - name: Compare rapid password input with plain Fcitx

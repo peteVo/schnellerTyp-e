@@ -2,7 +2,8 @@
 
 > The unified source is the unreleased 0.5.0 candidate. Instructions referencing the published 0.4.0 package are historical release/install guidance. Build the candidate locally with makepkg and validate before replacing the installed input method.
 
-The native addon composes English, Vietnamese and German text through Fcitx 5.
+The native addon composes English, Vietnamese, German, French and Spanish
+text through Fcitx 5.
 It needs Fcitx 5 and Qt 6 at runtime; libuiohook, XTest, Qt Quick and the
 legacy tray app are not required. The normal settings interface is Fcitx's
 configuration tool.
@@ -43,6 +44,9 @@ choose a typing mode, Telex/VNI, German rules and literal words. **Automatic**
 includes Vietnamese, English and German. **Automatic (Vietnamese + English)**
 uses the same Vietnamese input and literal-word settings and keeps spellings
 such as `Strasse` unchanged.
+Select **French** or **Spanish** for standalone accent restoration and
+explicit compose. The configuration lists a prefix and restoration switch
+for each language. See the [typing guide](../../../docs/TYPING.md).
 Fcitx's configured activation shortcut pauses/resumes the source. For the
 supported app launch configuration, set `GTK_IM_MODULE=fcitx` in the user
 environment (for example `~/.config/environment.d/20-schnellertype.conf`) and
@@ -57,7 +61,8 @@ legacy application. Applying settings commits pending ordinary composition
 before replacing the engine and takes effect in existing fields. Sensitive
 composition is discarded. Settings are also read on activation. Custom JSON
 profiles and the legacy app's mode-cycling shortcut are not native-addon
-features. The native addon offers both Automatic modes, German and Vietnamese.
+features. The native addon offers both Automatic modes and standalone German,
+Vietnamese, French and Spanish.
 
 ## Native controls and setup
 
@@ -72,7 +77,7 @@ In either Automatic mode, while the current word is still underlined, press
 committed once and added to Automatic's personal literal words. This action
 only learns the active word made of letters, never previous text, clipboard
 contents, punctuation, or a password/sensitive field. It is unavailable after
-the word has been committed or when the input mode is German/Vietnamese.
+the word has been committed. The two Automatic modes offer this action.
 Use **LiteralWords** in native settings to edit or remove learned spellings.
 
 ### Correct an unfinished word
@@ -112,8 +117,9 @@ org.example.Editor=literal; example-chat=vi; example-mail=auto
 ```
 
 Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
-(Vietnamese + English), `de`, `vi` and `literal`. Matching is exact and case-sensitive;
-unlisted apps use the global mode. A client ID comes from the toolkit, so two
+(Vietnamese + English), `de`, `vi`, `fr`, `es` and `literal`.
+Matching is exact and case-sensitive. Unlisted apps use the global mode.
+A client ID comes from the toolkit, so two
 windows that report the same ID share one preference. Empty/unknown IDs cannot
 be distinguished reliably. Duplicate IDs or malformed pairs are rejected
 without replacing saved preferences. Global pause overrides every app mode.

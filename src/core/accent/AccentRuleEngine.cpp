@@ -82,7 +82,7 @@ EngineOptions AccentRuleEngine::options() const
             {"restoreAccents", restore_ ? "true" : "false"}};
 }
 
-AccentRuleEngine::Rendered AccentRuleEngine::render() const
+AccentRuleEngine::Rendered AccentRuleEngine::render(bool allowRestoration) const
 {
     Rendered result;
     result.text.reserve(raw_.size());
@@ -101,7 +101,7 @@ AccentRuleEngine::Rendered AccentRuleEngine::render() const
         result.rawEnds[result.text.size()] = index;
         result.text.push_back(character);
     }
-    if (!restore_ || literal_ || explicitCompose)
+    if (!allowRestoration || !restore_ || literal_ || explicitCompose)
         return result;
 
     // A final period or colon can be punctuation in prose. Keep the token
@@ -160,8 +160,17 @@ EngineResult AccentRuleEngine::processKey(const KeyEvent& input)
         return result.handled ? result : EngineResult::swallow();
     }
     if (key.altGr) {
-        reset();
         EngineResult result;
+        const bool technical = key.kind == KeyKind::Character
+            && std::u32string_view(U"@\\/_:=+%#&.").find(key.character) != std::u32string_view::npos;
+        if (technical && !raw_.empty()) {
+            // Native preedit can restore the raw token before the app receives
+            // the real AltGr key. The hook leaves this chord to the app.
+            result = replace(render(false).text, KeyEvent::of(KeyKind::Other));
+            result.handled = false;
+        }
+        reset();
+        overflow_ = technical;
         result.preedit = PreeditAction::FinishAndForward;
         return result;
     }

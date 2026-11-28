@@ -28,7 +28,7 @@ private:
         std::array<std::size_t, MaxKeys> rawEnds{};
     };
 
-    [[nodiscard]] Rendered render() const;
+    [[nodiscard]] Rendered render(bool allowRestoration = true) const;
     [[nodiscard]] EngineResult replace(std::u32string next, const KeyEvent& key);
 
     accent::Language language_;

@@ -86,6 +86,29 @@ int main(int argc, char** argv)
     st::CompositionSession learned(st::loadNativeEngine());
     for (const auto c : U"hoom") if (c) (void)learned.processKey(st::KeyEvent::character_(c));
     check("learned word is literal after reload", learned.finish().text == U"hoom");
+
+    settings.setLanguageId(QStringLiteral("fr"));
+    settings.setEngineOptions(QStringLiteral("fr"), {{"composePrefix", "~"}, {"restoreAccents", "false"}});
+    check("standalone app overrides save",
+          settings.setApplicationModes({{"french-editor", "fr"}, {"spanish-chat", "es"}, {"raw", "literal"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native global French uses shared compose settings", engine && engine->id() == "fr"
+          && engine->options().at("composePrefix") == "~"
+          && engine->options().at("restoreAccents") == "false");
+    engine = st::loadNativeEngine("spanish-chat");
+    check("native Spanish app override keeps its own defaults", engine && engine->id() == "es"
+          && engine->options().at("composePrefix") == "`"
+          && engine->options().at("restoreAccents") == "true");
+    settings.setLanguageId(QStringLiteral("es"));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native Spanish saved mode is independently selectable", engine && engine->id() == "es");
+    engine = st::loadNativeEngine("french-editor");
+    check("native French app override takes precedence", engine && engine->id() == "fr"
+          && engine->options().at("composePrefix") == "~");
+    check("native literal override bypasses standalone modes", !st::loadNativeEngine("raw"));
+
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

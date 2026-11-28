@@ -130,6 +130,7 @@ void AppController::initialise()
     emit vnOptionsChanged();
     emit deOptionsChanged();
     emit autoOptionsChanged();
+    emit accentOptionsChanged();
 }
 
 void AppController::onStatus(HookService::Status status)
@@ -263,6 +264,7 @@ void AppController::setLanguageId(const QString& id)
     applyEngine();
     persist();
     emit languageChanged();
+    emit accentOptionsChanged();
     emit trayBadgeChanged();
 }
 
@@ -535,6 +537,54 @@ ST_SIMPLE_SETTER(setDeDoubleKeyRevert, deOptions_.doubleKeyRevert, deOptionsChan
 ST_SIMPLE_SETTER(setDeUseExceptions, deOptions_.useExceptions, deOptionsChanged)
 
 #undef ST_SIMPLE_SETTER
+
+bool AppController::accentMode() const
+{
+    return languageId_ == QStringLiteral("fr") || languageId_ == QStringLiteral("es");
+}
+
+QString AppController::accentComposePrefix() const
+{
+    if (accentMode()) {
+        const auto options = settings_.engineOptions(languageId_);
+        const auto prefix = options.find("composePrefix");
+        if (prefix != options.end() && prefix->second == "~")
+            return QStringLiteral("~");
+    }
+    return QStringLiteral("`");
+}
+
+bool AppController::restoreAccents() const
+{
+    if (!accentMode())
+        return true;
+    const auto options = settings_.engineOptions(languageId_);
+    const auto restore = options.find("restoreAccents");
+    return restore == options.end() || (restore->second != "false" && restore->second != "0");
+}
+
+void AppController::setAccentComposePrefix(const QString& prefix)
+{
+    if ((prefix == QStringLiteral("`") || prefix == QStringLiteral("~"))
+        && prefix != accentComposePrefix())
+        setAccentOption("composePrefix", prefix.toStdString());
+}
+
+void AppController::setRestoreAccents(bool restore)
+{
+    if (restore != restoreAccents())
+        setAccentOption("restoreAccents", restore ? "true" : "false");
+}
+
+void AppController::setAccentOption(const char* key, const std::string& value)
+{
+    if (!accentMode())
+        return;
+    settings_.setEngineOptions(languageId_, {{key, value}});
+    settings_.sync();
+    applyEngine();
+    emit accentOptionsChanged();
+}
 
 QString AppController::previewTyping(const QString& raw)
 {

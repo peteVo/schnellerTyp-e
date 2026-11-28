@@ -98,7 +98,8 @@ EngineOptions Settings::applicationModes() const
 
 bool Settings::isNativeMode(std::string_view mode)
 {
-    return AutoRuleEngine::isAutomatic(mode) || mode == "de" || mode == "vi";
+    return AutoRuleEngine::isAutomatic(mode) || mode == "de" || mode == "vi"
+        || mode == "fr" || mode == "es";
 }
 
 bool Settings::validateApplicationModes(const EngineOptions& modes)

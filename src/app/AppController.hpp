@@ -69,6 +69,13 @@ class AppController : public QObject {
     Q_PROPERTY(QString literalWords READ literalWords WRITE setLiteralWords
                    NOTIFY autoOptionsChanged)
 
+    // --- Standalone accent modes --------------------------------------------
+    Q_PROPERTY(bool accentMode READ accentMode NOTIFY languageChanged)
+    Q_PROPERTY(QString accentComposePrefix READ accentComposePrefix WRITE setAccentComposePrefix
+                   NOTIFY accentOptionsChanged)
+    Q_PROPERTY(bool restoreAccents READ restoreAccents WRITE setRestoreAccents
+                   NOTIFY accentOptionsChanged)
+
 public:
     explicit AppController(QObject* parent = nullptr);
     ~AppController() override;
@@ -139,6 +146,12 @@ public:
     [[nodiscard]] QString literalWords() const { return literalWords_; }
     void                  setLiteralWords(const QString& words);
 
+    [[nodiscard]] bool    accentMode() const;
+    [[nodiscard]] QString accentComposePrefix() const;
+    void                  setAccentComposePrefix(const QString& prefix);
+    [[nodiscard]] bool    restoreAccents() const;
+    void                  setRestoreAccents(bool restore);
+
     // --- actions ------------------------------------------------------------
 public slots:
     void toggleEnabled();
@@ -164,6 +177,7 @@ signals:
     void vnOptionsChanged();
     void deOptionsChanged();
     void autoOptionsChanged();
+    void accentOptionsChanged();
     void customRulesChanged();
     void cycleChordChanged();
     /// Emitted when the tray or a second instance asks for the window.
@@ -172,6 +186,7 @@ signals:
 private:
     void rebuildLanguageList();
     void applyEngine();
+    void setAccentOption(const char* key, const std::string& value);
     [[nodiscard]] EnginePtr createConfiguredEngine(const QString& id) const;
     void persist();
     void onStatus(HookService::Status status);

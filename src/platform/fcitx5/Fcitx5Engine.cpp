@@ -40,7 +40,7 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
     result.rawCode = static_cast<std::uint16_t>(key.code());
     result.ctrl = states.test(fcitx::KeyState::Ctrl);
     result.alt = states.test(fcitx::KeyState::Alt);
-    result.altGr = states.test(fcitx::KeyState::Mod5);
+    result.altGr = event.rawKey().states().test(fcitx::KeyState::Mod5);
     result.shift = event.rawKey().states().test(fcitx::KeyState::Shift);
     result.meta = states.test(fcitx::KeyState::Super)
         || states.test(fcitx::KeyState::Super2)
@@ -183,6 +183,10 @@ void Engine::setConfig(const fcitx::RawConfig &config)
     Mode mode;
     if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
+    ComposePrefix prefix;
+    for (const auto* name : {"FrenchComposePrefix", "SpanishComposePrefix"})
+        if (const auto value = config.get(name); value && !unmarshallOption(prefix, *value, false))
+            return;
     config_.readSettings();
     config_.load(config, true);
     config_.writeSettings();
@@ -224,8 +228,10 @@ void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextStat
     contextState.session = std::make_unique<CompositionSession>(loadNativeEngine(ic->program()));
     ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, statusAction_.get());
-    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &learnAction_);
-    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &vietnameseAction_);
+    if (!isAccentMode(modeFromId(contextState.mode))) {
+        ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &learnAction_);
+        ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &vietnameseAction_);
+    }
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &undoAction_);
     pauseAction_.setChecked(settings.enabled());
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &pauseAction_);
@@ -244,13 +250,10 @@ std::string Engine::statusText(fcitx::InputContext *ic) const
     if (context->mode == "off") return "Paused";
     if (context->mode == "literal") return "Literal for this application";
     if (context->mode == "unsupported") return "Unsupported saved profile — literal input; choose a built-in mode";
-    if (AutoRuleEngine::isAutomatic(context->mode)) {
-        auto text = "Active — " + ModeToString(context->mode == "auto" ? Mode::Automatic : Mode::AutomaticViEn);
-        if (context->session->vietnameseOverride())
-            text += " (Vietnamese for this word)";
-        return text;
-    }
-    return "Active — " + ModeToString(context->mode == "de" ? Mode::German : Mode::Vietnamese);
+    auto text = "Active — " + ModeToString(modeFromId(context->mode));
+    if (context->session->vietnameseOverride())
+        text += " (Vietnamese for this word)";
+    return text;
 }
 
 std::string Engine::subMode(const fcitx::InputMethodEntry&, fcitx::InputContext& ic)
@@ -265,8 +268,7 @@ std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::Inpu
     if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
     if (context->mode == "unsupported") return "!";
     if (context->session && AutoRuleEngine::isAutomatic(context->mode) && context->session->vietnameseOverride()) return "VI*";
-    if (context->mode == "auto-vi-en") return "VI+EN";
-    return context->mode == "auto" ? "AUTO" : context->mode == "de" ? "DE" : "VI";
+    return std::string(modeBadge(modeFromId(context->mode)));
 }
 
 bool Engine::learnCurrentWord(fcitx::InputContext *ic)
@@ -290,7 +292,10 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
 {
     auto* context = state(ic);
-    if (!context || !context->session || !AutoRuleEngine::isAutomatic(context->mode) || bypass(ic->capabilityFlags()))
+    if (!context || !context->session || bypass(ic->capabilityFlags()))
+        return false;
+    if (!AutoRuleEngine::isAutomatic(context->mode)
+        && !(command == KeyKind::UndoComposition && isAccentMode(modeFromId(context->mode))))
         return false;
     const auto result = context->session->processKey(KeyEvent::of(command));
     applyResult(ic, *context, result);

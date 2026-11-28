@@ -19,7 +19,15 @@ Individual French and Spanish modes ship first as explicitly selected language e
 Existing auto default and saved IDs, manual and custom rules stay intact. Experimental mode never replaces existing modes.
 
 ## Phase 1 interaction
-Use ordinary keyboard keys; no system layout change. Provisional explicit compose mapping: configurable literal prefix (for example backtick) followed by accent mnemonic then base character, e.g. prefix + apostrophe + e = é, prefix + grave + e = è, prefix + ^ + e = ê, prefix + : + u = ü, prefix + ~ + n = ñ, prefix + , + c = ç. Include explicit ligature and ¿/¡ mappings. These are proposed defaults to validate against existing shortcut and adapter behavior, not an already implemented mapping. Double-prefix or explicit literal cancel preserves prefix; invalid sequence passes through losslessly; focus/shortcut boundaries resolve or cancel predictably. Do not steal bare apostrophes, AltGr, punctuation, normal OS shortcuts or change current settings. Use a discoverable mapping reference and tests for every supported character and uppercase case. Provide a setting to disable lexical restoration if desired; explicit compose remains usable. No unsolicited accent guesses on ambiguous forms.
+Use ordinary keyboard keys with the current layout. Backtick is the default
+compose prefix and tilde is an alternate. After the prefix, type the accent
+mnemonic and letter. French uses `g` for grave, leaving the doubled prefix
+available for a literal prefix. Spanish uses `~` with the default prefix and
+`n` with the alternate prefix to compose ñ. Ligatures and inverted punctuation
+have explicit sequences. Invalid and unfinished sequences stay visible.
+Escape recovers the original keys during composition. Each language has a
+switch for lexical restoration, while explicit compose remains available.
+See the [complete key maps](TYPING.md).
 
 | Mode | Raw | Expected |
 | --- | --- | --- |

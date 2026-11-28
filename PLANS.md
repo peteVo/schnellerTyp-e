@@ -1,6 +1,6 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: unified baseline and standalone accent core verified. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
+Status: standalone French and Spanish integrated. M04 acceptance is in progress. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
 
 | ID | Deliverable | Dependencies | State |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 | M01 | Standalone accent-entry architecture and rules | M00 | Passed |
 | M02 | Individual French typing (fr) | M01 | Passed in shared engine |
 | M03 | Individual Spanish typing (es) | M01 | Passed in shared engine |
-| M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Pending |
+| M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Integrated, acceptance in progress |
 | M05 | Automatic profile/selector refactor | M04 | Blocked until Phase 1 |
 | M06 | Automatic English + German | M05 | Pending |
 | M07 | Automatic English + French | M05–M06 | Pending |
@@ -40,7 +40,7 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 - [x] Test character inventory, sentences, punctuation, case, technical literals, undo, focus and regressions. Commit/push.
 
 ### M04 — standalone modes end-to-end (hard Phase 1 gate)
-- [ ] Register stable fr and es IDs, display names/badges, preferences, tray cycling, native Fcitx config/status/menu, per-app override validation, QML settings and practice, Windows/macOS adapters; keep existing IDs/default.
+- [x] Register stable fr and es IDs, display names/badges, preferences, tray cycling, native Fcitx config/status/menu, per-app override validation, QML settings and practice, Windows/macOS adapters; keep existing IDs/default.
 - [ ] Verify manual French and Spanish in native Fcitx synthetic clients and isolated desktop matrix, core tests, Unicode cursor behavior, literal escape, modifiers, sensitive bypass, application switches and settings persistence. Extend Windows scratch probes for both modes; compile full Qt/QML app where possible and test CI.
 - [ ] Document key maps and manual usage in README/typing guide, update BUILD/PLATFORMS and log results. Commit/push a clearly identified Phase 1 checkpoint; update draft feature PR. Do not publish a release.
 - [ ] **Do not begin M05 until both standalone modes are selectable and pass automated acceptance and legacy regression gates.** Missing owner-only physical checks remain explicit release blockers; do not misrepresent them or wait indefinitely when automated gates pass.
