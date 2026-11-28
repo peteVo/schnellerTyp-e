@@ -27,3 +27,5 @@ ctest --test-dir build-native --output-on-failure
 python tools/verify-linux-desktop.py --build-dir build-native --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland
 ```
 Do not install or restart the user's input service until the candidate passes the isolated tests and installation is requested.
+
+Windows scratch probes support the default Automatic Telex mode, `--vni`, `--vi` (manual Vietnamese), `--vi-en` and `--vi-en-vni`. The bilingual probes explicitly check that German conversion is disabled while Vietnamese priority and per-word commands remain available. These probes are opt-in and require a focused scratch window on native Windows.

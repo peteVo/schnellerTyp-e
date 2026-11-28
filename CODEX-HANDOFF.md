@@ -1,5 +1,7 @@
 # Codex CLI Handoff
 
+> Historical handoff from November 7, 2026. For the unified 0.5.0 candidate, use [AGENTS.md](AGENTS.md) and [docs/UNIFIED-INTEGRATION.md](docs/UNIFIED-INTEGRATION.md). The OS-specific branch instructions below are historical, not the current development workflow.
+
 **Date:** 2026-11-07  
 **Repository:** https://github.com/peteVo/schnellerTyp-e
 
