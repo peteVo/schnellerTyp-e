@@ -1,10 +1,10 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: implementation not started. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
+Status: exact integration baseline verified. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
 
 | ID | Deliverable | Dependencies | State |
 | --- | --- | --- | --- |
-| M00 | Validate unified v0.5.0 baseline locally | PR #5 | Not started locally |
+| M00 | Validate unified v0.5.0 baseline locally | PR #5 | Verified, draft publication pending |
 | M01 | Standalone accent-entry architecture and rules | M00 | Pending |
 | M02 | Individual French typing (fr) | M01 | Pending |
 | M03 | Individual Spanish typing (es) | M01 | Pending |
@@ -17,9 +17,9 @@ Status: implementation not started. Owner goal: Linux-first development on Think
 | M10 | Quality, integration, CI and release candidate | M09 | Pending |
 
 ### M00 — clean baseline
-- [ ] Fetch and inspect #5, latest SHA/CI and all local changes/branches/worktrees/stashes. Integrated code commit c7907cc passed all CI jobs; rerun against checked out current integration head. Do not merge #5.
-- [ ] Configure build-core and build-native, build with Werror and run every CTest. Execute isolated desktop matrix using detected Chromium binary; record dependencies and counts. Check historical German regressions and both Vietnamese Automatic modes.
-- [ ] If actual native UI/physical keyboard/Windows/TryOmarchy gates need owner, log them and give short instructions; proceed on a separate branch after automated baseline is green. Repair reproducible baseline failures first on an isolated feature/fix branch; do not change #5's code unilaterally.
+- [x] Fetch and inspect #5, latest SHA/CI and all local changes/branches/worktrees/stashes. Integrated code commit c7907cc passed all CI jobs; rerun against checked out current integration head. Do not merge #5.
+- [x] Configure build-core and build-native, build with Werror and run every CTest. Execute isolated desktop matrix using detected Chromium binary; record dependencies and counts. Check historical German regressions and both Vietnamese Automatic modes.
+- [x] If actual native UI/physical keyboard/Windows/TryOmarchy gates need owner, log them and give short instructions; proceed on a separate branch after automated baseline is green. Repair reproducible baseline failures first on an isolated feature/fix branch; do not change #5's code unilaterally.
 - [ ] Start feat/multilingual-typing from current origin/master only if #5 is merged; otherwise base on current origin/integration/unified. Create draft feature PR and record base SHA. No feature changes on #5.
 
 ## Phase 1 — standalone typing only
