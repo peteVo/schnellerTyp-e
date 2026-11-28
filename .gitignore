@@ -12,3 +12,8 @@ packaging/linux/fcitx5/src/
 packaging/linux/fcitx5/pkg/
 *.pkg.tar.zst
 __pycache__/
+
+# Legacy Visual Studio build artifacts
+/schnellerTyp-e/.vs/
+/schnellerTyp-e/x64/
+/schnellerTyp-e/schnellerTyp-e/x64/
