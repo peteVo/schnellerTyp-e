@@ -307,9 +307,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     const int viScore = frequency(kVietnameseWords, vi);
     // Once a word has visibly become Vietnamese, keep valid tone/mark edits
     // usable even for uncommon spellings absent from the frequency table.
-    if (vietnameseActive_ && english < 400 && viableVietnamese && vi != raw_)
+    if (!germanContext && vietnameseActive_ && english < 400 && viableVietnamese && vi != raw_)
         return {std::move(vi), Language::Vietnamese, viScore};
-    if (viScore >= 300) {
+    if (!germanContext && viScore >= 300) {
         // A valid, attested conversion can beat the literal fallback even
         // for a less frequent word when no enabled dictionary attests the raw keys.
         const int spellingBonus = viableVietnamese && english == 0 && german == 0 && vietnamese == 0 ? 30 : 0;
