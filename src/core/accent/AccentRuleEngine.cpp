@@ -15,6 +15,11 @@ bool boundary(char32_t character) noexcept
         != std::u32string_view::npos;
 }
 
+bool spanishOpeningMark(accent::Language language, char32_t character) noexcept
+{
+    return language == accent::Language::Spanish && (character == U'¿' || character == U'¡');
+}
+
 std::size_t elisionLength(std::u32string_view token)
 {
     const auto separator = token.find_first_of(U"'’");
@@ -83,12 +88,16 @@ AccentRuleEngine::Rendered AccentRuleEngine::render() const
     result.text.reserve(raw_.size());
     const std::u32string_view raw(raw_);
     bool explicitCompose = false;
+    std::size_t openingMarkKeys = 0;
     for (std::size_t index = 0; index < raw.size();) {
         const auto match = literal_ ? accent::ComposeMatch{}
                                    : accent::compose(language_, raw.substr(index), prefix_);
         const auto character = match.keys ? match.character : raw[index];
         index += match.keys ? match.keys : 1;
-        explicitCompose |= match.keys != 0;
+        if (result.text.empty() && spanishOpeningMark(language_, character))
+            openingMarkKeys = index;
+        else
+            explicitCompose |= match.keys != 0;
         result.rawEnds[result.text.size()] = index;
         result.text.push_back(character);
     }
@@ -97,20 +106,22 @@ AccentRuleEngine::Rendered AccentRuleEngine::render() const
 
     // A final period or colon can be punctuation in prose. Keep the token
     // pending so subsequent path or domain characters can restore its raw form.
-    const auto last = raw.find_last_not_of(U".,:;!?");
+    const auto token = raw.substr(openingMarkKeys);
+    const auto last = token.find_last_not_of(U".,:;!?");
     if (last == std::u32string_view::npos)
         return result;
-    const auto start = language_ == accent::Language::French ? elisionLength(raw) : 0;
-    const auto ascii = raw.substr(start, last + 1 - start);
+    const auto start = language_ == accent::Language::French ? elisionLength(token) : 0;
+    const auto ascii = token.substr(start, last + 1 - start);
     const auto candidates = accent::lookup(language_, ascii);
     if (!candidates.confident())
         return result;
     auto word = accent::matchCase(ascii, candidates.accented);
     if (word.empty())
         return result;
-    result.text = std::u32string(raw.substr(0, start)) + word + std::u32string(raw.substr(last + 1));
-    std::size_t rawEnd = start;
-    for (std::size_t index = start; index < result.text.size(); ++index) {
+    const auto visibleStart = start + (openingMarkKeys > 0 ? 1 : 0);
+    result.text.replace(visibleStart, ascii.size(), word);
+    std::size_t rawEnd = start + openingMarkKeys;
+    for (std::size_t index = visibleStart; index < result.text.size(); ++index) {
         rawEnd += accent::foldedWidth(result.text[index]);
         result.rawEnds[index] = rawEnd;
     }
@@ -184,7 +195,8 @@ EngineResult AccentRuleEngine::processKey(const KeyEvent& input)
         return endPreedit();
     raw_ += key.character;
     auto result = replace(render().text, key);
-    if (key.character > 127 && key.character != U'’' && !accent::isAccentLetter(key.character)) {
+    if (key.character > 127 && key.character != U'’' && !accent::isAccentLetter(key.character)
+        && !spanishOpeningMark(language_, key.character)) {
         // External text may contain a grapheme the client deletes as a unit.
         // Release the buffer before any subsequent Backspace can turn into
         // multiple synthetic deletes against that grapheme.

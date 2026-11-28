@@ -7,7 +7,7 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 | M00 | Validate unified v0.5.0 baseline locally | PR #5 | Passed |
 | M01 | Standalone accent-entry architecture and rules | M00 | Passed |
 | M02 | Individual French typing (fr) | M01 | Passed in shared engine |
-| M03 | Individual Spanish typing (es) | M01 | Pending |
+| M03 | Individual Spanish typing (es) | M01 | Passed in shared engine |
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Pending |
 | M05 | Automatic profile/selector refactor | M04 | Blocked until Phase 1 |
 | M06 | Automatic English + German | M05 | Pending |
@@ -35,9 +35,9 @@ Status: unified baseline and standalone accent core verified. Owner goal: Linux-
 - [x] Test explicit inventory, words and sentences, capitalization, punctuation/elision, literal text, undo/backspace, focus reset, long/invalid input and Unicode. Run full legacy regressions; commit/push.
 
 ### M03 — individual Spanish
-- [ ] Implement selectable es engine using shared accent infrastructure, not mixed-language detection. Support explicit á é í ó ú ü ñ, uppercase and explicit ¿ ¡. Provide mappings and examples including mañana, español, también, corazón, días, pingüino.
-- [ ] Support conservative Spanish-only restoration of high-confidence unaccented words; si/sí, el/él, tu/tú, te/té, mas/más, solo/sólo remain raw absent strong evidence, follow modern orthographic conventions. Handle literal punctuation, ambiguous key sequences, already-accented input and reversible editing. No French/German/Vietnamese transforms.
-- [ ] Test character inventory, sentences, punctuation, case, technical literals, undo, focus and regressions. Commit/push.
+- [x] Implement selectable es engine using shared accent infrastructure, not mixed-language detection. Support explicit á é í ó ú ü ñ, uppercase and explicit ¿ ¡. Provide mappings and examples including mañana, español, también, corazón, días, pingüino.
+- [x] Support conservative Spanish-only restoration of high-confidence unaccented words; si/sí, el/él, tu/tú, te/té, mas/más, solo/sólo remain raw absent strong evidence, follow modern orthographic conventions. Handle literal punctuation, ambiguous key sequences, already-accented input and reversible editing. No French/German/Vietnamese transforms.
+- [x] Test character inventory, sentences, punctuation, case, technical literals, undo, focus and regressions. Commit/push.
 
 ### M04 — standalone modes end-to-end (hard Phase 1 gate)
 - [ ] Register stable fr and es IDs, display names/badges, preferences, tray cycling, native Fcitx config/status/menu, per-app override validation, QML settings and practice, Windows/macOS adapters; keep existing IDs/default.

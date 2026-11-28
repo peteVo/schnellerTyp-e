@@ -34,3 +34,20 @@ recognized elision, as in `l'etudiant` → `l'étudiant`. Forms such as **ou**,
 **a**, **du**, and **sur** stay as typed. The frequency differences for
 **coeur/cœur** and **oeuf/œuf** are small enough to leave the raw forms.
 Use the ligature mnemonic to enter **œ** or **æ** directly.
+
+## Spanish
+
+Select **Spanish** (`es`, badge **ES**).
+
+| Mnemonic after the prefix | Letters | Results |
+| --- | --- | --- |
+| `'` | a, e, i, o, u | á, é, í, ó, ú |
+| `:` | u | ü |
+| `~` | n | ñ |
+| `?` or `!` | none | ¿ or ¡ |
+
+With the alternate tilde prefix, type `~nn` or `~nN` for **ñ** or **Ñ**.
+Try `Buenos dias`, `Manana tambien hablo espanol`, `corazon`, and
+`pinguino`. The mode leaves **si**, **el**, **tu**, **te**, **mas**, and
+**solo** as typed. Use explicit compose for accents that distinguish
+meanings. Inverted punctuation appears only when you enter it explicitly.

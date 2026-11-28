@@ -39,6 +39,13 @@
 - `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6. `cmake --build build-native --parallel 2` and `ctest --test-dir build-native --output-on-failure` passed 9/9. The accent suite now reports 40 checks and zero failures. All legacy suites passed.
 - Next: register standalone Spanish and validate its inventory, words and ambiguity in M03. Native global selection and per-app preferences remain M04 work.
 
+## 2026-11-28 23:12 UTC — M03 Spanish shared engine
+
+- Branch `feat/multilingual-typing`, parent `06ed41937896ebbcc778f4c18648fc980798ac8b` (pushed to draft PR #6). Registered standalone `es` / **Spanish** / **ES** and added the Spanish key map and practice in `docs/TYPING.md`.
+- The Spanish-only dictionary restored `días`, `mañana`, `también`, `español`, `corazón` and `pingüino`. Homographs including `mas` and `solo` remained raw. Typed or explicitly composed `¿` and `¡` keep their spelling and allow lexical restoration of the following word. Tests covered uppercase and lowercase compose, unchanged technical tokens and existing Unicode, Ctrl+Alt+Z, Backspace and focus reset.
+- `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6. `cmake --build build-native --parallel 2` and `ctest --test-dir build-native --output-on-failure` passed 9/9. The accent suite reports 51 checks and zero failures. All legacy suites passed.
+- Next: wire and validate the native and Qt entry points in M04 before starting new Automatic profiles.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

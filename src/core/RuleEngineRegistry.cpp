@@ -34,6 +34,8 @@ void RuleEngineRegistry::registerBuiltins()
                    [] { return std::make_unique<VietnameseRuleEngine>(); });
     registerEngine({"fr", "French", "FR"},
                    [] { return std::make_unique<AccentRuleEngine>(accent::Language::French); });
+    registerEngine({"es", "Spanish", "ES"},
+                   [] { return std::make_unique<AccentRuleEngine>(accent::Language::Spanish); });
 }
 
 void RuleEngineRegistry::registerEngine(EngineDescriptor descriptor, Factory factory)

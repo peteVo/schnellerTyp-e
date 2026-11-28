@@ -223,6 +223,57 @@ void frenchCases()
     check("French lexical Escape preserves raw through commit", prose.text.ends_with(U"etudiant "));
 }
 
+void spanishCases()
+{
+    auto& registry = st::RuleEngineRegistry::instance();
+    registry.registerBuiltins();
+    auto engine = registry.create("es");
+    check("Spanish is a selectable standalone engine", engine && engine->id() == "es"
+          && engine->displayName() == "Spanish" && engine->badge() == "ES");
+    st::CompositionSession session(std::move(engine));
+    for (const auto character : std::u32string_view(U"manana"))
+        (void)session.processKey(KeyEvent::character_(character));
+    const auto committed = session.processKey(KeyEvent::of(KeyKind::Space));
+    check("Spanish words commit once with the separator",
+          committed.commit && committed.text == U"mañana " && session.finish().text.empty());
+
+    HookReplay inventory(Language::Spanish);
+    inventory.type(U"`'a`'e`'i`'o`'u`:u`~n`?`!");
+    check("full Spanish compose inventory", inventory.text == U"áéíóúüñ¿¡");
+    inventory.type(U" `'A`'E`'I`'O`'U`:U`~N");
+    check("full uppercase Spanish compose inventory", inventory.text == U"áéíóúüñ¿¡ ÁÉÍÓÚÜÑ");
+
+    HookReplay prose(Language::Spanish);
+    prose.type(U"Buenos dias! Manana tambien hablo espanol. Corazon, PINGUINO. ");
+    check("Spanish lexical restoration in sentences with case and punctuation",
+          prose.text == U"Buenos días! Mañana también hablo español. Corazón, PINGÜINO. ");
+    prose.type(U"`?Manana? `!Buenos dias! Hola? ¿Tambien? ");
+    check("Spanish inverted marks require explicit compose",
+          prose.text.ends_with(U"¿Mañana? ¡Buenos días! Hola? ¿También? "));
+    prose.type(U"si el tu te mas solo etudiant tres moechte heens ");
+    check("Spanish abstains on ambiguous forms and unrelated languages",
+          prose.text.ends_with(U"si el tu te mas solo etudiant tres moechte heens "));
+    prose.type(U"manana@example.org /tmp/espanol.md pinguino_2 manana42 MAÑANA man\u0303ana ");
+    check("Spanish technical tokens and existing accents stay literal",
+          prose.text.ends_with(U"manana@example.org /tmp/espanol.md pinguino_2 manana42 MAÑANA man\u0303ana "));
+
+    prose.type(U"manana");
+    auto undo = KeyEvent::character_(U'z');
+    undo.ctrl = undo.alt = true;
+    prose.press(undo);
+    prose.type(U" ");
+    check("Spanish Ctrl+Alt+Z preserves the raw word", prose.text.ends_with(U"manana "));
+    prose.type(U"`~n");
+    prose.press(KeyEvent::of(KeyKind::Backspace));
+    prose.type(U"n ");
+    check("Spanish Backspace removes a composed key without restarting it",
+          prose.text.ends_with(U"manana n "));
+    prose.type(U"`~");
+    prose.engine.reset();
+    prose.type(U"n ");
+    check("Spanish focus reset isolates pending keys", prose.text.ends_with(U"`~n "));
+}
+
 } // namespace
 
 int main()
@@ -231,6 +282,7 @@ int main()
     editingCases();
     boundaryCases();
     frenchCases();
+    spanishCases();
     std::cout << checks << " accent checks, " << failures << " failure(s)\n";
     return failures == 0 ? 0 : 1;
 }
