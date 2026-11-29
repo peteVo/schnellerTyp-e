@@ -63,6 +63,13 @@
 - Draft PR [#6](https://github.com/peteVo/schnellerTyp-e/pull/6) includes the Phase 1 results. In [run 46201248913](https://github.com/peteVo/schnellerTyp-e/actions/runs/46201248913), the new Windows desktop job failed before the app build because the pinned libuiohook CMake project failed to find the Windows SDK library `Advapi32` through `find_library`. The hosted build now supplies the SDK import-library name and gives each configure, build and test command its own failure status. The focused Windows job log is retained locally in `build/checkpoints/windows-desktop-141153712258.log`.
 - Next, publish the workflow fix and verify the exact new Actions run before opening M05.
 
+## 2026-11-29 03:34 UTC — M04 hosted Windows dependency diagnosis
+
+- Resumed from the standalone runtime candidate and pushed workflow fix `3019162ce7c167f566b9b65542a63c66e6999a4b`. PR #5 is still draft at `e519eca457de25bffe802791c8f7124fff30c930`, and draft PR #6 still targets `integration/unified`.
+- Local Chromium XWayland rapid password checks passed 15/15 with the staged addon and 15/15 with plain Fcitx at 5 ms. Reports are `build-native/desktop-verification-dr4t9yg_/results.json` and `build-native/desktop-verification-a90utvzr/results.json`.
+- [Run 46201248913](https://github.com/peteVo/schnellerTyp-e/actions/runs/46201248913) passed the Windows, Linux and macOS core suites, macOS adapter, and Linux desktop and rapid-password tests. In [run 46220761338](https://github.com/peteVo/schnellerTyp-e/actions/runs/46220761338), pinned libuiohook configured but the VS linker interpreted the untyped SDK library name as a path to `Advapi32.obj`. CI now resolves the installed x64 SDK import library and passes its absolute path as a typed CMake cache entry.
+- Next, verify the Windows app/probe compile and the full CI result after publishing the revised workflow. Standalone acceptance and M05 ordering are unchanged.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

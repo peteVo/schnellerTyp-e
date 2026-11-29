@@ -31,7 +31,13 @@ jobs:
             throw 'Unexpected libuiohook source revision'
           }
       - name: Configure libuiohook with the Windows SDK import library
-        run: cmake -S build-deps/libuiohook -B build-deps/uiohook-build -A x64 -DADVAPI32=Advapi32 -DBUILD_SHARED_LIBS=ON "-DCMAKE_INSTALL_PREFIX=$env:RUNNER_TEMP/uiohook"
+        run: |
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Lib'
+          $advapi = Get-ChildItem "$kits\*\um\x64\Advapi32.lib" -File |
+            Sort-Object { [version]$_.Directory.Parent.Parent.Name } -Descending |
+            Select-Object -First 1
+          if (!$advapi) { throw 'Windows SDK x64 Advapi32.lib is missing' }
+          cmake -S build-deps/libuiohook -B build-deps/uiohook-build -A x64 "-DADVAPI32:FILEPATH=$($advapi.FullName)" -DBUILD_SHARED_LIBS=ON "-DCMAKE_INSTALL_PREFIX=$env:RUNNER_TEMP/uiohook"
       - run: cmake --build build-deps/uiohook-build --config Release --parallel 2
       - run: cmake --install build-deps/uiohook-build --config Release
       - name: Configure Qt app and Windows scratch probe
