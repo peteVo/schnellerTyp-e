@@ -70,6 +70,10 @@
 - [Run 46201248913](https://github.com/peteVo/schnellerTyp-e/actions/runs/46201248913) passed the Windows, Linux and macOS core suites, macOS adapter, and Linux desktop and rapid-password tests. In [run 46220761338](https://github.com/peteVo/schnellerTyp-e/actions/runs/46220761338), pinned libuiohook configured but the VS linker interpreted the untyped SDK library name as a path to `Advapi32.obj`. CI now resolves the installed x64 SDK import library and passes its absolute path as a typed CMake cache entry.
 - Next, verify the Windows app/probe compile and the full CI result after publishing the revised workflow. Standalone acceptance and M05 ordering are unchanged.
 
+## 2026-11-29 03:40 UTC — Windows scratch probe built on the hosted compiler
+
+- In [run 46221011012](https://github.com/peteVo/schnellerTyp-e/actions/runs/46221011012) at `4f79f68c4cb86a7db17affe4f5c6779b8ed89ec5`, the absolute SDK path fixed the libuiohook build. MSVC 19.52 built and linked `schnellertype_hook_probe.exe` with Werror. The optional full desktop compile reached Qt's generated QML code and failed on C4702 emitted by Qt 6.8.3 headers. The job now pairs that Qt distribution with Visual Studio 2022, while the Windows core job continues on `windows-latest`. Werror remains enabled.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
