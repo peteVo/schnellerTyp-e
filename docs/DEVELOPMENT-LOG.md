@@ -56,6 +56,13 @@
 - The new `--fr` and `--es` Windows scratch probes each supply 11 cases. All 22 case sequences passed against the shared engine on Linux. The new hosted desktop job is set up to compile the Qt app and scratch probe with MSVC, Qt 6.8.3 and pinned libuiohook 1.2.2. Real hook delivery and portable startup require native Windows. Physical ThinkPad, TryOmarchy and macOS runtime remain owner gates.
 - Next, check the follow-up desktop matrix and Actions results on the integration candidate. M05 begins after the M04 acceptance checkpoint.
 
+## 2026-11-28 23:26 UTC — M04 local acceptance verified
+
+- On standalone candidate `a285c5340a1d764d35624dfad7d1245e86d28572`, `python tools/verify-linux-desktop.py --build-dir build-native --standalone --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --browser chromium` passed 308/308. The report `build-native/desktop-verification-neixuttf/results.json` records GTK Wayland 74, Qt Wayland 77, Qt XWayland 77 and Chromium XWayland 80. The 120 standalone checks include eight addresses typed using German-layout AltGr. The context report confirms the staged addon and 20 ms toolkit input.
+- The exact-source core, native and desktop Werror CTest runs passed 6/6, 9/9 and 7/7 suites respectively. The standalone accent suite also passed with AddressSanitizer and UBSan. The ordinary sandbox run reached LeakSanitizer's process-inspection denial. The approved rerun of `ctest --test-dir build-phase1-sanitized -R '^accent-composition$' --output-on-failure` passed.
+- Draft PR [#6](https://github.com/peteVo/schnellerTyp-e/pull/6) includes the Phase 1 results. In [run 46201248913](https://github.com/peteVo/schnellerTyp-e/actions/runs/46201248913), the new Windows desktop job failed before the app build because the pinned libuiohook CMake project failed to find the Windows SDK library `Advapi32` through `find_library`. The hosted build now supplies the SDK import-library name and gives each configure, build and test command its own failure status. The focused Windows job log is retained locally in `build/checkpoints/windows-desktop-141153712258.log`.
+- Next, publish the workflow fix and verify the exact new Actions run before opening M05.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
