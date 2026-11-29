@@ -148,6 +148,30 @@ bool isAccentLetter(char32_t character) noexcept
     return false;
 }
 
+bool isFrenchElisionPrefix(std::u32string_view text) noexcept
+{
+    constexpr std::array<std::u32string_view, 13> prefixes{
+        U"c", U"d", U"j", U"l", U"m", U"n", U"s", U"t", U"qu", U"jusqu", U"lorsqu", U"puisqu", U"presqu",
+    };
+    return std::any_of(prefixes.begin(), prefixes.end(), [text](auto prefix) {
+        return std::equal(text.begin(), text.end(), prefix.begin(), prefix.end(), [](char32_t key, char32_t expected) {
+            return unicode::toLowerAscii(key) == expected;
+        });
+    });
+}
+
+std::size_t frenchElisionLength(std::u32string_view token) noexcept
+{
+    const auto separator = token.find_first_of(U"'’");
+    return separator != std::u32string_view::npos && isFrenchElisionPrefix(token.substr(0, separator))
+        ? separator + 1 : 0;
+}
+
+bool isTechnicalAltGr(char32_t character) noexcept
+{
+    return std::u32string_view(U"@\\/_:=+%#&.").find(character) != std::u32string_view::npos;
+}
+
 std::u32string matchCase(std::u32string_view ascii, std::string_view spelling)
 {
     if (spelling.empty())

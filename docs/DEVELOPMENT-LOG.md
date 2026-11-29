@@ -89,6 +89,15 @@
 - `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6. The corresponding native commands passed 9/9 including 193 engine checks, 123 Fcitx checks and the complete legacy English/Vietnamese suites. The full Qt app build and CTest passed 7/7. The private Qt smoke ran 30/30, including the two legacy profiles and standalone controls. Logs are in `build/qt-profile-smoke/run.l1pzv7w7/`.
 - Next, secure the European token and modifier boundaries before exposing English + German in M06. The review reproduced filename, identifier, grapheme and AltGr cases that need the new policy's current-token handling. Owner hardware gates remain as recorded in M04.
 
+## 2026-11-29 03:52 UTC — M06 Automatic English + German
+
+- Branch `feat/multilingual-typing`, parent `f496dae943ab0e5777696805e182c649b5aed95a`. An independent legacy differential harness compared the M05 code with the Phase 1 checkpoint across 50,432 keystrokes and eight profile/option combinations. Edit results, current text, literal state and Vietnamese override matched.
+- Registered `auto-de-en` with German and English evidence and the unchanged German spelling provider. Config, status, app overrides, Qt practice and language preferences use the new profile. Force Vietnamese stays inactive. Existing Automatic settings continue to supply personal literal words.
+- European preedit keeps ambiguous periods and colons pending for filenames and domains. Technical characters, opaque Unicode graphemes and overflow preserve current-token literal input. Native AltGr address punctuation restores prior raw text before forwarding the actual chord. Attached delimiters and Shift+Escape have focused regression coverage.
+- Core and native Release Werror builds passed CTest 6/6 and 9/9. The core suite reports 206 checks. Native tests cover UTF-8 cursor, separator commit, undo, learning, exact app overrides and disabled Vietnamese. The full Qt build passed 7/7 CTest suites and a private 37/37 check smoke run for practice, language options and startup. Logs are in `build/qt-de-en-smoke/run.mev_iy0n/`.
+- The hosted Windows Qt 6.8.3 job reproduced Qt-header C4702 under Visual Studio 2022. The optional full app compile needs a compatible Qt kit or a narrowly scoped toolchain resolution for the final gate. The separately built scratch probe and physical Windows owner gates remain documented in M04.
+- Next, add English + French in M07 and run the independent French quality cases.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

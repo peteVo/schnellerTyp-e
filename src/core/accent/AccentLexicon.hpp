@@ -33,5 +33,8 @@ struct Candidates {
 [[nodiscard]] std::u32string matchCase(std::u32string_view ascii, std::string_view spelling);
 [[nodiscard]] std::size_t foldedWidth(char32_t character) noexcept;
 [[nodiscard]] bool isAccentLetter(char32_t character) noexcept;
+[[nodiscard]] bool isFrenchElisionPrefix(std::u32string_view text) noexcept;
+[[nodiscard]] std::size_t frenchElisionLength(std::u32string_view token) noexcept;
+[[nodiscard]] bool isTechnicalAltGr(char32_t character) noexcept;
 
 } // namespace st::accent

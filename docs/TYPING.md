@@ -61,3 +61,11 @@ Addresses, paths, and identifiers stay literal when their identifying
 punctuation or digits are typed within the current token. Use Escape or
 disable restoration for code and uncommon plain spellings. Existing accented
 Unicode text stays intact. Compose uses your current keyboard layout.
+
+## Automatic English + German
+
+Choose **Automatic (English + German)** (`auto-de-en`, badge **DE+EN**).
+Try `Ich moechte coffee` or `Die Strasse ist fuer heute offen.` German
+spelling and recent word context help preserve English spellings, such as
+`gross` and `fuss` in English prose. Use Escape to keep the current word
+literal or Ctrl+Alt+Z to undo its latest edit.

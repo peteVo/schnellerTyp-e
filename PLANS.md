@@ -10,8 +10,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M03 | Individual Spanish typing (es) | M01 | Passed in shared engine |
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Passed |
 | M05 | Automatic profile/selector refactor | M04 | Passed |
-| M06 | Automatic English + German | M05 | Ready |
-| M07 | Automatic English + French | M05–M06 | Pending |
+| M06 | Automatic English + German | M05 | Passed |
+| M07 | Automatic English + French | M05–M06 | Ready |
 | M08 | Automatic English + Spanish | M05–M07 | Pending |
 | M09 | Combined European and optional experimental all-five modes | M06–M08 | Pending |
 | M10 | Quality, integration, CI and release candidate | M09 | Pending |
@@ -53,8 +53,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 - [x] Reuse Phase 1 French/Spanish candidate infrastructure; separate normalization from output, Unicode NFC/case, finite candidate sets and conservative tie-breaking. Existing core and Fcitx suites must pass unchanged except intentional new profile assertions.
 
 ### M06 — Automatic English + German
-- [ ] Add stable auto-de-en profile with Vietnamese entirely disabled; retain existing German engine, umlaut, sharp S exceptions and contextual arbitration. No unconditional ss -> ß; preserve common English words, names, compounds and literals.
-- [ ] Test moechte -> möchte, Strasse -> Straße, fuer -> für, Wasser/Kuss/Masse unchanged, English coffee/street/address and English gross/fuss context, German/English transitions, case and disabled Vietnamese samples. Verify direct preedit/separator commits. Wire native/UI profile, commit/push.
+- [x] Add stable auto-de-en profile with Vietnamese entirely disabled; retain existing German engine, umlaut, sharp S exceptions and contextual arbitration. No unconditional ss -> ß; preserve common English words, names, compounds and literals.
+- [x] Test moechte -> möchte, Strasse -> Straße, fuer -> für, Wasser/Kuss/Masse unchanged, English coffee/street/address and English gross/fuss context, German/English transitions, case and disabled Vietnamese samples. Verify direct preedit/separator commits. Wire native/UI profile, commit/push.
 
 ### M07 — Automatic English + French
 - [ ] Reuse French provider and wordfreq data. Add auto-fr-en comparing raw English/French against accent candidates, lightweight bounded prior-word context, no cross-word rewrites. Preserve ambiguous words unless strong evidence. Handle elisions without breaking technical tokens.

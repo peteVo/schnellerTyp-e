@@ -90,6 +90,11 @@ bool wordCharacter(char32_t c)
            || c == U'ü' || c == U'Ü' || c == U'ß' || c == U'ẞ';
 }
 
+bool europeanWordCharacter(char32_t c)
+{
+    return wordCharacter(c) || accent::isAccentLetter(c);
+}
+
 bool validVietnamese(std::u32string_view word)
 {
     std::vector<vn::Letter> letters;
@@ -256,8 +261,15 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
 
 AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
 {
-    if (raw_.size() > accent::MaxWordLength
-        || !std::all_of(raw_.begin(), raw_.end(), unicode::isAsciiAlpha))
+    const std::u32string_view token(raw_);
+    const auto last = token.find_last_not_of(U".:");
+    if (last == std::u32string_view::npos)
+        return {raw_, AutoLanguage::Literal, 0};
+    const auto prefix = profile_.includes(AutoLanguage::French) ? accent::frenchElisionLength(token) : 0;
+    const auto word = token.substr(prefix, last + 1 - prefix);
+    if (word.empty() || word.size() > accent::MaxWordLength
+        || !std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha)
+        || literalWords_.contains(lower(word)))
         return {raw_, AutoLanguage::Literal, 0};
 
     struct Evidence {
@@ -271,24 +283,26 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     for (auto& entry : evidence) {
         if (!profile_.includes(entry.language))
             continue;
+        if (prefix > 0 && entry.language != AutoLanguage::French && entry.language != AutoLanguage::English)
+            continue;
         switch (entry.language) {
         case AutoLanguage::English:
-            entry.literal = frequency(kEnglishWords, raw_);
+            entry.literal = frequency(kEnglishWords, word);
             break;
         case AutoLanguage::German:
-            entry.literal = frequency(kGermanWords, raw_);
-            entry.conversion = germanCandidate(raw_, final);
-            entry.foldedGerman = entry.conversion.text != raw_
-                && frequencyKey(entry.conversion.text) == frequencyKey(raw_);
+            entry.literal = frequency(kGermanWords, word);
+            entry.conversion = germanCandidate(word, final);
+            entry.foldedGerman = entry.conversion.text != word
+                && frequencyKey(entry.conversion.text) == frequencyKey(word);
             break;
         case AutoLanguage::French:
         case AutoLanguage::Spanish: {
             const auto dialect = entry.language == AutoLanguage::French
                 ? accent::Language::French : accent::Language::Spanish;
-            const auto accents = accent::lookup(dialect, raw_);
+            const auto accents = accent::lookup(dialect, word);
             entry.literal = accents.rawScore;
             if (accents.confident())
-                entry.conversion = {accent::matchCase(raw_, accents.accented), entry.language, accents.accentScore};
+                entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }
         default:
@@ -308,13 +322,13 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     }
     const auto literalLanguage = strongestRaw->literal >= 330 && strongestRaw->literal >= runnerUpRaw + 55
         ? strongestRaw->language : AutoLanguage::Literal;
-    Candidate best{raw_, literalLanguage, strongestRaw->literal};
+    Candidate best;
     int bestConversion = 0;
     int runnerUpConversion = 0;
     const int english = evidence.front().literal;
     for (auto& entry : evidence) {
         auto& candidate = entry.conversion;
-        if (candidate.score < 300 || candidate.text.empty() || candidate.text == raw_)
+        if (candidate.score < 300 || candidate.text.empty() || candidate.text == word)
             continue;
         // A case-folded German score only attests the corrected spelling.
         // English homographs stay protected in English or fresh context.
@@ -341,8 +355,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             runnerUpConversion = std::max(runnerUpConversion, score);
         }
     }
-    if (bestConversion >= runnerUpConversion + 55)
+    if (bestConversion >= runnerUpConversion + 55) {
+        best.text.insert(0, token.substr(0, prefix));
+        best.text += token.substr(last + 1);
         return best;
+    }
     return {raw_, literalLanguage, strongestRaw->literal};
 }
 
@@ -449,7 +466,9 @@ void AutoRuleEngine::remember(std::size_t cursor)
 std::u32string AutoRuleEngine::literalWord() const
 {
     return learnable_ && !raw_.empty()
-        && std::all_of(raw_.begin(), raw_.end(), wordCharacter) ? raw_ : std::u32string();
+        && std::all_of(raw_.begin(), raw_.end(),
+                       profile_.policy == AutoPolicy::European ? europeanWordCharacter : wordCharacter)
+        ? raw_ : std::u32string();
 }
 
 EngineResult AutoRuleEngine::editWord(std::u32string text, std::size_t cursor, std::size_t previousCursor)
@@ -482,11 +501,78 @@ EngineResult AutoRuleEngine::replace(std::u32string text, char32_t natural)
     return EngineResult::edit(erase, std::move(insert));
 }
 
+EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
+{
+    auto candidate = choose(true);
+    const bool sentenceBoundary = event.character == U'.' || event.character == U'!'
+        || event.character == U'?' || (profile_.policy == AutoPolicy::European && raw_.ends_with(U'.'));
+    context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
+    if (event.kind == KeyKind::Space || event.kind == KeyKind::Character) {
+        const auto delimiter = event.kind == KeyKind::Space ? U' ' : event.character;
+        candidate.text.push_back(delimiter);
+        auto result = replace(std::move(candidate.text), delimiter);
+        clearWord();
+        return result;
+    }
+    clearWord();
+    context_ = AutoLanguage::Literal;
+    return EngineResult::passthrough();
+}
+
+EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
+{
+    const auto c = event.character;
+    const bool letter = europeanWordCharacter(c);
+    const bool apostrophe = c == U'\'' || c == U'’';
+    const bool elision = apostrophe && profile_.includes(AutoLanguage::French)
+        && accent::isFrenchElisionPrefix(raw_);
+    const bool pendingPunctuation = c == U'.' || c == U':';
+    const bool attachedDelimiter = !raw_.empty() && europeanWordCharacter(raw_.back())
+        && std::u32string_view(U"([{<").find(c) != std::u32string_view::npos;
+    const bool technical = attachedDelimiter || (apostrophe && !elision) || unicode::isAsciiDigit(c)
+        || std::u32string_view(U"@/\\_=#$%&+-`|").find(c) != std::u32string_view::npos;
+    const bool opaque = c > 127 && !letter && !apostrophe
+        && std::u32string_view(U"–—«»“”„¿¡\u00a0\u202f").find(c) == std::u32string_view::npos;
+    if (!letter && !elision && !pendingPunctuation && !technical && !opaque && !literal_)
+        return finishWord(event);
+
+    if (overflow_) {
+        auto result = EngineResult::passthrough();
+        result.preedit = PreeditAction::Commit;
+        return result;
+    }
+    remember(emitted_.size());
+    raw_.push_back(c);
+    if (opaque || raw_.size() > 128) {
+        // An unknown codepoint may belong to a client-owned grapheme. Retire
+        // the pending token before a subsequent Backspace can edit it twice.
+        auto result = replace(raw_, c);
+        clearWord();
+        overflow_ = true;
+        context_ = AutoLanguage::Literal;
+        result.preedit = PreeditAction::Commit;
+        return result;
+    }
+    literal_ = literal_ || technical;
+    learnable_ = learnable_ && letter && !literal_;
+    return replace(choose(false).text, c);
+}
+
 EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
 {
     // Physical modifier presses precede the composition shortcut itself.
     if (event.kind == KeyKind::Modifier)
         return EngineResult::passthrough();
+    const bool european = profile_.policy == AutoPolicy::European;
+    if (european && event.altGr) {
+        const bool technical = event.kind == KeyKind::Character && accent::isTechnicalAltGr(event.character);
+        auto result = technical && !raw_.empty() ? replace(raw_) : EngineResult::passthrough();
+        reset();
+        overflow_ = technical;
+        result.preedit = PreeditAction::FinishAndForward;
+        result.handled = false;
+        return result;
+    }
     const auto command = compositionKey(event);
     if (command.kind == KeyKind::UndoComposition && !history_.empty()) {
         auto previous = std::move(history_.back());
@@ -516,7 +602,7 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
         return EngineResult::passthrough();
     }
     if (event.kind == KeyKind::Escape) {
-        if (!raw_.empty() && (raw_ != emitted_ || forcedVietnamese_)) {
+        if ((!european || !event.shift) && !raw_.empty() && (raw_ != emitted_ || forcedVietnamese_)) {
             remember(emitted_.size());
             literal_ = true;
             forcedVietnamese_ = false;
@@ -527,6 +613,8 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
         return EngineResult::passthrough();
     }
     if (event.kind == KeyKind::Backspace) {
+        if (european && overflow_)
+            return EngineResult::passthrough();
         if (emitted_.empty() || overflow_) {
             reset();
             return EngineResult::passthrough();
@@ -541,6 +629,9 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
         emitted_ = raw_;
         return EngineResult::passthrough();
     }
+
+    if (european && event.kind == KeyKind::Character)
+        return processEuropeanCharacter(event);
 
     const char32_t c = event.character;
     const bool vniDigit = profile_.includes(AutoLanguage::Vietnamese)
@@ -579,23 +670,8 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
     }
 
     if (event.kind == KeyKind::Space || event.kind == KeyKind::Enter
-        || event.kind == KeyKind::Tab || event.kind == KeyKind::Character) {
-        auto candidate = choose(true);
-        context_ = candidate.language;
-        // Space/punctuation can be included in the replacement atomically.
-        // Enter/Tab must still reach the focused application as command keys.
-        if (event.kind == KeyKind::Space || event.kind == KeyKind::Character) {
-            candidate.text.push_back(event.kind == KeyKind::Space ? U' ' : c);
-            auto result = replace(std::move(candidate.text), event.kind == KeyKind::Space ? U' ' : c);
-            clearWord();
-            if (c == U'.' || c == U'!' || c == U'?')
-                context_ = AutoLanguage::Literal;
-            return result;
-        }
-        clearWord();
-        context_ = AutoLanguage::Literal;
-        return EngineResult::passthrough();
-    }
+        || event.kind == KeyKind::Tab || event.kind == KeyKind::Character)
+        return finishWord(event);
     reset();
     return EngineResult::passthrough();
 }

@@ -2,14 +2,16 @@
 #pragma once
 
 #include "core/LanguageRuleEngine.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 #include <optional>
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/enum.h>
 
 namespace st::fcitx5 {
 
-enum class Mode { Automatic, AutomaticViEn, German, Vietnamese, French, Spanish, Unsupported };
-FCITX_CONFIG_ENUM_NAME(Mode, "Automatic", "Automatic (Vietnamese + English)", "German",
+enum class Mode { Automatic, AutomaticViEn, AutomaticDeEn, German, Vietnamese, French, Spanish, Unsupported };
+FCITX_CONFIG_ENUM_NAME(Mode, VietnameseEnglishGerman.label.data(), VietnameseEnglish.label.data(),
+                      GermanEnglish.label.data(), "German",
                       "Vietnamese", "French", "Spanish", "Unsupported");
 
 [[nodiscard]] Mode modeFromId(std::string_view id);
@@ -27,7 +29,7 @@ FCITX_CONFIG_ENUM(ComposePrefix, Backtick, Tilde);
 
 FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<bool> enabled{this, "Enabled", "Enable typing assistance", true};
-    fcitx::Option<Mode> mode{this, "Mode", "Typing mode (Automatic includes German)", Mode::Automatic};
+    fcitx::Option<Mode> mode{this, "Mode", "Automatic profile or standalone language", Mode::Automatic};
     fcitx::Option<Method> method{this, "Method", "Vietnamese input method", Method::Telex};
     fcitx::Option<bool> modernTone{this, "ModernTone", "Modern Vietnamese tone placement", false};
     fcitx::Option<bool> spellCheck{this, "SpellCheck", "Vietnamese spelling check", true};
@@ -44,7 +46,8 @@ FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<ComposePrefix> spanishPrefix{this, "SpanishComposePrefix", "Spanish compose prefix", ComposePrefix::Backtick};
 
     fcitx::Option<std::string, ApplicationModesConstrain> applicationModes{
-        this, "ApplicationModes", "App preferences: exact program=auto/auto-vi-en/de/vi/fr/es/literal; separated by semicolons", ""};
+        this, "ApplicationModes",
+        "Exact program=mode ID pairs separated by semicolons (auto/auto-vi-en/auto-de-en/de/vi/fr/es/literal)", ""};
 
     void readSettings();
     void writeSettings() const;

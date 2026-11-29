@@ -3,9 +3,6 @@
 
 #include "core/Unicode.hpp"
 
-#include <algorithm>
-#include <iterator>
-
 namespace st {
 namespace {
 
@@ -18,21 +15,6 @@ bool boundary(char32_t character) noexcept
 bool spanishOpeningMark(accent::Language language, char32_t character) noexcept
 {
     return language == accent::Language::Spanish && (character == U'¿' || character == U'¡');
-}
-
-std::size_t elisionLength(std::u32string_view token)
-{
-    const auto separator = token.find_first_of(U"'’");
-    if (separator == std::u32string_view::npos)
-        return 0;
-    auto prefix = std::u32string(token.substr(0, separator));
-    std::transform(prefix.begin(), prefix.end(), prefix.begin(), unicode::toLowerAscii);
-    constexpr std::u32string_view prefixes[] = {
-        U"c", U"d", U"j", U"l", U"m", U"n", U"s", U"t", U"qu", U"jusqu", U"lorsqu",
-        U"puisqu", U"presqu"
-    };
-    return std::find(std::begin(prefixes), std::end(prefixes), prefix) == std::end(prefixes)
-        ? 0 : separator + 1;
 }
 
 EngineResult endPreedit() noexcept
@@ -110,7 +92,7 @@ AccentRuleEngine::Rendered AccentRuleEngine::render(bool allowRestoration) const
     const auto last = token.find_last_not_of(U".,:;!?");
     if (last == std::u32string_view::npos)
         return result;
-    const auto start = language_ == accent::Language::French ? elisionLength(token) : 0;
+    const auto start = language_ == accent::Language::French ? accent::frenchElisionLength(token) : 0;
     const auto ascii = token.substr(start, last + 1 - start);
     const auto candidates = accent::lookup(language_, ascii);
     if (!candidates.confident())
@@ -161,8 +143,7 @@ EngineResult AccentRuleEngine::processKey(const KeyEvent& input)
     }
     if (key.altGr) {
         EngineResult result;
-        const bool technical = key.kind == KeyKind::Character
-            && std::u32string_view(U"@\\/_:=+%#&.").find(key.character) != std::u32string_view::npos;
+        const bool technical = key.kind == KeyKind::Character && accent::isTechnicalAltGr(key.character);
         if (technical && !raw_.empty()) {
             // Native preedit can restore the raw token before the app receives
             // the real AltGr key. The hook leaves this chord to the app.

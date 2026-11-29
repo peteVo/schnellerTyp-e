@@ -16,8 +16,10 @@ struct ModeInfo {
 
 // The order matches the native configuration's Mode enum.
 constexpr std::array modes{
-    ModeInfo{"auto", "AUTO"}, ModeInfo{"auto-vi-en", "VI+EN"}, ModeInfo{"de", "DE"},
-    ModeInfo{"vi", "VI"}, ModeInfo{"fr", "FR"}, ModeInfo{"es", "ES"}, ModeInfo{"", "!"},
+    ModeInfo{VietnameseEnglishGerman.id, VietnameseEnglishGerman.badge},
+    ModeInfo{VietnameseEnglish.id, VietnameseEnglish.badge},
+    ModeInfo{GermanEnglish.id, GermanEnglish.badge},
+    ModeInfo{"de", "DE"}, ModeInfo{"vi", "VI"}, ModeInfo{"fr", "FR"}, ModeInfo{"es", "ES"}, ModeInfo{"", "!"},
 };
 static_assert(modes.size() == static_cast<std::size_t>(Mode::Unsupported) + 1);
 

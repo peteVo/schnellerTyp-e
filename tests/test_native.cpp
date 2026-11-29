@@ -109,6 +109,31 @@ int main(int argc, char** argv)
           && engine->options().at("composePrefix") == "~");
     check("native literal override bypasses standalone modes", !st::loadNativeEngine("raw"));
 
+    settings.setLanguageId(QStringLiteral("auto-de-en"));
+    settings.setEngineOptions(QStringLiteral("de"), {{"sharpS", "false"}});
+    check("English + German is a valid native per-app selection",
+          settings.setApplicationModes({{"german-editor", "auto-de-en"}, {"raw", "literal"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + German reloads with its saved identity",
+          engine && engine->id() == "auto-de-en" && engine->badge() == "DE+EN");
+    const auto germanOptions = engine ? engine->options() : st::EngineOptions{};
+    check("native English + German uses shared literals and German options without Vietnamese settings",
+          germanOptions.contains("sharpS") && germanOptions.at("sharpS") == "false"
+          && germanOptions.contains("literalWords") && germanOptions.at("literalWords") == "hoom"
+          && !germanOptions.contains("method"));
+
+    settings.setLanguageId(QStringLiteral("auto-vi-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("german-editor");
+    check("native English + German exact app override wins over global Vietnamese + English",
+          engine && engine->id() == "auto-de-en");
+    engine = st::loadNativeEngine("legacy-editor");
+    const auto vietnameseOptions = engine ? engine->options() : st::EngineOptions{};
+    check("native Vietnamese + English still reloads its VNI setting without German options",
+          engine && engine->id() == "auto-vi-en" && vietnameseOptions.contains("method")
+          && vietnameseOptions.at("method") == "vni" && !vietnameseOptions.contains("sharpS"));
+
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

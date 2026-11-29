@@ -46,6 +46,8 @@ private:
     Candidate chooseVietnameseFirst(bool final);
     Candidate chooseEuropean(bool final);
     Candidate germanCandidate(std::u32string_view word, bool final);
+    EngineResult processEuropeanCharacter(const KeyEvent& event);
+    EngineResult finishWord(const KeyEvent& event);
     EngineResult replace(std::u32string text, char32_t natural = 0);
     void clearWord() noexcept;
     void remember(std::size_t cursor);

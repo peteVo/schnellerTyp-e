@@ -504,6 +504,90 @@ int main(int argc, char **argv)
           editor.committed == "~'" && chat.committed == "e " && editor.preedit.empty());
     chat.focusOut();
 
+    reset(client);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (English + German)");
+    update.setValueByPath("Method", "VNI");
+    update.setValueByPath("LiteralWords", "");
+    engine.setConfig(update);
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("English + German configuration persists and reports its profile",
+          st::Settings().languageId() == QStringLiteral("auto-de-en")
+          && saved.get("Mode")->value() == "Automatic (English + German)"
+          && status->shortText(&client) == "Active — Automatic (English + German)"
+          && engine.subModeLabel(entry, client) == "DE+EN");
+    const auto germanActions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+    check("English + German menu exposes learn and undo only for supported word actions",
+          std::find(germanActions.begin(), germanActions.end(), undoWord) != germanActions.end()
+          && std::find(germanActions.begin(), germanActions.end(), learn) != germanActions.end()
+          && std::find(germanActions.begin(), germanActions.end(), forceWord) == germanActions.end());
+
+    type(client, "moechte");
+    check("English + German previews a restored word before committing",
+          client.preedit == "möchte" && client.committed.empty() && client.cursor == 7);
+    key(client, fcitx::Key(FcitxKey_Home));
+    key(client, fcitx::Key(FcitxKey_Right));
+    check("English + German cursor precedes the two-byte umlaut", client.cursor == 1);
+    key(client, fcitx::Key(FcitxKey_Right));
+    check("English + German cursor follows the full umlaut", client.cursor == 3);
+    key(client, fcitx::Key(FcitxKey_End));
+    check("English + German Space consumes and commits once", key(client, fcitx::Key(FcitxKey_space))
+          && client.committed == "möchte " && client.preedit.empty() && client.commitHadPreedit);
+
+    reset(client);
+    type(client, "Ich moechte Strasse fuer Wasser Kuss Masse. ");
+    check("English + German restores German while protecting specific ss words",
+          client.committed == "Ich möchte Straße für Wasser Kuss Masse. ");
+    reset(client);
+    type(client, "The gross total caused a fuss. Coffee on the street at this address. ");
+    check("English + German preserves English literals in context",
+          client.committed == "The gross total caused a fuss. Coffee on the street at this address. ");
+    reset(client);
+    type(client, "heens nuawx ww to6i etudiant manana ");
+    check("English + German bypasses disabled language conversions even with VNI saved",
+          client.committed == "heens nuawx ww to6i etudiant manana ");
+    reset(client);
+    type(client, "as");
+    forceWord->activate(&client);
+    check("English + German ignores the Vietnamese action when invoked directly",
+          client.preedit == "as" && client.committed.empty());
+    check("English + German forwards Ctrl+Alt+V without forcing Vietnamese",
+          !key(client, fcitx::Key(FcitxKey_v, controlAlt)) && client.committed == "as"
+          && client.preedit.empty() && engine.subModeLabel(entry, client) == "DE+EN");
+
+    reset(client);
+    type(client, "Strasse");
+    check("English + German Escape restores the current raw spelling",
+          key(client, fcitx::Key(FcitxKey_Escape)) && client.preedit == "Strasse" && client.committed.empty());
+    undoWord->activate(&client);
+    check("English + German menu undo brings back the restored spelling", client.preedit == "Straße");
+    key(client, fcitx::Key(FcitxKey_Escape));
+    key(client, fcitx::Key(FcitxKey_space));
+    check("English + German Escape stays literal through Space", client.committed == "Strasse ");
+    reset(client);
+    type(client, "moechte");
+    check("English + German Ctrl+Alt+L saves the shared literal spelling",
+          key(client, fcitx::Key(FcitxKey_l, controlAlt)) && client.committed == "moechte"
+          && client.preedit.empty() && st::Settings().engineOptions(QStringLiteral("auto")).at("literalWords") == "moechte");
+
+    reset(client);
+    reset(editor);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (Vietnamese + English)");
+    update.setValueByPath("Method", "Telex");
+    update.setValueByPath("ApplicationModes", "test.editor=auto-de-en; test.chat=literal");
+    engine.setConfig(update);
+    activate(editor);
+    type(editor, "heens Strasse moechte ");
+    type(client, "heens Strasse ");
+    check("English + German per-app selection overrides the global mode and respects learned words",
+          editor.committed == "heens Straße moechte " && engine.subModeLabel(entry, editor) == "DE+EN"
+          && status->shortText(&editor) == "Active — Automatic (English + German)"
+          && st::Settings().applicationModes().at("test.editor") == "auto-de-en");
+    check("global Vietnamese + English stays active in other applications",
+          client.committed == "hến Strasse " && engine.subModeLabel(entry, client) == "VI+EN");
+
     std::printf("%d Fcitx adapter checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

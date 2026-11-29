@@ -15,6 +15,8 @@ The unified source targets the unreleased 0.5.0 candidate. Published 0.4.0 artif
 ## Automatic typing
 
 Select **Automatic** for Vietnamese, English and German, or **Automatic (Vietnamese + English)** to disable German conversion. Type Vietnamese using Telex or VNI and, in three-language mode, German using ae, oe, ue and ss. The current word can adjust as you type; Space settles it.
+Select **Automatic (English + German)** for German conversion and English
+protection in the same mode. This profile enables English and German.
 For example, with Telex:
 
     Keys:   hoom nay tooi ddeens New York

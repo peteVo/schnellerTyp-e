@@ -24,12 +24,16 @@ ApplicationWindow {
     property string previewOutput: ""
     property string literalWordsDraft: App.literalWords
     property bool literalWordsDirty: false
+    readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
     readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
     readonly property string practiceExample: App.languageId === "fr"
         ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
         : App.languageId === "es"
         ? qsTr("%1?Manana? Buenos dias. Hablo espanol.").arg(App.accentComposePrefix)
+        : germanEnglishPractice
+        ? qsTr("Ich moechte coffee. Die Strasse ist offen.")
         : defaultPracticeExample
+    readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
     property string loadedPracticeExample: defaultPracticeExample
 
     palette.window: Theme.background
@@ -221,6 +225,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             text: App.languageId === "fr" ? qsTr("Français")
                                 : App.languageId === "es" ? qsTr("Español")
+                                : window.germanEnglishPractice ? qsTr("English / Deutsch")
                                 : qsTr("English / Tiếng Việt / Deutsch")
                             color: Theme.textSecondary
                             font.pixelSize: 15
@@ -275,7 +280,7 @@ ApplicationWindow {
                                 }
                                 Item { Layout.fillWidth: true }
                                 TerminalLabel {
-                                    visible: !App.accentMode
+                                    visible: !window.hasModeExample
                                     text: qsTr("INPUT")
                                     color: Theme.textMuted
                                     font.pixelSize: 10
@@ -283,7 +288,7 @@ ApplicationWindow {
                                     font.letterSpacing: 1
                                 }
                                 TerminalButton {
-                                    visible: App.accentMode
+                                    visible: window.hasModeExample
                                     text: qsTr("Load example")
                                     enabled: rawInput.text !== window.practiceExample
                                     onClicked: window.loadPracticeExample()
@@ -374,7 +379,9 @@ ApplicationWindow {
                         TerminalLabel {
                             Layout.fillWidth: true
                             visible: App.automaticMode
-                            text: qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
+                            text: App.usesVietnamese
+                                ? qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
+                                : qsTr("Space settles the current word. Esc keeps its original keys. Ctrl+Alt+Z undoes the last composition edit.")
                             color: Theme.textSecondary
                             font.pixelSize: 12
                             wrapMode: Text.WordWrap
