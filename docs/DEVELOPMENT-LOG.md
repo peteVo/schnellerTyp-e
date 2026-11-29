@@ -81,6 +81,14 @@
 - Draft [PR #6](https://github.com/peteVo/schnellerTyp-e/pull/6) targets draft PR #5's integration branch. The Phase 1 key maps and owner-gate directions are in `docs/TYPING.md` and `PLATFORMS.md`. Physical ThinkPad, TryOmarchy, Windows hook/portable startup, macOS runtime and release approval remain owner gates.
 - Next, begin M05 with the typed Automatic profile descriptor and preserve both legacy policies before adding any pairwise mode.
 
+## 2026-11-29 03:47 UTC — M05 Automatic profiles and candidate arbitration
+
+- Branch `feat/multilingual-typing`, parent Phase 1 checkpoint `7ac7d244f0adc7ff1e2b11b801b6f2b2e740c939`. Audited the core registry, native composition and chooser, preference loader, Fcitx actions, Qt flags, Windows registry-driven hook probe and InputMethodKit loader. The descriptor carries the same saved IDs, labels and badges for the two Vietnamese-first profiles. The compatibility constructor maps to the descriptors.
+- Extracted the existing German candidate provider and isolated the Vietnamese-first policy. The European arbitration seam uses a bounded word and up to four enabled-language evidence sources. It reuses the standalone French/Spanish NFC and case-aware index. Low-confidence or competing spellings preserve the raw word. The test fixture exercises the seam without registering a pairwise mode.
+- Qt and Fcitx derive labels, options and actions from profile capabilities. Native settings read only enabled-language preferences in addition to the shared Automatic literal group. Fcitx force Vietnamese is conditional on Vietnamese support. Both old modes keep their Vietnamese behavior, literal learning and undo.
+- `cmake --build build-core --parallel 2` and `ctest --test-dir build-core --output-on-failure` passed 6/6. The corresponding native commands passed 9/9 including 193 engine checks, 123 Fcitx checks and the complete legacy English/Vietnamese suites. The full Qt app build and CTest passed 7/7. The private Qt smoke ran 30/30, including the two legacy profiles and standalone controls. Logs are in `build/qt-profile-smoke/run.l1pzv7w7/`.
+- Next, secure the European token and modifier boundaries before exposing English + German in M06. The review reproduced filename, identifier, grapheme and AltGr cases that need the new policy's current-token handling. Owner hardware gates remain as recorded in M04.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

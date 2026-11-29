@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include "core/auto/AutoRuleEngine.hpp"
 
+#include "core/accent/AccentLexicon.hpp"
+
 #include <algorithm>
 #include <array>
 #include <string_view>
@@ -137,7 +139,13 @@ std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool 
 } // namespace
 
 AutoRuleEngine::AutoRuleEngine(Languages languages)
-    : germanEnabled_(languages == Languages::VietnameseEnglishGerman)
+    : AutoRuleEngine(languages == Languages::VietnameseEnglishGerman
+                         ? VietnameseEnglishGerman : VietnameseEnglish)
+{
+}
+
+AutoRuleEngine::AutoRuleEngine(const AutomaticProfile& profile)
+    : profile_(profile)
 {
     applyOptions({});
 }
@@ -157,7 +165,7 @@ void AutoRuleEngine::clearWord() noexcept
 void AutoRuleEngine::reset() noexcept
 {
     clearWord();
-    context_ = Language::Literal;
+    context_ = AutoLanguage::Literal;
     vietnamese_.reset();
     german_.reset();
 }
@@ -194,51 +202,12 @@ void AutoRuleEngine::applyOptions(const EngineOptions& options)
     reset();
 }
 
-AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
+AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view word, bool final)
 {
-    if (forcedVietnamese_ && !raw_.empty()) {
-        // An explicit word override composes keys, without a dictionary or
-        // spelling veto and without restoring the raw word at its boundary.
-        auto options = vietnamese_.vnOptions();
-        options.spellCheck = false;
-        options.autoRestore = false;
-        VietnameseRuleEngine forced(options);
-        return {render(forced, raw_, final), Language::Vietnamese, 0};
-    }
-    if (literal_ || raw_.empty() || literalWords_.contains(lower(raw_)))
-        return {raw_, Language::Literal, 0};
-
-    const int english = frequency(kEnglishWords, raw_);
-    const int german = germanEnabled_ ? frequency(kGermanWords, raw_) : 0;
-    const int vietnamese = frequency(kVietnameseWords, raw_);
-    Language language = Language::English;
-    if (german > english + 60 && german > vietnamese)
-        language = Language::German;
-    else if (vietnamese > english + 60 && vietnamese > german)
-        language = Language::Vietnamese;
-
-    auto vi = render(vietnamese_, raw_, false);
-    const bool viableVietnamese = vietnamese_.validWord(!final);
-    const bool literalUndo = vietnamese_.hasLiteralUndo();
-    if (final)
-        vi = render(vietnamese_, raw_, true);
-
-    // Prefer a complete Vietnamese candidate even when its raw keys are an
-    // attested English word. Established German context still protects German.
-    // The disabled German dictionary has no influence in bilingual Automatic.
-    // Escape, personal literals and repeated-modifier undo remain explicit.
-    const bool germanContext = germanEnabled_ && context_ == Language::German
-                               && german >= 300 && german > english + 60;
-    if (germanContext || (germanEnabled_ && context_ == Language::German && german >= 300 && vi == raw_))
-        language = Language::German;
-    if (!germanContext && !literalUndo && vi != raw_ && validVietnamese(vi)
-        && (frequency(kVietnameseWords, vi) > 0 || (english == 0 && german == 0)))
-        return {std::move(vi), Language::Vietnamese, 0};
-
-    // ponytail: unigram frequencies plus one committed word of language context;
-    // add a compact contextual model if held-out mixed prose needs more accuracy.
-    auto de = germanEnabled_ ? render(german_, raw_, final) : raw_;
-    if (germanEnabled_ && raw_.size() > 1 && std::all_of(raw_.begin(), raw_.end(), [](char32_t c) {
+    if (!profile_.includes(AutoLanguage::German))
+        return {std::u32string(word), AutoLanguage::German, 0};
+    auto de = render(german_, word, final);
+    if (word.size() > 1 && std::all_of(word.begin(), word.end(), [](char32_t c) {
             return lowerLatin(c) != c;
         })) {
         // Default German uppercase spelling uses SS. The explicit capitalSharpS
@@ -255,12 +224,161 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // Case-folded frequencies cannot tell Borussia from the invalid Borußia.
     // Accept a sharp-S candidate only when an independent spelling list attests
     // that exact spelling. Absence favours preserving the user's original keys.
-    if (germanEnabled_ && (de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
+    if ((de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
         const auto spelling = unicode::toUtf8(lower(de));
         if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling))
-            de = raw_;
+            de = word;
     }
-    const int deScore = germanEnabled_ ? germanFrequency(de) : 0;
+    const int score = germanFrequency(de);
+    return {std::move(de), AutoLanguage::German, score};
+}
+
+AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
+{
+    if (profile_.includes(AutoLanguage::Vietnamese) && forcedVietnamese_ && !raw_.empty()) {
+        // An explicit word override composes keys, without a dictionary or
+        // spelling veto and without restoring the raw word at its boundary.
+        auto options = vietnamese_.vnOptions();
+        options.spellCheck = false;
+        options.autoRestore = false;
+        VietnameseRuleEngine forced(options);
+        return {render(forced, raw_, final), AutoLanguage::Vietnamese, 0};
+    }
+    if (literal_ || raw_.empty() || literalWords_.contains(lower(raw_)))
+        return {raw_, AutoLanguage::Literal, 0};
+
+    if (profile_.policy == AutoPolicy::VietnameseFirst && profile_.includes(AutoLanguage::Vietnamese))
+        return chooseVietnameseFirst(final);
+    if (profile_.policy == AutoPolicy::European)
+        return chooseEuropean(final);
+    return {raw_, AutoLanguage::Literal, 0};
+}
+
+AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
+{
+    if (raw_.size() > accent::MaxWordLength
+        || !std::all_of(raw_.begin(), raw_.end(), unicode::isAsciiAlpha))
+        return {raw_, AutoLanguage::Literal, 0};
+
+    struct Evidence {
+        AutoLanguage language;
+        int literal = 0;
+        Candidate conversion{};
+        bool foldedGerman = false;
+    };
+    std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
+                        Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
+    for (auto& entry : evidence) {
+        if (!profile_.includes(entry.language))
+            continue;
+        switch (entry.language) {
+        case AutoLanguage::English:
+            entry.literal = frequency(kEnglishWords, raw_);
+            break;
+        case AutoLanguage::German:
+            entry.literal = frequency(kGermanWords, raw_);
+            entry.conversion = germanCandidate(raw_, final);
+            entry.foldedGerman = entry.conversion.text != raw_
+                && frequencyKey(entry.conversion.text) == frequencyKey(raw_);
+            break;
+        case AutoLanguage::French:
+        case AutoLanguage::Spanish: {
+            const auto dialect = entry.language == AutoLanguage::French
+                ? accent::Language::French : accent::Language::Spanish;
+            const auto accents = accent::lookup(dialect, raw_);
+            entry.literal = accents.rawScore;
+            if (accents.confident())
+                entry.conversion = {accent::matchCase(raw_, accents.accented), entry.language, accents.accentScore};
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    const Evidence* strongestRaw = &evidence.front();
+    int runnerUpRaw = 0;
+    for (const auto& entry : evidence) {
+        if (entry.literal > strongestRaw->literal) {
+            runnerUpRaw = strongestRaw->literal;
+            strongestRaw = &entry;
+        } else if (&entry != strongestRaw) {
+            runnerUpRaw = std::max(runnerUpRaw, entry.literal);
+        }
+    }
+    const auto literalLanguage = strongestRaw->literal >= 330 && strongestRaw->literal >= runnerUpRaw + 55
+        ? strongestRaw->language : AutoLanguage::Literal;
+    Candidate best{raw_, literalLanguage, strongestRaw->literal};
+    int bestConversion = 0;
+    int runnerUpConversion = 0;
+    const int english = evidence.front().literal;
+    for (auto& entry : evidence) {
+        auto& candidate = entry.conversion;
+        if (candidate.score < 300 || candidate.text.empty() || candidate.text == raw_)
+            continue;
+        // A case-folded German score only attests the corrected spelling.
+        // English homographs stay protected in English or fresh context.
+        if (entry.foldedGerman && ((english >= 400 && context_ != AutoLanguage::German)
+                                   || (english >= 300 && context_ == AutoLanguage::English)))
+            continue;
+        int rawScore = 260;
+        for (const auto& other : evidence)
+            if (&other != &entry || !entry.foldedGerman)
+                rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
+        const int score = candidate.score + (context_ == entry.language ? 45 : 0);
+        if (score < rawScore + 65)
+            continue;
+        if (candidate.text == best.text) {
+            if (score > bestConversion) {
+                best = std::move(candidate);
+                bestConversion = score;
+            }
+        } else if (score > bestConversion) {
+            runnerUpConversion = bestConversion;
+            best = std::move(candidate);
+            bestConversion = score;
+        } else {
+            runnerUpConversion = std::max(runnerUpConversion, score);
+        }
+    }
+    if (bestConversion >= runnerUpConversion + 55)
+        return best;
+    return {raw_, literalLanguage, strongestRaw->literal};
+}
+
+AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(bool final)
+{
+    const bool germanEnabled = profile_.includes(AutoLanguage::German);
+    const int english = frequency(kEnglishWords, raw_);
+    const int german = germanEnabled ? frequency(kGermanWords, raw_) : 0;
+    const int vietnamese = frequency(kVietnameseWords, raw_);
+    AutoLanguage language = AutoLanguage::English;
+    if (german > english + 60 && german > vietnamese)
+        language = AutoLanguage::German;
+    else if (vietnamese > english + 60 && vietnamese > german)
+        language = AutoLanguage::Vietnamese;
+
+    auto vi = render(vietnamese_, raw_, false);
+    const bool viableVietnamese = vietnamese_.validWord(!final);
+    const bool literalUndo = vietnamese_.hasLiteralUndo();
+    if (final)
+        vi = render(vietnamese_, raw_, true);
+
+    // Prefer a complete Vietnamese candidate even when its raw keys are an
+    // attested English word. Established German context still protects German.
+    // The disabled German dictionary has no influence in bilingual Automatic.
+    // Escape, personal literals and repeated-modifier undo remain explicit.
+    const bool germanContext = germanEnabled && context_ == AutoLanguage::German
+                               && german >= 300 && german > english + 60;
+    if (germanContext || (germanEnabled && context_ == AutoLanguage::German && german >= 300 && vi == raw_))
+        language = AutoLanguage::German;
+    if (!germanContext && !literalUndo && vi != raw_ && validVietnamese(vi)
+        && (frequency(kVietnameseWords, vi) > 0 || (english == 0 && german == 0)))
+        return {std::move(vi), AutoLanguage::Vietnamese, 0};
+
+    auto germanResult = germanCandidate(raw_, final);
+    auto& de = germanResult.text;
+    const int deScore = germanResult.score;
     int literalGerman = german;
     // A folded dictionary entry is evidence for Straße, not evidence that
     // the ASCII spelling Strasse should win over it. Common English words
@@ -274,19 +392,19 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // override it; after English prose even those homographs stay literal.
     const bool weakShortEnglish = english > 0 && english < 400 && raw_.size() <= 3;
     if (english > 0 && !weakShortEnglish
-        && (context_ == Language::English
-            || (context_ == Language::Literal
+        && (context_ == AutoLanguage::English
+            || (context_ == AutoLanguage::Literal
                 && (english >= 400 || raw_.size() >= 3)
                 && !(sharpS && deScore > english + 100))))
-        return {raw_, Language::English, english};
+        return {raw_, AutoLanguage::English, english};
     if (sharpS && de != raw_ && frequencyKey(de) == frequencyKey(raw_)
         && deScore >= 300 && german > vietnamese + 60
-        && (english < 400 || context_ == Language::German)
-        && !(context_ == Language::English && english >= 300))
+        && (english < 400 || context_ == AutoLanguage::German)
+        && !(context_ == AutoLanguage::English && english >= 300))
         literalGerman = 0;
 
     Candidate best{raw_, language, std::max({english, literalGerman, vietnamese, 280}) + 45};
-    auto consider = [&](std::u32string text, Language candidateLanguage, int score) {
+    auto consider = [&](std::u32string text, AutoLanguage candidateLanguage, int score) {
         if (text == raw_)
             return;
         if (candidateLanguage == context_)
@@ -303,21 +421,21 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     // as an abbreviation in the tables; it must not establish Vietnamese context.
     if (literalUndo && (raw_.size() == 2 || (english == 0 && german == 0))
         && !(de != raw_ && deScore >= 300))
-        return {std::move(vi), Language::Literal, 0};
+        return {std::move(vi), AutoLanguage::Literal, 0};
     const int viScore = frequency(kVietnameseWords, vi);
     // Once a word has visibly become Vietnamese, keep valid tone/mark edits
     // usable even for uncommon spellings absent from the frequency table.
     if (!germanContext && vietnameseActive_ && english < 400 && viableVietnamese && vi != raw_)
-        return {std::move(vi), Language::Vietnamese, viScore};
+        return {std::move(vi), AutoLanguage::Vietnamese, viScore};
     if (!germanContext && viScore >= 300) {
         // A valid, attested conversion can beat the literal fallback even
         // for a less frequent word when no enabled dictionary attests the raw keys.
         const int spellingBonus = viableVietnamese && english == 0 && german == 0 && vietnamese == 0 ? 30 : 0;
-        consider(std::move(vi), Language::Vietnamese, viScore + spellingBonus);
+        consider(std::move(vi), AutoLanguage::Vietnamese, viScore + spellingBonus);
     }
 
     if (deScore >= 300)
-        consider(std::move(de), Language::German, deScore);
+        consider(std::move(de), AutoLanguage::German, deScore);
     return best;
 }
 
@@ -344,7 +462,7 @@ EngineResult AutoRuleEngine::editWord(std::u32string text, std::size_t cursor, s
     forcedVietnamese_ = letters && (forcedVietnamese_ || vietnameseActive_);
     literal_ = !forcedVietnamese_;
     auto candidate = choose(false);
-    vietnameseActive_ = candidate.language == Language::Vietnamese;
+    vietnameseActive_ = candidate.language == AutoLanguage::Vietnamese;
     // A modifier can replace a preceding character without advancing the caret.
     const auto adjustment = static_cast<int>(candidate.text.size()) - static_cast<int>(rawSize);
     const auto position = std::clamp(static_cast<int>(cursor) + adjustment, 0, static_cast<int>(candidate.text.size()));
@@ -382,7 +500,8 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
         result.cursor = static_cast<int>(previous.cursor);
         return result;
     }
-    if (command.kind == KeyKind::ForceVietnamese && !raw_.empty() && !overflow_
+    if (command.kind == KeyKind::ForceVietnamese && profile_.includes(AutoLanguage::Vietnamese)
+        && !raw_.empty() && !overflow_
         && std::all_of(raw_.begin(), raw_.end(), [this](char32_t c) {
             return wordCharacter(c) || (vietnamese_.vnOptions().method == VnInputMethod::Vni && unicode::isAsciiDigit(c));
         })) {
@@ -424,7 +543,8 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
     }
 
     const char32_t c = event.character;
-    const bool vniDigit = vietnamese_.vnOptions().method == VnInputMethod::Vni
+    const bool vniDigit = profile_.includes(AutoLanguage::Vietnamese)
+                          && vietnamese_.vnOptions().method == VnInputMethod::Vni
                           && unicode::isAsciiDigit(c) && !raw_.empty();
     if (event.kind == KeyKind::Character && (wordCharacter(c) || vniDigit || literal_)) {
         if (overflow_)
@@ -440,7 +560,7 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
             return edit;
         }
         auto candidate = choose(false);
-        vietnameseActive_ = candidate.language == Language::Vietnamese && candidate.text != raw_;
+        vietnameseActive_ = candidate.language == AutoLanguage::Vietnamese && candidate.text != raw_;
         return replace(std::move(candidate.text), c);
     }
 
@@ -469,11 +589,11 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
             auto result = replace(std::move(candidate.text), event.kind == KeyKind::Space ? U' ' : c);
             clearWord();
             if (c == U'.' || c == U'!' || c == U'?')
-                context_ = Language::Literal;
+                context_ = AutoLanguage::Literal;
             return result;
         }
         clearWord();
-        context_ = Language::Literal;
+        context_ = AutoLanguage::Literal;
         return EngineResult::passthrough();
     }
     reset();

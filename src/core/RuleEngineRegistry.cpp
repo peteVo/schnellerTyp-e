@@ -24,10 +24,10 @@ void RuleEngineRegistry::registerBuiltins()
             return;
         builtinsRegistered_ = true;
     }
-    registerEngine({"auto", "Automatic", "AUTO"},
-                   [] { return std::make_unique<AutoRuleEngine>(); });
-    registerEngine({"auto-vi-en", "Automatic (Vietnamese + English)", "VI+EN"},
-                   [] { return std::make_unique<AutoRuleEngine>(AutoRuleEngine::Languages::VietnameseEnglish); });
+    for (const auto& profile : AutomaticProfiles) {
+        registerEngine({std::string(profile.id), std::string(profile.label), std::string(profile.badge)},
+                       [profile] { return std::make_unique<AutoRuleEngine>(profile); });
+    }
     registerEngine({"de", "German (Umlaut)", "DE"},
                    [] { return std::make_unique<GermanRuleEngine>(); });
     registerEngine({"vi", "Vietnamese", "VN"},

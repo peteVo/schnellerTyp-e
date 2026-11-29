@@ -6,6 +6,7 @@
 #include "core/RuleEngineRegistry.hpp"
 #include "core/Unicode.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
 
 #include <QCoreApplication>
@@ -374,6 +375,23 @@ QString AppController::trayBadge() const
             return map.value(QStringLiteral("badge")).toString();
     }
     return QStringLiteral("--");
+}
+
+bool AppController::automaticMode() const
+{
+    return automaticProfile(languageId_.toStdString()) != nullptr;
+}
+
+bool AppController::usesVietnamese() const
+{
+    const auto* profile = automaticProfile(languageId_.toStdString());
+    return languageId_ == QStringLiteral("vi") || (profile && profile->includes(AutoLanguage::Vietnamese));
+}
+
+bool AppController::usesGerman() const
+{
+    const auto* profile = automaticProfile(languageId_.toStdString());
+    return languageId_ == QStringLiteral("de") || (profile && profile->includes(AutoLanguage::German));
 }
 
 // ---------------------------------------------------------------------------

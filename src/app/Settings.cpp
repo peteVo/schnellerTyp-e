@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "app/Settings.hpp"
-#include "core/auto/AutoRuleEngine.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 
 #include <QDir>
 #include <QStandardPaths>
@@ -98,7 +98,7 @@ EngineOptions Settings::applicationModes() const
 
 bool Settings::isNativeMode(std::string_view mode)
 {
-    return AutoRuleEngine::isAutomatic(mode) || mode == "de" || mode == "vi"
+    return automaticProfile(mode) || mode == "de" || mode == "vi"
         || mode == "fr" || mode == "es";
 }
 

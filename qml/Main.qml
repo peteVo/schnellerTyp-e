@@ -24,7 +24,6 @@ ApplicationWindow {
     property string previewOutput: ""
     property string literalWordsDraft: App.literalWords
     property bool literalWordsDirty: false
-    readonly property bool automaticMode: App.languageId === "auto" || App.languageId === "auto-vi-en"
     readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
     readonly property string practiceExample: App.languageId === "fr"
         ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
@@ -374,7 +373,7 @@ ApplicationWindow {
 
                         TerminalLabel {
                             Layout.fillWidth: true
-                            visible: window.automaticMode
+                            visible: App.automaticMode
                             text: qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
                             color: Theme.textSecondary
                             font.pixelSize: 12
@@ -465,11 +464,11 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: window.automaticMode || App.languageId === "vi"
+                            visible: App.usesVietnamese
                             spacing: 12
 
                             TerminalLabel {
-                                text: window.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
+                                text: App.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
                                 color: Theme.accent
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
@@ -526,11 +525,11 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: App.languageId === "auto" || App.languageId === "de"
+                            visible: App.usesGerman
                             spacing: 12
 
                             TerminalLabel {
-                                text: App.languageId === "auto" ? qsTr("German in Automatic") : qsTr("German")
+                                text: App.automaticMode ? qsTr("German in Automatic") : qsTr("German")
                                 color: Theme.accent
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
@@ -589,7 +588,7 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: window.automaticMode
+                            visible: App.automaticMode
                             spacing: 10
 
                             TerminalLabel {

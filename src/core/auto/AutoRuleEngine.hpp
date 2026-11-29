@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "core/auto/AutomaticProfile.hpp"
 #include "core/german/GermanRuleEngine.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
 
@@ -17,12 +18,11 @@ public:
     enum class Languages { VietnameseEnglishGerman, VietnameseEnglish };
 
     explicit AutoRuleEngine(Languages languages = Languages::VietnameseEnglishGerman);
-    [[nodiscard]] std::string id() const override { return germanEnabled_ ? "auto" : "auto-vi-en"; }
-    [[nodiscard]] std::string displayName() const override {
-        return germanEnabled_ ? "Automatic" : "Automatic (Vietnamese + English)";
-    }
-    [[nodiscard]] std::string badge() const override { return germanEnabled_ ? "AUTO" : "VI+EN"; }
-    [[nodiscard]] static bool isAutomatic(std::string_view id) { return id == "auto" || id == "auto-vi-en"; }
+    explicit AutoRuleEngine(const AutomaticProfile& profile);
+    [[nodiscard]] std::string id() const override { return std::string(profile_.id); }
+    [[nodiscard]] std::string displayName() const override { return std::string(profile_.label); }
+    [[nodiscard]] std::string badge() const override { return std::string(profile_.badge); }
+    [[nodiscard]] static bool isAutomatic(std::string_view id) { return automaticProfile(id) != nullptr; }
 
     void reset() noexcept override;
     EngineResult processKey(const KeyEvent& event) override;
@@ -36,14 +36,16 @@ public:
     [[nodiscard]] bool vietnameseOverride() const noexcept { return forcedVietnamese_; }
 
 private:
-    enum class Language { Literal, English, Vietnamese, German };
     struct Candidate {
         std::u32string text;
-        Language language = Language::Literal;
+        AutoLanguage language = AutoLanguage::Literal;
         int score = 0;
     };
 
     Candidate choose(bool final);
+    Candidate chooseVietnameseFirst(bool final);
+    Candidate chooseEuropean(bool final);
+    Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult replace(std::u32string text, char32_t natural = 0);
     void clearWord() noexcept;
     void remember(std::size_t cursor);
@@ -54,14 +56,14 @@ private:
         bool literal, forcedVietnamese, vietnameseActive, learnable;
     };
 
-    const bool germanEnabled_;
+    const AutomaticProfile profile_;
     VietnameseRuleEngine vietnamese_;
     GermanRuleEngine german_;
     EngineOptions options_;
     std::set<std::u32string> literalWords_;
     std::u32string raw_;
     std::u32string emitted_;
-    Language context_ = Language::Literal;
+    AutoLanguage context_ = AutoLanguage::Literal;
     bool literal_ = false;
     bool overflow_ = false;
     bool forcedVietnamese_ = false;

@@ -332,6 +332,30 @@ void testAutomatic()
           std::u32string(1024, U'a') + U" ", engine);
 }
 
+void testAutomaticProfiles()
+{
+    using st::AutoLanguage;
+    const auto* legacy = st::automaticProfile("auto");
+    const auto* bilingual = st::automaticProfile("auto-vi-en");
+    checkTrue("profiles/three-language capability", legacy && legacy->includes(AutoLanguage::Vietnamese)
+             && legacy->includes(AutoLanguage::English) && legacy->includes(AutoLanguage::German)
+             && !legacy->includes(AutoLanguage::French) && legacy->badge == "AUTO");
+    checkTrue("profiles/two-language capability", bilingual && bilingual->includes(AutoLanguage::Vietnamese)
+             && bilingual->includes(AutoLanguage::English) && !bilingual->includes(AutoLanguage::German)
+             && !bilingual->includes(AutoLanguage::Spanish) && bilingual->badge == "VI+EN");
+    checkTrue("profiles/standalone IDs stay manual", !st::automaticProfile("fr") && !st::automaticProfile("es"));
+
+    // Exercise the arbitration seam without adding a selectable pairwise mode.
+    constexpr st::AutomaticProfile sample{"test-european", "Test", "TEST",
+        AutoLanguage::English | AutoLanguage::French, st::AutoPolicy::European};
+    st::AutoRuleEngine european(sample);
+    check("profiles/enabled lexicon", U"Bonjour ca etudiant ", U"Bonjour ça étudiant ", european);
+    check("profiles/disabled candidates", U"moechte heens manana ", U"moechte heens manana ", european);
+    check("profiles/ties preserve raw", U"ou a du sur ", U"ou a du sur ", european);
+    checkTrue("profiles/test fixture stays unregistered",
+              !st::RuleEngineRegistry::instance().contains(sample.id));
+}
+
 void testComposition()
 {
     st::CompositionSession session(std::make_unique<st::AutoRuleEngine>());
@@ -553,6 +577,7 @@ int main()
     testRuleSet();
     testRegistry();
     testAutomatic();
+    testAutomaticProfiles();
     testComposition();
     testLiveComposition();
 

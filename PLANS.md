@@ -9,8 +9,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M02 | Individual French typing (fr) | M01 | Passed in shared engine |
 | M03 | Individual Spanish typing (es) | M01 | Passed in shared engine |
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Passed |
-| M05 | Automatic profile/selector refactor | M04 | Ready |
-| M06 | Automatic English + German | M05 | Pending |
+| M05 | Automatic profile/selector refactor | M04 | Passed |
+| M06 | Automatic English + German | M05 | Ready |
 | M07 | Automatic English + French | M05–M06 | Pending |
 | M08 | Automatic English + Spanish | M05–M07 | Pending |
 | M09 | Combined European and optional experimental all-five modes | M06–M08 | Pending |
@@ -48,9 +48,9 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 ## Phase 2 — Automatic modes, only after M04
 
 ### M05 — profile/selector refactor
-- [ ] Audit AutoRuleEngine, CompositionSession, RuleEngineRegistry, settings, Fcitx actions, QML, Windows hook/probe and macOS adapter; enumerate hard-coded mode IDs and capabilities. Characterize both legacy modes, context, undo, modifier and caret behavior.
-- [ ] Replace germanEnabled-only selector with typed profile descriptor/registry (stable ID, label, badge, enabled languages, policy/capabilities). Preserve legacy constructor/migration shim if needed. Separate language candidates from arbitration; bounded raw word/candidate count and deterministic results. Do not activate unselected languages. Keep existing APIs/IDs and settings readable.
-- [ ] Reuse Phase 1 French/Spanish candidate infrastructure; separate normalization from output, Unicode NFC/case, finite candidate sets and conservative tie-breaking. Existing core and Fcitx suites must pass unchanged except intentional new profile assertions.
+- [x] Audit AutoRuleEngine, CompositionSession, RuleEngineRegistry, settings, Fcitx actions, QML, Windows hook/probe and macOS adapter; enumerate hard-coded mode IDs and capabilities. Characterize both legacy modes, context, undo, modifier and caret behavior.
+- [x] Replace germanEnabled-only selector with typed profile descriptor/registry (stable ID, label, badge, enabled languages, policy/capabilities). Preserve legacy constructor/migration shim if needed. Separate language candidates from arbitration; bounded raw word/candidate count and deterministic results. Do not activate unselected languages. Keep existing APIs/IDs and settings readable.
+- [x] Reuse Phase 1 French/Spanish candidate infrastructure; separate normalization from output, Unicode NFC/case, finite candidate sets and conservative tie-breaking. Existing core and Fcitx suites must pass unchanged except intentional new profile assertions.
 
 ### M06 — Automatic English + German
 - [ ] Add stable auto-de-en profile with Vietnamese entirely disabled; retain existing German engine, umlaut, sharp S exceptions and contextual arbitration. No unconditional ss -> ß; preserve common English words, names, compounds and literals.
