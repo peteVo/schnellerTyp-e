@@ -152,6 +152,25 @@ int main(int argc, char** argv)
           engine && engine->id() == "fr" && engine->options().at("restoreAccents") == "false"
           && engine->options().at("composePrefix") == "~");
 
+    settings.setLanguageId(QStringLiteral("auto-es-en"));
+    settings.setEngineOptions(QStringLiteral("es"), {{"composePrefix", "~"}, {"restoreAccents", "false"}});
+    check("native English + Spanish app preference saves",
+          settings.setApplicationModes({{"spanish-editor", "auto-es-en"}, {"manual-spanish", "es"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + Spanish reloads with shared Automatic options",
+          engine && engine->id() == "auto-es-en" && engine->badge() == "ES+EN"
+          && engine->options() == settings.engineOptions(QStringLiteral("auto")));
+    settings.setLanguageId(QStringLiteral("auto-fr-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("spanish-editor");
+    check("native English + Spanish app override wins over the global mode",
+          engine && engine->id() == "auto-es-en");
+    engine = st::loadNativeEngine("manual-spanish");
+    check("native standalone Spanish retains its independent preferences",
+          engine && engine->id() == "es" && engine->options().at("restoreAccents") == "false"
+          && engine->options().at("composePrefix") == "~");
+
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

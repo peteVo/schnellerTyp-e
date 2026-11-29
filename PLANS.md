@@ -12,8 +12,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M05 | Automatic profile/selector refactor | M04 | Passed |
 | M06 | Automatic English + German | M05 | Passed |
 | M07 | Automatic English + French | M05–M06 | Passed |
-| M08 | Automatic English + Spanish | M05–M07 | Ready |
-| M09 | Combined European and optional experimental all-five modes | M06–M08 | Pending |
+| M08 | Automatic English + Spanish | M05–M07 | Passed |
+| M09 | Combined European and optional experimental all-five modes | M06–M08 | Ready |
 | M10 | Quality, integration, CI and release candidate | M09 | Pending |
 
 ### M00 — clean baseline
@@ -61,8 +61,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 - [x] Test mixed prose, diacritics/case, names, English literals, URLs, ambiguity/abstention, Escape/undo, disabled German/Vietnamese/Spanish; verify native/UI mode and held-out corpus. Commit/push.
 
 ### M08 — Automatic English + Spanish
-- [ ] Reuse Spanish provider; add auto-es-en with conservative English/Spanish arbitration. Preserve punctuation, unmarked homographs and already-accented words. Evaluate neutral common Spanish; document regional variants.
-- [ ] Test bilingual switching, capitalization, technical literals, ambiguity/abstention and disabled other languages. Verify native/UI mode, core and held-out corpus; commit/push.
+- [x] Reuse Spanish provider; add auto-es-en with conservative English/Spanish arbitration. Preserve punctuation, unmarked homographs and already-accented words. Evaluate neutral common Spanish; document regional variants.
+- [x] Test bilingual switching, capitalization, technical literals, ambiguity/abstention and disabled other languages. Verify native/UI mode, core and held-out corpus; commit/push.
 
 ### M09 — combined profiles (secondary; after pairwise modes)
 - [ ] Add auto-european (EN/DE/FR/ES), conservative arbitration across enabled languages. Context decays/resets at boundaries, focus change, shortcuts. Test collisions resume/résumé, cafe/café, solo, die, gross.

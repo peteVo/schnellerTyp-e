@@ -79,3 +79,12 @@ It uses recent word context for cognates and retains ambiguous spellings such
 as `meme` when the intended word could be `même` or `mème`. The standalone
 French mode provides explicit compose. Escape keeps the current Automatic
 word literal.
+
+## Automatic English + Spanish
+
+Choose **Automatic (English + Spanish)** (`auto-es-en`, badge **ES+EN**).
+Try `Buenos dias! I will send the report manana. ¿Todo bien?` The profile
+restores accents in widely used Spanish words and preserves existing accents
+and punctuation. The lexical policy leaves forms such as `si`, `tu` and
+`solo` as typed. Forms and vocabulary vary across Spanish-speaking regions.
+Use standalone Spanish compose for a specific regional spelling or accent.

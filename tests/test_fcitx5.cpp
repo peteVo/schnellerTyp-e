@@ -640,6 +640,75 @@ int main(int argc, char **argv)
           && st::Settings().applicationModes().at("test.editor") == "auto-fr-en"
           && client.committed == "tres Straße " && engine.subModeLabel(entry, client) == "DE+EN");
 
+    reset(client);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (English + Spanish)");
+    update.setValueByPath("LiteralWords", "");
+    update.setValueByPath("SpanishRestoreAccents", "False");
+    engine.setConfig(update);
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("English + Spanish config round-trips with its own label and badge",
+          st::Settings().languageId() == QStringLiteral("auto-es-en")
+          && saved.get("Mode")->value() == "Automatic (English + Spanish)"
+          && status->shortText(&client) == "Active — Automatic (English + Spanish)"
+          && engine.subModeLabel(entry, client) == "ES+EN");
+    const auto spanishActions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+    check("English + Spanish keeps undo and learn and hides force Vietnamese",
+          std::find(spanishActions.begin(), spanishActions.end(), undoWord) != spanishActions.end()
+          && std::find(spanishActions.begin(), spanishActions.end(), learn) != spanishActions.end()
+          && std::find(spanishActions.begin(), spanishActions.end(), forceWord) == spanishActions.end());
+
+    key(client, fcitx::Key(FcitxKey_questiondown));
+    type(client, "MANANA tambien? ");
+    key(client, fcitx::Key(FcitxKey_exclamdown));
+    type(client, "Buenos dias! ");
+    type(client, "Espa");
+    key(client, fcitx::Key(FcitxKey_ntilde));
+    type(client, "ol. ");
+    check("English + Spanish preserves typed punctuation, case, and existing accents",
+          client.committed == "¿MAÑANA también? ¡Buenos días! Español. "
+          && saved.get("SpanishRestoreAccents")->value() == "False");
+    reset(client);
+    type(client, "Manana? We will resume coffee at this address. ");
+    check("English + Spanish restores a word without adding opening punctuation or changing English",
+          client.committed == "Mañana? We will resume coffee at this address. ");
+    reset(client);
+    type(client, "si el tu te mas solo heens moechte etudiant manana@example.org /tmp/espanol.md ");
+    check("English + Spanish preserves homographs, disabled languages, and technical tokens",
+          client.committed == "si el tu te mas solo heens moechte etudiant manana@example.org /tmp/espanol.md ");
+
+    reset(client);
+    type(client, "manana");
+    check("English + Spanish holds restoration at the UTF-8 preedit cursor",
+          client.preedit == "mañana" && client.cursor == 7 && client.committed.empty());
+    key(client, fcitx::Key(FcitxKey_Escape));
+    undoWord->activate(&client);
+    check("English + Spanish menu undo restores the accent", client.preedit == "mañana");
+    check("English + Spanish passes the disabled force shortcut through",
+          !key(client, fcitx::Key(FcitxKey_v, controlAlt)) && client.committed == "mañana"
+          && client.preedit.empty());
+    reset(client);
+    type(client, "tambien");
+    check("English + Spanish learning commits and saves the raw spelling",
+          client.preedit == "también" && key(client, fcitx::Key(FcitxKey_l, controlAlt))
+          && client.committed == "tambien" && client.preedit.empty()
+          && st::Settings().engineOptions(QStringLiteral("auto")).at("literalWords") == "tambien");
+
+    reset(client);
+    reset(editor);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (English + French)");
+    update.setValueByPath("ApplicationModes", "test.editor=auto-es-en; test.chat=literal");
+    engine.setConfig(update);
+    activate(editor);
+    type(editor, "manana tambien etudiant ");
+    type(client, "manana etudiant ");
+    check("English + Spanish app override respects shared literals and preserves the global profile",
+          editor.committed == "mañana tambien etudiant " && engine.subModeLabel(entry, editor) == "ES+EN"
+          && st::Settings().applicationModes().at("test.editor") == "auto-es-en"
+          && client.committed == "manana étudiant " && engine.subModeLabel(entry, client) == "FR+EN");
+
     std::printf("%d Fcitx adapter checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

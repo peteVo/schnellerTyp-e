@@ -107,6 +107,13 @@
 - The Windows Release desktop target now handles the reproduced Qt 6.8.3 C4702 diagnostic with a single kit-specific option. Other diagnostics and the core, native and probe test gates continue to use Werror. Hosted verification remains due.
 - Next, expose English + Spanish in M08 and evaluate its fixed development and independent Spanish cases.
 
+## 2026-11-29 08:41 UTC — M08 Automatic English + Spanish
+
+- Branch `feat/multilingual-typing`, parent `3d9ff8183720aa08000b49dced91ff965b1d73d4`. Registered `auto-es-en` in Qt and Fcitx with app overrides and shared Automatic literal settings. Spanish regional forms, explicit punctuation and homographs are covered in the typing guide and tests.
+- Development set passed 22/22 positive, 22/22 literal, 8/8 ambiguous, 4/4 disabled-language and 4/4 recovery. On the first evaluation of the independently authored 151-row Spanish corpus, results were 43/45 positive, 60/60 literal, 20/20 ambiguous, 16/16 disabled-language and 10/10 recovery. Exact conversion precision was 43/43. Remaining misses were `verguenza` and `aguila`. Both sets passed the stated thresholds.
+- Core, native and desktop Werror CTest passed 10/10, 13/13 and 11/11. Native coverage includes 158 Fcitx and 36 settings checks. The private Qt smoke passed 49/49 and the Release app initialized with capture and tray disabled. Evidence is in `build/qt-es-en-smoke/run.bgwh1heh/`.
+- Next, add the European combination and evaluate the five-language opt-in behind explicit experimental selection.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

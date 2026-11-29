@@ -19,6 +19,8 @@ Select **Automatic (English + German)** for German conversion and English
 protection in the same mode. This profile enables English and German.
 **Automatic (English + French)** restores frequent French accents in mixed
 prose and supports French elisions.
+**Automatic (English + Spanish)** restores frequent Spanish accents and
+preserves typed question and exclamation marks.
 For example, with Telex:
 
     Keys:   hoom nay tooi ddeens New York

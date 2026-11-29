@@ -9,10 +9,13 @@
 
 namespace st::fcitx5 {
 
-enum class Mode { Automatic, AutomaticViEn, AutomaticDeEn, AutomaticFrEn, German, Vietnamese, French, Spanish, Unsupported };
+enum class Mode {
+    Automatic, AutomaticViEn, AutomaticDeEn, AutomaticFrEn, AutomaticEsEn,
+    German, Vietnamese, French, Spanish, Unsupported
+};
 FCITX_CONFIG_ENUM_NAME(Mode, VietnameseEnglishGerman.label.data(), VietnameseEnglish.label.data(),
-                      GermanEnglish.label.data(), FrenchEnglish.label.data(), "German",
-                      "Vietnamese", "French", "Spanish", "Unsupported");
+                      GermanEnglish.label.data(), FrenchEnglish.label.data(), SpanishEnglish.label.data(),
+                      "German", "Vietnamese", "French", "Spanish", "Unsupported");
 
 [[nodiscard]] Mode modeFromId(std::string_view id);
 [[nodiscard]] std::string_view modeBadge(Mode mode);
@@ -42,12 +45,12 @@ FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<std::string> literalWords{this, "LiteralWords", "Keep these words literal (one per line or comma-separated)", ""};
     fcitx::Option<bool> frenchRestore{this, "FrenchRestoreAccents", "Restore accents in standalone French", true};
     fcitx::Option<ComposePrefix> frenchPrefix{this, "FrenchComposePrefix", "Standalone French compose prefix", ComposePrefix::Backtick};
-    fcitx::Option<bool> spanishRestore{this, "SpanishRestoreAccents", "Restore Spanish accents", true};
-    fcitx::Option<ComposePrefix> spanishPrefix{this, "SpanishComposePrefix", "Spanish compose prefix", ComposePrefix::Backtick};
+    fcitx::Option<bool> spanishRestore{this, "SpanishRestoreAccents", "Restore accents in standalone Spanish", true};
+    fcitx::Option<ComposePrefix> spanishPrefix{this, "SpanishComposePrefix", "Standalone Spanish compose prefix", ComposePrefix::Backtick};
 
     fcitx::Option<std::string, ApplicationModesConstrain> applicationModes{
         this, "ApplicationModes",
-        "Exact program=mode ID pairs separated by semicolons (auto/auto-vi-en/auto-de-en/auto-fr-en/de/vi/fr/es/literal)", ""};
+        "Exact program=mode ID pairs separated by semicolons (auto/auto-vi-en/auto-de-en/auto-fr-en/auto-es-en/de/vi/fr/es/literal)", ""};
 
     void readSettings();
     void writeSettings() const;

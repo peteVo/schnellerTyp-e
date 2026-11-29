@@ -47,8 +47,12 @@ inline constexpr AutomaticProfile GermanEnglish{
 inline constexpr AutomaticProfile FrenchEnglish{
     "auto-fr-en", "Automatic (English + French)", "FR+EN",
     AutoLanguage::French | AutoLanguage::English, AutoPolicy::European};
+inline constexpr AutomaticProfile SpanishEnglish{
+    "auto-es-en", "Automatic (English + Spanish)", "ES+EN",
+    AutoLanguage::Spanish | AutoLanguage::English, AutoPolicy::European};
 
-inline constexpr std::array AutomaticProfiles{VietnameseEnglishGerman, VietnameseEnglish, GermanEnglish, FrenchEnglish};
+inline constexpr std::array AutomaticProfiles{VietnameseEnglishGerman, VietnameseEnglish,
+    GermanEnglish, FrenchEnglish, SpanishEnglish};
 
 [[nodiscard]] constexpr const AutomaticProfile* automaticProfile(std::string_view id) noexcept
 {
