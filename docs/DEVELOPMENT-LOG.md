@@ -74,6 +74,13 @@
 
 - In [run 46221011012](https://github.com/peteVo/schnellerTyp-e/actions/runs/46221011012) at `4f79f68c4cb86a7db17affe4f5c6779b8ed89ec5`, the absolute SDK path fixed the libuiohook build. MSVC 19.52 built and linked `schnellertype_hook_probe.exe` with Werror. The optional full desktop compile reached Qt's generated QML code and failed on C4702 emitted by Qt 6.8.3 headers. The job now pairs that Qt distribution with Visual Studio 2022, while the Windows core job continues on `windows-latest`. Werror remains enabled.
 
+## 2026-11-29 03:41 UTC — M04 Phase 1 gate passed
+
+- The exact standalone application and test source is `a285c5340a1d764d35624dfad7d1245e86d28572`. All five required hosted jobs passed on [that source commit](https://github.com/peteVo/schnellerTyp-e/actions/runs/46201248913), including the hosted standalone desktop matrix and rapid password comparison. Local acceptance adds 308/308 desktop checks, 120 standalone cases, 6/6 core, 9/9 native and 7/7 full Qt app CTest suites, 21/21 offscreen Qt checks, and the targeted sanitizer run.
+- `git diff --exit-code a285c53 6fbd4b6 -- CMakeLists.txt src qml tests tools packaging` confirmed identical runtime and test sources through the workflow fixes. The hosted Windows job built the actual scratch probe on `4f79f68`. The full Qt/QML app compiled locally. The separate Windows desktop Qt job's VS 2022 configuration is still being evaluated, and final hosted validation remains an M10 requirement.
+- Draft [PR #6](https://github.com/peteVo/schnellerTyp-e/pull/6) targets draft PR #5's integration branch. The Phase 1 key maps and owner-gate directions are in `docs/TYPING.md` and `PLATFORMS.md`. Physical ThinkPad, TryOmarchy, Windows hook/portable startup, macOS runtime and release approval remain owner gates.
+- Next, begin M05 with the typed Automatic profile descriptor and preserve both legacy policies before adding any pairwise mode.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

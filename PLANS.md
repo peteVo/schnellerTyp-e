@@ -1,6 +1,6 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: standalone French and Spanish integrated. M04 acceptance is in progress. Owner goal: Linux-first development on ThinkPad. The owner explicitly requested individual French and Spanish typing first; new Automatic modes come second. Proposed next development target v0.6.0; no release authorization. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
+Status: the standalone French and Spanish gate passed. Automatic profile work begins at M05. The proposed next development target is v0.6.0. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
 
 | ID | Deliverable | Dependencies | State |
 | --- | --- | --- | --- |
@@ -8,8 +8,8 @@ Status: standalone French and Spanish integrated. M04 acceptance is in progress.
 | M01 | Standalone accent-entry architecture and rules | M00 | Passed |
 | M02 | Individual French typing (fr) | M01 | Passed in shared engine |
 | M03 | Individual Spanish typing (es) | M01 | Passed in shared engine |
-| M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Integrated, acceptance in progress |
-| M05 | Automatic profile/selector refactor | M04 | Blocked until Phase 1 |
+| M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Passed |
+| M05 | Automatic profile/selector refactor | M04 | Ready |
 | M06 | Automatic English + German | M05 | Pending |
 | M07 | Automatic English + French | M05–M06 | Pending |
 | M08 | Automatic English + Spanish | M05–M07 | Pending |
@@ -41,9 +41,9 @@ Status: standalone French and Spanish integrated. M04 acceptance is in progress.
 
 ### M04 — standalone modes end-to-end (hard Phase 1 gate)
 - [x] Register stable fr and es IDs, display names/badges, preferences, tray cycling, native Fcitx config/status/menu, per-app override validation, QML settings and practice, Windows/macOS adapters; keep existing IDs/default.
-- [ ] Verify manual French and Spanish in native Fcitx synthetic clients and isolated desktop matrix, core tests, Unicode cursor behavior, literal escape, modifiers, sensitive bypass, application switches and settings persistence. Extend Windows scratch probes for both modes; compile full Qt/QML app where possible and test CI.
-- [ ] Document key maps and manual usage in README/typing guide, update BUILD/PLATFORMS and log results. Commit/push a clearly identified Phase 1 checkpoint; update draft feature PR. Do not publish a release.
-- [ ] **Do not begin M05 until both standalone modes are selectable and pass automated acceptance and legacy regression gates.** Missing owner-only physical checks remain explicit release blockers; do not misrepresent them or wait indefinitely when automated gates pass.
+- [x] Verify manual French and Spanish in native Fcitx synthetic clients and isolated desktop matrix, core tests, Unicode cursor behavior, literal escape, modifiers, sensitive bypass, application switches and settings persistence. Extend Windows scratch probes for both modes; compile full Qt/QML app where possible and test CI.
+- [x] Document key maps and manual usage in README/typing guide, update BUILD/PLATFORMS and log results. Commit/push a clearly identified Phase 1 checkpoint; update draft feature PR. Do not publish a release.
+- [x] **Do not begin M05 until both standalone modes are selectable and pass automated acceptance and legacy regression gates.** Missing owner-only physical checks remain explicit release blockers; do not misrepresent them or wait indefinitely when automated gates pass.
 
 ## Phase 2 — Automatic modes, only after M04
 
