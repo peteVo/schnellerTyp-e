@@ -53,7 +53,8 @@ def wait_for_browser_debugger(process, profile, log):
 
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
-            engine="addon", password_repeats=0, browser_command="chromium", standalone=False):
+            engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
+            automatic_profiles=False):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -239,6 +240,17 @@ Layout=
                                 "actual": actual[field], "passed": True})
                 print(f"PASS {name}: {label}", flush=True)
 
+            def check_password_from_second(label, synthetic):
+                key("Tab")
+                wait_for(state, lambda value: value["focus"] == "password")
+                clear()
+                type_text(synthetic)
+                check(label, "password", synthetic)
+                clear()
+                for field in ("second", "normal"):
+                    send({"key": "Tab", "shift": True})
+                    wait_for(state, lambda value: value["focus"] == field)
+
             def check_standalone(mode, phrase, inventory, word, incomplete, technical):
                 set_mode(mode)
                 live_field = "normal" if browser else "normalPreedit"
@@ -293,16 +305,32 @@ Layout=
                 type_text("e " + raw + " ")
                 check(f"{mode} standalone next field composes independently", "second", "e " + accented + " ")
 
+                check_password_from_second(f"{mode} standalone synthetic password stays literal", raw + " `'e 123")
+
+            def check_automatic_profile(mode, phrase, word, literal):
+                set_mode(mode)
+                live_field = "normal" if browser else "normalPreedit"
+                clear()
+                type_text(phrase[0] + " ")
+                check(f"{mode} profile mixed sample", "normal", phrase[1] + " ")
+                clear()
+                type_text(literal + " ")
+                check(f"{mode} profile keeps ambiguous and technical text literal", "normal", literal + " ")
+
+                raw, accented = word
+                clear()
+                type_text(raw)
+                check(f"{mode} profile live preedit", live_field, accented)
+                key("Escape")
+                check(f"{mode} profile Escape restores original keys", live_field, raw)
+                send({"key": "z", "ctrl": True, "alt": True})
+                check(f"{mode} profile undo restores preedit", live_field, accented)
+                type_text(" ")
+                check(f"{mode} profile commits recovered preedit once", "normal", accented + " ")
+
                 key("Tab")
-                wait_for(state, lambda value: value["focus"] == "password")
-                clear()
-                synthetic = raw + " `'e 123"
-                type_text(synthetic)
-                check(f"{mode} standalone synthetic password stays literal", "password", synthetic)
-                clear()
-                for field in ("second", "normal"):
-                    send({"key": "Tab", "shift": True})
-                    wait_for(state, lambda value: value["focus"] == field)
+                wait_for(state, lambda value: value["focus"] == "second")
+                check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
             if password_repeats:
                 if not browser:
@@ -343,6 +371,35 @@ Layout=
                             ("`'a`'e`'i`'o`'u`:u`~n`?`! `'A`'E`'I`'O`'U`:U`~N", "áéíóúüñ¿¡ ÁÉÍÓÚÜÑ"),
                             ("manana", "mañana"), "`'",
                             "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo",
+                        )
+                    if automatic_profiles:
+                        check_automatic_profile(
+                            "Automatic (English + German)",
+                            ("Ich moechte Kaffee. Strasse fuer das Hotel. Let's get coffee.",
+                             "Ich möchte Kaffee. Straße für das Hotel. Let's get coffee."),
+                            ("moechte", "möchte"),
+                            "The gross total caused a fuss. Wasser Kuss Masse heens https://strasse.test /tmp/fuer.md",
+                        )
+                        check_automatic_profile(
+                            "Automatic (English + French)",
+                            ("Bonjour, comment ca va? L'etudiant needs coffee.",
+                             "Bonjour, comment ça va? L'étudiant needs coffee."),
+                            ("etudiant", "étudiant"),
+                            "I will resume at the cafe. ou a du sur heens https://etudiant.test l'etudiant@example.org",
+                        )
+                        check_automatic_profile(
+                            "Automatic (English + Spanish)",
+                            ("Buenos dias! Manana tambien hablo espanol. Pass the coffee.",
+                             "Buenos días! Mañana también hablo español. Pass the coffee."),
+                            ("manana", "mañana"),
+                            "si el tu te mas solo heens moechte etudiant manana@example.org /tmp/espanol.md",
+                        )
+                        check_automatic_profile(
+                            "Automatic (European)",
+                            ("Ich moechte Kaffee. Bonjour, comment ca va? Manana tambien.",
+                             "Ich möchte Kaffee. Bonjour, comment ça va? Mañana también."),
+                            ("Strasse", "Straße"),
+                            "I will resume at the cafe. I play solo. He will die. No gross change. /tmp/etudiant.txt",
                         )
                     for mode, label, street in [
                         ("Automatic (Vietnamese + English)", "VI + EN", "Strasse"),
@@ -571,7 +628,7 @@ Layout=
             (output / "context.json").write_text(json.dumps({"engine": engine, "delay_ms": key_delay_ms,
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
-                "standalone": standalone}, indent=2))
+                "standalone": standalone, "automatic_profiles": automatic_profiles}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if env.get("SWAYSOCK"):
             subprocess.run(["swaymsg", "exit"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -602,6 +659,8 @@ def main():
     parser.add_argument("--engine", choices=["addon", "keyboard"], default="addon")
     parser.add_argument("--password-repeats", type=int, default=0)
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
+    parser.add_argument("--automatic-profiles", action="store_true",
+                        help="Include checks for the stable European and pairwise Automatic profiles")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -610,8 +669,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.password_repeats <= 100:
         parser.error("password repetitions must be between 0 and 100")
-    if args.standalone and (args.engine != "addon" or args.password_repeats):
-        parser.error("standalone checks require the addon matrix without password repetitions")
+    if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
+        parser.error("mode checks require the addon matrix without password repetitions")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -619,7 +678,7 @@ def main():
             parser.error("Internal session mode requires the harness's private D-Bus session")
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
-                args.standalone)
+                standalone=args.standalone, automatic_profiles=args.automatic_profiles)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -638,6 +697,7 @@ def main():
                              *(["--clients", *args.clients] if args.clients else []),
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
+                             *(["--automatic-profiles"] if args.automatic_profiles else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),

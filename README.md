@@ -1,7 +1,7 @@
 # schnellerTyp-e
 
-An offline cross-platform typing assistant with standalone French and Spanish
-and Automatic typing for English, Vietnamese and German. C++20, Qt 6 and QML.
+An offline cross-platform typing assistant for English, Vietnamese, German,
+French and Spanish. C++20, Qt 6 and QML.
 
 ## Downloads and development
 
@@ -21,6 +21,7 @@ protection in the same mode. This profile enables English and German.
 prose and supports French elisions.
 **Automatic (English + Spanish)** restores frequent Spanish accents and
 preserves typed question and exclamation marks.
+Use **Automatic (European)** to combine English, German, French and Spanish.
 For example, with Telex:
 
     Keys:   hoom nay tooi ddeens New York
@@ -33,10 +34,15 @@ In Vietnamese Telex mode, `w` makes `ư`, `ww` types a literal `w`, and `uww`
 types `uw`. Automatic also resolves delayed Telex input `nuawx` and `nuwax`
 to `nữa`; literal undo remains literal after Space.
 
-Automatic compares literal input with Vietnamese and German candidates using 80,403 offline word-frequency entries and language context. Both Automatic modes prioritize a valid complete Vietnamese candidate over English, including common collisions (`teen` → `tên`, `queen` → `quên`, `is` → `í`). German retains contextual handling when enabled. Use Escape or personal literal words to preserve English spellings. Identical keystrokes can express different intentions; this is not perfect automatic interpretation.
+The two original Automatic profiles compare literal input with their enabled
+candidates using offline word frequencies and prior-word context. Both
+prioritize a valid complete Vietnamese candidate over English, including
+`teen` → `tên`, `queen` → `quên`, and `is` → `í`. German retains contextual
+handling when enabled. Use Escape or personal literal words to preserve English
+spellings in those cases.
 
 - Press **Escape before Space** to restore the original keys of the current word.
-- In Automatic mode, **Ctrl+Alt+V** composes the current word as Vietnamese,
+- In Automatic profiles that include Vietnamese, **Ctrl+Alt+V** composes the current word as Vietnamese,
   even when a dictionary or personal literal preference would block it. The
   override ends with the word and never changes saved preferences.
 - **Ctrl+Alt+Z** undoes the last current-word keystroke, conversion or temporary

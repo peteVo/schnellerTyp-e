@@ -709,6 +709,102 @@ int main(int argc, char **argv)
           && st::Settings().applicationModes().at("test.editor") == "auto-es-en"
           && client.committed == "manana étudiant " && engine.subModeLabel(entry, client) == "FR+EN");
 
+    reset(client);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (European)");
+    update.setValueByPath("LiteralWords", "");
+    engine.setConfig(update);
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("European Automatic persists and reports its own profile",
+          st::Settings().languageId() == QStringLiteral("auto-european")
+          && saved.get("Mode")->value() == "Automatic (European)"
+          && status->shortText(&client) == "Active — Automatic (European)"
+          && engine.subModeLabel(entry, client) == "EU");
+    type(client, "Ich moechte Kaffee. Bonjour, comment ca va? Manana tambien. ");
+    check("European Automatic restores three languages in one field",
+          client.committed == "Ich möchte Kaffee. Bonjour, comment ça va? Mañana también. ");
+    reset(client);
+    type(client, "I will resume work at the cafe. I play solo. He will die. No gross change. ");
+    type(client, "r");
+    key(client, fcitx::Key(FcitxKey_eacute));
+    type(client, "sum");
+    key(client, fcitx::Key(FcitxKey_eacute));
+    type(client, " caf");
+    key(client, fcitx::Key(FcitxKey_eacute));
+    type(client, " ");
+    check("European Automatic preserves collision words and their explicitly accented alternatives",
+          client.committed == "I will resume work at the cafe. I play solo. He will die. No gross change. résumé café ");
+    reset(client);
+    type(client, "as");
+    const auto europeanActions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+    check("European Automatic omits force Vietnamese and forwards its shortcut",
+          std::find(europeanActions.begin(), europeanActions.end(), forceWord) == europeanActions.end()
+          && !key(client, fcitx::Key(FcitxKey_v, controlAlt)) && client.committed == "as");
+
+    fcitx::RawConfig description;
+    engine.getConfig()->dumpDescription(description);
+    bool europeanChoice = false;
+    bool experimentalChoice = false;
+    bool keepSavedCaption = false;
+    description.visitSubItems([&](const fcitx::RawConfig& item, const std::string& path) {
+        if (path.find("Mode/Enum") != std::string::npos) {
+            europeanChoice |= item.value() == "Automatic (European)";
+            experimentalChoice |= item.value() == "Automatic (all five, experimental)";
+            keepSavedCaption |= item.value() == "Keep current saved mode";
+        }
+        return true;
+    }, "", true);
+    check("native mode chooser lists European with a neutral saved-mode fallback",
+          europeanChoice && !experimentalChoice && keepSavedCaption);
+
+    reset(client);
+    settings.setLanguageId(QStringLiteral("auto-multilingual"));
+    settings.sync();
+    activate(client);
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("experimental global mode is active behind the saved-mode fallback",
+          saved.get("Mode")->value() == "Unsupported" && engine.subModeLabel(entry, client) == "MULTI"
+          && status->shortText(&client) == "Active — Automatic (all five, experimental)");
+    saved.setValueByPath("LiteralWords", "meme");
+    engine.setConfig(saved);
+    check("saving a full native config preserves the explicit experimental ID",
+          st::Settings().languageId() == QStringLiteral("auto-multilingual")
+          && st::Settings().engineOptions(QStringLiteral("auto")).at("literalWords") == "meme"
+          && engine.subModeLabel(entry, client) == "MULTI");
+    type(client, "as");
+    key(client, fcitx::Key(FcitxKey_Escape));
+    const auto experimentalActions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+    check("experimental mode enables the Vietnamese override",
+          std::find(experimentalActions.begin(), experimentalActions.end(), forceWord) != experimentalActions.end()
+          && key(client, fcitx::Key(FcitxKey_v, controlAlt)) && client.preedit == "á"
+          && engine.subModeLabel(entry, client) == "VI*");
+    undoWord->activate(&client);
+    check("experimental mode undoes the override without changing its saved ID",
+          client.preedit == "as" && engine.subModeLabel(entry, client) == "MULTI"
+          && st::Settings().languageId() == QStringLiteral("auto-multilingual"));
+
+    reset(client);
+    reset(editor);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (European)");
+    update.setValueByPath("ApplicationModes", "test.editor=auto-multilingual; test.chat=literal");
+    engine.setConfig(update);
+    activate(editor);
+    type(editor, "heens meme ");
+    type(client, "heens meme ");
+    check("experimental app override retains Vietnamese priority and shared literals",
+          editor.committed == "hến meme " && engine.subModeLabel(entry, editor) == "MULTI"
+          && st::Settings().applicationModes().at("test.editor") == "auto-multilingual"
+          && client.committed == "heens meme " && engine.subModeLabel(entry, client) == "EU");
+    reset(editor);
+    type(editor, "heens");
+    editor.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit) | fcitx::CapabilityFlag::Password);
+    check("experimental app override bypasses protected fields and word commands",
+          !key(editor, fcitx::Key(FcitxKey_l, controlAlt)) && !key(editor, fcitx::Key(FcitxKey_v, controlAlt))
+          && editor.preedit.empty() && editor.committed.empty() && engine.subModeLabel(entry, editor) == "RAW");
+
     std::printf("%d Fcitx adapter checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

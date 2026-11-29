@@ -79,6 +79,7 @@ struct EngineDescriptor {
     std::string id;
     std::string displayName;
     std::string badge;
+    bool listed = true;
 };
 
 } // namespace st

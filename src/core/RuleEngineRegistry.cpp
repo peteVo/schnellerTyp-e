@@ -25,7 +25,8 @@ void RuleEngineRegistry::registerBuiltins()
         builtinsRegistered_ = true;
     }
     for (const auto& profile : AutomaticProfiles) {
-        registerEngine({std::string(profile.id), std::string(profile.label), std::string(profile.badge)},
+        registerEngine({std::string(profile.id), std::string(profile.label), std::string(profile.badge),
+                        !profile.experimental},
                        [profile] { return std::make_unique<AutoRuleEngine>(profile); });
     }
     registerEngine({"de", "German (Umlaut)", "DE"},
@@ -76,7 +77,8 @@ std::vector<EngineDescriptor> RuleEngineRegistry::descriptors() const
     std::vector<EngineDescriptor> out;
     out.reserve(entries_.size());
     for (const Entry& e : entries_)
-        out.push_back(e.descriptor);
+        if (e.descriptor.listed)
+            out.push_back(e.descriptor);
     return out;
 }
 

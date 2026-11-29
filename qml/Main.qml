@@ -27,6 +27,8 @@ ApplicationWindow {
     readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
     readonly property bool frenchEnglishPractice: App.languageId === "auto-fr-en"
     readonly property bool spanishEnglishPractice: App.languageId === "auto-es-en"
+    readonly property bool europeanPractice: App.languageId === "auto-european"
+    readonly property bool multilingualPractice: App.languageId === "auto-multilingual"
     readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
     readonly property string practiceExample: App.languageId === "fr"
         ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
@@ -38,6 +40,10 @@ ApplicationWindow {
         ? qsTr("Bonjour, comment ca va? I met l'etudiant yesterday.")
         : spanishEnglishPractice
         ? qsTr("Buenos dias! I will send the report manana. ¿Todo bien?")
+        : europeanPractice
+        ? qsTr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.")
+        : multilingualPractice
+        ? qsTr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
         : defaultPracticeExample
     readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
     property string loadedPracticeExample: defaultPracticeExample
@@ -234,6 +240,8 @@ ApplicationWindow {
                                 : window.germanEnglishPractice ? qsTr("English / Deutsch")
                                 : window.frenchEnglishPractice ? qsTr("English / Français")
                                 : window.spanishEnglishPractice ? qsTr("English / Español")
+                                : window.europeanPractice ? qsTr("English / Deutsch / Français / Español")
+                                : window.multilingualPractice ? qsTr("Tiếng Việt / English / Deutsch / Français / Español")
                                 : qsTr("English / Tiếng Việt / Deutsch")
                             color: Theme.textSecondary
                             font.pixelSize: 15
@@ -253,17 +261,21 @@ ApplicationWindow {
                             }
                             TerminalCombo {
                                 id: modePicker
-                                Layout.preferredWidth: Math.min(260, typingScroll.availableWidth - 80)
+                                Layout.preferredWidth: Math.min(currentIndex < 0 ? 360 : 260, typingScroll.availableWidth - 80)
                                 model: App.languages
                                 textRole: "name"
                                 currentIndex: {
                                     for (let i = 0; i < App.languages.length; ++i)
                                         if (App.languages[i].id === App.languageId) return i
-                                    return 0
+                                    return -1
                                 }
+                                displayText: currentIndex < 0 ? App.languageName : currentText
                                 Accessible.name: qsTr("Typing mode")
                                 Accessible.description: qsTr("Choose automatic or a specific language engine.")
-                                onActivated: (index) => App.languageId = App.languages[index].id
+                                onActivated: (index) => {
+                                    if (index >= 0)
+                                        App.languageId = App.languages[index].id
+                                }
                                 background: Rectangle {
                                     radius: 0
                                     color: Theme.surface

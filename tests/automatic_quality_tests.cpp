@@ -2,6 +2,7 @@
 #include "core/CompositionSession.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/Unicode.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 
 #include <algorithm>
 #include <array>
@@ -41,8 +42,14 @@ std::u32string type(st::CompositionSession& session, std::string_view keys, bool
 
 int main(int argc, char** argv)
 {
-    if (argc != 3) {
-        std::cerr << "Usage: schnellertype_automatic_quality_tests MODE CORPUS.tsv\n";
+    const bool reportOnly = argc == 4 && std::string_view(argv[3]) == "--report-only";
+    if (argc != 3 && !reportOnly) {
+        std::cerr << "Usage: schnellertype_automatic_quality_tests MODE CORPUS.tsv [--report-only]\n";
+        return 2;
+    }
+    const auto* profile = st::automaticProfile(argv[1]);
+    if (!profile || (reportOnly && !profile->experimental)) {
+        std::cerr << "Report-only evaluation requires a registered experimental profile\n";
         return 2;
     }
     auto& registry = st::RuleEngineRegistry::instance();
@@ -108,5 +115,7 @@ int main(int argc, char** argv)
     std::cout << argv[1] << " exact-conversion precision " << positive.exact << '/' << changes
               << ", recall " << positive.exact << '/' << positive.total
               << ", ambiguity abstention " << categories[2].exact << '/' << categories[2].total << '\n';
-    return passed ? 0 : 1;
+    if (reportOnly)
+        std::cout << "Experimental quality thresholds " << (passed ? "met" : "missed") << '\n';
+    return passed || reportOnly ? 0 : 1;
 }

@@ -21,9 +21,10 @@ constexpr std::array modes{
     ModeInfo{GermanEnglish.id, GermanEnglish.badge},
     ModeInfo{FrenchEnglish.id, FrenchEnglish.badge},
     ModeInfo{SpanishEnglish.id, SpanishEnglish.badge},
+    ModeInfo{European.id, European.badge},
     ModeInfo{"de", "DE"}, ModeInfo{"vi", "VI"}, ModeInfo{"fr", "FR"}, ModeInfo{"es", "ES"}, ModeInfo{"", "!"},
 };
-static_assert(modes.size() == static_cast<std::size_t>(Mode::Unsupported) + 1);
+static_assert(modes.size() == static_cast<std::size_t>(Mode::KeepSaved) + 1);
 
 const char *boolean(bool value) { return value ? "true" : "false"; }
 bool option(const EngineOptions &options, const char *key, bool fallback)
@@ -51,7 +52,7 @@ Mode modeFromId(std::string_view id)
     for (std::size_t i = 0; i < modes.size(); ++i)
         if (modes[i].id == id)
             return static_cast<Mode>(i);
-    return Mode::Unsupported;
+    return Mode::KeepSaved;
 }
 
 std::string_view modeBadge(Mode mode)
@@ -117,7 +118,9 @@ void Config::writeSettings() const
 {
     Settings settings;
     settings.setEnabled(*enabled);
-    if (*mode != Mode::Unsupported) {
+    // Keep the actual saved ID for profiles omitted from the chooser. The
+    // sentinel still marshals as "Unsupported" for existing config clients.
+    if (*mode != Mode::KeepSaved) {
         const auto id = modes[static_cast<std::size_t>(*mode)].id;
         settings.setLanguageId(QString::fromLatin1(id.data(), static_cast<qsizetype>(id.size())));
     }

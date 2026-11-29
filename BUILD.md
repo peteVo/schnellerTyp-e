@@ -366,8 +366,9 @@ Quit button.
 to step through the profiles and Off:
 
 ```
-Automatic  →  Automatic (Vietnamese + English)  →  German  →  Vietnamese
-  →  French  →  Spanish  →  Off  →  Automatic
+Automatic  →  Automatic (Vietnamese + English)  →  Automatic (English + German)
+  →  Automatic (English + French)  →  Automatic (English + Spanish)
+  →  Automatic (European)  →  German  →  Vietnamese  →  French  →  Spanish  →  Off
 ```
 
 Everything you have loaded is in the rotation, so a custom JSON rule set joins

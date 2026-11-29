@@ -43,7 +43,7 @@ private:
     };
 
     Candidate choose(bool final);
-    Candidate chooseVietnameseFirst(bool final);
+    Candidate chooseVietnameseFirst(std::u32string_view word, bool final);
     Candidate chooseEuropean(bool final);
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);

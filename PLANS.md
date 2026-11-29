@@ -13,8 +13,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M06 | Automatic English + German | M05 | Passed |
 | M07 | Automatic English + French | M05–M06 | Passed |
 | M08 | Automatic English + Spanish | M05–M07 | Passed |
-| M09 | Combined European and optional experimental all-five modes | M06–M08 | Ready |
-| M10 | Quality, integration, CI and release candidate | M09 | Pending |
+| M09 | Combined European and optional experimental all-five modes | M06–M08 | Passed, all-five kept experimental |
+| M10 | Quality, integration, CI and release candidate | M09 | In progress |
 
 ### M00 — clean baseline
 - [x] Fetch and inspect #5, latest SHA/CI and all local changes/branches/worktrees/stashes. Integrated code commit c7907cc passed all CI jobs; rerun against checked out current integration head. Do not merge #5.
@@ -65,9 +65,9 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 - [x] Test bilingual switching, capitalization, technical literals, ambiguity/abstention and disabled other languages. Verify native/UI mode, core and held-out corpus; commit/push.
 
 ### M09 — combined profiles (secondary; after pairwise modes)
-- [ ] Add auto-european (EN/DE/FR/ES), conservative arbitration across enabled languages. Context decays/resets at boundaries, focus change, shortcuts. Test collisions resume/résumé, cafe/café, solo, die, gross.
-- [ ] Evaluate opt-in experimental auto-multilingual (VI/EN/DE/FR/ES), preserving Vietnamese-first policy when VI enabled, German context and literal overrides. Never replace existing auto. If quality inadequate, keep experimental/hidden and document why; do not advertise as stable.
-- [ ] Check each profile end-to-end: registry, native settings/Fcitx per-app override, menu/status, QML practice and language-specific options, tray, Windows and macOS adapter. Force-Vietnamese only when VI enabled; undo/literal recovery across Automatic profiles. Validate migration and focus/cursor/sensitive handling. Commit/push.
+- [x] Add auto-european (EN/DE/FR/ES), conservative arbitration across enabled languages. Context decays/resets at boundaries, focus change, shortcuts. Test collisions resume/résumé, cafe/café, solo, die, gross.
+- [x] Evaluate opt-in experimental auto-multilingual (VI/EN/DE/FR/ES), preserving Vietnamese-first policy when VI enabled, German context and literal overrides. Never replace existing auto. If quality inadequate, keep experimental/hidden and document why; do not advertise as stable.
+- [x] Check each profile end-to-end: registry, native settings/Fcitx per-app override, menu/status, QML practice and language-specific options, tray, Windows and macOS adapter. Force-Vietnamese only when VI enabled; undo/literal recovery across Automatic profiles. Validate migration and focus/cursor/sensitive handling. Commit/push.
 
 ### M10 — quality and final candidate
 - [ ] Run all core/native CTest, generator reproducibility, Python checks, relevant sanitizers, isolated desktop verification, cross-platform Actions on exact candidate. Fix failures and rerun. No green by weakening old gates.

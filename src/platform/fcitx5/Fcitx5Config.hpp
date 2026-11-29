@@ -10,12 +10,23 @@
 namespace st::fcitx5 {
 
 enum class Mode {
-    Automatic, AutomaticViEn, AutomaticDeEn, AutomaticFrEn, AutomaticEsEn,
-    German, Vietnamese, French, Spanish, Unsupported
+    Automatic, AutomaticViEn, AutomaticDeEn, AutomaticFrEn, AutomaticEsEn, AutomaticEuropean,
+    German, Vietnamese, French, Spanish, KeepSaved
 };
 FCITX_CONFIG_ENUM_NAME(Mode, VietnameseEnglishGerman.label.data(), VietnameseEnglish.label.data(),
                       GermanEnglish.label.data(), FrenchEnglish.label.data(), SpanishEnglish.label.data(),
-                      "German", "Vietnamese", "French", "Spanish", "Unsupported");
+                      European.label.data(), "German", "Vietnamese", "French", "Spanish", "Unsupported");
+
+struct ModeAnnotation : fcitx::NoAnnotation {
+    void dumpDescription(fcitx::RawConfig& config) const
+    {
+        for (int index = 0; index <= static_cast<int>(Mode::KeepSaved); ++index) {
+            const auto value = static_cast<Mode>(index);
+            config.setValueByPath("EnumI18n/" + std::to_string(index),
+                                  value == Mode::KeepSaved ? "Keep current saved mode" : ModeToString(value));
+        }
+    }
+};
 
 [[nodiscard]] Mode modeFromId(std::string_view id);
 [[nodiscard]] std::string_view modeBadge(Mode mode);
@@ -32,7 +43,8 @@ FCITX_CONFIG_ENUM(ComposePrefix, Backtick, Tilde);
 
 FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<bool> enabled{this, "Enabled", "Enable typing assistance", true};
-    fcitx::Option<Mode> mode{this, "Mode", "Automatic profile or standalone language", Mode::Automatic};
+    fcitx::Option<Mode, fcitx::NoConstrain<Mode>, fcitx::DefaultMarshaller<Mode>, ModeAnnotation>
+        mode{this, "Mode", "Automatic profile or standalone language", Mode::Automatic};
     fcitx::Option<Method> method{this, "Method", "Vietnamese input method", Method::Telex};
     fcitx::Option<bool> modernTone{this, "ModernTone", "Modern Vietnamese tone placement", false};
     fcitx::Option<bool> spellCheck{this, "SpellCheck", "Vietnamese spelling check", true};
@@ -50,7 +62,7 @@ FCITX_CONFIGURATION_CLASS(Config,
 
     fcitx::Option<std::string, ApplicationModesConstrain> applicationModes{
         this, "ApplicationModes",
-        "Exact program=mode ID pairs separated by semicolons (auto/auto-vi-en/auto-de-en/auto-fr-en/auto-es-en/de/vi/fr/es/literal)", ""};
+        "Exact program=mode ID pairs separated by semicolons (see the typing guide for mode IDs)", ""};
 
     void readSettings();
     void writeSettings() const;

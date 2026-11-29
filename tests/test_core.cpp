@@ -17,6 +17,7 @@
 #include "core/german/GermanRuleEngine.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <iterator>
 #include <random>
@@ -416,6 +417,34 @@ void testGermanEnglish()
               forwarded.commit && !forwarded.handled && forwarded.text == U"für");
 }
 
+void testCombinedProfiles()
+{
+    using st::AutoLanguage;
+    auto& registry = st::RuleEngineRegistry::instance();
+    const auto* european = st::automaticProfile("auto-european");
+    const auto* experimental = st::automaticProfile("auto-multilingual");
+    const auto listed = registry.descriptors();
+    checkTrue("combined/European advertised", european && !european->includes(AutoLanguage::Vietnamese)
+              && std::any_of(listed.begin(), listed.end(), [](const auto& profile) {
+                  return profile.id == "auto-european";
+              }));
+    checkTrue("combined/all-five hidden", experimental && experimental->experimental
+              && experimental->includes(AutoLanguage::Vietnamese)
+              && std::none_of(listed.begin(), listed.end(), [](const auto& profile) {
+                  return profile.id == "auto-multilingual";
+              }));
+    auto mixed = registry.create("auto-multilingual");
+    checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
+    if (!mixed)
+        return;
+    check("combined/Vietnamese priority", U"teen queen heens Strasse ", U"tên quên hến Straße ", *mixed);
+    check("combined/Vietnamese before punctuation", U"teen. heens. ", U"tên. hến. ", *mixed);
+    mixed->applyOptions({{"literalWords", "teen"}});
+    check("combined/personal literal before punctuation", U"teen. queen ", U"teen. quên ", *mixed);
+    mixed->applyOptions({{"method", "vni"}});
+    check("combined/VNI selection", U"to6i nuo7c1 ", U"tôi nước ", *mixed);
+}
+
 void testComposition()
 {
     st::CompositionSession session(std::make_unique<st::AutoRuleEngine>());
@@ -639,6 +668,7 @@ int main()
     testAutomatic();
     testAutomaticProfiles();
     testGermanEnglish();
+    testCombinedProfiles();
     testComposition();
     testLiveComposition();
 

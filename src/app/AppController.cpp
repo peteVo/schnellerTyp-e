@@ -273,7 +273,7 @@ void AppController::cycleLanguage()
 {
     if (languages_.isEmpty())
         return;
-    int index = 0;
+    int index = -1;
     for (int i = 0; i < languages_.size(); ++i) {
         if (languages_.at(i).toMap().value(QStringLiteral("id")).toString() == languageId_) {
             index = i;
@@ -357,6 +357,8 @@ QVariantList AppController::cycleChordOptions() const
 
 QString AppController::languageName() const
 {
+    if (const auto* profile = automaticProfile(languageId_.toStdString()))
+        return QString::fromUtf8(profile->label.data(), static_cast<qsizetype>(profile->label.size()));
     for (const QVariant& entry : languages_) {
         const QVariantMap map = entry.toMap();
         if (map.value(QStringLiteral("id")).toString() == languageId_)
@@ -369,6 +371,8 @@ QString AppController::trayBadge() const
 {
     if (!enabled_ || !hookRunning())
         return QStringLiteral("OFF");
+    if (const auto* profile = automaticProfile(languageId_.toStdString()))
+        return QString::fromUtf8(profile->badge.data(), static_cast<qsizetype>(profile->badge.size()));
     for (const QVariant& entry : languages_) {
         const QVariantMap map = entry.toMap();
         if (map.value(QStringLiteral("id")).toString() == languageId_)

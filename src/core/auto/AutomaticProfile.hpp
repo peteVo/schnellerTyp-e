@@ -20,7 +20,7 @@ constexpr AutoLanguage operator|(AutoLanguage left, AutoLanguage right) noexcept
     return static_cast<AutoLanguage>(static_cast<unsigned>(left) | static_cast<unsigned>(right));
 }
 
-enum class AutoPolicy { VietnameseFirst, European };
+enum class AutoPolicy { VietnameseFirst, European, VietnameseFirstWithEuropeanFallback };
 
 struct AutomaticProfile {
     std::string_view id;
@@ -28,10 +28,16 @@ struct AutomaticProfile {
     std::string_view badge;
     AutoLanguage languages;
     AutoPolicy policy;
+    bool experimental = false;
 
     [[nodiscard]] constexpr bool includes(AutoLanguage language) const noexcept
     {
         return (static_cast<unsigned>(languages) & static_cast<unsigned>(language)) != 0;
+    }
+
+    [[nodiscard]] constexpr bool usesEuropeanTokens() const noexcept
+    {
+        return policy != AutoPolicy::VietnameseFirst;
     }
 };
 
@@ -50,9 +56,16 @@ inline constexpr AutomaticProfile FrenchEnglish{
 inline constexpr AutomaticProfile SpanishEnglish{
     "auto-es-en", "Automatic (English + Spanish)", "ES+EN",
     AutoLanguage::Spanish | AutoLanguage::English, AutoPolicy::European};
+inline constexpr AutomaticProfile European{
+    "auto-european", "Automatic (European)", "EU",
+    AutoLanguage::English | AutoLanguage::German | AutoLanguage::French | AutoLanguage::Spanish,
+    AutoPolicy::European};
+inline constexpr AutomaticProfile Multilingual{
+    "auto-multilingual", "Automatic (all five, experimental)", "MULTI",
+    AutoLanguage::Vietnamese | European.languages, AutoPolicy::VietnameseFirstWithEuropeanFallback, true};
 
 inline constexpr std::array AutomaticProfiles{VietnameseEnglishGerman, VietnameseEnglish,
-    GermanEnglish, FrenchEnglish, SpanishEnglish};
+    GermanEnglish, FrenchEnglish, SpanishEnglish, European, Multilingual};
 
 [[nodiscard]] constexpr const AutomaticProfile* automaticProfile(std::string_view id) noexcept
 {

@@ -15,6 +15,8 @@
 #include <QSignalBlocker>
 #include <QVariantMap>
 
+#include <algorithm>
+
 namespace st {
 namespace {
 
@@ -253,7 +255,12 @@ QIcon TrayController::renderBadge(const QString& text, bool active, int size)
 
     QFont font;
     font.setBold(true);
-    font.setPixelSize(static_cast<int>(size * (text.size() > 2 ? 0.36 : 0.46)));
+    const int fontSize = std::max(1, static_cast<int>(size * (text.size() > 2 ? 0.36 : 0.46)));
+    font.setPixelSize(fontSize);
+    const qreal textWidth = QFontMetricsF(font, &pixmap).horizontalAdvance(text);
+    const qreal availableWidth = body.width() - size * 0.08;
+    if (availableWidth > 0 && textWidth > availableWidth)
+        font.setPixelSize(std::max(1, static_cast<int>(fontSize * availableWidth / textWidth)));
     painter.setFont(font);
     painter.setPen(active ? kActiveText : kInactiveText);
     painter.drawText(body, Qt::AlignCenter, text);

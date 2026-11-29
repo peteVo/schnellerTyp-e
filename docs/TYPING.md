@@ -88,3 +88,19 @@ restores accents in widely used Spanish words and preserves existing accents
 and punctuation. The lexical policy leaves forms such as `si`, `tu` and
 `solo` as typed. Forms and vocabulary vary across Spanish-speaking regions.
 Use standalone Spanish compose for a specific regional spelling or accent.
+
+## Automatic European
+
+Choose **Automatic (European)** (`auto-european`, badge **EU**) for English,
+German, French and Spanish. Try `Ich moechte coffee. Voici l'ecole. Manana we
+meet.` The engine considers the enabled spellings together. With weak
+context it keeps ambiguous forms such as `resume`, `cafe` and `solo` literal.
+Escape restores the original keys and Ctrl+Alt+Z undoes the latest edit.
+
+## Five-language evaluation
+
+The experimental `auto-multilingual` ID can be specified explicitly in an
+Fcitx per-application override. The normal picker and tray cycle offer the
+stable modes. The experiment uses Vietnamese-first selection and European
+fallback. In the fixed evaluation it altered ordinary English words and
+missed French restorations. The development log records the results.

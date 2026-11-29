@@ -8,7 +8,8 @@ edits affect an owned preedit buffer. In Automatic mode, plain Left/Right/Home/E
 move within that buffer and Backspace/Delete edit at the caret. Space and
 punctuation commit it; Enter, Tab, broader navigation and ordinary command
 shortcuts commit pending text before being forwarded. Ctrl+Alt+V temporarily
-forces Vietnamese for the current word; Ctrl+Alt+Z undoes a current-word edit.
+forces the current word in Automatic profiles with Vietnamese enabled.
+Ctrl+Alt+Z undoes a current-word edit.
 Native hosts
 reload saved built-in mode and language preferences when activated. A saved
 custom JSON mode passes through literally in the native adapters.
@@ -121,3 +122,6 @@ never opens or edits user documents; it aborts if its scratch window loses focus
 Use a US keyboard layout for the `--fr` and `--es` probes. Each option tests
 its standalone mode, including compose, restoration, literal recovery and
 technical tokens.
+Automatic probe flags are `--auto-de-en`, `--auto-fr-en`, `--auto-es-en` and
+`--auto-european`. The `--auto-multilingual` flag checks the explicit
+experimental profile.

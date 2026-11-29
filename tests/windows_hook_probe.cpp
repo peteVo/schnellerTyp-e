@@ -49,6 +49,11 @@ constexpr ProbeMode kModes[] = {
     {"--vi-en-vni", "auto-vi-en", true},
     {"--fr", "fr"},
     {"--es", "es"},
+    {"--auto-de-en", "auto-de-en"},
+    {"--auto-fr-en", "auto-fr-en"},
+    {"--auto-es-en", "auto-es-en"},
+    {"--auto-european", "auto-european"},
+    {"--auto-multilingual", "auto-multilingual"},
 };
 
 const ProbeMode* findMode(std::string_view flag)
@@ -778,6 +783,54 @@ int runParentProbe(const ProbeMode& mode)
          L"manana@example.org https://example.org/espanol C:\\pinguino.txt manana[0] ",
          L"manana@example.org https://example.org/espanol C:\\pinguino.txt manana[0] ", 5},
     }};
+    const std::array<Sample, 5> germanEnglishSamples{{
+        {L"DE+EN mixed typing", L"Ich moechte coffee. Die Strasse ist fuer today. ",
+         L"Ich möchte coffee. Die Straße ist für today. ", 5},
+        {L"DE+EN literal words", L"The gross total caused a fuss. Mein Wasser Kuss Masse. ",
+         L"The gross total caused a fuss. Mein Wasser Kuss Masse. ", 5},
+        {L"DE+EN Escape and undo", L"Strasse\x1b Strasse\x1b\x1a ", L"Strasse Straße ", 20},
+        {L"DE+EN technical tokens", L"moechte() strasse[0] fuer@example.org C:\\strasse.txt ",
+         L"moechte() strasse[0] fuer@example.org C:\\strasse.txt ", 5},
+        {L"DE+EN Vietnamese remains disabled", L"heens nuawx ww as\x16 ", L"heens nuawx ww as ", 20},
+    }};
+    const std::array<Sample, 5> frenchEnglishSamples{{
+        {L"FR+EN mixed typing", L"L'etudiant est tres interessant. Hello coffee. ",
+         L"L'étudiant est très intéressant. Hello coffee. ", 5},
+        {L"FR+EN case and ambiguity", L"TRES InterEssant. Alice will resume coffee at the cafe. ",
+         L"TRÈS IntérEssant. Alice will resume coffee at the cafe. ", 5},
+        {L"FR+EN Escape and undo", L"etudiant\x1b etudiant\x1b\x1a ", L"etudiant étudiant ", 20},
+        {L"FR+EN technical tokens", L"etudiant@example.org https://etudiant.test C:\\etudiant.txt ",
+         L"etudiant@example.org https://etudiant.test C:\\etudiant.txt ", 5},
+        {L"FR+EN Vietnamese remains disabled", L"heens nuawx ww as\x16 ", L"heens nuawx ww as ", 20},
+    }};
+    const std::array<Sample, 5> spanishEnglishSamples{{
+        {L"ES+EN mixed typing", L"Manana? We will resume coffee at this address. ",
+         L"Mañana? We will resume coffee at this address. ", 5},
+        {L"ES+EN case and ambiguity", L"MANANA tambien! si el tu te mas solo ",
+         L"MAÑANA también! si el tu te mas solo ", 5},
+        {L"ES+EN Escape and undo", L"manana\x1b manana\x1b\x1a ", L"manana mañana ", 20},
+        {L"ES+EN technical tokens", L"manana@example.org https://espanol.test C:\\pinguino.txt ",
+         L"manana@example.org https://espanol.test C:\\pinguino.txt ", 5},
+        {L"ES+EN Vietnamese remains disabled", L"heens nuawx ww as\x16 ", L"heens nuawx ww as ", 20},
+    }};
+    const std::array<Sample, 5> europeanSamples{{
+        {L"European mixed typing", L"Ich moechte coffee. Bonjour etudiant. Hola manana. ",
+         L"Ich möchte coffee. Bonjour étudiant. Hola mañana. ", 5},
+        {L"European ambiguous words stay literal", L"We will resume solo work at the cafe. The gross total. ",
+         L"We will resume solo work at the cafe. The gross total. ", 5},
+        {L"European Escape and undo", L"manana\x1b etudiant\x1b\x1a ", L"manana étudiant ", 20},
+        {L"European technical tokens", L"moechte() etudiant@example.org C:\\manana.txt ",
+         L"moechte() etudiant@example.org C:\\manana.txt ", 5},
+        {L"European Vietnamese remains disabled", L"heens nuawx ww as\x16 ", L"heens nuawx ww as ", 20},
+    }};
+    const std::array<Sample, 5> multilingualSamples{{
+        {L"Experimental Vietnamese priority", L"teen queen heens nuawx ", L"tên quên hến nữa ", 5},
+        {L"Experimental European fallback", L"moechte etudiant manana ", L"möchte étudiant mañana ", 5},
+        {L"Experimental Escape and undo", L"heens\x1b heens\x1b\x1a ", L"heens hến ", 20},
+        {L"Experimental technical tokens", L"heens@example.org https://etudiant.test C:\\manana.txt ",
+         L"heens@example.org https://etudiant.test C:\\manana.txt ", 5},
+        {L"Experimental force Vietnamese", L"as\x1b\x16 ", L"á ", 20},
+    }};
     std::span<const Sample> samples = telexSamples;
     if (mode.engineId == "auto-vi-en")
         samples = mode.vni ? std::span<const Sample>(bilingualVniSamples)
@@ -788,6 +841,16 @@ int runParentProbe(const ProbeMode& mode)
         samples = frenchSamples;
     else if (mode.engineId == "es")
         samples = spanishSamples;
+    else if (mode.engineId == "auto-de-en")
+        samples = germanEnglishSamples;
+    else if (mode.engineId == "auto-fr-en")
+        samples = frenchEnglishSamples;
+    else if (mode.engineId == "auto-es-en")
+        samples = spanishEnglishSamples;
+    else if (mode.engineId == "auto-european")
+        samples = europeanSamples;
+    else if (mode.engineId == "auto-multilingual")
+        samples = multilingualSamples;
     else if (mode.vni)
         samples = vniSamples;
 
@@ -861,7 +924,9 @@ int probeMain(int argc, char* argv[])
                           : argc == 2 && argv[1][0] != '\0' ? findMode(argv[1])
                                                           : nullptr;
     if (!mode) {
-        log(true, L"Usage: schnellertype_hook_probe.exe [--vni | --vi | --vi-en | --vi-en-vni | --fr | --es]\n");
+        log(true, L"Usage: schnellertype_hook_probe.exe [--vni | --vi | --vi-en | --vi-en-vni | --fr | --es\n"
+                  L"       | --auto-de-en | --auto-fr-en | --auto-es-en | --auto-european]\n"
+                  L"Experimental: --auto-multilingual\n");
         return 2;
     }
     return runParentProbe(*mode);

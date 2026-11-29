@@ -44,6 +44,8 @@ choose a typing mode, Telex/VNI, German rules and literal words. **Automatic**
 includes Vietnamese, English and German. **Automatic (Vietnamese + English)**
 uses the same Vietnamese input and literal-word settings and keeps spellings
 such as `Strasse` unchanged.
+The English + German, English + French, English + Spanish and European
+Automatic profiles use their named languages.
 Select **French** or **Spanish** for standalone accent restoration and
 explicit compose. The configuration lists a prefix and restoration switch
 for each language. See the [typing guide](../../../docs/TYPING.md).
@@ -61,8 +63,8 @@ legacy application. Applying settings commits pending ordinary composition
 before replacing the engine and takes effect in existing fields. Sensitive
 composition is discarded. Settings are also read on activation. Custom JSON
 profiles and the legacy app's mode-cycling shortcut are not native-addon
-features. The native addon offers both Automatic modes and standalone German,
-Vietnamese, French and Spanish.
+features. The native addon offers the stable Automatic profiles and standalone
+German, Vietnamese, French and Spanish.
 
 ## Native controls and setup
 
@@ -72,12 +74,12 @@ unsupported-profile message. **Enable typing assistance** changes the saved
 global preference; Fcitx's activation shortcut also pauses the input source.
 Selecting another source is shown as **Not selected** in Status & Setup.
 
-In either Automatic mode, while the current word is still underlined, press
+In any Automatic mode, while the current word is still underlined, press
 **Ctrl+Alt+L** or choose **Keep current word literal**. The raw spelling is
 committed once and added to Automatic's personal literal words. This action
 only learns the active word made of letters, never previous text, clipboard
 contents, punctuation, or a password/sensitive field. It is unavailable after
-the word has been committed. The two Automatic modes offer this action.
+the word has been committed.
 Use **LiteralWords** in native settings to edit or remove learned spellings.
 
 ### Correct an unfinished word
@@ -90,7 +92,8 @@ Escape to restore its literal spelling for this occurrence.
 
 - **Ctrl+Alt+V** or **Vietnamese for this word** composes the active word directly
   with the configured Telex/VNI method, without frequency, spelling or personal
-  literal-list vetoes. It never saves a preference and ends with the word.
+  literal-list vetoes. The override is available in profiles with Vietnamese
+  enabled and ends with the word.
 - **Ctrl+Alt+Z** or **Undo current-word edit** reverses the last keystroke,
   conversion or temporary override. The last 128 current-word actions are
   available; committing, switching focus, or entering a sensitive field clears
@@ -117,7 +120,8 @@ org.example.Editor=literal; example-chat=vi; example-mail=auto
 ```
 
 Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
-(Vietnamese + English), `de`, `vi`, `fr`, `es` and `literal`.
+(Vietnamese + English), `auto-de-en`, `auto-fr-en`, `auto-es-en`,
+`auto-european`, `de`, `vi`, `fr`, `es` and `literal`.
 Matching is exact and case-sensitive. Unlisted apps use the global mode.
 A client ID comes from the toolkit, so two
 windows that report the same ID share one preference. Empty/unknown IDs cannot

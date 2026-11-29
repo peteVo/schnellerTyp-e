@@ -541,6 +541,10 @@ if(SCHNELLERTYPE_BUILD_TESTS)
                      auto-${language}-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/${corpus}-${language}.tsv")
         endforeach()
     endforeach()
+    add_test(NAME auto-european-quality COMMAND schnellertype_automatic_quality_tests
+             auto-european "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/european.tsv")
+    add_test(NAME auto-multilingual-experimental-evaluation COMMAND schnellertype_automatic_quality_tests
+             auto-multilingual "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/all-five.tsv" --report-only)
     add_executable(schnellertype_auto_corpus_tests tests/auto_corpus_tests.cpp)
     set_target_properties(schnellertype_auto_corpus_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_auto_corpus_tests PRIVATE schnellertype_core)

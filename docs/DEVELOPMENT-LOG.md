@@ -114,6 +114,16 @@
 - Core, native and desktop Werror CTest passed 10/10, 13/13 and 11/11. Native coverage includes 158 Fcitx and 36 settings checks. The private Qt smoke passed 49/49 and the Release app initialized with capture and tray disabled. Evidence is in `build/qt-es-en-smoke/run.bgwh1heh/`.
 - Next, add the European combination and evaluate the five-language opt-in behind explicit experimental selection.
 
+## 2026-11-29 08:49 UTC — M09 combined profiles
+
+- Branch `feat/multilingual-typing`, parent `b25aec844c761ca6c5b9cf37d93e3c4d7955cd2e`. Registered `auto-european` for EN/DE/FR/ES, with a separate explicit experimental `auto-multilingual` ID for all five. The latter uses Vietnamese-first selection and European fallback and is absent from normal mode lists and cycles.
+- European passed all 41 evaluation rows, including 13 positive, 15 literal, eight ambiguous, two disabled-language and three recovery. The initial evaluation exposed `fuss` and fresh `cafe` conversions. The fixed corpus passed after protecting fresh English cognates and retaining existing context when the next word supplies supporting evidence.
+- The all-five evaluation yielded 8/10 positive, 3/10 literal, 4/4 ambiguous, 1/2 unsupported-language and 4/4 recovery. Vietnamese priority changed ordinary English such as `teen`, `queen` and `is`. It also left `ca` plain and altered `suis` in French prose. The profile stays experimental and requires an explicit saved or per-app ID. Its report-only test is restricted to descriptors marked experimental. Core tests enforce scoped force, Telex/VNI, punctuation and personal literals.
+- Core, native and Qt app Werror CTest passed 12/12, 15/15 and 13/13. Native coverage includes 169 Fcitx and 41 settings checks. Qt passed 62 UI checks plus four saved-experimental startup checks, including accurate active labels, practice, options and tray badge sizing. The actual app initialized with capture and tray disabled. Logs are in `build/qt-combined-smoke/run.01dtodbz/`.
+- The Windows probe has five Automatic profile flags and five cases per profile. The exact 25 Automatic and 22 standalone fixtures passed shared-engine replay. Native hook delivery remains an owner gate. [French checkpoint CI](https://github.com/peteVo/schnellerTyp-e/actions/runs/46243481514) passed all six jobs, including the Windows desktop build after the targeted Qt workaround.
+- The full private Linux matrix now covers all four stable new Automatic profiles alongside standalone and legacy tests. It is running with `--standalone --automatic-profiles` and logs under `build-native/desktop-verification-aa52m0r3`. M10 owns the final candidate matrix and exact-head CI.
+- Next, finish the independent quality audit, benchmarks, sanitizer checks, candidate package, version and release documentation in M10.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
