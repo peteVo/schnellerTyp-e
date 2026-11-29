@@ -1,6 +1,9 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: the standalone French and Spanish gate passed. Automatic profile work begins at M05. The proposed next development target is v0.6.0. Read AGENTS.md, GOAL.md and docs/MULTILINGUAL-SPEC.md. Update checkboxes and docs/DEVELOPMENT-LOG.md as work proceeds.
+Status: the 0.6.0 candidate passed the automated M00–M10 gates. The feature
+draft remains stacked on consolidation PR #5. Physical acceptance and
+release approval are owner gates. [Verification](VERIFICATION.md),
+[platform handoff](PLATFORMS.md#060-physical-acceptance-and-approval)
 
 | ID | Deliverable | Dependencies | State |
 | --- | --- | --- | --- |
@@ -14,7 +17,7 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M07 | Automatic English + French | M05–M06 | Passed |
 | M08 | Automatic English + Spanish | M05–M07 | Passed |
 | M09 | Combined European and optional experimental all-five modes | M06–M08 | Passed, all-five kept experimental |
-| M10 | Quality, integration, CI and release candidate | M09 | In progress |
+| M10 | Quality, integration, CI and release candidate | M09 | Automated gates passed, owner acceptance pending |
 
 ### M00 — clean baseline
 - [x] Fetch and inspect #5, latest SHA/CI and all local changes/branches/worktrees/stashes. Integrated code commit c7907cc passed all CI jobs; rerun against checked out current integration head. Do not merge #5.
@@ -70,11 +73,11 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 - [x] Check each profile end-to-end: registry, native settings/Fcitx per-app override, menu/status, QML practice and language-specific options, tray, Windows and macOS adapter. Force-Vietnamese only when VI enabled; undo/literal recovery across Automatic profiles. Validate migration and focus/cursor/sensitive handling. Commit/push.
 
 ### M10 — quality and final candidate
-- [ ] Run all core/native CTest, generator reproducibility, Python checks, relevant sanitizers, isolated desktop verification, cross-platform Actions on exact candidate. Fix failures and rerun. No green by weakening old gates.
-- [ ] Benchmark fixed mixed corpus Release build on ThinkPad; provisional targets p95 <= 2 ms and p99 <= 5 ms/key for bounded ordinary words, <=20% legacy regression vs baseline on same machine. Report measured memory/startup/data sizes and deviations.
-- [ ] Independent fixed development and held-out corpora with labeled positive conversions, literal English/code, ambiguous abstentions and explicit recovery. Target >=95% high-confidence positive exact match per new bilingual mode; >=99% literal English/technical tokens preserved and 100% curated sensitive/literal/escape/disabled-language cases. These are engineering goals, not measured claims; keep corpus sizes, numerator/denominator and failures. Do not relax gates to hide failure.
-- [ ] Build candidate Arch package without installing; full desktop compile if available; prepare physical ThinkPad, TryOmarchy, Windows native probes/UI/portable startup and macOS runtime handoff. Report unavailable hardware gates honestly.
-- [ ] Update version metadata consistently for proposed 0.6.0 candidate, release notes, change log and actual evidence. Final feature draft PR targets master once #5 approved/merged; otherwise stack on integration/unified. No release, tag, branch deletion or master merge. Owner reviews and authorizes separately.
+- [x] Run all core/native CTest, generator reproducibility, Python checks, relevant sanitizers, isolated desktop verification, cross-platform Actions on exact candidate. Fix failures and rerun. No green by weakening old gates.
+- [x] Benchmark fixed mixed corpus Release build on ThinkPad; provisional targets p95 <= 2 ms and p99 <= 5 ms/key for bounded ordinary words, <=20% legacy regression vs baseline on same machine. Report measured memory/startup/data sizes and deviations.
+- [x] Independent fixed development and held-out corpora with labeled positive conversions, literal English/code, ambiguous abstentions and explicit recovery. Target >=95% high-confidence positive exact match per new bilingual mode; >=99% literal English/technical tokens preserved and 100% curated sensitive/literal/escape/disabled-language cases. These are engineering goals, not measured claims; keep corpus sizes, numerator/denominator and failures. Do not relax gates to hide failure.
+- [x] Build candidate Arch package without installing; full desktop compile if available; prepare physical ThinkPad, TryOmarchy, Windows native probes/UI/portable startup and macOS runtime handoff. Report unavailable hardware gates honestly.
+- [x] Update version metadata consistently for proposed 0.6.0 candidate, release notes, change log and actual evidence. Final feature draft PR targets master once #5 approved/merged; otherwise stack on integration/unified. No release, tag, branch deletion or master merge. Owner reviews and authorizes separately.
 
 ## Checkpoints
 At each milestone record actual SHA, command, status, test count, remaining failure, next actionable step and unresolved human gate in docs/DEVELOPMENT-LOG.md. If interrupted, inspect git status and recover from last passing checkpoint; do not restart completed work. If data license/dependency/spec blocked, work on independent milestones and document precise owner action. Commit validated changes, push feature branch, maintain draft PR.

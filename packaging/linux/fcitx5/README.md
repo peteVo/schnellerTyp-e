@@ -1,8 +1,8 @@
 # Fcitx 5 adapter on Omarchy
 
-> The development source is the unreleased 0.6.0 candidate. Its local package
-> is `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst` on x86_64. The 0.4.0
-> package instructions below apply to the existing published release.
+> The development source is the unreleased 0.6.0 candidate. For the
+> published 0.4.0 package, use the
+> [previous release instructions](../../../RELEASE-NOTES.md#previous-linux-release-040).
 
 The native addon composes English, Vietnamese, German, French and Spanish
 text through Fcitx 5.
@@ -10,27 +10,32 @@ It needs Fcitx 5 and Qt 6 at runtime; libuiohook, XTest, Qt Quick and the
 legacy tray app are not required. The normal settings interface is Fcitx's
 configuration tool.
 
-## Build and install the Arch package
+## Build the Arch candidate
 
-From the repository root:
+With GCC, CMake, Ninja, Qt 6 Base and Fcitx 5 available, run from the
+repository root.
 
 ```sh
-omarchy pkg add gcc cmake ninja qt6-base fcitx5
 cd packaging/linux/fcitx5
-makepkg -f
-sudo pacman -U ./schnellertype-e-fcitx5-0.4.0-1-x86_64.pkg.tar.zst
+makepkg --noconfirm --nosign
 ```
 
-This is a local working-tree package: it includes your current source changes
-and runs all seven test suites before packaging. Use the matching architecture
-filename on aarch64. Install optional `fcitx5-gtk` and `fcitx5-qt` integration
-packages for the toolkits you use. Do not install the separate legacy X11
-package for native Wayland typing.
+The local working-tree build runs the native test suites before packaging.
+On x86_64 it creates `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst`.
+Use the matching architecture filename on aarch64.
 
-Version 0.4.0 is the Linux release for live word correction, current-word
-overrides and native caret editing. The package and release assets are built
-from the Linux branch; see [release notes](../../../RELEASE-NOTES.md) for the
-verified client paths and limits.
+## Install an approved candidate
+
+Verify the package checksum and review the [physical acceptance
+checks](../../../PLATFORMS.md#060-physical-acceptance-and-approval). For an
+approved x86_64 package, run from its download or build directory.
+
+```sh
+sudo pacman -U ./schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst
+```
+
+Use `fcitx5-gtk` and `fcitx5-qt` integration packages for the toolkits you
+use. The Fcitx package is the native Wayland input method.
 
 Finish the current word before restarting the existing input-method service:
 

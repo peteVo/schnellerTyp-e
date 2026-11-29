@@ -10,6 +10,10 @@
 - The five-language experiment requires explicit opt-in. It missed its
   accuracy targets, including literal preservation in ordinary English.
 
+The pairwise profiles met their fixed corpus gates. The candidate passed
+all 420 private desktop checks and all six hosted jobs. The local x86_64
+Arch package built and verified. Physical platform acceptance remains pending.
+
 See the [typing guide](docs/TYPING.md), the [platform gates](PLATFORMS.md)
 and the [verification record](VERIFICATION.md).
 
@@ -19,7 +23,7 @@ This Linux release updates the Fcitx 5 typing assistant for mixing English,
 Vietnamese and German within one word stream. It runs locally and keeps the
 existing physical keyboard layout independent from text conversion.
 
-## Changes
+### Changes
 
 - Automatic mode can correct live Vietnamese tones, edit unfinished words at
   the caret, and restore the last 128 current-word edits with **Ctrl+Alt+Z**.
@@ -33,7 +37,7 @@ existing physical keyboard layout independent from text conversion.
 - The package uses the native Fcitx adapter and does not install the legacy
   keyboard hook or a second startup service.
 
-## Install on Omarchy / Arch x86_64
+### Install on Omarchy / Arch x86_64
 
 Download `schnellertype-e-fcitx5-0.4.0-1-x86_64.pkg.tar.zst` and `SHA256SUMS`.
 The debug-symbol package is optional.
@@ -49,7 +53,7 @@ English (US) physical layout. For Chromium use the Fcitx GTK module with
 `--ozone-platform=x11 --gtk-version=4`; do not combine it with
 `--enable-wayland-ime`. See the [Omarchy setup and rollback guide](packaging/linux/fcitx5/README.md).
 
-## Verification and limits
+### Verification and limits
 
 - All seven native CTest suites passed with compiler warnings treated as
   errors.

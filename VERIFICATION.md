@@ -1,8 +1,157 @@
 # Verification
 
-## Unified 0.5.0 candidate — validation pending
+## 0.6.0 multilingual candidate — 29 November 2026
 
-The Windows/Linux and terminal UI branches are being consolidated. All reports below describe earlier commits, not the unified candidate. See [historical terminal UI verification](docs/TERMINAL-UI-VERIFICATION.md) and [Windows 0.4.0 verification](docs/WINDOWS-VALIDATION-0.4.0.md). Run all CTest suites and platform runtime gates again; Vietnamese-priority collisions are now intentional, but literal recovery, edit bounds, safety and regression checks remain required.
+Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
+`feat/multilingual-typing`. The milestone log records the baseline
+`e519eca457de25bffe802791c8f7124fff30c930` and the earlier Phase 1 gate.
+[Development log](docs/DEVELOPMENT-LOG.md)
+
+### Local builds and package
+
+- Release builds with compiler warnings treated as errors passed all CTest
+  suites for shared core (16/16), native Fcitx (19/19) and the full Linux Qt
+  app (17/17). The native run includes 169 loaded-addon checks and 41
+  settings checks. The Qt app reported version 0.6.0 and initialized with
+  capture and tray disabled. Its isolated UI smoke passed 66/66 checks.
+- All 47 standalone and new Automatic Windows scratch samples passed
+  shared-engine replay on Linux. The physical hook and delivery checks are
+  part of Windows acceptance. [Platform handoff](PLATFORMS.md#060-physical-acceptance-and-approval)
+- The Python 3.12 generator fixture suite passed 3/3 and all verification
+  scripts compiled. The pinned wordfreq input reproduced both checked-in
+  dictionary includes byte for byte.
+- The Debug Werror core run under AddressSanitizer and UndefinedBehaviorSanitizer
+  passed 16/16 suites with leak detection enabled. The full 30,000-word English
+  audit passed with zero recovery, edit bounds or reset-determinism failures.
+- The x86_64 Arch build ran all 19 native suites and produced
+  `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst` and the optional
+  debug package. Archive inspection confirmed the addon, Status & Setup,
+  Fcitx descriptors and three licenses. The addon descriptor reports 0.6.0.
+  Both checksums verified locally. [Arch package guide](packaging/linux/fcitx5/README.md)
+
+The 1,604,277-byte main package from the candidate archive has SHA-256
+`258ea219bf7d712b604a56c487c81cd9f4f0a72d9f0f72a4ab36605e2d372fb5`.
+The local build did not install either package.
+
+### Private Linux desktop
+
+The staged addon passed 420/420 checks at 20 ms per key in a private Sway
+and D-Bus session. This exercised both standalone modes, all four stable
+new Automatic profiles and the legacy regressions. Scenarios include
+German-layout AltGr, app fields, synthetic password bypass, undo,
+literal recovery, caret edits and pause/resume.
+
+| Client | Checks passed |
+| --- | ---: |
+| GTK Wayland | 102/102 |
+| Qt Wayland | 105/105 |
+| Qt XWayland | 105/105 |
+| Chromium XWayland | 108/108 |
+
+Chromium uses XWayland with the Fcitx GTK module. The earlier native
+Chromium Wayland diagnostic below records the limitation of that route.
+At 5 ms per key, the separate Chromium XWayland synthetic password
+comparison passed 15/15 with the addon and 15/15 with plain Fcitx.
+
+### Hosted checks
+
+Both Actions runs for the exact runtime candidate passed all six jobs.
+Core passed on Linux, Windows and macOS. The remaining jobs built the Fcitx
+and InputMethodKit adapters and the full Windows Qt/MSVC app and scratch
+probe. The hosted Linux PR artifact records 420/420 matrix checks and
+15/15 in each rapid password comparison.
+[Pull request run](https://github.com/peteVo/schnellerTyp-e/actions/runs/46268622504),
+[push run](https://github.com/peteVo/schnellerTyp-e/actions/runs/46268617829)
+
+### Automatic quality
+
+The native composition runner types original synthetic fixtures and compares
+the complete commit, including literal and Escape recovery cases. The fixed
+development gates and independently authored evaluation sets meet the
+pairwise targets of 95% exact positive conversions, 99% literal
+preservation and complete ambiguity, disabled-language and recovery
+preservation. The first evaluations exposed false positives. The fixtures
+stayed fixed while the arbitration changed. [Corpus files](tests/quality/)
+
+| Profile and set | Positive | Literal | Ambiguous | Disabled | Recovery |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English + German development | 22/22 | 17/17 | 6/6 | 4/4 | 4/4 |
+| English + German final | 38/38 | 51/51 | 12/12 | 10/10 | 7/7 |
+| English + French development | 20/20 | 22/22 | 9/9 | 4/4 | 4/4 |
+| English + French prior evaluation | 35/36 | 56/56 | 16/16 | 16/16 | 8/8 |
+| English + French final | 33/34 | 50/50 | 14/14 | 10/10 | 7/7 |
+| English + Spanish development | 22/22 | 22/22 | 8/8 | 4/4 | 4/4 |
+| English + Spanish prior evaluation | 43/45 | 60/60 | 20/20 | 16/16 | 10/10 |
+| English + Spanish final | 42/43 | 53/53 | 17/17 | 10/10 | 7/7 |
+| European evaluation | 13/13 | 15/15 | 8/8 | 2/2 | 3/3 |
+| Five-language experiment | 8/10 | 3/10 | 4/4 | 1/2 | 4/4 |
+
+The final French and Spanish misses left `Repetez` and `increible` as
+typed. The five-language experiment altered ordinary English and remains an
+explicit opt-in. Standalone compose is available for exact accent entry.
+[Typing guide](docs/TYPING.md)
+
+### ThinkPad Release benchmark
+
+Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad
+X13 Gen 1 with a Ryzen 5 PRO 4650U. Each process ran on CPU 10. Each of
+the nine fresh processes per build/profile warmed up once and timed
+160 repeats of the same 871-key synthetic mixed corpus. Legacy runs
+alternated the baseline and candidate order. The timer covers only
+`processKey`. Startup covers registry initialization and engine creation.
+Peak RSS includes the harness and its sample buffer. The harness checks
+visible-output checksums and measures the same input on both versions.
+[Benchmark source](tools/benchmark-typing.cpp)
+
+| Profile | Baseline p95 / p99 (µs) | Candidate p95 / p99 (µs) |
+| --- | ---: | ---: |
+| auto | 7.384 / 9.348 | 7.384 / 9.438 |
+| auto-vi-en | 3.056 / 4.008 | 3.086 / 4.018 |
+| de | 0.401 / 0.571 | 0.411 / 0.571 |
+| vi | 0.301 / 0.410 | 0.301 / 0.391 |
+| fr | | 0.380 / 0.602 |
+| es | | 0.361 / 0.581 |
+| auto-de-en | | 5.340 / 7.033 |
+| auto-fr-en | | 1.122 / 1.413 |
+| auto-es-en | | 1.113 / 1.323 |
+| auto-european | | 6.032 / 7.815 |
+| auto-multilingual (experimental) | | 12.994 / 15.970 |
+
+All 18,813,600 timed keys came from 135 processes. All 11 profiles met
+the 2 ms p95 and 5 ms p99 targets. The largest legacy median increase
+was 2.5% (German p95), within the 20% cap. All four legacy output
+checksums matched. One individual bilingual Automatic p99 comparison
+was 23.9% slower. The ratio of its nine-run medians was 0.2% slower.
+The concurrent sanitizer audit used a separate physical core.
+
+| Size or startup measure | Baseline | Candidate |
+| --- | ---: | ---: |
+| Largest median startup (µs) | 94.878 | 113.823 |
+| Largest observed peak RSS (KiB) | 10,556 | 17,908 |
+| Core Release library (bytes) | 5,610,748 | 13,307,218 |
+| Linked benchmark executable (bytes) | 5,387,864 | 12,913,256 |
+| Executable read-only data sections (bytes) | 2,797,685 | 6,510,037 |
+| Generated French/Spanish index source (bytes) | | 2,589,875 |
+
+The legacy dictionary and spelling index stayed at 1,811,591 and
+250,108 source bytes respectively.
+
+```sh
+cmake -S . -B build-benchmark -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_TESTS=OFF \
+  -DSCHNELLERTYPE_WERROR=ON
+cmake --build build-benchmark --target schnellertype_core --parallel 2
+c++ -std=c++20 -O3 -DNDEBUG -Isrc tools/benchmark-typing.cpp \
+  build-benchmark/libschnellertype_core.a -pthread -o build-benchmark/benchmark-typing
+taskset -c 10 build-benchmark/benchmark-typing auto-european 160
+```
+
+## Historical verification
+
+The consolidated 0.5.0 baseline and earlier platform work have separate
+records. [Unified integration](docs/UNIFIED-INTEGRATION.md),
+[terminal UI](docs/TERMINAL-UI-VERIFICATION.md),
+[Windows 0.4.0](docs/WINDOWS-VALIDATION-0.4.0.md)
 
 See [the 3 November readiness audit](docs/PRODUCTION-READINESS.md) for the
 plain-Fcitx reproduction, validated Chromium XWayland workaround, physical
