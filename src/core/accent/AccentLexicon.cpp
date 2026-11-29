@@ -128,8 +128,10 @@ Candidates lookup(Language language, std::u32string_view ascii) noexcept
         result.accented = entry->spelling;
         result.accentScore = entry->score;
         ++entry;
-        if (entry != words.end() && entry->key == key)
+        if (entry != words.end() && entry->key == key) {
             result.runnerUp = entry->score;
+            result.runnerUpSpelling = entry->spelling;
+        }
     }
     return result;
 }
@@ -169,7 +171,7 @@ std::size_t frenchElisionLength(std::u32string_view token) noexcept
 
 bool isTechnicalAltGr(char32_t character) noexcept
 {
-    return std::u32string_view(U"@\\/_:=+%#&.").find(character) != std::u32string_view::npos;
+    return std::u32string_view(U"@\\/_:=+%#&.[]{}`").find(character) != std::u32string_view::npos;
 }
 
 std::u32string matchCase(std::u32string_view ascii, std::string_view spelling)

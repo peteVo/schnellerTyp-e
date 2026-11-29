@@ -1,0 +1,132 @@
+positive	On commence par la premiere page. Then we can talk.	On commence par la première page. Then we can talk.
+positive	Could you check l'etude avant midi?	Could you check l'étude avant midi?
+positive	Ouvrez le guide de l’universite, please.	Ouvrez le guide de l’université, please.
+positive	Le cours porte sur l'economie. I took notes.	Le cours porte sur l'économie. I took notes.
+positive	Go to la quatrieme ligne and stop there.	Go to la quatrième ligne and stop there.
+positive	Le dossier date de decembre. Check the stamp.	Le dossier date de décembre. Check the stamp.
+positive	On continue en francais, if that works for you.	On continue en français, if that works for you.
+positive	Vous pouvez telephoner demain. I will be there.	Vous pouvez téléphoner demain. I will be there.
+positive	Le demenagement commence lundi. Can you help?	Le déménagement commence lundi. Can you help?
+positive	L'electricite sera coupée lundi. Save your work.	L'électricité sera coupée lundi. Save your work.
+positive	On part bientot, so pack your bag now.	On part bientôt, so pack your bag now.
+positive	Le fichier est deja ouvert. Use the second tab.	Le fichier est déjà ouvert. Use the second tab.
+positive	Vous pouvez etre ici demain. That works for us.	Vous pouvez être ici demain. That works for us.
+positive	Ferme la fenetre. The room is cold.	Ferme la fenêtre. The room is cold.
+positive	Prenez la rue devant l'hopital, then turn left.	Prenez la rue devant l'hôpital, then turn left.
+positive	La boulangere nous attend. We should hurry.	La boulangère nous attend. We should hurry.
+positive	Toute l'equipe arrive lundi. Book the larger room.	Toute l'équipe arrive lundi. Book the larger room.
+positive	Relisez l’etape suivante. Call me if needed.	Relisez l’étape suivante. Call me if needed.
+positive	Cette activite dure une heure. Bring water.	Cette activité dure une heure. Bring water.
+positive	Le gateau est prêt. Who wants a slice?	Le gâteau est prêt. Who wants a slice?
+positive	Le repas est delicieux. Tell the chef.	Le repas est délicieux. Tell the chef.
+positive	Prenez ce remede avec de l'eau, then rest.	Prenez ce remède avec de l'eau, then rest.
+positive	Ce sujet a beaucoup d'interet. We should discuss it.	Ce sujet a beaucoup d'intérêt. We should discuss it.
+positive	Le bus part de l'aeroport. Check the timetable.	Le bus part de l'aéroport. Check the timetable.
+positive	Relisez la regle avant le match. We start at noon.	Relisez la règle avant le match. We start at noon.
+positive	La difficulte reste la distance. Can we take the bus?	La difficulté reste la distance. Can we take the bus?
+positive	Preparez le dossier lundi, then ask me to review it.	Préparez le dossier lundi, then ask me to review it.
+positive	Pouvez-vous repondre avant midi? Thanks!	Pouvez-vous répondre avant midi? Thanks!
+positive	Ce livre raconte cette epoque. It is on loan.	Ce livre raconte cette époque. It is on loan.
+positive	Elle attend son diplome avant de partir. Give her a call.	Elle attend son diplôme avant de partir. Give her a call.
+positive	Les journalistes lancent une enquete. I read their notice.	Les journalistes lancent une enquête. I read their notice.
+positive	En majuscules, écrivez ETUDE dans le titre. Send me a copy.	En majuscules, écrivez ÉTUDE dans le titre. Send me a copy.
+positive	Les eleves sortent de la salle. Please wait outside.	Les élèves sortent de la salle. Please wait outside.
+positive	J'ecoute la radio. Can you call later?	J'écoute la radio. Can you call later?
+positive	La bibliotheque ferme lundi, so go today.	La bibliothèque ferme lundi, so go today.
+positive	On trouve ce produit au marche. I'll meet you there.	On trouve ce produit au marché. I'll meet you there.
+literal	Megan met Sean Baker at noon.	Megan met Sean Baker at noon.
+literal	Camille Reed submitted a memo.	Camille Reed submitted a memo.
+literal	Cafe Luna opened downtown.	Cafe Luna opened downtown.
+literal	Jordan called Genevieve at noon.	Jordan called Genevieve at noon.
+literal	Lara Bennett ordered fries.	Lara Bennett ordered fries.
+literal	Angus saw Zoe near the bridge.	Angus saw Zoe near the bridge.
+literal	Milo wrote to Renee about the trip.	Milo wrote to Renee about the trip.
+literal	Sam met Noel and Chloe near the station.	Sam met Noel and Chloe near the station.
+literal	Paris, Texas is on their route.	Paris, Texas is on their route.
+literal	Leon gave Ana the brown envelope.	Leon gave Ana the brown envelope.
+literal	The resume button is under Settings.	The resume button is under Settings.
+literal	The cafe closes at six.	The cafe closes at six.
+literal	Her dossier stayed on the desk.	Her dossier stayed on the desk.
+literal	An elite team repaired the facade.	An elite team repaired the facade.
+literal	Please draft a concise memo.	Please draft a concise memo.
+literal	We can rent a studio in the spring.	We can rent a studio in the spring.
+literal	The menu lists a plain omelet.	The menu lists a plain omelet.
+literal	Speaking of genre, the drama was funny.	Speaking of genre, the drama was funny.
+literal	The queue reached the gate before noon.	The queue reached the gate before noon.
+literal	The regime changed its rules again.	The regime changed its rules again.
+literal	A unique role needs a brave lead.	A unique role needs a brave lead.
+literal	They chose a practical compromise.	They chose a practical compromise.
+literal	Quote the invoice date and total.	Quote the invoice date and total.
+literal	She left a note beside the register.	She left a note beside the register.
+literal	The decor was simple and bright.	The decor was simple and bright.
+literal	A naive estimate missed the target.	A naive estimate missed the target.
+literal	The theatre has a balcony.	The theatre has a balcony.
+literal	My fiance will join us later.	My fiance will join us later.
+literal	Copy etude_v2 into the staging folder.	Copy etude_v2 into the staging folder.
+literal	Use const etudeIndex = 17; in the example.	Use const etudeIndex = 17; in the example.
+literal	Run git status before you commit.	Run git status before you commit.
+literal	Set user.email to etude@example.org.	Set user.email to etude@example.org.
+literal	Export CAUTION_FLAG=1 before the script starts.	Export CAUTION_FLAG=1 before the script starts.
+literal	The path is /srv/etudes/rapport.txt.	The path is /srv/etudes/rapport.txt.
+literal	Open C:\Work\Fr\etude.csv before lunch.	Open C:\Work\Fr\etude.csv before lunch.
+literal	Read ./fixtures/etape-02.json now.	Read ./fixtures/etape-02.json now.
+literal	Log to ~/docs/francais.md each day.	Log to ~/docs/francais.md each day.
+literal	Check https://exemple.net/etude?q=deja#ete now.	Check https://exemple.net/etude?q=deja#ete now.
+literal	Visit https://example.org/cafe/resume.html today.	Visit https://example.org/cafe/resume.html today.
+literal	Send the files to elodie.denis+test@example.org.	Send the files to elodie.denis+test@example.org.
+literal	Contact archive@example.net after five.	Contact archive@example.net after five.
+literal	Choose a target called build:francais.	Choose a target called build:francais.
+literal	Search for FN_etape in the editor.	Search for FN_etape in the editor.
+literal	Keep foo::resume in the code sample.	Keep foo::resume in the code sample.
+literal	Load report.v3.final.csv for review.	Load report.v3.final.csv for review.
+literal	Use a key named universite_2026 in this map.	Use a key named universite_2026 in this map.
+literal	Ouvrez ./etude/rapport.txt for review.	Ouvrez ./etude/rapport.txt for review.
+literal	Dans le dossier, gardez francais2026 comme ID.	Dans le dossier, gardez francais2026 comme ID.
+literal	Keep «déjà vu» exactly as it is.	Keep «déjà vu» exactly as it is.
+literal	Send the quoted words «ça marche» exactly.	Send the quoted words «ça marche» exactly.
+literal	Write café, then leave it alone.	Write café, then leave it alone.
+literal	The key résumé.json already has accents.	The key résumé.json already has accents.
+literal	Match STUDENT against ÉTUDIANT.	Match STUDENT against ÉTUDIANT.
+literal	Keep `etude` in the margin.	Keep `etude` in the margin.
+literal	Enter 23.75 in the TOTAL field.	Enter 23.75 in the TOTAL field.
+literal	Print [etape, etude] without the labels.	Print [etape, etude] without the labels.
+ambiguous	On peut prendre le bus ou le train.	On peut prendre le bus ou le train.
+ambiguous	Il a une copie dans le sac.	Il a une copie dans le sac.
+ambiguous	Nous avons du pain frais.	Nous avons du pain frais.
+ambiguous	Le livre est sur la table.	Le livre est sur la table.
+ambiguous	Il reste des places au balcon.	Il reste des places au balcon.
+ambiguous	Elle ferme la porte.	Elle ferme la porte.
+ambiguous	Quel meme a circulé sur le forum?	Quel meme a circulé sur le forum?
+ambiguous	La cote du livre figure sur le reçu.	La cote du livre figure sur le reçu.
+ambiguous	La tache semble visible ici.	La tache semble visible ici.
+ambiguous	The gene has two known variants.	The gene has two known variants.
+ambiguous	Elle marche dans la cour.	Elle marche dans la cour.
+ambiguous	Use the pale blue swatch.	Use the pale blue swatch.
+ambiguous	Le tapis est sale.	Le tapis est sale.
+ambiguous	peche	peche
+ambiguous	cote	cote
+ambiguous	Les notes sont dans le dossier.	Les notes sont dans le dossier.
+disabled	Guten Morgen, ich moechte Tee.	Guten Morgen, ich moechte Tee.
+disabled	Die Strasse ist leer.	Die Strasse ist leer.
+disabled	Gruesse aus Berlin.	Gruesse aus Berlin.
+disabled	Wir kommen spaeter vorbei.	Wir kommen spaeter vorbei.
+disabled	Danke fuer die Hilfe.	Danke fuer die Hilfe.
+disabled	ddawng kyx	ddawng kyx
+disabled	Tieengs Vieetj	Tieengs Vieetj
+disabled	chao banj	chao banj
+disabled	hoom nay troiw depj	hoom nay troiw depj
+disabled	Tooi muoons ddicj.	Tooi muoons ddicj.
+disabled	manana volvemos temprano	manana volvemos temprano
+disabled	hablo espanol	hablo espanol
+disabled	me duele el corazon	me duele el corazon
+disabled	el pinguino nada	el pinguino nada
+disabled	buenos dias	buenos dias
+disabled	La nina canta una canción.	La nina canta una canción.
+recovery	francais	francais
+recovery	etudiant	etudiant
+recovery	deja	deja
+recovery	interessant	interessant
+recovery	etape	etape
+recovery	aeroport	aeroport
+recovery	tres	tres
+recovery	bientot	bientot

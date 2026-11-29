@@ -134,6 +134,24 @@ int main(int argc, char** argv)
           engine && engine->id() == "auto-vi-en" && vietnameseOptions.contains("method")
           && vietnameseOptions.at("method") == "vni" && !vietnameseOptions.contains("sharpS"));
 
+    settings.setLanguageId(QStringLiteral("auto-fr-en"));
+    check("native English + French app preference saves",
+          settings.setApplicationModes({{"french-editor", "auto-fr-en"}, {"manual-french", "fr"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + French reloads only Automatic options",
+          engine && engine->id() == "auto-fr-en" && engine->badge() == "FR+EN"
+          && engine->options() == settings.engineOptions(QStringLiteral("auto")));
+    settings.setLanguageId(QStringLiteral("auto-de-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("french-editor");
+    check("native English + French app override wins over the global mode",
+          engine && engine->id() == "auto-fr-en");
+    engine = st::loadNativeEngine("manual-french");
+    check("native standalone French retains its own settings",
+          engine && engine->id() == "fr" && engine->options().at("restoreAccents") == "false"
+          && engine->options().at("composePrefix") == "~");
+
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

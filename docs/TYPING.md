@@ -69,3 +69,13 @@ Try `Ich moechte coffee` or `Die Strasse ist fuer heute offen.` German
 spelling and recent word context help preserve English spellings, such as
 `gross` and `fuss` in English prose. Use Escape to keep the current word
 literal or Ctrl+Alt+Z to undo its latest edit.
+
+## Automatic English + French
+
+Choose **Automatic (English + French)** (`auto-fr-en`, badge **FR+EN**).
+Try `Bonjour, comment ca va? I met l'etudiant yesterday.` The mode supports
+accents after French elisions with either a straight or curly apostrophe.
+It uses recent word context for cognates and retains ambiguous spellings such
+as `meme` when the intended word could be `même` or `mème`. The standalone
+French mode provides explicit compose. Escape keeps the current Automatic
+word literal.

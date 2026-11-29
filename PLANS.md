@@ -11,8 +11,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 | M04 | Both individual modes end-to-end and checkpoint | M02–M03 | Passed |
 | M05 | Automatic profile/selector refactor | M04 | Passed |
 | M06 | Automatic English + German | M05 | Passed |
-| M07 | Automatic English + French | M05–M06 | Ready |
-| M08 | Automatic English + Spanish | M05–M07 | Pending |
+| M07 | Automatic English + French | M05–M06 | Passed |
+| M08 | Automatic English + Spanish | M05–M07 | Ready |
 | M09 | Combined European and optional experimental all-five modes | M06–M08 | Pending |
 | M10 | Quality, integration, CI and release candidate | M09 | Pending |
 
@@ -57,8 +57,8 @@ Status: the standalone French and Spanish gate passed. Automatic profile work be
 - [x] Test moechte -> möchte, Strasse -> Straße, fuer -> für, Wasser/Kuss/Masse unchanged, English coffee/street/address and English gross/fuss context, German/English transitions, case and disabled Vietnamese samples. Verify direct preedit/separator commits. Wire native/UI profile, commit/push.
 
 ### M07 — Automatic English + French
-- [ ] Reuse French provider and wordfreq data. Add auto-fr-en comparing raw English/French against accent candidates, lightweight bounded prior-word context, no cross-word rewrites. Preserve ambiguous words unless strong evidence. Handle elisions without breaking technical tokens.
-- [ ] Test mixed prose, diacritics/case, names, English literals, URLs, ambiguity/abstention, Escape/undo, disabled German/Vietnamese/Spanish; verify native/UI mode and held-out corpus. Commit/push.
+- [x] Reuse French provider and wordfreq data. Add auto-fr-en comparing raw English/French against accent candidates, lightweight bounded prior-word context, no cross-word rewrites. Preserve ambiguous words unless strong evidence. Handle elisions without breaking technical tokens.
+- [x] Test mixed prose, diacritics/case, names, English literals, URLs, ambiguity/abstention, Escape/undo, disabled German/Vietnamese/Spanish; verify native/UI mode and held-out corpus. Commit/push.
 
 ### M08 — Automatic English + Spanish
 - [ ] Reuse Spanish provider; add auto-es-en with conservative English/Spanish arbitration. Preserve punctuation, unmarked homographs and already-accented words. Evaluate neutral common Spanish; document regional variants.

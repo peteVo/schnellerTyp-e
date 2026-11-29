@@ -25,6 +25,7 @@ ApplicationWindow {
     property string literalWordsDraft: App.literalWords
     property bool literalWordsDirty: false
     readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
+    readonly property bool frenchEnglishPractice: App.languageId === "auto-fr-en"
     readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
     readonly property string practiceExample: App.languageId === "fr"
         ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
@@ -32,6 +33,8 @@ ApplicationWindow {
         ? qsTr("%1?Manana? Buenos dias. Hablo espanol.").arg(App.accentComposePrefix)
         : germanEnglishPractice
         ? qsTr("Ich moechte coffee. Die Strasse ist offen.")
+        : frenchEnglishPractice
+        ? qsTr("Bonjour, comment ca va? I met l'etudiant yesterday.")
         : defaultPracticeExample
     readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
     property string loadedPracticeExample: defaultPracticeExample
@@ -226,6 +229,7 @@ ApplicationWindow {
                             text: App.languageId === "fr" ? qsTr("Français")
                                 : App.languageId === "es" ? qsTr("Español")
                                 : window.germanEnglishPractice ? qsTr("English / Deutsch")
+                                : window.frenchEnglishPractice ? qsTr("English / Français")
                                 : qsTr("English / Tiếng Việt / Deutsch")
                             color: Theme.textSecondary
                             font.pixelSize: 15

@@ -588,6 +588,58 @@ int main(int argc, char **argv)
     check("global Vietnamese + English stays active in other applications",
           client.committed == "hến Strasse " && engine.subModeLabel(entry, client) == "VI+EN");
 
+    reset(client);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (English + French)");
+    update.setValueByPath("LiteralWords", "");
+    engine.setConfig(update);
+    saved = fcitx::RawConfig();
+    engine.getConfig()->save(saved);
+    check("English + French config round-trips with its own label and badge",
+          st::Settings().languageId() == QStringLiteral("auto-fr-en")
+          && saved.get("Mode")->value() == "Automatic (English + French)"
+          && status->shortText(&client) == "Active — Automatic (English + French)"
+          && engine.subModeLabel(entry, client) == "FR+EN");
+    const auto frenchActions = client.statusArea().actions(fcitx::StatusGroup::InputMethod);
+    check("English + French keeps undo and learn and hides force Vietnamese",
+          std::find(frenchActions.begin(), frenchActions.end(), undoWord) != frenchActions.end()
+          && std::find(frenchActions.begin(), frenchActions.end(), learn) != frenchActions.end()
+          && std::find(frenchActions.begin(), frenchActions.end(), forceWord) == frenchActions.end());
+
+    type(client, "L'etudiant");
+    check("English + French preserves elision and previews the accent independently of standalone preferences",
+          saved.get("FrenchRestoreAccents")->value() == "False" && client.preedit == "L'étudiant"
+          && client.committed.empty() && client.cursor == 11);
+    check("English + French Escape restores raw keys", key(client, fcitx::Key(FcitxKey_Escape))
+          && client.preedit == "L'etudiant");
+    check("English + French undo and space restore and commit once",
+          key(client, fcitx::Key(FcitxKey_z, controlAlt)) && client.preedit == "L'étudiant"
+          && key(client, fcitx::Key(FcitxKey_space)) && client.committed == "L'étudiant "
+          && client.preedit.empty() && client.commitHadPreedit);
+    reset(client);
+    type(client, "TRES InterEssant. Alice will resume coffee at the cafe. ");
+    check("English + French keeps case and English text",
+          client.committed == "TRÈS IntérEssant. Alice will resume coffee at the cafe. ");
+    reset(client);
+    type(client, "heens moechte manana ou a du sur https://etudiant.test l'etudiant@example.org ");
+    check("English + French protects other languages, ambiguous words, and technical tokens",
+          client.committed == "heens moechte manana ou a du sur https://etudiant.test l'etudiant@example.org ");
+
+    reset(client);
+    reset(editor);
+    update = fcitx::RawConfig();
+    update.setValueByPath("Mode", "Automatic (English + German)");
+    update.setValueByPath("LiteralWords", "interessant");
+    update.setValueByPath("ApplicationModes", "test.editor=auto-fr-en; test.chat=literal");
+    engine.setConfig(update);
+    activate(editor);
+    type(editor, "tres interessant Strasse ");
+    type(client, "tres Strasse ");
+    check("English + French app override respects shared literals and leaves the global profile active",
+          editor.committed == "très interessant Strasse " && engine.subModeLabel(entry, editor) == "FR+EN"
+          && st::Settings().applicationModes().at("test.editor") == "auto-fr-en"
+          && client.committed == "tres Straße " && engine.subModeLabel(entry, client) == "DE+EN");
+
     std::printf("%d Fcitx adapter checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

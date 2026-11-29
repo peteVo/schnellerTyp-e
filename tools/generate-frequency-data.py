@@ -41,6 +41,8 @@ ACCENT_FOLDS = {
 }
 MAX_FOLDED_LENGTH = 32
 MAX_ACCENT_CANDIDATES = 3
+ACCENT_SUPPLEMENT_CAP = 8_000
+ACCENT_SUPPLEMENT_MIN_SCORE = 275
 
 
 def eligible(word: str, lang: str) -> bool:
@@ -77,20 +79,26 @@ def words_for(wordfreq, lang: str, limit: int) -> list[tuple[str, int]]:
 
 
 def accent_entries(lang: str, candidates: Iterable[str], frequency: Callable[[str], int],
-                   limit: int) -> list[tuple[str, str, int]]:
+                   limit: int, supplement_limit: int = 0) -> list[tuple[str, str, int]]:
     """Group attested spellings by their ASCII lookup key."""
     groups: dict[str, list[tuple[str, int]]] = {}
     selected: set[str] = set()
     for candidate in candidates:
+        if len(selected) >= limit + supplement_limit:
+            break
         word = unicodedata.normalize("NFC", candidate.lower())
         folded = word.translate(ACCENT_FOLDS[lang])
         if (len(folded) > MAX_FOLDED_LENGTH or not folded.isascii()
                 or not folded.isalpha() or word in selected):
             continue
+        supplemental = len(selected) >= limit
+        if supplemental and word == folded:
+            continue
+        score = frequency(word)
+        if supplemental and score < ACCENT_SUPPLEMENT_MIN_SCORE:
+            continue
         selected.add(word)
-        groups.setdefault(folded, []).append((word, frequency(word)))
-        if len(selected) == limit:
-            break
+        groups.setdefault(folded, []).append((word, score))
 
     entries = []
     for folded, spellings in sorted(groups.items()):
@@ -149,13 +157,15 @@ def accent_tables(wordfreq) -> str:
         def frequency(word: str, language: str = lang) -> int:
             return math.floor(wordfreq.zipf_frequency(word, language) * 100 + 0.5)
 
-        entries = accent_entries(lang, wordfreq.top_n_list(lang, 250_000), frequency, cap)
+        entries = accent_entries(lang, wordfreq.top_n_list(lang, 250_000), frequency,
+                                 cap, ACCENT_SUPPLEMENT_CAP)
         lines.append(f"// {name}: {len(entries)} entries; {lang} source SHA-256 {digest}.")
         lines.append(f"constexpr std::array<AccentEntry, {len(entries)}> k{name}Words{{{{")
         lines.extend(f"    {{{json.dumps(key)}sv, {json.dumps(word, ensure_ascii=False)}sv, {score}}},"
                      for key, word, score in entries)
         lines.extend(("}};", ""))
-        print(f"{name}: {len(entries)} rows (cap {cap} source spellings), source SHA-256 {digest}")
+        print(f"{name}: {len(entries)} rows (cap {cap} source spellings plus "
+              f"{ACCENT_SUPPLEMENT_CAP} accented spellings), source SHA-256 {digest}")
     return "\n".join(lines)
 
 

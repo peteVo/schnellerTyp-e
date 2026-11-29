@@ -95,6 +95,29 @@ bool europeanWordCharacter(char32_t c)
     return wordCharacter(c) || accent::isAccentLetter(c);
 }
 
+char32_t codeDelimiter(char32_t key)
+{
+    switch (key) {
+    case U'[': return U']';
+    case U'{': return U'}';
+    case U'`': return U'`';
+    default: return 0;
+    }
+}
+
+bool frenchUnaccentedEnding(const accent::Candidates& accents)
+{
+    if (accents.runnerUp == 0 || accents.accentScore - accents.runnerUp < 45
+        || accents.accentScore - accents.rawScore < 85)
+        return false;
+    const auto ending = [](std::string_view word) {
+        if (word.ends_with('s'))
+            word.remove_suffix(1);
+        return word;
+    };
+    return ending(accents.accented).ends_with('e') && ending(accents.runnerUpSpelling).ends_with("é");
+}
+
 bool validVietnamese(std::u32string_view word)
 {
     std::vector<vn::Letter> letters;
@@ -171,6 +194,8 @@ void AutoRuleEngine::reset() noexcept
 {
     clearWord();
     context_ = AutoLanguage::Literal;
+    literalClosing_ = 0;
+    literalDepth_ = 0;
     vietnamese_.reset();
     german_.reset();
 }
@@ -301,7 +326,16 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 ? accent::Language::French : accent::Language::Spanish;
             const auto accents = accent::lookup(dialect, word);
             entry.literal = accents.rawScore;
-            if (accents.confident())
+            // The French loanword mème can coexist with même and the literal
+            // English meme. A unigram preference cannot resolve that meaning.
+            if (dialect == accent::Language::French && lower(word) == U"meme")
+                break;
+            const bool languageContext = context_ == entry.language || (prefix > 0 && dialect == accent::Language::French);
+            const bool rare = languageContext && accents.accentScore >= 275
+                && accents.rawScore == 0 && accents.runnerUp == 0;
+            const bool inflection = languageContext && dialect == accent::Language::French
+                && accents.accentScore >= 325 && frenchUnaccentedEnding(accents);
+            if (accents.confident() || rare || inflection)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }
@@ -326,9 +360,17 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     int bestConversion = 0;
     int runnerUpConversion = 0;
     const int english = evidence.front().literal;
+    const bool englishNameOrAbbreviation = english >= 300 && unicode::isAsciiUpper(word.front());
     for (auto& entry : evidence) {
         auto& candidate = entry.conversion;
-        if (candidate.score < 300 || candidate.text.empty() || candidate.text == word)
+        if (candidate.text.empty() || candidate.text == word
+            || (entry.language == AutoLanguage::German && candidate.score < 300))
+            continue;
+        const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
+        const bool languageContext = context_ == entry.language
+            || (prefix > 0 && entry.language == AutoLanguage::French);
+        if (accentLanguage && englishNameOrAbbreviation && !languageContext
+            && (word.size() <= 3 || candidate.score < english + 200))
             continue;
         // A case-folded German score only attests the corrected spelling.
         // English homographs stay protected in English or fresh context.
@@ -339,7 +381,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         for (const auto& other : evidence)
             if (&other != &entry || !entry.foldedGerman)
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
-        const int score = candidate.score + (context_ == entry.language ? 45 : 0);
+        // A strong independent accent match can use prior-word evidence to
+        // resolve a cognate. The local restore threshold still protects homographs.
+        const int contextBonus = accentLanguage ? 80 : 45;
+        const int score = candidate.score + (languageContext ? contextBonus : 0);
         if (score < rawScore + 65)
             continue;
         if (candidate.text == best.text) {
@@ -522,13 +567,23 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
 EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
 {
     const auto c = event.character;
+    if (const auto closing = codeDelimiter(c)) {
+        raw_.push_back(c);
+        auto result = replace(raw_, c);
+        clearWord();
+        literalClosing_ = closing;
+        literalDepth_ = 1;
+        context_ = AutoLanguage::Literal;
+        result.preedit = PreeditAction::Commit;
+        return result;
+    }
     const bool letter = europeanWordCharacter(c);
     const bool apostrophe = c == U'\'' || c == U'’';
     const bool elision = apostrophe && profile_.includes(AutoLanguage::French)
         && accent::isFrenchElisionPrefix(raw_);
     const bool pendingPunctuation = c == U'.' || c == U':';
     const bool attachedDelimiter = !raw_.empty() && europeanWordCharacter(raw_.back())
-        && std::u32string_view(U"([{<").find(c) != std::u32string_view::npos;
+        && std::u32string_view(U"(<").find(c) != std::u32string_view::npos;
     const bool technical = attachedDelimiter || (apostrophe && !elision) || unicode::isAsciiDigit(c)
         || std::u32string_view(U"@/\\_=#$%&+-`|").find(c) != std::u32string_view::npos;
     const bool opaque = c > 127 && !letter && !apostrophe
@@ -564,11 +619,28 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
     if (event.kind == KeyKind::Modifier)
         return EngineResult::passthrough();
     const bool european = profile_.policy == AutoPolicy::European;
+    if (european && literalClosing_ && (!event.isChord() || event.altGr)
+        && (event.kind == KeyKind::Character || event.kind == KeyKind::Space)) {
+        if (event.character == literalClosing_) {
+            if (--literalDepth_ == 0) {
+                literalClosing_ = 0;
+                overflow_ = false;
+            }
+        } else if (codeDelimiter(event.character) == literalClosing_) {
+            ++literalDepth_;
+        }
+        auto result = EngineResult::passthrough();
+        result.preedit = event.altGr ? PreeditAction::FinishAndForward : PreeditAction::Commit;
+        return result;
+    }
     if (european && event.altGr) {
         const bool technical = event.kind == KeyKind::Character && accent::isTechnicalAltGr(event.character);
+        const auto closing = event.kind == KeyKind::Character ? codeDelimiter(event.character) : 0;
         auto result = technical && !raw_.empty() ? replace(raw_) : EngineResult::passthrough();
         reset();
         overflow_ = technical;
+        literalClosing_ = closing;
+        literalDepth_ = closing ? 1 : 0;
         result.preedit = PreeditAction::FinishAndForward;
         result.handled = false;
         return result;
@@ -613,7 +685,7 @@ EngineResult AutoRuleEngine::processKey(const KeyEvent& event)
         return EngineResult::passthrough();
     }
     if (event.kind == KeyKind::Backspace) {
-        if (european && overflow_)
+        if (european && (overflow_ || literalClosing_))
             return EngineResult::passthrough();
         if (emitted_.empty() || overflow_) {
             reset();

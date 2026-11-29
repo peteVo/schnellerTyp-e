@@ -98,6 +98,15 @@
 - The hosted Windows Qt 6.8.3 job reproduced Qt-header C4702 under Visual Studio 2022. The optional full app compile needs a compatible Qt kit or a narrowly scoped toolchain resolution for the final gate. The separately built scratch probe and physical Windows owner gates remain documented in M04.
 - Next, add English + French in M07 and run the independent French quality cases.
 
+## 2026-11-29 08:37 UTC — M07 Automatic English + French
+
+- Branch `feat/multilingual-typing`, parent `7b665d5fccc225c3d6da63247474a78ec2ec9391`. Registered `auto-fr-en` for Qt and Fcitx including exact app overrides. The shared mode uses French elisions, immediate prior-word context, English name protection and literal code-delimiter regions. Standalone compose settings stay scoped to standalone French.
+- Development cases passed with 20/20 positive, 22/22 literal, 9/9 ambiguous, 4/4 disabled-language and 4/4 recovery. The independently authored 132-row French corpus initially yielded 30/36 positive, 53/56 literal and 15/16 ambiguity. With the corpus unchanged after policy corrections, results were 35/36 positive, 56/56 literal, 16/16 ambiguous, 16/16 disabled-language and 8/8 recovery. The remaining miss is `au marche`, where the raw French spelling and `marché` have nearly equal frequencies. This corpus remains a regression set after tuning. A separately fixed final audit is due in M10.
+- The pinned wordfreq generator now includes a bounded accented-only supplement below the ordinary vocabulary selection cutoff. `python3.12 tools/generate-frequency-data.py --check` verified both files. French has 39,217 rows, Spanish has 39,143. The new accent SHA-256 is `b8f063e0df22e2b1421357946f96ede9b3ab23328e54d81463e767507b0367c6`. The three generator fixtures passed, and the legacy dictionary digest remains the Phase 1 digest.
+- Core, native and full app Werror CTest passed 8/8, 11/11 and 9/9. Native coverage comprises 148 Fcitx and 32 settings checks. An initial native run exposed uppercase `TRES` being treated as an English name. The calibrated capitalization rule passed the native and quality suites. The private Qt smoke passed 43/43 with logs in `build/qt-fr-en-smoke/run.v1q3qnup/`.
+- The Windows Release desktop target now handles the reproduced Qt 6.8.3 C4702 diagnostic with a single kit-specific option. Other diagnostics and the core, native and probe test gates continue to use Werror. Hosted verification remains due.
+- Next, expose English + Spanish in M08 and evaluate its fixed development and independent Spanish cases.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

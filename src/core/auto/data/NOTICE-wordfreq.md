@@ -66,11 +66,12 @@ contain any content from after Twitter's sale.
 # schnellerTyp-e French and Spanish frequency subsets
 
 `src/core/accent/FrequencyData.inc` adapts the large French and Spanish
-wordfreq 3.1.1 lists. The generator retains up to 30,000 source spellings per
-language. It lowercases and normalizes them to NFC, filters them to the
-supported letters and groups them by ASCII spelling. French `œ` and `æ`
-fold to `oe` and `ae`. Each group retains the attested plain spelling if
-present in the full frequency list and up to three accented spellings.
+wordfreq 3.1.1 lists. The generator retains up to 30,000 ordinary source
+spellings per language and up to 8,000 additional accented spellings with a
+Zipf score of at least 2.75. It lowercases and normalizes them to NFC, filters
+them to the supported letters and groups them by ASCII spelling. French `œ`
+and `æ` fold to `oe` and `ae`. Each group retains the attested plain spelling
+if present in the full frequency list and up to three accented spellings.
 The frequency column contains the wordfreq Zipf score multiplied by 100 and
 rounded to the nearest integer. The modified subsets are distributed under
 the [CC BY-SA 4.0 license](LICENSE-CC-BY-SA-4.0.txt).

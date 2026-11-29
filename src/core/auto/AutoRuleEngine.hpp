@@ -71,6 +71,8 @@ private:
     bool forcedVietnamese_ = false;
     bool vietnameseActive_ = false;
     bool learnable_ = true;
+    char32_t literalClosing_ = 0;
+    std::size_t literalDepth_ = 0;
     std::vector<Snapshot> history_;
 };
 

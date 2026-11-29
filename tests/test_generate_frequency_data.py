@@ -51,6 +51,21 @@ class AccentEntryTests(unittest.TestCase):
         self.assertEqual(accent_entries("fr", candidates, score, 5),
                          expected + [("zzz", "", 250)])
 
+    def test_supplement_requires_an_accent_and_meets_score_and_size_bounds(self):
+        candidates = ["tandis", "cote", "règle", "rêve", "étage", "côté"]
+        scores = {"tandis": 430, "cote": 300, "règle": 274, "rêve": 275,
+                  "reve": 264, "étage": 276, "côté": 280}
+
+        def score(word):
+            return scores.get(word, 0)
+
+        self.assertEqual(accent_entries("fr", candidates, score, 1, supplement_limit=2), [
+            ("etage", "étage", 276),
+            ("reve", "", 264),
+            ("reve", "rêve", 275),
+            ("tandis", "", 430),
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

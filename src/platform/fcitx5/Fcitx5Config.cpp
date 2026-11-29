@@ -19,6 +19,7 @@ constexpr std::array modes{
     ModeInfo{VietnameseEnglishGerman.id, VietnameseEnglishGerman.badge},
     ModeInfo{VietnameseEnglish.id, VietnameseEnglish.badge},
     ModeInfo{GermanEnglish.id, GermanEnglish.badge},
+    ModeInfo{FrenchEnglish.id, FrenchEnglish.badge},
     ModeInfo{"de", "DE"}, ModeInfo{"vi", "VI"}, ModeInfo{"fr", "FR"}, ModeInfo{"es", "ES"}, ModeInfo{"", "!"},
 };
 static_assert(modes.size() == static_cast<std::size_t>(Mode::Unsupported) + 1);

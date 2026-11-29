@@ -1,0 +1,60 @@
+# French Automatic development cases, one typed sequence and expected result per row.
+positive	Bonjour, comment ca va?	Bonjour, comment ça va?
+positive	It was tres interessant.	It was très intéressant.
+positive	Je suis etudiant and I take classes.	Je suis étudiant and I take classes.
+positive	Here is l'etudiant.	Here is l'étudiant.
+positive	On a vu l’etudiant this morning.	On a vu l’étudiant this morning.
+positive	Bonjour, l'ecole opens at eight.	Bonjour, l'école opens at eight.
+positive	The teacher says qu'il etait la.	The teacher says qu'il était la.
+positive	On a deja fini.	On a déjà fini.
+ambiguous	On a déjà gagne.	On a déjà gagne.
+positive	Nous allons ecouter the recording.	Nous allons écouter the recording.
+positive	Le batiment est ouvert.	Le bâtiment est ouvert.
+positive	La mecanique lesson is tomorrow.	La mécanique lesson is tomorrow.
+ambiguous	Un evenement special starts tomorrow.	Un evenement special starts tomorrow.
+positive	I booked a seance.	I booked a séance.
+positive	La societe needs the report.	La société needs the report.
+positive	C'est un probleme urgent.	C'est un problème urgent.
+positive	On regarde la television together.	On regarde la télévision together.
+positive	Bonjour, ETUDIANT et TRES.	Bonjour, ÉTUDIANT et TRÈS.
+positive	Mon cafe est froid.	Mon café est froid.
+positive	Dejeuner starts at noon.	Déjeuner starts at noon.
+positive	L'assemblee starts at ten.	L'assemblée starts at ten.
+ambiguous	Je prefere tea.	Je prefere tea.
+positive	La fenetre is open.	La fenêtre is open.
+literal	I left my resume at the cafe.	I left my resume at the cafe.
+literal	Andrea and Andre arrive tomorrow.	Andrea and Andre arrive tomorrow.
+literal	I drove to CA on Friday.	I drove to CA on Friday.
+literal	Paris and London are both on the itinerary.	Paris and London are both on the itinerary.
+literal	The experiences listed in the report were positive.	The experiences listed in the report were positive.
+literal	The election results arrived overnight.	The election results arrived overnight.
+literal	This is a regular expression.	This is a regular expression.
+literal	The street address belongs to the school.	The street address belongs to the school.
+literal	They were sure it would hold.	They were sure it would hold.
+literal	Visit https://etudiant.test/tres.	Visit https://etudiant.test/tres.
+literal	etudiant@example.org	etudiant@example.org
+literal	ca+notes@example.com	ca+notes@example.com
+literal	/tmp/etudiant.txt	/tmp/etudiant.txt
+literal	C:\etudiant\tres.txt	C:\etudiant\tres.txt
+literal	etudiant_count	etudiant_count
+literal	etudiant.txt	etudiant.txt
+literal	etudiant()	etudiant()
+literal	tres[0]	tres[0]
+literal	etudiant42	etudiant42
+literal	Don't replace contractions.	Don't replace contractions.
+literal	Quote "étudiant" in the result.	Quote "étudiant" in the result.
+literal	Mon café est froid.	Mon café est froid.
+ambiguous	ou a du sur	ou a du sur
+ambiguous	Nous allons ou il fait beau.	Nous allons ou il fait beau.
+ambiguous	Il a du pain sur la table.	Il a du pain sur la table.
+ambiguous	Le coeur et un oeuf.	Le coeur et un oeuf.
+ambiguous	resume	resume
+ambiguous	solo	solo
+disabled	Ich moechte Strasse und fuer.	Ich moechte Strasse und fuer.
+disabled	heens nuawx ww tooi	heens nuawx ww tooi
+disabled	Manana tambien hablo espanol.	Manana tambien hablo espanol.
+disabled	Buenos dias y pinguino.	Buenos dias y pinguino.
+recovery	ca	ca
+recovery	tres	tres
+recovery	etudiant	etudiant
+recovery	interessant	interessant

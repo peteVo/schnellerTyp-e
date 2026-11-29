@@ -296,6 +296,11 @@ if(MSVC)
         $<$<NOT:$<CONFIG:Debug>>:/OPT:REF>
         $<$<NOT:$<CONFIG:Debug>>:/OPT:ICF>
     )
+    # MSVC emits C4702 from the Qt 6.8.3 headers while optimizing QML code.
+    # Keep the workaround scoped to the desktop target and affected kit.
+    if(Qt6_VERSION VERSION_EQUAL "6.8.3")
+        target_compile_options(schnellerTyp-e PRIVATE $<$<CONFIG:Release>:/wd4702>)
+    endif()
 endif()
 
 # --- warnings ---------------------------------------------------------------
@@ -526,6 +531,14 @@ if(SCHNELLERTYPE_BUILD_TESTS)
     target_link_libraries(schnellertype_accent_tests PRIVATE schnellertype_core)
     target_compile_options(schnellertype_accent_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
     add_test(NAME accent-composition COMMAND schnellertype_accent_tests)
+    add_executable(schnellertype_automatic_quality_tests tests/automatic_quality_tests.cpp)
+    set_target_properties(schnellertype_automatic_quality_tests PROPERTIES AUTOMOC OFF)
+    target_link_libraries(schnellertype_automatic_quality_tests PRIVATE schnellertype_core)
+    target_compile_options(schnellertype_automatic_quality_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    foreach(corpus development held-out)
+        add_test(NAME auto-fr-en-${corpus} COMMAND schnellertype_automatic_quality_tests
+                 auto-fr-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/${corpus}-fr.tsv")
+    endforeach()
     add_executable(schnellertype_auto_corpus_tests tests/auto_corpus_tests.cpp)
     set_target_properties(schnellertype_auto_corpus_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_auto_corpus_tests PRIVATE schnellertype_core)

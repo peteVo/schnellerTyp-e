@@ -25,6 +25,7 @@ struct Candidates {
     int rawScore = 0;
     int accentScore = 0;
     int runnerUp = 0;
+    std::string_view runnerUpSpelling;
 
     [[nodiscard]] bool confident() const noexcept;
 };
