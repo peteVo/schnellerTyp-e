@@ -10,7 +10,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(schnellerTyp-e
-    VERSION 0.5.0
+    VERSION 0.6.0
     DESCRIPTION "Cross-platform input method editor and text transformation tool"
     LANGUAGES CXX
 )
@@ -535,11 +535,15 @@ if(SCHNELLERTYPE_BUILD_TESTS)
     set_target_properties(schnellertype_automatic_quality_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_automatic_quality_tests PRIVATE schnellertype_core)
     target_compile_options(schnellertype_automatic_quality_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
-    foreach(language fr es)
-        foreach(corpus development held-out)
+    foreach(language de fr es)
+        foreach(corpus development final)
             add_test(NAME auto-${language}-en-${corpus} COMMAND schnellertype_automatic_quality_tests
                      auto-${language}-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/${corpus}-${language}.tsv")
         endforeach()
+    endforeach()
+    foreach(language fr es)
+        add_test(NAME auto-${language}-en-held-out COMMAND schnellertype_automatic_quality_tests
+                 auto-${language}-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/held-out-${language}.tsv")
     endforeach()
     add_test(NAME auto-european-quality COMMAND schnellertype_automatic_quality_tests
              auto-european "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/european.tsv")

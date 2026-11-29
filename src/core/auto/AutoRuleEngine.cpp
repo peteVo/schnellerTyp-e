@@ -312,8 +312,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     const auto prefix = profile_.includes(AutoLanguage::French) ? accent::frenchElisionLength(token) : 0;
     const auto word = token.substr(prefix, last + 1 - prefix);
     if (word.empty() || word.size() > accent::MaxWordLength
-        || !std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha)
-        || literalWords_.contains(lower(word)))
+        || !std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha))
+        return {raw_, AutoLanguage::Literal, 0};
+    const auto spelling = lower(word);
+    if (literalWords_.contains(spelling))
         return {raw_, AutoLanguage::Literal, 0};
 
     struct Evidence {
@@ -347,7 +349,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             entry.literal = accents.rawScore;
             // The French loanword mème can coexist with même and the literal
             // English meme. A unigram preference cannot resolve that meaning.
-            if (dialect == accent::Language::French && lower(word) == U"meme")
+            if (dialect == accent::Language::French && spelling == U"meme")
                 break;
             const bool languageContext = context_ == entry.language || (prefix > 0 && dialect == accent::Language::French);
             const bool rare = languageContext && accents.accentScore >= 275
@@ -373,7 +375,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             runnerUpRaw = std::max(runnerUpRaw, entry.literal);
         }
     }
-    const bool agreesWithContext = strongestRaw->language == context_ && strongestRaw->literal >= 500;
+    const bool agreesWithContext = strongestRaw->language == context_ && strongestRaw->literal >= 450;
     const auto literalLanguage = strongestRaw->literal >= 330
         && (strongestRaw->literal >= runnerUpRaw + 55 || agreesWithContext)
         ? strongestRaw->language : AutoLanguage::Literal;
@@ -382,6 +384,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     int runnerUpConversion = 0;
     const int english = evidence.front().literal;
     const bool englishNameOrAbbreviation = english >= 300 && unicode::isAsciiUpper(word.front());
+    const bool titleCase = unicode::isAsciiUpper(word.front())
+        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
     for (auto& entry : evidence) {
         auto& candidate = entry.conversion;
         if (candidate.text.empty() || candidate.text == word
@@ -390,13 +394,27 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
         const bool languageContext = context_ == entry.language
             || (prefix > 0 && entry.language == AutoLanguage::French);
+        if (!languageContext && context_ == AutoLanguage::English && titleCase)
+            continue;
+        // Frequency alone cannot distinguish these valid plain spellings
+        // from the unrelated word or orthographic variant with accents.
+        if ((entry.language == AutoLanguage::German && spelling == U"busse")
+            || (entry.language == AutoLanguage::French && spelling == U"aout")
+            || (entry.language == AutoLanguage::Spanish && (spelling == U"campana" || spelling == U"deposito")))
+            continue;
+        if (entry.language == AutoLanguage::French && context_ == AutoLanguage::English
+            && ((english >= 325 && candidate.score < english + 200) || spelling == U"genial"))
+            continue;
+        if (entry.language == AutoLanguage::German && englishNameOrAbbreviation && titleCase
+            && !languageContext && candidate.score < english + 200)
+            continue;
         if (accentLanguage && englishNameOrAbbreviation && !languageContext
             && (word.size() <= 3 || candidate.score < english + 200))
             continue;
         // A case-folded German score only attests the corrected spelling.
         // English homographs stay protected in English or fresh context.
         if (entry.foldedGerman && ((english >= 400 && context_ != AutoLanguage::German)
-                                   || (english >= 300 && context_ == AutoLanguage::English)))
+                                   || (english >= 275 && context_ == AutoLanguage::English)))
             continue;
         int rawScore = 260;
         for (const auto& other : evidence)
@@ -573,7 +591,8 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
     auto candidate = choose(true);
     const bool sentenceBoundary = event.character == U'.' || event.character == U'!'
         || event.character == U'?' || (profile_.usesEuropeanTokens() && raw_.ends_with(U'.'));
-    context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
+    if (sentenceBoundary || !profile_.usesEuropeanTokens() || !raw_.empty() || event.kind != KeyKind::Space)
+        context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
     if (event.kind == KeyKind::Space || event.kind == KeyKind::Character) {
         const auto delimiter = event.kind == KeyKind::Space ? U' ' : event.character;
         candidate.text.push_back(delimiter);

@@ -1,4 +1,19 @@
-# schnellerTyp-e Linux 0.4.0 — Automatic editing and Omarchy support
+# schnellerTyp-e 0.6.0 development candidate
+
+- Standalone French and Spanish provide offline accent restoration and
+  explicit compose for letters, French ligatures and Spanish inverted marks.
+- Automatic English + German, English + French, English + Spanish and
+  European are selectable in Qt and native Fcitx settings. The original
+  Vietnamese-first modes retain their saved IDs and typing behavior.
+- European arbitration considers only enabled languages and protects literal
+  and technical input. Escape and current-word undo remain available.
+- The five-language experiment requires explicit opt-in. It missed its
+  accuracy targets, including literal preservation in ordinary English.
+
+See the [typing guide](docs/TYPING.md), the [platform gates](PLATFORMS.md)
+and the [verification record](VERIFICATION.md).
+
+## Previous Linux release 0.4.0
 
 This Linux release updates the Fcitx 5 typing assistant for mixing English,
 Vietnamese and German within one word stream. It runs locally and keeps the

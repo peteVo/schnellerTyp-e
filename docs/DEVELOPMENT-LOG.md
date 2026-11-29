@@ -124,6 +124,13 @@
 - The full private Linux matrix now covers all four stable new Automatic profiles alongside standalone and legacy tests. It is running with `--standalone --automatic-profiles` and logs under `build-native/desktop-verification-aa52m0r3`. M10 owns the final candidate matrix and exact-head CI.
 - Next, finish the independent quality audit, benchmarks, sanitizer checks, candidate package, version and release documentation in M10.
 
+## 2026-11-29 13:39 UTC — M10 quality and candidate source
+
+- Branch `feat/multilingual-typing`, parent `f68198682b059d06efc198dd70c5aa1551de1c5f`. The M09 private matrix finished 420/420 at 20 ms per key. In [M09 PR CI](https://github.com/peteVo/schnellerTyp-e/actions/runs/46244420092), five jobs passed. Ubuntu's package download timed out fetching `libfcitx5utils-dev`, and the unconditional comparison then reported missing Sway. The M10 workflow retries transient download failures and runs the plain Fcitx comparison whenever the addon comparison executes.
+- Registered the German development set and three independently authored final corpora. First evaluations (positive, literal, ambiguous) were German 38/38, 49/51, 9/12, French 32/34, 46/50, 13/14, and Spanish 42/43, 52/53, 15/17. Final fixtures stayed fixed. European arbitration now protects likely names in English context, preserves competing valid spellings, and retains prior-word context across a comma followed by Space. These changes apply to European selection.
+- Release Werror core CTest passed 16/16. The final German set passed 38/38 positive, 51/51 literal, 12/12 ambiguous, 10/10 disabled and 7/7 recovery. French passed 33/34, 50/50, 14/14, 10/10 and 7/7. Spanish passed 42/43, 53/53, 17/17, 10/10 and 7/7. The remaining positive misses are `Repetez` and `increible`. Prior independent French and Spanish fixtures stayed at 35/36 and 43/45 positive, with all other categories passing. European passed 41/41. Five-language experimental results stayed at 8/10 positive and 3/10 literal, with the other misses recorded in M09.
+- Proposed version 0.6.0 in CMake and Arch package metadata. Added a fixed mixed typing benchmark. A preliminary comparison of M09 `f6819868` and baseline `e519eca4` on the same ThinkPad passed the latency and legacy regression targets. The measured candidate SHA, final native and Qt builds, sanitizer, desktop matrix, package and hosted CI are still due. Physical desktop and release gates remain owner work.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

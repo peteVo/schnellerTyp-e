@@ -1,6 +1,8 @@
 # Fcitx 5 adapter on Omarchy
 
-> The unified source is the unreleased 0.5.0 candidate. Instructions referencing the published 0.4.0 package are historical release/install guidance. Build the candidate locally with makepkg and validate before replacing the installed input method.
+> The development source is the unreleased 0.6.0 candidate. Its local package
+> is `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst` on x86_64. The 0.4.0
+> package instructions below apply to the existing published release.
 
 The native addon composes English, Vietnamese, German, French and Spanish
 text through Fcitx 5.
