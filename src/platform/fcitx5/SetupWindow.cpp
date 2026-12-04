@@ -114,7 +114,8 @@ protected:
 private:
     enum Page { Typing, Preferences, Applications, Setup };
 
-    QVBoxLayout* page(const QString& label);
+    struct PageLayout { QVBoxLayout* content; QVBoxLayout* footer; };
+    PageLayout page(const QString& label);
     void buildTyping();
     void buildPreferences();
     void buildApplications();
@@ -177,6 +178,7 @@ SettingsWindow::SettingsWindow()
     auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     font.setPixelSize(14);
     QApplication::setFont(font);
+    setFont(font);
 
     const bool dark = palette().color(QPalette::Window).lightnessF() < 0.5;
     const auto window = dark ? "#101010" : "#f2f2ee";
@@ -197,9 +199,11 @@ SettingsWindow::SettingsWindow()
     colors.setColor(QPalette::Highlight, QColor(ink));
     colors.setColor(QPalette::HighlightedText, QColor(window));
     colors.setColor(QPalette::PlaceholderText, QColor(muted));
+    QApplication::setPalette(colors);
     setPalette(colors);
     setStyleSheet(QStringLiteral(R"STYLE(
         QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
+        QWidget[settingsFooter="true"] { border-top: 1px solid %7; }
         QLabel[muted="true"] { color: %5; }
         QTabWidget::pane { border: 1px solid %7; }
         QTabBar::tab { background: %2; border: 1px solid %7; padding: 8px 17px; margin-right: 4px; }
@@ -215,9 +219,11 @@ SettingsWindow::SettingsWindow()
         QPushButton:disabled, QComboBox:disabled { border-color: %7; }
         QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
         QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %4; }
-        QPlainTextEdit { padding: 8px; }
+        QPlainTextEdit { padding: 8px; placeholder-text-color: %5; }
         QPlainTextEdit[typingResult="true"] { background: %3; border-color: %7; }
+        QPlainTextEdit[typingResult="true"]:focus { border-color: %4; }
         QHeaderView::section { border: none; border-bottom: 1px solid %7; padding: 6px; background: %3; }
+        QTreeWidget::item:selected, QTableWidget::item:selected { background: %4; color: %1; }
     )STYLE").arg(QString::fromLatin1(window), QString::fromLatin1(surface), QString::fromLatin1(raised),
                  QString::fromLatin1(ink), QString::fromLatin1(muted), QString::fromLatin1(border),
                  QString::fromLatin1(divider)));
@@ -301,8 +307,13 @@ SettingsWindow::SettingsWindow()
     loadSample();
 }
 
-QVBoxLayout* SettingsWindow::page(const QString& label)
+SettingsWindow::PageLayout SettingsWindow::page(const QString& label)
 {
+    auto* container = new QWidget;
+    container->setProperty("settingsPage", true);
+    auto* outer = new QVBoxLayout(container);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
     auto* scroll = new QScrollArea;
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
@@ -312,8 +323,15 @@ QVBoxLayout* SettingsWindow::page(const QString& label)
     layout->setContentsMargins(18, 15, 18, 15);
     layout->setSpacing(11);
     scroll->setWidget(content);
-    tabs_->addTab(scroll, label);
-    return layout;
+    outer->addWidget(scroll, 1);
+    auto* bottom = new QWidget;
+    bottom->setProperty("settingsFooter", true);
+    auto* footer = new QVBoxLayout(bottom);
+    footer->setContentsMargins(18, 8, 18, 8);
+    footer->setSpacing(6);
+    outer->addWidget(bottom);
+    tabs_->addTab(container, label);
+    return {layout, footer};
 }
 
 void SettingsWindow::populateModes(QComboBox& combo, bool application) const
@@ -338,7 +356,7 @@ void SettingsWindow::populateModes(QComboBox& combo, bool application) const
 
 void SettingsWindow::buildTyping()
 {
-    auto* layout = page(tr("Typing"));
+    const auto [layout, footer] = page(tr("Typing"));
     auto* row = new QHBoxLayout;
     mode_ = new QComboBox;
     mode_->setObjectName(QStringLiteral("typingMode"));
@@ -365,6 +383,7 @@ void SettingsWindow::buildTyping()
     raw_->setAccessibleName(tr("Raw keys"));
     raw_->setPlaceholderText(tr("Type raw keys to try this mode"));
     raw_->setMinimumHeight(100);
+    raw_->setMaximumHeight(150);
     raw_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     preview_ = new QPlainTextEdit;
     preview_->setObjectName(QStringLiteral("practiceResult"));
@@ -372,6 +391,7 @@ void SettingsWindow::buildTyping()
     preview_->setAccessibleName(tr("Typing preview result"));
     preview_->setProperty("typingResult", true);
     preview_->setMinimumHeight(100);
+    preview_->setMaximumHeight(150);
     preview_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     auto* practice = new QGridLayout;
     practice->setHorizontalSpacing(12);
@@ -385,9 +405,10 @@ void SettingsWindow::buildTyping()
     practice->addWidget(new QLabel(tr("Result")), 0, 1);
     practice->addWidget(raw_, 1, 0);
     practice->addWidget(preview_, 1, 1);
-    layout->addLayout(practice, 1);
-    layout->addWidget(paragraph(tr("Escape before Space keeps the original word. Ctrl+Alt+Z undoes its last edit in an application.")));
-    layout->addWidget(paragraph(tr("Ctrl+Alt+L keeps an Automatic word literal. Ctrl+Alt+V forces Vietnamese for the current word when Vietnamese is enabled.")));
+    layout->addLayout(practice);
+    layout->addStretch();
+    footer->addWidget(paragraph(tr("When typing in another app, Escape keeps a word literal. Ctrl+Alt+Z undoes its last edit.")));
+    raw_->setToolTip(tr("Practice replays raw keys. In an Automatic profile, use Ctrl+Alt+L to remember a literal word or Ctrl+Alt+V to force Vietnamese when available."));
     connect(raw_, &QPlainTextEdit::textChanged, this, &SettingsWindow::updatePreview);
     connect(mode_, &QComboBox::activated, this, [this] {
         const auto value = mode_->currentData().toString();
@@ -398,7 +419,7 @@ void SettingsWindow::buildTyping()
 
 void SettingsWindow::buildPreferences()
 {
-    auto* layout = page(tr("Preferences"));
+    const auto [layout, footer] = page(tr("Preferences"));
     const auto pane = [&](const QString& name) {
         auto* widget = new QWidget;
         auto* form = new QFormLayout(widget);
@@ -461,9 +482,11 @@ void SettingsWindow::buildPreferences()
     literals->setAttribute(Qt::WA_InputMethodEnabled, false);
     literals->setPlaceholderText(tr("One word per line, or separated by commas"));
     literals->setMinimumHeight(81);
+    literals->setMaximumHeight(136);
     literals->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     preferences_.insert(QStringLiteral("LiteralWords"), literals);
-    layout->addWidget(literals, 1);
+    layout->addWidget(literals);
+    layout->addStretch();
     connect(literals, &QPlainTextEdit::textChanged, this, &SettingsWindow::updateDraftActions);
 
     auto* actions = new QHBoxLayout;
@@ -473,7 +496,7 @@ void SettingsWindow::buildPreferences()
     actions->addWidget(savePreferences_);
     actions->addWidget(reloadPreferences_);
     actions->addStretch();
-    layout->addLayout(actions);
+    footer->addLayout(actions);
     connect(savePreferences_, &QPushButton::clicked, this, [this] {
         if (apply(preferencePatch()))
             loadPreferences();
@@ -483,7 +506,7 @@ void SettingsWindow::buildPreferences()
 
 void SettingsWindow::buildApplications()
 {
-    auto* layout = page(tr("Applications"));
+    const auto [layout, footer] = page(tr("Applications"));
     layout->addWidget(heading(tr("Application overrides")));
     layout->addWidget(paragraph(tr("Choose a mode for an exact Fcitx application ID. Other apps use your default typing mode.")));
     applications_ = new QTableWidget(0, 2);
@@ -507,7 +530,7 @@ void SettingsWindow::buildApplications()
     edit->addWidget(previousAppButton_);
     edit->addWidget(removeApp_);
     edit->addStretch();
-    layout->addLayout(edit);
+    footer->addLayout(edit);
     auto* save = new QHBoxLayout;
     saveApps_ = new QPushButton(tr("Save application rules"));
     saveApps_->setObjectName(QStringLiteral("saveApplicationRules"));
@@ -515,7 +538,7 @@ void SettingsWindow::buildApplications()
     save->addWidget(saveApps_);
     save->addWidget(reloadApps_);
     save->addStretch();
-    layout->addLayout(save);
+    footer->addLayout(save);
 
     connect(addApp_, &QPushButton::clicked, this, [this] { addApplication({}, QStringLiteral("literal")); });
     connect(previousAppButton_, &QPushButton::clicked, this, [this] {
@@ -548,7 +571,7 @@ void SettingsWindow::buildApplications()
 
 void SettingsWindow::buildSetup()
 {
-    auto* layout = page(tr("Setup"));
+    const auto [layout, footer] = page(tr("Setup"));
     layout->addWidget(heading(tr("Status & Setup")));
     setupStatus_ = paragraph();
     layout->addWidget(setupStatus_);
@@ -557,7 +580,8 @@ void SettingsWindow::buildSetup()
     checks_->setHeaderLabels({tr("Check"), tr("Result")});
     checks_->setRootIsDecorated(false);
     checks_->setAlternatingRowColors(true);
-    checks_->setMinimumHeight(135);
+    checks_->setMinimumHeight(200);
+    checks_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     checks_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     checks_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     checks_->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -576,10 +600,10 @@ void SettingsWindow::buildSetup()
     for (auto* button : {check, fcitx, repair})
         actions->addWidget(button);
     actions->addStretch();
-    layout->addLayout(actions);
+    footer->addLayout(actions);
     auto* exportButton = new QPushButton(tr("Export diagnostic report…"));
-    layout->addWidget(exportButton, 0, Qt::AlignLeft);
-    layout->addWidget(paragraph(tr("Reports contain versions and check results. Personal words, app IDs and typed text stay private.")));
+    footer->addWidget(exportButton, 0, Qt::AlignLeft);
+    exportButton->setAccessibleDescription(tr("Exports versions and check results. Personal words, app IDs and typed text stay private."));
 
     connect(check, &QPushButton::clicked, this, [this] { refresh(); renderSetup(); });
     connect(fcitx, &QPushButton::clicked, this, [this] {

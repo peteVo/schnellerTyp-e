@@ -5,5 +5,5 @@ Comment=Switch typing modes, set application preferences and check Fcitx setup
 Exec=schnellertype-setup
 Icon=input-keyboard
 Terminal=false
-Categories=Settings;Utility;
+Categories=Settings;
 Keywords=Fcitx;Typing;Vietnamese;German;French;Spanish;Settings;Diagnostics;
