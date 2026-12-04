@@ -1,0 +1,46 @@
+# Multilingual typing specification
+
+## Scope and stable modes
+Individual French and Spanish modes ship first as explicitly selected language engines. They support natural single-language high-confidence accent restoration and deterministic explicit accent entry (no language detection). Automatic here means later mixed-language word-level conversion, not translation, prediction, AI autocomplete or grammar rewriting. All runtime processing is offline.
+
+| ID | Languages | Policy |
+| --- | --- | --- |
+| fr | French | standalone; conservative French-only restoration and explicit accent entry |
+| es | Spanish | standalone; conservative Spanish-only restoration and explicit accent entry |
+| vi, de | manual Vietnamese/German | preserve current rules |
+| auto | VI, EN, DE | existing Vietnamese-first policy; preserve established German context |
+| auto-vi-en | VI, EN | existing Vietnamese-first; no German |
+| auto-de-en | DE, EN | conservative German conversion, no Vietnamese |
+| auto-fr-en | FR, EN | conservative French accents |
+| auto-es-en | ES, EN | conservative Spanish accents |
+| auto-european | DE, FR, ES, EN | conservative cross-language arbitration, follow-up |
+| auto-multilingual | VI, DE, FR, ES, EN | experimental opt-in; VI-first with established context guard |
+
+Existing auto default and saved IDs, manual and custom rules stay intact. Experimental mode never replaces existing modes.
+
+## Phase 1 interaction
+Use ordinary keyboard keys; no system layout change. Provisional explicit compose mapping: configurable literal prefix (for example backtick) followed by accent mnemonic then base character, e.g. prefix + apostrophe + e = é, prefix + grave + e = è, prefix + ^ + e = ê, prefix + : + u = ü, prefix + ~ + n = ñ, prefix + , + c = ç. Include explicit ligature and ¿/¡ mappings. These are proposed defaults to validate against existing shortcut and adapter behavior, not an already implemented mapping. Double-prefix or explicit literal cancel preserves prefix; invalid sequence passes through losslessly; focus/shortcut boundaries resolve or cancel predictably. Do not steal bare apostrophes, AltGr, punctuation, normal OS shortcuts or change current settings. Use a discoverable mapping reference and tests for every supported character and uppercase case. Provide a setting to disable lexical restoration if desired; explicit compose remains usable. No unsolicited accent guesses on ambiguous forms.
+
+| Mode | Raw | Expected |
+| --- | --- | --- |
+| fr | Bonjour, comment ca va? | Bonjour, comment ça va? |
+| fr | Je suis etudiant | Je suis étudiant |
+| fr | tres interessant | très intéressant |
+| fr | ou | ou (ambiguous in isolation; explicit compose for où) |
+| es | Buenos dias | Buenos días |
+| es | manana tambien | mañana también |
+| es | espanol | español |
+| es | si | si (ambiguous in isolation; explicit compose for sí) |
+| auto-de-en | Ich moechte coffee | Ich möchte coffee |
+| auto-de-en | The gross total caused a fuss. | The gross total caused a fuss. |
+| auto-fr-en | Bonjour, comment ca va? | Bonjour, comment ça va? |
+| auto-es-en | manana coffee | mañana coffee |
+| auto-vi-en | teen queen heens Strasse | tên quên hến Strasse |
+| auto | teen queen heens Strasse | tên quên hến Straße |
+
+Examples are acceptance targets, not claims about current builds. Test committed output and live preedit where applicable. French/Spanish dictionary candidates preserve case; explicit diacritics are never stripped. French elision and ligature policy explicit; no automatic curly apostrophe, Spanish inverted punctuation, whitespace or punctuation rewriting. German behavior remains unchanged in old modes. In combined modes, resolve ambiguity conservatively, not by serially applying each transform. English literal words/names should generally win in European modes when evidence weak; Vietnamese priority only when VI enabled.
+
+## Candidate design and data
+Generate attested candidates with accent-folded lookup, including exact raw form. Normalize lookup keys separately from output (German ß/ss, French ligatures, Unicode canonical equivalence). Keep finite candidate lists and cap word length; deterministic tie-breaks favor raw. Phase 1 uses only selected-language candidates. Phase 2 uses lexical evidence plus bounded context and transformation penalty, calibrate on independent development/held-out fixtures, and measure abstention separately. Keep existing Vietnamese Telex/VNI and German exceptions. Context ephemeral, reset on focus/ordinary chords; no committed-word rewriting. No network model or user-word logging. Prioritize personal literals and explicit escape/undo; protect technical tokens and sensitive fields. Ctrl+Alt+V only works in profiles enabling VI; Ctrl+Alt+Z and native literal learning work for Automatic profiles. Preserve AltGr and system shortcut behavior.
+
+Use existing pinned wordfreq generator pattern; verify redistribution license/attribution, SHA-256 source digests, deterministic UTF-8 output and per-language limits. Prefer independent generated tables so FR/ES don't churn legacy data. License notices stay alongside data. Use authored/synthetic and appropriately licensed test corpora only. Test all-caps/title/mixed case, punctuation, precomposed/decomposed Unicode, empty/long words, backspace, Escape, undo/force, rapid typing and field boundaries. Report precision/recall/abstention by profile, not a single misleading accuracy number. Safety assertions: no crossing committed text/focus, no unsafe edits, no password transforms in supported native sensitive fields, no unsolicited network. Exact gates in PLANS.md.

@@ -2,29 +2,16 @@
 
 ## OS release channels
 
-Keep one shared core and separate OS release channels: `master` is the shared
-integration branch, `codex/windows` carries the validated Windows line, and
-`codex/linux` carries the Linux line. Shared-core changes must be reviewed and
-merged or cherry-picked between channels, preserving compatibility; do not
-maintain independent engine forks. The older terminal-UI branch remains
-separate and is not part of this release line.
+Maintain one shared source branch, `master`, with short-lived feature branches and PRs. Build and validate each platform independently from the exact selected commit. Use `windows-vX.Y.Z` and `linux-vX.Y.Z` tags. Never move or reuse published tags; old release notes are historical. The 0.5.0 candidate is unreleased until platform gates and review pass.
 
-Tag the validated Windows release `windows-v0.4.0`. Keep the published Linux
-`v0.2.2` release labeled as Linux; do not create or imply a Linux 0.4.0 binary
-from Windows validation. Future Linux releases use `linux-vX.Y.Z` tags and
-Linux-built assets. Retain the native Linux packaging and version steps below.
+Windows releases require native MinGW build, full CTest and interactive hook/packaging verification; Linux releases require native Fcitx build, desktop matrix and Omarchy acceptance. macOS adapter compilation is not runtime certification.
 
-Release assets must match their OS and be built from the tagged commit. Windows
-release validation requires the native MinGW build, all five CTest suites,
-and the 77 real keyboard-hook checks. Interactive checks require a human
-at an unlocked desktop; run them in CI only when that environment is available.
-
-## Omarchy / Fcitx 5 patch release
+## Omarchy / Fcitx 5 release
 
 Update `project(VERSION ...)` in `CMakeLists.txt` and `pkgver` in
 `packaging/linux/fcitx5/PKGBUILD`, resetting `pkgrel` to 1 for a new version.
 Update `RELEASE-NOTES.md` and the installation filename in the native setup
-guide. Build with `makepkg -f` from `packaging/linux/fcitx5`; this runs all six
+guide. Build with `makepkg -f` from `packaging/linux/fcitx5`; this runs all enabled
 native suites before producing the package and optional debug package.
 
 Create a versioned directory under `dist/`, copy the packages and the final

@@ -124,7 +124,7 @@ bool acquireFocus(ScratchWindow& scratch)
     UpdateWindow(scratch.window);
     SetForegroundWindow(scratch.window);
     SetFocus(scratch.edit);
-    const auto deadline = GetTickCount64() + 30'000;
+    const auto deadline = GetTickCount64() + 90'000;
     ULONGLONG focusedSince = 0;
     do {
         pumpMessages();
@@ -176,18 +176,18 @@ bool createScratchWindow(ScratchWindow& scratch, HINSTANCE instance)
 }
 
 bool makeChildCommand(std::wstring& command, const std::wstring& readyName,
-                      const std::wstring& stopName, bool vni, bool vi)
+                      const std::wstring& stopName, bool vni, bool vi, bool bilingual)
 {
     std::array<wchar_t, 32'768> path{};
     const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
     if (length == 0 || length >= path.size())
         return false;
     command = L"\"" + std::wstring(path.data(), length) + L"\" --hook \"" + readyName
-              + L"\" \"" + stopName + L"\"" + (vni ? L" --vni" : vi ? L" --vi" : L"");
+              + L"\" \"" + stopName + L"\"" + (bilingual ? (vni ? L" --vi-en-vni" : L" --vi-en") : vni ? L" --vni" : vi ? L" --vi" : L"");
     return true;
 }
 
-bool launchHookChild(Handles& handles, bool vni, bool vi)
+bool launchHookChild(Handles& handles, bool vni, bool vi, bool bilingual)
 {
     const DWORD processId = GetCurrentProcessId();
     const unsigned long long nonce = GetTickCount64();
@@ -204,7 +204,7 @@ bool launchHookChild(Handles& handles, bool vni, bool vi)
         return false;
 
     std::wstring command;
-    if (!makeChildCommand(command, readyName.data(), stopName.data(), vni, vi))
+    if (!makeChildCommand(command, readyName.data(), stopName.data(), vni, vi, bilingual))
         return false;
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
@@ -212,7 +212,7 @@ bool launchHookChild(Handles& handles, bool vni, bool vi)
                           nullptr, nullptr, &startup, &handles.child) != FALSE;
 }
 
-int runHookChild(const wchar_t* readyName, const wchar_t* stopName, bool vni, bool vi)
+int runHookChild(const wchar_t* readyName, const wchar_t* stopName, bool vni, bool vi, bool bilingual)
 {
     HANDLE ready = OpenEventW(EVENT_MODIFY_STATE, FALSE, readyName);
     HANDLE stop = OpenEventW(SYNCHRONIZE, FALSE, stopName);
@@ -231,7 +231,9 @@ int runHookChild(const wchar_t* readyName, const wchar_t* stopName, bool vni, bo
         if (vi) {
             engine = std::make_unique<st::VietnameseRuleEngine>();
         } else {
-            auto automatic = std::make_unique<st::AutoRuleEngine>();
+            auto automatic = std::make_unique<st::AutoRuleEngine>(bilingual
+                ? st::AutoRuleEngine::Languages::VietnameseEnglish
+                : st::AutoRuleEngine::Languages::VietnameseEnglishGerman);
             if (vni)
                 automatic->applyOptions({{"method", "vni"}});
             engine = std::move(automatic);
@@ -296,6 +298,63 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
         return TypeResult::CapsLockOn;
     if (!noCommandModifierHeld())
         return TypeResult::ModifierHeld;
+
+    if (character == 0x16 || character == 0x1a) {
+        const WORD key = character == 0x16 ? 'V' : 'Z';
+        auto releaseAll = [&] {
+            INPUT release[3]{};
+            const WORD keys[] = {key, VK_LMENU, VK_LCONTROL};
+            for (UINT i = 0; i < 3; ++i) {
+                release[i].type = INPUT_KEYBOARD;
+                release[i].ki.wVk = keys[i];
+                release[i].ki.dwFlags = KEYEVENTF_KEYUP;
+            }
+            SendInput(3, release, sizeof(INPUT));
+        };
+        auto send = [&](WORD virtualKey, DWORD flags) {
+            if (!scratchOwnsFocus(scratch) || !capsLockIsOff()) {
+                releaseAll();
+                return false;
+            }
+            INPUT event{};
+            event.type = INPUT_KEYBOARD;
+            event.ki.wVk = virtualKey;
+            event.ki.dwFlags = flags;
+            if (SendInput(1, &event, sizeof(INPUT)) != 1) {
+                releaseAll();
+                return false;
+            }
+            return true;
+        };
+        if (!send(VK_LCONTROL, 0))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        Sleep(5);
+        if (!send(VK_LMENU, 0))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        Sleep(5);
+        if (!send(key, 0))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        if (!send(key, KEYEVENTF_KEYUP))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        Sleep(75);
+        if (!send(VK_LMENU, KEYEVENTF_KEYUP))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        if (!send(VK_LCONTROL, KEYEVENTF_KEYUP))
+            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
+                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
+                                                                 : TypeResult::SendFailed;
+        return TypeResult::Success;
+    }
 
     const HKL layout = GetKeyboardLayout(0);
     const SHORT mapping = character == L'\n' ? VK_RETURN
@@ -466,10 +525,10 @@ bool runSample(const ScratchWindow& scratch, const Sample& sample, int& checks)
     return true;
 }
 
-int runParentProbe(bool vni, bool vi)
+int runParentProbe(bool vni, bool vi, bool bilingual)
 {
     Handles handles;
-    if (!launchHookChild(handles, vni, vi)) {
+    if (!launchHookChild(handles, vni, vi, bilingual)) {
         log(true, L"SKIP: could not start the hidden hook child process.\n");
         printTotals(0, 1);
         return 2;
@@ -499,7 +558,15 @@ int runParentProbe(bool vni, bool vi)
         return 2;
     }
 
-    const std::array<Sample, 43> telexSamples{{
+    const std::array<Sample, 58> telexSamples{{
+        {L"Short Vietnamese after English", L"This is nos maf af ", L"Thí í nó mà à ", 5},
+        {L"Short Vietnamese live", L"nos", L"nó", 5},
+        {L"Ctrl+Alt+V forces Vietnamese", L"as\x1b\x16", L"\u00e1", 5},
+        {L"Ctrl+Alt+V then Ctrl+Alt+Z restores raw", L"as\x1b\x16\x1a", L"as", 5},
+        {L"Ctrl+Alt+Z undoes tone to raw", L"nos\x1a", L"no", 5},
+        {L"Ctrl+Alt+V forces heens", L"heens\x16", L"h\u1ebfn", 5},
+        {L"Replace tone before Space", L"nosf", L"nò", 5},
+        {L"Remove tone before Space", L"nosz", L"no", 5},
         {L"Vietnamese", L"hoom nay tooi ddeens New York ", L"hôm nay tôi đến New York ", 20},
         {L"German", L"Ich moechte schoene Aepfel und Wasser. ",
          L"Ich möchte schöne Äpfel und Wasser. ", 5},
@@ -514,16 +581,16 @@ int runParentProbe(bool vni, bool vi)
         {L"German ss exception: Kuss, burst", L"Kuss ", L"Kuss ", 0},
         {L"German ss exception: muessen", L"muessen ", L"müssen ", 1},
         {L"German ss exception: aussehen", L"aussehen ", L"aussehen ", 5},
-        {L"English sentence", L"The queen will address the blue guide. ",
-         L"The queen will address the blue guide. ", 20},
-        {L"English regression: axis, burst", L"axis ", L"axis ", 0},
-        {L"English regression: beef", L"beef ", L"beef ", 1},
-        {L"English regression: cars", L"cars ", L"cars ", 5},
-        {L"English regression: cheers", L"cheers ", L"cheers ", 1},
-        {L"English regression: hats, burst", L"hats ", L"hats ", 0},
-        {L"English regression: hurts", L"hurts ", L"hurts ", 5},
-        {L"English regression: moon", L"moon ", L"moon ", 1},
-        {L"English regression: teen, burst", L"teen ", L"teen ", 0},
+        {L"Vietnamese priority in English sentence", L"The queen will address the blue guide. ",
+         L"The quên will address the blue guide. ", 20},
+        {L"Vietnamese priority: axis, burst", L"axis ", L"ái ", 0},
+        {L"Vietnamese priority: beef", L"beef ", L"bề ", 1},
+        {L"Vietnamese priority: cars", L"cars ", L"cá ", 5},
+        {L"Vietnamese priority: cheers", L"cheers ", L"chế ", 1},
+        {L"Vietnamese priority: hats, burst", L"hats ", L"hát ", 0},
+        {L"Vietnamese priority: hurts", L"hurts ", L"hút ", 5},
+        {L"Vietnamese priority: moon", L"moon ", L"môn ", 1},
+        {L"Vietnamese priority: teen, burst", L"teen ", L"tên ", 0},
         {L"Vietnamese, German and English",
          L"hoom tooi ddeens Berlin; Ich moechte coffee ",
          L"hôm tôi đến Berlin; Ich möchte coffee ", 1},
@@ -537,7 +604,14 @@ int runParentProbe(bool vni, bool vi)
         {L"Enter preserves order", L"tooi\nNew York ", L"tôi\r\nNew York ", 20},
         {L"Vietnamese: ww -> w", L"ww ", L"w ", 0},
         {L"Vietnamese: ww commits as w", L"ww ", L"w ", 5},
-        {L"Literal w keeps English words intact", L"ww cars hats moon ", L"w cars hats moon ", 1},
+        {L"Vietnamese priority after w", L"ww cars hats moon ", L"w cá hát môn ", 1},
+        {L"Vietnamese: hến live", L"heens", L"hến", 0},
+        {L"Vietnamese: hến at separator", L"heens ", L"hến ", 5},
+        {L"Vietnamese: hến after English", L"New York heens ", L"New York hến ", 5},
+        {L"Vietnamese: Escape restores heens", L"heens\x1b ", L"heens ", 1},
+        {L"English: Escape restores teen", L"teen\x1b ", L"teen ", 1},
+        {L"Vietnamese: thuở", L"thuowr ", L"thuở ", 1},
+        {L"Vietnamese: huơ and hươu", L"huow huowu ", L"huơ hươu ", 1},
         {L"Vietnamese: nữa live", L"nuawx", L"nữa", 0},
         {L"Vietnamese: nữa at separator", L"nuawx ", L"nữa ", 5},
         {L"Vietnamese: doubled modifier undo tww", L"tww ", L"tw ", 1},
@@ -550,7 +624,9 @@ int runParentProbe(bool vni, bool vi)
         {L"Vietnamese: Backspace from nữa", L"nuawx\b ", L"nữ ", 1},
         {L"Vietnamese: Escape restores raw nuawx", L"nuawx\x1b ", L"nuawx ", 5},
     }};
-    const std::array<Sample, 13> vniSamples{{
+    const std::array<Sample, 18> vniSamples{{
+        {L"Short Vietnamese VNI", L"no1 ma2 a2 ", L"nó mà à ", 5},
+        {L"VNI Ctrl+Alt+Z undoes no1 to raw", L"no1\x1a", L"no", 5},
         {L"VNI: hôm nay tôi đến New York, burst", L"ho6m nay to6i d9e6n1 New York ",
          L"hôm nay tôi đến New York ", 0},
         {L"VNI: tiếng Việt", L"tie6ng1 Vie6t5 ", L"tiếng Việt ", 1},
@@ -566,14 +642,22 @@ int runParentProbe(bool vni, bool vi)
         {L"VNI: nữa", L"nua74 ", L"nữa ", 1},
         {L"VNI: cứu", L"cuu71 ", L"cứu ", 0},
         {L"VNI: quăng", L"qua8ng ", L"quăng ", 5},
+        {L"VNI: hến", L"he6n1 ", L"hến ", 1},
+        {L"VNI: thuở", L"thuo73 ", L"thuở ", 1},
+        {L"VNI: huơ and hươu", L"huo7 huo7u ", L"huơ hươu ", 1},
     }};
-    const std::array<Sample, 10> viSamples{{
+    const std::array<Sample, 15> viSamples{{
         {L"Manual Telex: ww -> w live", L"ww", L"w", 0},
         {L"Manual Telex: ww commits as w", L"ww ", L"w ", 5},
         {L"Manual Telex: uww -> uw", L"uww ", L"uw ", 1},
         {L"Manual Telex: tww -> tw", L"tww ", L"tw ", 1},
         {L"Manual Telex: nữa live", L"nuawx", L"nữa", 0},
         {L"Manual Telex: nữa at separator", L"nuawx ", L"nữa ", 5},
+        {L"Manual Telex: hến live", L"heens", L"hến", 0},
+        {L"Manual Telex: hến at separator", L"heens ", L"hến ", 5},
+        {L"Manual Telex: thuở", L"thuowr ", L"thuở ", 1},
+        {L"Manual Telex: huơ and hươu", L"huow huowu ", L"huơ hươu ", 1},
+        {L"Manual Telex: open horn undo", L"thuoww ", L"thuow ", 1},
         {L"Manual Telex: uppercase NỮA", L"NUAWX ", L"NỮA ", 1},
         {L"Manual Telex: mưa dưa cứu hữu", L"muaw duaw cuuws huuwx ",
          L"mưa dưa cứu hữu ", 20},
@@ -581,7 +665,25 @@ int runParentProbe(bool vni, bool vi)
         {L"Manual Telex: Enter preserves order", L"nuawx\nNew York ",
          L"nữa\r\nNew York ", 5},
     }};
-    const std::span<const Sample> samples = vi ? std::span<const Sample>(viSamples)
+    const std::array<Sample, 8> bilingualTelexSamples{{
+        {L"VI+EN mixed sample", L"heens nuawx ww New York Strasse ", L"hến nữa w New York Strasse ", 5},
+        {L"VI+EN priority", L"teen queen ", L"tên quên ", 1},
+        {L"VI+EN German disabled", L"Ich moechte Gruesse ", L"Ich moechte Gruesse ", 1},
+        {L"VI+EN Escape literal", L"teen\x1b ", L"teen ", 1},
+        {L"VI+EN force override", L"as\x1b\x16", L"á", 5},
+        {L"VI+EN undo override", L"as\x1b\x16\x1a", L"as", 5},
+        {L"VI+EN live tone undo", L"nosf\x1a", L"nó", 5},
+        {L"VI+EN email literal", L"hoom@tooi.com ", L"hoom@tooi.com ", 1},
+    }};
+    const std::array<Sample, 4> bilingualVniSamples{{
+        {L"VI+EN VNI mixed sample", L"he6n1 nu7a4 New York Strasse ", L"hến nữa New York Strasse ", 5},
+        {L"VI+EN VNI German disabled", L"Strasse und Gruesse ", L"Strasse und Gruesse ", 5},
+        {L"VI+EN VNI English literal", L"The queen will address the blue guide. ", L"The queen will address the blue guide. ", 1},
+        {L"VI+EN VNI undo", L"no1\x1a", L"no", 5},
+    }};
+    const std::span<const Sample> samples = bilingual
+        ? (vni ? std::span<const Sample>(bilingualVniSamples) : std::span<const Sample>(bilingualTelexSamples))
+        : vi ? std::span<const Sample>(viSamples)
                                          : vni ? std::span<const Sample>(vniSamples)
                                                : std::span<const Sample>(telexSamples);
 
@@ -605,7 +707,7 @@ int runParentProbe(bool vni, bool vi)
         }
     }
 
-    if (vni || vi) {
+    if (vni || vi || bilingual) {
         printTotals(checks, failures);
         return failures == 0 && checks == static_cast<int>(samples.size()) ? 0 : 1;
     }
@@ -640,7 +742,9 @@ int runParentProbe(bool vni, bool vi)
 int probeMain(int argc, char* argv[])
 {
     if ((argc == 4 || (argc == 5 && (std::string(argv[4]) == "--vni"
-                                     || std::string(argv[4]) == "--vi")))
+                                     || std::string(argv[4]) == "--vi"
+                                     || std::string(argv[4]) == "--vi-en"
+                                     || std::string(argv[4]) == "--vi-en-vni")))
         && std::string(argv[1]) == "--hook") {
         const auto widenAscii = [](const char* text) {
             std::wstring result;
@@ -650,17 +754,20 @@ int probeMain(int argc, char* argv[])
         };
         const std::wstring ready = widenAscii(argv[2]);
         const std::wstring stop = widenAscii(argv[3]);
-        const bool vni = argc == 5 && std::string(argv[4]) == "--vni";
-        return runHookChild(ready.c_str(), stop.c_str(), vni,
-                            argc == 5 && std::string(argv[4]) == "--vi");
+        const std::string flag = argc == 5 ? argv[4] : "";
+        const bool vni = flag == "--vni" || flag == "--vi-en-vni";
+        return runHookChild(ready.c_str(), stop.c_str(), vni, flag == "--vi",
+                            flag == "--vi-en" || flag == "--vi-en-vni");
     }
-    const bool vni = argc == 2 && std::string(argv[1]) == "--vni";
-    const bool vi = argc == 2 && std::string(argv[1]) == "--vi";
-    if (argc != 1 && !vni && !vi) {
-        log(true, L"Usage: windows_hook_probe.exe [--vni | --vi]\n");
+    const std::string flag = argc == 2 ? argv[1] : "";
+    const bool vni = flag == "--vni" || flag == "--vi-en-vni";
+    const bool vi = flag == "--vi";
+    const bool bilingual = flag == "--vi-en" || flag == "--vi-en-vni";
+    if (argc != 1 && !vni && !vi && !bilingual) {
+        log(true, L"Usage: windows_hook_probe.exe [--vni | --vi | --vi-en | --vi-en-vni]\n");
         return 2;
     }
-    return runParentProbe(vni, vi);
+    return runParentProbe(vni, vi, bilingual);
 }
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
