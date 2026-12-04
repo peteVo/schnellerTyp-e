@@ -185,6 +185,21 @@
   points to the authenticated account's writable fork. Local input-source
   installation and registration still need approval before physical tests.
 
+## 2026-12-04 16:52 UTC — macOS input-source discovery failed
+
+- Installed the owner-approved ad-hoc bundle under `~/Library/Input Methods/`.
+  No older copy was present. The installed copy passed strict signature
+  verification and a two-second executable startup smoke check.
+- The source was absent from the Keyboard Settings picker. Carbon
+  registration returned `noErr` in the Aqua login session, but a fresh
+  registry enumeration returned zero matching input sources. Gatekeeper
+  rejected the bundle, and the Mac has no usable Developer ID Application
+  identity. The saved language remained at its original unset state.
+- [Draft PR #7](https://github.com/peteVo/schnellerTyp-e/pull/7) tracks
+  the local results. A signed and notarized candidate is needed to retry
+  discovery and isolate the signing issue. The typing matrix and ZIP are
+  pending. [Verification details](../VERIFICATION.md)
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

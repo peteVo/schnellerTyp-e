@@ -65,6 +65,7 @@ codesign --verify --strict --verbose=2 "$staged"
 
 | Physical check | Result |
 | --- | --- |
+| Input-source discovery in Keyboard Settings | Failed on macOS 26.5.2 |
 | Default Automatic in TextEdit | Pending |
 | Escape and literal commit | Pending |
 | Caret editing, Backspace and undo | Pending |
@@ -81,6 +82,34 @@ The native adapter reloads the global mode on activation. The initial local
 `app/language` preference was unset, which selects the default `auto` mode.
 The adapter's secure-input guard uses the system-wide Secure Event Input
 flag. A scratch-field result applies to the tested field and session.
+
+### Input-source discovery on macOS 26.5.2
+
+The approved ad-hoc signed copy was installed in `~/Library/Input Methods/`.
+There was no previous copy at that path. Its strict signature check passed,
+and its executable stayed running during a two-second startup smoke check.
+Launch Services recorded bundle registration, but the tester could not
+find the source in Keyboard Settings. In the Aqua session, Carbon's
+`TISRegisterInputSource` returned `noErr`, and a fresh unfiltered
+`TISCreateInputSourceList` query contained zero entries for the bundle ID
+or its input-source IDs. The source could not be selected. The saved
+language key remained unset.
+
+```sh
+installed="$HOME/Library/Input Methods/schnellerTyp-e-input-method.app"
+codesign --verify --strict --verbose=2 "$installed"
+spctl --assess --type execute --verbose=4 "$installed"
+security find-identity -v -p codesigning
+```
+
+Gatekeeper rejected the ad-hoc bundle, and the keychain check found no
+usable Developer ID Application identity. A separate Tahoe input-method
+project reports this same registration symptom before notarization.
+A Developer ID signed and notarized candidate is needed to test that
+explanation on this bundle. The local bundle has no notarization ticket.
+The physical typing matrix and ZIP remain pending.
+[Tahoe registration notes](https://github.com/ptrinh/viettelex/blob/main/docs/MACOS_IME_NOTES.md)
+[Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ## 0.6.0 multilingual candidate — 29 November 2026
 
