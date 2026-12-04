@@ -4,7 +4,7 @@
 #include "app/NativeEngine.hpp"
 #include "core/Types.hpp"
 #include "core/Unicode.hpp"
-#include "core/auto/AutoRuleEngine.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 
 #include <fcitx-utils/key.h>
 #include <fcitx/addonfactory.h>
@@ -40,7 +40,7 @@ KeyEvent toCoreKey(const fcitx::KeyEvent &event)
     result.rawCode = static_cast<std::uint16_t>(key.code());
     result.ctrl = states.test(fcitx::KeyState::Ctrl);
     result.alt = states.test(fcitx::KeyState::Alt);
-    result.altGr = states.test(fcitx::KeyState::Mod5);
+    result.altGr = event.rawKey().states().test(fcitx::KeyState::Mod5);
     result.shift = event.rawKey().states().test(fcitx::KeyState::Shift);
     result.meta = states.test(fcitx::KeyState::Super)
         || states.test(fcitx::KeyState::Super2)
@@ -183,6 +183,10 @@ void Engine::setConfig(const fcitx::RawConfig &config)
     Mode mode;
     if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
+    ComposePrefix prefix;
+    for (const auto* name : {"FrenchComposePrefix", "SpanishComposePrefix"})
+        if (const auto value = config.get(name); value && !unmarshallOption(prefix, *value, false))
+            return;
     config_.readSettings();
     config_.load(config, true);
     config_.writeSettings();
@@ -224,8 +228,12 @@ void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextStat
     contextState.session = std::make_unique<CompositionSession>(loadNativeEngine(ic->program()));
     ic->statusArea().clearGroup(fcitx::StatusGroup::InputMethod);
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, statusAction_.get());
-    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &learnAction_);
-    ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &vietnameseAction_);
+    const auto* profile = automaticProfile(contextState.mode);
+    if (!isAccentMode(modeFromId(contextState.mode))) {
+        ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &learnAction_);
+        if (!profile || profile->includes(AutoLanguage::Vietnamese))
+            ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &vietnameseAction_);
+    }
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &undoAction_);
     pauseAction_.setChecked(settings.enabled());
     ic->statusArea().addAction(fcitx::StatusGroup::InputMethod, &pauseAction_);
@@ -244,13 +252,11 @@ std::string Engine::statusText(fcitx::InputContext *ic) const
     if (context->mode == "off") return "Paused";
     if (context->mode == "literal") return "Literal for this application";
     if (context->mode == "unsupported") return "Unsupported saved profile — literal input; choose a built-in mode";
-    if (AutoRuleEngine::isAutomatic(context->mode)) {
-        auto text = "Active — " + ModeToString(context->mode == "auto" ? Mode::Automatic : Mode::AutomaticViEn);
-        if (context->session->vietnameseOverride())
-            text += " (Vietnamese for this word)";
-        return text;
-    }
-    return "Active — " + ModeToString(context->mode == "de" ? Mode::German : Mode::Vietnamese);
+    const auto* profile = automaticProfile(context->mode);
+    auto text = "Active — " + (profile ? std::string(profile->label) : ModeToString(modeFromId(context->mode)));
+    if (profile && profile->includes(AutoLanguage::Vietnamese) && context->session->vietnameseOverride())
+        text += " (Vietnamese for this word)";
+    return text;
 }
 
 std::string Engine::subMode(const fcitx::InputMethodEntry&, fcitx::InputContext& ic)
@@ -264,15 +270,18 @@ std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::Inpu
     if (!context || context->mode == "off") return "OFF";
     if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
     if (context->mode == "unsupported") return "!";
-    if (context->session && AutoRuleEngine::isAutomatic(context->mode) && context->session->vietnameseOverride()) return "VI*";
-    if (context->mode == "auto-vi-en") return "VI+EN";
-    return context->mode == "auto" ? "AUTO" : context->mode == "de" ? "DE" : "VI";
+    if (const auto* profile = automaticProfile(context->mode)) {
+        if (profile->includes(AutoLanguage::Vietnamese) && context->session && context->session->vietnameseOverride())
+            return "VI*";
+        return std::string(profile->badge);
+    }
+    return std::string(modeBadge(modeFromId(context->mode)));
 }
 
 bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 {
     auto *context = state(ic);
-    if (!context || !context->hasPreedit || !context->session || !AutoRuleEngine::isAutomatic(context->mode)
+    if (!context || !context->hasPreedit || !context->session || !automaticProfile(context->mode)
         || bypass(ic->capabilityFlags()))
         return false;
     const auto raw = context->session->literalWord();
@@ -290,7 +299,13 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
 {
     auto* context = state(ic);
-    if (!context || !context->session || !AutoRuleEngine::isAutomatic(context->mode) || bypass(ic->capabilityFlags()))
+    if (!context || !context->session || bypass(ic->capabilityFlags()))
+        return false;
+    const auto* profile = automaticProfile(context->mode);
+    const bool supported = command == KeyKind::ForceVietnamese
+        ? profile && profile->includes(AutoLanguage::Vietnamese)
+        : command == KeyKind::UndoComposition && (profile || isAccentMode(modeFromId(context->mode)));
+    if (!supported)
         return false;
     const auto result = context->session->processKey(KeyEvent::of(command));
     applyResult(ic, *context, result);

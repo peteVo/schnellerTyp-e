@@ -10,7 +10,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(schnellerTyp-e
-    VERSION 0.5.0
+    VERSION 0.6.0
     DESCRIPTION "Cross-platform input method editor and text transformation tool"
     LANGUAGES CXX
 )
@@ -151,6 +151,8 @@ add_library(schnellertype_core STATIC
     src/core/RuleEngineRegistry.cpp
     src/core/auto/AutoRuleEngine.cpp
     src/core/CompositionSession.cpp
+    src/core/accent/AccentLexicon.cpp
+    src/core/accent/AccentRuleEngine.cpp
     src/core/german/GermanRuleEngine.cpp
     src/core/vietnamese/VnTables.cpp
     src/core/vietnamese/VietnameseRuleEngine.cpp
@@ -294,6 +296,11 @@ if(MSVC)
         $<$<NOT:$<CONFIG:Debug>>:/OPT:REF>
         $<$<NOT:$<CONFIG:Debug>>:/OPT:ICF>
     )
+    # MSVC emits C4702 from the Qt 6.8.3 headers while optimizing QML code.
+    # Keep the workaround scoped to the desktop target and affected kit.
+    if(Qt6_VERSION VERSION_EQUAL "6.8.3")
+        target_compile_options(schnellerTyp-e PRIVATE $<$<CONFIG:Release>:/wd4702>)
+    endif()
 endif()
 
 # --- warnings ---------------------------------------------------------------
@@ -518,6 +525,30 @@ if(SCHNELLERTYPE_BUILD_TESTS)
     target_link_libraries(schnellertype_tests PRIVATE schnellertype_core)
     target_compile_options(schnellertype_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
     add_test(NAME engines COMMAND schnellertype_tests)
+
+    add_executable(schnellertype_accent_tests tests/accent_tests.cpp)
+    set_target_properties(schnellertype_accent_tests PROPERTIES AUTOMOC OFF)
+    target_link_libraries(schnellertype_accent_tests PRIVATE schnellertype_core)
+    target_compile_options(schnellertype_accent_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    add_test(NAME accent-composition COMMAND schnellertype_accent_tests)
+    add_executable(schnellertype_automatic_quality_tests tests/automatic_quality_tests.cpp)
+    set_target_properties(schnellertype_automatic_quality_tests PROPERTIES AUTOMOC OFF)
+    target_link_libraries(schnellertype_automatic_quality_tests PRIVATE schnellertype_core)
+    target_compile_options(schnellertype_automatic_quality_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    foreach(language de fr es)
+        foreach(corpus development final)
+            add_test(NAME auto-${language}-en-${corpus} COMMAND schnellertype_automatic_quality_tests
+                     auto-${language}-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/${corpus}-${language}.tsv")
+        endforeach()
+    endforeach()
+    foreach(language fr es)
+        add_test(NAME auto-${language}-en-held-out COMMAND schnellertype_automatic_quality_tests
+                 auto-${language}-en "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/held-out-${language}.tsv")
+    endforeach()
+    add_test(NAME auto-european-quality COMMAND schnellertype_automatic_quality_tests
+             auto-european "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/european.tsv")
+    add_test(NAME auto-multilingual-experimental-evaluation COMMAND schnellertype_automatic_quality_tests
+             auto-multilingual "${CMAKE_CURRENT_SOURCE_DIR}/tests/quality/all-five.tsv" --report-only)
     add_executable(schnellertype_auto_corpus_tests tests/auto_corpus_tests.cpp)
     set_target_properties(schnellertype_auto_corpus_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_auto_corpus_tests PRIVATE schnellertype_core)

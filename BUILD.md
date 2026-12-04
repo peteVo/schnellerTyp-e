@@ -1,8 +1,9 @@
 # Building and using schnellerTyp-e
 
-A cross-platform input method editor for German umlauts and Vietnamese
-(Telex / VNI). It sits in the system tray, watches the keyboard globally, and
-rewrites what you typed in whatever application has focus.
+A cross-platform input method editor with Vietnamese (Telex/VNI), German,
+French and Spanish typing modes. The desktop tray app uses a keyboard hook.
+The native Linux and macOS adapters compose through their input-method
+frameworks.
 
 - [What you need everywhere](#what-you-need-everywhere)
 - [Windows](#windows)
@@ -344,6 +345,9 @@ those two, or an X11 session with a native IME.
 ## Using it
 
 **The tray icon** shows the active profile: `DE`, `VN`, `FR`… or `OFF`.
+Select **French** or **Spanish** in **Typing** and try the displayed sample.
+Use **Preferences** in that mode to change its compose prefix or disable
+lexical restoration. The [typing guide](docs/TYPING.md) lists the keys.
 
 | Action | Result |
 |---|---|
@@ -362,7 +366,9 @@ Quit button.
 to step through the profiles and Off:
 
 ```
-German  →  Vietnamese  →  French accents  →  Off  →  German  →  …
+Automatic  →  Automatic (Vietnamese + English)  →  Automatic (English + German)
+  →  Automatic (English + French)  →  Automatic (English + Spanish)
+  →  Automatic (European)  →  German  →  Vietnamese  →  French  →  Spanish  →  Off
 ```
 
 Everything you have loaded is in the rotation, so a custom JSON rule set joins

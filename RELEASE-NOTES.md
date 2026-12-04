@@ -1,10 +1,47 @@
-# schnellerTyp-e Linux 0.4.0 — Automatic editing and Omarchy support
+# schnellerTyp-e Linux 0.6.0
+
+- Standalone French and Spanish provide offline accent restoration and
+  explicit compose for letters, French ligatures and Spanish inverted marks.
+- Automatic English + German, English + French, English + Spanish and
+  European are selectable in Qt and native Fcitx settings. The original
+  Vietnamese-first modes retain their saved IDs and typing behavior.
+- European arbitration considers only enabled languages and protects literal
+  and technical input. Escape and current-word undo remain available.
+- The five-language experiment requires explicit opt-in. It missed its
+  accuracy targets, including literal preservation in ordinary English.
+
+## Install on Arch / Omarchy x86_64
+
+Download `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst` and
+`SHA256SUMS`. The debug package is optional.
+
+```sh
+sha256sum --ignore-missing -c SHA256SUMS
+sudo pacman -U ./schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst
+```
+
+Select **schnellerTyp-e** in Fcitx and choose a typing mode. The verified
+Chromium path uses XWayland and the Fcitx GTK module. The native Wayland
+route remains experimental.
+
+## Verification
+
+The pairwise profiles met their fixed corpus gates. Version 0.6.0 passed
+all 420 isolated desktop checks and all six hosted jobs. Physical Omarchy
+and TryOmarchy checks remain pending. The 0.6.0 download is the Linux Fcitx
+package. Windows and macOS have separate platform acceptance gates.
+
+[Fcitx setup and rollback](packaging/linux/fcitx5/README.md),
+[typing guide](docs/TYPING.md), [platform gates](PLATFORMS.md),
+[verification record](VERIFICATION.md)
+
+## Previous Linux release 0.4.0
 
 This Linux release updates the Fcitx 5 typing assistant for mixing English,
 Vietnamese and German within one word stream. It runs locally and keeps the
 existing physical keyboard layout independent from text conversion.
 
-## Changes
+### Changes
 
 - Automatic mode can correct live Vietnamese tones, edit unfinished words at
   the caret, and restore the last 128 current-word edits with **Ctrl+Alt+Z**.
@@ -18,7 +55,7 @@ existing physical keyboard layout independent from text conversion.
 - The package uses the native Fcitx adapter and does not install the legacy
   keyboard hook or a second startup service.
 
-## Install on Omarchy / Arch x86_64
+### Install on Omarchy / Arch x86_64
 
 Download `schnellertype-e-fcitx5-0.4.0-1-x86_64.pkg.tar.zst` and `SHA256SUMS`.
 The debug-symbol package is optional.
@@ -34,7 +71,7 @@ English (US) physical layout. For Chromium use the Fcitx GTK module with
 `--ozone-platform=x11 --gtk-version=4`; do not combine it with
 `--enable-wayland-ime`. See the [Omarchy setup and rollback guide](packaging/linux/fcitx5/README.md).
 
-## Verification and limits
+### Verification and limits
 
 - All seven native CTest suites passed with compiler warnings treated as
   errors.

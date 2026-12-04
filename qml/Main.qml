@@ -24,7 +24,29 @@ ApplicationWindow {
     property string previewOutput: ""
     property string literalWordsDraft: App.literalWords
     property bool literalWordsDirty: false
-    readonly property bool automaticMode: App.languageId === "auto" || App.languageId === "auto-vi-en"
+    readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
+    readonly property bool frenchEnglishPractice: App.languageId === "auto-fr-en"
+    readonly property bool spanishEnglishPractice: App.languageId === "auto-es-en"
+    readonly property bool europeanPractice: App.languageId === "auto-european"
+    readonly property bool multilingualPractice: App.languageId === "auto-multilingual"
+    readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
+    readonly property string practiceExample: App.languageId === "fr"
+        ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
+        : App.languageId === "es"
+        ? qsTr("%1?Manana? Buenos dias. Hablo espanol.").arg(App.accentComposePrefix)
+        : germanEnglishPractice
+        ? qsTr("Ich moechte coffee. Die Strasse ist offen.")
+        : frenchEnglishPractice
+        ? qsTr("Bonjour, comment ca va? I met l'etudiant yesterday.")
+        : spanishEnglishPractice
+        ? qsTr("Buenos dias! I will send the report manana. ¿Todo bien?")
+        : europeanPractice
+        ? qsTr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.")
+        : multilingualPractice
+        ? qsTr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
+        : defaultPracticeExample
+    readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
+    property string loadedPracticeExample: defaultPracticeExample
 
     palette.window: Theme.background
     palette.windowText: Theme.textPrimary
@@ -45,6 +67,16 @@ ApplicationWindow {
 
     function updatePreview() {
         previewOutput = App.previewTyping(rawInput.text)
+    }
+
+    function loadPracticeExample() {
+        loadedPracticeExample = practiceExample
+        rawInput.text = loadedPracticeExample
+    }
+
+    onPracticeExampleChanged: {
+        if (rawInput && rawInput.text === loadedPracticeExample)
+            loadPracticeExample()
     }
 
     function revealFocusedControl() {
@@ -74,6 +106,7 @@ ApplicationWindow {
         function onLanguageChanged() { window.updatePreview() }
         function onVnOptionsChanged() { window.updatePreview() }
         function onDeOptionsChanged() { window.updatePreview() }
+        function onAccentOptionsChanged() { window.updatePreview() }
         function onAutoOptionsChanged() {
             if (!window.literalWordsDirty)
                 window.literalWordsDraft = App.literalWords
@@ -202,7 +235,14 @@ ApplicationWindow {
                         }
                         TerminalLabel {
                             Layout.fillWidth: true
-                            text: qsTr("English / Tiếng Việt / Deutsch")
+                            text: App.languageId === "fr" ? qsTr("Français")
+                                : App.languageId === "es" ? qsTr("Español")
+                                : window.germanEnglishPractice ? qsTr("English / Deutsch")
+                                : window.frenchEnglishPractice ? qsTr("English / Français")
+                                : window.spanishEnglishPractice ? qsTr("English / Español")
+                                : window.europeanPractice ? qsTr("English / Deutsch / Français / Español")
+                                : window.multilingualPractice ? qsTr("Tiếng Việt / English / Deutsch / Français / Español")
+                                : qsTr("English / Tiếng Việt / Deutsch")
                             color: Theme.textSecondary
                             font.pixelSize: 15
                             wrapMode: Text.WordWrap
@@ -221,17 +261,21 @@ ApplicationWindow {
                             }
                             TerminalCombo {
                                 id: modePicker
-                                Layout.preferredWidth: Math.min(260, typingScroll.availableWidth - 80)
+                                Layout.preferredWidth: Math.min(currentIndex < 0 ? 360 : 260, typingScroll.availableWidth - 80)
                                 model: App.languages
                                 textRole: "name"
                                 currentIndex: {
                                     for (let i = 0; i < App.languages.length; ++i)
                                         if (App.languages[i].id === App.languageId) return i
-                                    return 0
+                                    return -1
                                 }
+                                displayText: currentIndex < 0 ? App.languageName : currentText
                                 Accessible.name: qsTr("Typing mode")
                                 Accessible.description: qsTr("Choose automatic or a specific language engine.")
-                                onActivated: (index) => App.languageId = App.languages[index].id
+                                onActivated: (index) => {
+                                    if (index >= 0)
+                                        App.languageId = App.languages[index].id
+                                }
                                 background: Rectangle {
                                     radius: 0
                                     color: Theme.surface
@@ -256,11 +300,18 @@ ApplicationWindow {
                                 }
                                 Item { Layout.fillWidth: true }
                                 TerminalLabel {
+                                    visible: !window.hasModeExample
                                     text: qsTr("INPUT")
                                     color: Theme.textMuted
                                     font.pixelSize: 10
                                     font.weight: Font.DemiBold
                                     font.letterSpacing: 1
+                                }
+                                TerminalButton {
+                                    visible: window.hasModeExample
+                                    text: qsTr("Load example")
+                                    enabled: rawInput.text !== window.practiceExample
+                                    onClicked: window.loadPracticeExample()
                                 }
                             }
 
@@ -269,7 +320,7 @@ ApplicationWindow {
                                 font.family: Theme.fontFamily
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 104
-                                text: "hoom nay tooi ddeens New York"
+                                text: window.defaultPracticeExample
                                 wrapMode: TextEdit.Wrap
                                 selectByMouse: true
                                 Accessible.name: qsTr("Practice input")
@@ -347,8 +398,21 @@ ApplicationWindow {
 
                         TerminalLabel {
                             Layout.fillWidth: true
-                            visible: window.automaticMode
-                            text: qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
+                            visible: App.automaticMode
+                            text: App.usesVietnamese
+                                ? qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
+                                : qsTr("Space settles the current word. Esc keeps its original keys. Ctrl+Alt+Z undoes the last composition edit.")
+                            color: Theme.textSecondary
+                            font.pixelSize: 12
+                            wrapMode: Text.WordWrap
+                        }
+                        TerminalLabel {
+                            Layout.fillWidth: true
+                            visible: App.accentMode
+                            text: App.languageId === "fr"
+                                ? qsTr("Type %1'e for é, %1gu for ù, or %1&o for œ. Press %1 twice for a literal prefix.").arg(App.accentComposePrefix)
+                                : qsTr("Type %1'a for á, %2 for ñ, or %1? for ¿. Press %1 twice for a literal prefix.")
+                                    .arg(App.accentComposePrefix).arg(App.accentComposePrefix === "~" ? "~nn" : "`~n")
                             color: Theme.textSecondary
                             font.pixelSize: 12
                             wrapMode: Text.WordWrap
@@ -387,11 +451,51 @@ ApplicationWindow {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: window.automaticMode || App.languageId === "vi"
+                            visible: App.accentMode
                             spacing: 12
 
                             TerminalLabel {
-                                text: window.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
+                                text: App.languageName
+                                color: Theme.accent
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                            }
+                            TerminalSwitch {
+                                Layout.fillWidth: true
+                                text: qsTr("Restore accents")
+                                checked: App.restoreAccents
+                                Accessible.name: qsTr("Restore accents")
+                                Accessible.description: qsTr("Restore accents in recognized words. Explicit compose works either way.")
+                                onToggled: App.restoreAccents = checked
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 12
+                                TerminalLabel { text: qsTr("Compose prefix") }
+                                TerminalCombo {
+                                    id: composePrefixPicker
+                                    Layout.preferredWidth: 180
+                                    model: [qsTr("Backtick (`)"), qsTr("Tilde (~)")]
+                                    currentIndex: App.accentComposePrefix === "~" ? 1 : 0
+                                    Accessible.name: qsTr("Compose prefix")
+                                    onActivated: (index) => App.accentComposePrefix = index === 1 ? "~" : "`"
+                                    background: Rectangle {
+                                        radius: 0
+                                        color: Theme.surface
+                                        border.color: composePrefixPicker.activeFocus ? Theme.accent : Theme.border
+                                        border.width: composePrefixPicker.activeFocus ? 2 : 1
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            visible: App.usesVietnamese
+                            spacing: 12
+
+                            TerminalLabel {
+                                text: App.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
                                 color: Theme.accent
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
@@ -444,15 +548,15 @@ ApplicationWindow {
                             }
                         }
 
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
+                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: App.languageId === "auto" || App.languageId === "de"
+                            visible: App.usesGerman
                             spacing: 12
 
                             TerminalLabel {
-                                text: App.languageId === "auto" ? qsTr("German in Automatic") : qsTr("German")
+                                text: App.automaticMode ? qsTr("German in Automatic") : qsTr("German")
                                 color: Theme.accent
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
@@ -507,11 +611,11 @@ ApplicationWindow {
                             }
                         }
 
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
+                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            visible: window.automaticMode
+                            visible: App.automaticMode
                             spacing: 10
 
                             TerminalLabel {

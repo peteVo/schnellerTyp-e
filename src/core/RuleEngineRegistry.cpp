@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "core/RuleEngineRegistry.hpp"
 
+#include "core/accent/AccentRuleEngine.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
 #include "core/german/GermanRuleEngine.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
@@ -23,14 +24,19 @@ void RuleEngineRegistry::registerBuiltins()
             return;
         builtinsRegistered_ = true;
     }
-    registerEngine({"auto", "Automatic", "AUTO"},
-                   [] { return std::make_unique<AutoRuleEngine>(); });
-    registerEngine({"auto-vi-en", "Automatic (Vietnamese + English)", "VI+EN"},
-                   [] { return std::make_unique<AutoRuleEngine>(AutoRuleEngine::Languages::VietnameseEnglish); });
+    for (const auto& profile : AutomaticProfiles) {
+        registerEngine({std::string(profile.id), std::string(profile.label), std::string(profile.badge),
+                        !profile.experimental},
+                       [profile] { return std::make_unique<AutoRuleEngine>(profile); });
+    }
     registerEngine({"de", "German (Umlaut)", "DE"},
                    [] { return std::make_unique<GermanRuleEngine>(); });
     registerEngine({"vi", "Vietnamese", "VN"},
                    [] { return std::make_unique<VietnameseRuleEngine>(); });
+    registerEngine({"fr", "French", "FR"},
+                   [] { return std::make_unique<AccentRuleEngine>(accent::Language::French); });
+    registerEngine({"es", "Spanish", "ES"},
+                   [] { return std::make_unique<AccentRuleEngine>(accent::Language::Spanish); });
 }
 
 void RuleEngineRegistry::registerEngine(EngineDescriptor descriptor, Factory factory)
@@ -71,7 +77,8 @@ std::vector<EngineDescriptor> RuleEngineRegistry::descriptors() const
     std::vector<EngineDescriptor> out;
     out.reserve(entries_.size());
     for (const Entry& e : entries_)
-        out.push_back(e.descriptor);
+        if (e.descriptor.listed)
+            out.push_back(e.descriptor);
     return out;
 }
 

@@ -3,37 +3,46 @@
 
 Install build tooling only: python -m pip install --target build/wordfreq-tools wordfreq==3.1.1
 Run with Python's module path set to build/wordfreq-tools, or let this script
-use that target directory automatically.
+use that target directory automatically. Pass --check to compare the generated
+tables byte-for-byte with the committed files without writing anything.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
 import sys
 import unicodedata
+from collections.abc import Callable, Iterable
+from importlib.metadata import version
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "build" / "wordfreq-tools"
-if TOOLS.is_dir():
-    sys.path.insert(0, str(TOOLS))
-
-try:
-    from wordfreq import available_languages, top_n_list, zipf_frequency
-    from importlib.metadata import version
-except ImportError as exc:
-    raise SystemExit(
-        "Install build tooling with: python -m pip install --target "
-        "build/wordfreq-tools wordfreq==3.1.1"
-    ) from exc
-
-
 VERSION = "3.1.1"
 TABLES = (("English", "en", 30_000), ("German", "de", 40_000), ("Vietnamese", "vi", 15_000))
 OUTPUT = ROOT / "src" / "core" / "auto" / "FrequencyData.inc"
+ACCENT_OUTPUT = ROOT / "src" / "core" / "accent" / "FrequencyData.inc"
+ACCENT_TABLES = (
+    ("French", "fr", 30_000, "6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b"),
+    ("Spanish", "es", 30_000, "14f326b4f68d517f9b8b99c1e26ef56a508d2dc8d0ee7a9e6e8732ddab1aa65e"),
+)
+ACCENT_INVENTORIES = {"fr": "éèêëàâäîïôöùûüÿçœæ", "es": "áéíóúüñ"}
+LIGATURES = {"œ": "oe", "æ": "ae"}
+ACCENT_FOLDS = {
+    lang: str.maketrans({
+        letter: LIGATURES.get(letter, unicodedata.normalize("NFD", letter)[0])
+        for letter in inventory
+    })
+    for lang, inventory in ACCENT_INVENTORIES.items()
+}
+MAX_FOLDED_LENGTH = 32
+MAX_ACCENT_CANDIDATES = 3
+ACCENT_SUPPLEMENT_CAP = 8_000
+ACCENT_SUPPLEMENT_MIN_SCORE = 275
 
 
 def eligible(word: str, lang: str) -> bool:
@@ -49,30 +58,65 @@ def eligible(word: str, lang: str) -> bool:
     return True
 
 
-def source_digest(lang: str) -> str:
-    data_path = Path(available_languages()[lang])
+def source_digest(wordfreq, lang: str) -> str:
+    data_path = Path(wordfreq.available_languages()[lang])
     return hashlib.sha256(data_path.read_bytes()).hexdigest()
 
 
-def words_for(lang: str, limit: int) -> list[tuple[str, int]]:
+def words_for(wordfreq, lang: str, limit: int) -> list[tuple[str, int]]:
     # Large word lists have far more candidates than the requested filtered caps;
     # Vietnamese has a small list and returns its complete available token set.
-    candidates = top_n_list(lang, 250_000)
+    candidates = wordfreq.top_n_list(lang, 250_000)
     frequencies: dict[str, int] = {}
     for candidate in candidates:
         word = candidate.lower()
         if not eligible(word, lang):
             continue
-        frequency = math.floor(zipf_frequency(candidate, lang) * 100 + 0.5)
+        frequency = math.floor(wordfreq.zipf_frequency(candidate, lang) * 100 + 0.5)
         frequencies[word] = max(frequencies.get(word, 0), frequency)
     ranked = list(frequencies.items())[:limit]
     return sorted(ranked, key=lambda item: item[0].encode("utf-8"))
 
 
-def main() -> None:
-    if version("wordfreq") != VERSION:
-        raise SystemExit(f"Expected wordfreq=={VERSION}, found wordfreq=={version('wordfreq')}")
+def accent_entries(lang: str, candidates: Iterable[str], frequency: Callable[[str], int],
+                   limit: int, supplement_limit: int = 0) -> list[tuple[str, str, int]]:
+    """Group attested spellings by their ASCII lookup key."""
+    groups: dict[str, list[tuple[str, int]]] = {}
+    selected: set[str] = set()
+    for candidate in candidates:
+        if len(selected) >= limit + supplement_limit:
+            break
+        word = unicodedata.normalize("NFC", candidate.lower())
+        folded = word.translate(ACCENT_FOLDS[lang])
+        if (len(folded) > MAX_FOLDED_LENGTH or not folded.isascii()
+                or not folded.isalpha() or word in selected):
+            continue
+        supplemental = len(selected) >= limit
+        if supplemental and word == folded:
+            continue
+        score = frequency(word)
+        if supplemental and score < ACCENT_SUPPLEMENT_MIN_SCORE:
+            continue
+        selected.add(word)
+        groups.setdefault(folded, []).append((word, score))
 
+    entries = []
+    for folded, spellings in sorted(groups.items()):
+        # An attested plain form can fall below the table's selection cap.
+        # Include its score even then so it can compete with accent candidates.
+        raw_frequency = next((score for word, score in spellings if word == folded), None)
+        if raw_frequency is None:
+            raw_frequency = frequency(folded)
+        if raw_frequency > 0:
+            entries.append((folded, "", raw_frequency))
+
+        accents = sorted(((word, score) for word, score in spellings if word != folded),
+                         key=lambda item: (-item[1], item[0]))
+        entries.extend((folded, word, score) for word, score in accents[:MAX_ACCENT_CANDIDATES])
+    return entries
+
+
+def legacy_tables(wordfreq) -> str:
     lines = [
         "// Generated by tools/generate-frequency-data.py; do not edit by hand.",
         "// Source: rspeer/wordfreq 3.1.1, https://github.com/rspeer/wordfreq.",
@@ -84,17 +128,80 @@ def main() -> None:
     ]
 
     for name, lang, cap in TABLES:
-        entries = words_for(lang, cap)
-        digest = source_digest(lang)
+        entries = words_for(wordfreq, lang, cap)
+        digest = source_digest(wordfreq, lang)
         lines.append(f"// {name}: {len(entries)} entries; {lang} source SHA-256 {digest}.")
         lines.append(f"constexpr std::array<LexiconEntry, {len(entries)}> k{name}Words{{{{")
         lines.extend(f"    {{{json.dumps(word, ensure_ascii=False)}, {frequency}}}," for word, frequency in entries)
         lines.extend(("}};", ""))
         print(f"{name}: {len(entries)} words (cap {cap}), source SHA-256 {digest}")
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"Wrote {OUTPUT.relative_to(ROOT)}")
+    return "\n".join(lines)
+
+
+def accent_tables(wordfreq) -> str:
+    lines = [
+        "// Generated by tools/generate-frequency-data.py; do not edit by hand.",
+        "// Source: rspeer/wordfreq 3.1.1, https://github.com/rspeer/wordfreq.",
+        "// Data copyright attribution: Robyn Speer. Data licensed CC BY-SA 4.0.",
+        "// See ../auto/data/NOTICE-wordfreq.md and ../auto/data/LICENSE-CC-BY-SA-4.0.txt.",
+        "// Rows group by ASCII fold. An empty spelling denotes the exact plain form.",
+        "// Frequency is round(Zipf frequency * 100).",
+        "",
+    ]
+    for name, lang, cap, expected_digest in ACCENT_TABLES:
+        digest = source_digest(wordfreq, lang)
+        if digest != expected_digest:
+            raise SystemExit(f"Unexpected {lang} source SHA-256 {digest}; expected {expected_digest}")
+
+        def frequency(word: str, language: str = lang) -> int:
+            return math.floor(wordfreq.zipf_frequency(word, language) * 100 + 0.5)
+
+        entries = accent_entries(lang, wordfreq.top_n_list(lang, 250_000), frequency,
+                                 cap, ACCENT_SUPPLEMENT_CAP)
+        lines.append(f"// {name}: {len(entries)} entries; {lang} source SHA-256 {digest}.")
+        lines.append(f"constexpr std::array<AccentEntry, {len(entries)}> k{name}Words{{{{")
+        lines.extend(f"    {{{json.dumps(key)}sv, {json.dumps(word, ensure_ascii=False)}sv, {score}}},"
+                     for key, word, score in entries)
+        lines.extend(("}};", ""))
+        print(f"{name}: {len(entries)} rows (cap {cap} source spellings plus "
+              f"{ACCENT_SUPPLEMENT_CAP} accented spellings), source SHA-256 {digest}")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare the generated bytes with both checked-in tables")
+    args = parser.parse_args()
+    if TOOLS.is_dir():
+        sys.path.insert(0, str(TOOLS))
+    try:
+        import wordfreq
+    except ImportError as exc:
+        raise SystemExit(
+            "Install build tooling with: python -m pip install --target "
+            "build/wordfreq-tools wordfreq==3.1.1"
+        ) from exc
+
+    installed_version = version("wordfreq")
+    if installed_version != VERSION:
+        raise SystemExit(f"Expected wordfreq=={VERSION}, found wordfreq=={installed_version}")
+
+    mismatch = False
+    for output, rendered in ((OUTPUT, legacy_tables(wordfreq)), (ACCENT_OUTPUT, accent_tables(wordfreq))):
+        data = rendered.encode("utf-8")
+        if args.check:
+            if not output.is_file() or output.read_bytes() != data:
+                print(f"Generated bytes differ from {output.relative_to(ROOT)}", file=sys.stderr)
+                mismatch = True
+            else:
+                print(f"Verified {output.relative_to(ROOT)}")
+        elif not output.is_file() or output.read_bytes() != data:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(data)
+            print(f"Wrote {output.relative_to(ROOT)}")
+    if mismatch:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

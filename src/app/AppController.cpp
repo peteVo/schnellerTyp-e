@@ -6,6 +6,7 @@
 #include "core/RuleEngineRegistry.hpp"
 #include "core/Unicode.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
+#include "core/auto/AutomaticProfile.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
 
 #include <QCoreApplication>
@@ -130,6 +131,7 @@ void AppController::initialise()
     emit vnOptionsChanged();
     emit deOptionsChanged();
     emit autoOptionsChanged();
+    emit accentOptionsChanged();
 }
 
 void AppController::onStatus(HookService::Status status)
@@ -263,6 +265,7 @@ void AppController::setLanguageId(const QString& id)
     applyEngine();
     persist();
     emit languageChanged();
+    emit accentOptionsChanged();
     emit trayBadgeChanged();
 }
 
@@ -270,7 +273,7 @@ void AppController::cycleLanguage()
 {
     if (languages_.isEmpty())
         return;
-    int index = 0;
+    int index = -1;
     for (int i = 0; i < languages_.size(); ++i) {
         if (languages_.at(i).toMap().value(QStringLiteral("id")).toString() == languageId_) {
             index = i;
@@ -354,6 +357,8 @@ QVariantList AppController::cycleChordOptions() const
 
 QString AppController::languageName() const
 {
+    if (const auto* profile = automaticProfile(languageId_.toStdString()))
+        return QString::fromUtf8(profile->label.data(), static_cast<qsizetype>(profile->label.size()));
     for (const QVariant& entry : languages_) {
         const QVariantMap map = entry.toMap();
         if (map.value(QStringLiteral("id")).toString() == languageId_)
@@ -366,12 +371,31 @@ QString AppController::trayBadge() const
 {
     if (!enabled_ || !hookRunning())
         return QStringLiteral("OFF");
+    if (const auto* profile = automaticProfile(languageId_.toStdString()))
+        return QString::fromUtf8(profile->badge.data(), static_cast<qsizetype>(profile->badge.size()));
     for (const QVariant& entry : languages_) {
         const QVariantMap map = entry.toMap();
         if (map.value(QStringLiteral("id")).toString() == languageId_)
             return map.value(QStringLiteral("badge")).toString();
     }
     return QStringLiteral("--");
+}
+
+bool AppController::automaticMode() const
+{
+    return automaticProfile(languageId_.toStdString()) != nullptr;
+}
+
+bool AppController::usesVietnamese() const
+{
+    const auto* profile = automaticProfile(languageId_.toStdString());
+    return languageId_ == QStringLiteral("vi") || (profile && profile->includes(AutoLanguage::Vietnamese));
+}
+
+bool AppController::usesGerman() const
+{
+    const auto* profile = automaticProfile(languageId_.toStdString());
+    return languageId_ == QStringLiteral("de") || (profile && profile->includes(AutoLanguage::German));
 }
 
 // ---------------------------------------------------------------------------
@@ -535,6 +559,54 @@ ST_SIMPLE_SETTER(setDeDoubleKeyRevert, deOptions_.doubleKeyRevert, deOptionsChan
 ST_SIMPLE_SETTER(setDeUseExceptions, deOptions_.useExceptions, deOptionsChanged)
 
 #undef ST_SIMPLE_SETTER
+
+bool AppController::accentMode() const
+{
+    return languageId_ == QStringLiteral("fr") || languageId_ == QStringLiteral("es");
+}
+
+QString AppController::accentComposePrefix() const
+{
+    if (accentMode()) {
+        const auto options = settings_.engineOptions(languageId_);
+        const auto prefix = options.find("composePrefix");
+        if (prefix != options.end() && prefix->second == "~")
+            return QStringLiteral("~");
+    }
+    return QStringLiteral("`");
+}
+
+bool AppController::restoreAccents() const
+{
+    if (!accentMode())
+        return true;
+    const auto options = settings_.engineOptions(languageId_);
+    const auto restore = options.find("restoreAccents");
+    return restore == options.end() || (restore->second != "false" && restore->second != "0");
+}
+
+void AppController::setAccentComposePrefix(const QString& prefix)
+{
+    if ((prefix == QStringLiteral("`") || prefix == QStringLiteral("~"))
+        && prefix != accentComposePrefix())
+        setAccentOption("composePrefix", prefix.toStdString());
+}
+
+void AppController::setRestoreAccents(bool restore)
+{
+    if (restore != restoreAccents())
+        setAccentOption("restoreAccents", restore ? "true" : "false");
+}
+
+void AppController::setAccentOption(const char* key, const std::string& value)
+{
+    if (!accentMode())
+        return;
+    settings_.setEngineOptions(languageId_, {{key, value}});
+    settings_.sync();
+    applyEngine();
+    emit accentOptionsChanged();
+}
 
 QString AppController::previewTyping(const QString& raw)
 {

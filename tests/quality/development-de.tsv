@@ -1,0 +1,54 @@
+# German Automatic development cases.
+positive	Ich moechte coffee.	Ich möchte coffee.
+positive	Die Strasse ist offen.	Die Straße ist offen.
+positive	Das Buch ist fuer heute.	Das Buch ist für heute.
+positive	Die Tueren are closed.	Die Türen are closed.
+positive	Das ist schoen.	Das ist schön.
+positive	Der Kaese is fresh.	Der Käse is fresh.
+positive	Die Aepfel are red.	Die Äpfel are red.
+positive	Die Oefen sind kalt.	Die Öfen sind kalt.
+positive	Wir koennen swim tomorrow.	Wir können swim tomorrow.
+positive	Wir muessen finish by noon.	Wir müssen finish by noon.
+positive	Wir duerfen open it now.	Wir dürfen open it now.
+positive	Ich gruende a club.	Ich gründe a club.
+positive	Die Bruecke is open.	Die Brücke is open.
+positive	Er gruesst die Nachbarn.	Er grüßt die Nachbarn.
+positive	Die Straeucher sind gruen.	Die Sträucher sind grün.
+positive	Das Gemuese is cheap today.	Das Gemüse is cheap today.
+positive	Der Fuss tut weh.	Der Fuß tut weh.
+positive	Das Gebaeude is tall.	Das Gebäude is tall.
+positive	Es ist heute heiss.	Es ist heute heiß.
+positive	Die Grossstadt hat viele Strassen.	Die Großstadt hat viele Straßen.
+positive	MOECHTE	MÖCHTE
+positive	Die Groesse ist wichtig.	Die Größe ist wichtig.
+literal	The gross total caused a fuss.	The gross total caused a fuss.
+literal	Coffee, street, address.	Coffee, street, address.
+literal	Alice lives on Main Street.	Alice lives on Main Street.
+literal	Wasser Kuss Masse Borussia	Wasser Kuss Masse Borussia
+literal	Dauer Duell Kasse Tasse	Dauer Duell Kasse Tasse
+literal	email@strasse.test	email@strasse.test
+literal	fuer+tag@example.com	fuer+tag@example.com
+literal	https://strasse.test/fuer	https://strasse.test/fuer
+literal	/tmp/strasse/fuer.md	/tmp/strasse/fuer.md
+literal	strasse.cpp	strasse.cpp
+literal	moechte()	moechte()
+literal	fuer[0]	fuer[0]
+literal	type [moechte, strasse] here	type [moechte, strasse] here
+literal	moechte_count fuer22	moechte_count fuer22
+literal	They will use a new fuel.	They will use a new fuel.
+literal	Moore met Mueller this morning.	Moore met Mueller this morning.
+literal	Here is Großstadt.	Here is Großstadt.
+ambiguous	gross	gross
+ambiguous	The mass of the object.	The mass of the object.
+ambiguous	die	die
+ambiguous	In a real case.	In a real case.
+ambiguous	We need to assess this.	We need to assess this.
+ambiguous	She knows Weiss and Gross.	She knows Weiss and Gross.
+disabled	heens nuawx ww tooi	heens nuawx ww tooi
+disabled	Manana tambien hablo espanol.	Manana tambien hablo espanol.
+disabled	Bonjour etudiant tres interessant.	Bonjour etudiant tres interessant.
+disabled	ou a du sur si el tu te	ou a du sur si el tu te
+recovery	moechte	moechte
+recovery	fuer	fuer
+recovery	Strasse	Strasse
+recovery	Gruesse	Gruesse

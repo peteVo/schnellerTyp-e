@@ -12,6 +12,7 @@ CompositionSession::Result CompositionSession::finish()
     preedit_.clear();
     cursor_ = 0;
     learningAllowed_ = true;
+    engineCommitted_ = false;
     if (engine_)
         engine_->reset();
     return {false, true, std::move(text)};
@@ -22,6 +23,7 @@ void CompositionSession::reset()
     preedit_.clear();
     cursor_ = 0;
     learningAllowed_ = true;
+    engineCommitted_ = false;
     if (engine_)
         engine_->reset();
 }
@@ -63,7 +65,8 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
     if (direction || (key.kind == KeyKind::Delete && (!automatic || preedit_.empty())))
         return finish();
     if (key.kind == KeyKind::Backspace && preedit_.empty()) {
-        engine_->reset();
+        if (!engineCommitted_)
+            engine_->reset();
         return {};
     }
 
@@ -87,7 +90,9 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
     } else {
         result = engine_->processKey(key);
     }
-    if (result.handled) {
+    const bool forward = result.preedit == PreeditAction::FinishAndForward;
+    engineCommitted_ = result.preedit != PreeditAction::Continue;
+    if (result.handled || forward) {
         const auto count = std::min(preedit_.size(),
                                     static_cast<std::size_t>(std::max(0, result.backspaces)));
         preedit_.resize(preedit_.size() - count);
@@ -106,13 +111,13 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
     const bool wordEnded = automatic && key.kind == KeyKind::Character && automatic->currentText().empty();
     if (wordEnded) learningAllowed_ = false;
     if (key.kind == KeyKind::Space) learningAllowed_ = true;
-    if (key.kind == KeyKind::Space || wordEnded || preedit_.size() >= 256) {
+    if (key.kind == KeyKind::Space || wordEnded || engineCommitted_ || preedit_.size() >= 256) {
         auto text = std::move(preedit_);
         preedit_.clear();
         cursor_ = 0;
         if (text.size() >= 256)
             engine_->reset();
-        return {true, true, std::move(text)};
+        return {!forward, true, std::move(text)};
     }
     return {true, false, preedit_, cursor_};
 }

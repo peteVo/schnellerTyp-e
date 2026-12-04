@@ -8,10 +8,15 @@ edits affect an owned preedit buffer. In Automatic mode, plain Left/Right/Home/E
 move within that buffer and Backspace/Delete edit at the caret. Space and
 punctuation commit it; Enter, Tab, broader navigation and ordinary command
 shortcuts commit pending text before being forwarded. Ctrl+Alt+V temporarily
-forces Vietnamese for the current word; Ctrl+Alt+Z undoes a current-word edit.
+forces the current word in Automatic profiles with Vietnamese enabled.
+Ctrl+Alt+Z undoes a current-word edit.
 Native hosts
 reload saved built-in mode and language preferences when activated. A saved
 custom JSON mode passes through literally in the native adapters.
+French (`fr`) and Spanish (`es`) are built-in choices in the Qt tray and
+Fcitx configuration. InputMethodKit uses the saved built-in global mode.
+All adapters share the explicit compose and accent settings described in
+the [typing guide](docs/TYPING.md).
 Disable the desktop keyboard hook when using a native input source so there
 is only one processor of your keystrokes.
 
@@ -30,6 +35,8 @@ translate the cursor to UTF-16, as the macOS adapter does. It should own a nativ
 composition buffer rather than backspace across application-owned text.
 Windows interactive hook tests remain opt-in; compilation and shared-core tests
 do not establish compatibility with every Windows application.
+The Windows hook lacks a general sensitive-field capability signal. Pause it
+when entering sensitive text.
 
 ## Omarchy / Linux (Fcitx 5)
 
@@ -94,10 +101,10 @@ its secure-input bypass is not a guarantee of universal password-field support.
 
 ## Verification
 
-The workflow in `.github/workflows/build.yml` compiles core tests on all three
-operating systems and builds the optional Linux/macOS input methods. Merely
-adding this workflow does not mean a hosted run has passed. Native runtime
-validation still requires each operating system and representative apps.
+The workflow in `.github/workflows/build.yml` runs core tests on all three
+operating systems, builds the Linux and macOS input methods, and builds the
+Windows desktop app and scratch probe with MSVC. The [verification
+record](VERIFICATION.md) gives the candidate commit and its results.
 
 For a dependency-free core check:
 
@@ -112,3 +119,54 @@ On Windows, `SCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON` additionally builds
 Lock off. It creates its own scratch editor and a separate hook process, then
 checks real keyboard capture, event suppression and replacement delivery. It
 never opens or edits user documents; it aborts if its scratch window loses focus.
+Use a US keyboard layout for the `--fr` and `--es` probes. Each option tests
+its standalone mode, including compose, restoration, literal recovery and
+technical tokens.
+Automatic probe flags are `--auto-de-en`, `--auto-fr-en`, `--auto-es-en` and
+`--auto-european`. The `--auto-multilingual` flag checks the explicit
+experimental profile.
+
+### 0.6.0 physical acceptance and approval
+
+- **ThinkPad Omarchy.** Review the candidate package and checksum before
+  authorizing installation. In the live Hyprland session, use a blank Qt
+  Wayland scratch editor and a fresh Chromium XWayland scratch profile.
+  Select French, Spanish and each stable Automatic profile. Check compose,
+  conversion, Escape and undo, two independent fields, a synthetic password
+  field, native status and app-mode persistence after login. Use the existing
+  English (US) layout and existing Fcitx service.
+  [Fcitx setup and rollback](packaging/linux/fcitx5/README.md),
+  [typing samples](docs/TYPING.md)
+- **TryOmarchy.** Independently build the candidate and run the private matrix.
+  Follow it with the same physical scratch checks and record the session,
+  Fcitx and browser versions.
+
+  ```sh
+  cmake -S . -B build-native -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON \
+    -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON \
+    -DSCHNELLERTYPE_WERROR=ON -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build-native --parallel 2
+  ctest --test-dir build-native --output-on-failure
+  python tools/verify-linux-desktop.py --build-dir build-native --browser chromium \
+    --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland \
+    --standalone --automatic-profiles
+  ```
+
+- **Windows.** Run a native Qt/MinGW Release build with
+  `SCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON`, then run the full CTest suite.
+  Execute `schnellertype_hook_probe.exe` once without arguments and once
+  for each of `--vni`, `--vi-en`, `--vi-en-vni`, `--fr`, `--es`,
+  `--auto-de-en`, `--auto-fr-en`, `--auto-es-en` and `--auto-european`.
+  Inspect the 820×740 and 640×560 windows. Use the MSVC kit for the portable
+  packaging script and start the archive on a system without Qt tools on PATH.
+  [Windows build and dependencies](BUILD.md#windows),
+  [portable packaging](RELEASE.md#cutting-a-windows-release)
+- **macOS.** Build and register the InputMethodKit bundle with owner approval.
+  In blank text clients, select the saved French, Spanish and stable
+  Automatic modes. Check marked text, caret editing, focus commits, current
+  word Escape/undo and system secure-input bypass with a synthetic value.
+  [InputMethodKit setup](packaging/macos/input-method/README.md)
+- **Approval.** Review the separate consolidation and feature draft PRs.
+  Authorize merge and any per-platform tag, signing or publication
+  separately after the physical gates. [Release process](RELEASE.md)

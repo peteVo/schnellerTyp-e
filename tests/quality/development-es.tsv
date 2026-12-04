@@ -1,0 +1,61 @@
+# Spanish Automatic development cases.
+positive	Buenos dias, I am ready.	Buenos días, I am ready.
+positive	Manana we take the train.	Mañana we take the train.
+positive	I speak espanol with them.	I speak español with them.
+positive	Tambien send me the agenda.	También send me the agenda.
+positive	El corazon pumps blood.	El corazón pumps blood.
+positive	Look at the pinguino.	Look at the pingüino.
+positive	Manana?	Mañana?
+positive	¿Manana abre?	¿Mañana abre?
+positive	PINGUINO and its habitat.	PINGÜINO and its habitat.
+positive	La cancion is on the radio.	La canción is on the radio.
+positive	Take the avion at noon.	Take the avión at noon.
+positive	Mi telefono is here.	Mi teléfono is here.
+positive	La estacion is close.	La estación is close.
+positive	Repita la informacion, please.	Repita la información, please.
+positive	La educacion matters.	La educación matters.
+positive	Please read la pagina de ayuda.	Please read la página de ayuda.
+positive	El arbol is outside.	El árbol is outside.
+positive	El agua del oceano is cold.	El agua del océano is cold.
+positive	La habitacion is ready.	La habitación is ready.
+positive	Un pajaro flew away.	Un pájaro flew away.
+positive	We need the direccion.	We need the dirección.
+positive	El lapiz is on the desk.	El lápiz is on the desk.
+literal	This is an ordinary English sentence.	This is an ordinary English sentence.
+literal	Angel and Jose are ready.	Angel and Jose are ready.
+literal	Ramos met Maria in New York.	Ramos met Maria in New York.
+literal	The cafe opens at six.	The cafe opens at six.
+literal	Cafe Luna keeps a print menu.	Cafe Luna keeps a print menu.
+literal	He left his resume at the office.	He left his resume at the office.
+literal	Their solo is excellent.	Their solo is excellent.
+literal	Bring the actual address.	Bring the actual address.
+literal	Please check the media report.	Please check the media report.
+literal	Retain Spanish vowel marks in ÁRBOL.	Retain Spanish vowel marks in ÁRBOL.
+literal	FR and ES are distinct codes.	FR and ES are distinct codes.
+literal	pinguino42	pinguino42
+literal	manana_count	manana_count
+literal	manana.txt	manana.txt
+literal	corazon+filter@example.org	corazon+filter@example.org
+literal	espanol@example.org	espanol@example.org
+literal	https://espanol.test/pinguino	https://espanol.test/pinguino
+literal	/tmp/manana/corazon.md	/tmp/manana/corazon.md
+literal	C:\espanol\pinguino.txt	C:\espanol\pinguino.txt
+literal	manana()	manana()
+literal	pinguino[0]	pinguino[0]
+literal	Print [manana, tambien] for me.	Print [manana, tambien] for me.
+ambiguous	si el tu te mas solo	si el tu te mas solo
+ambiguous	El solo toca mañana.	El solo toca mañana.
+ambiguous	Tu dices que si.	Tu dices que si.
+ambiguous	Dame el te.	Dame el te.
+ambiguous	Papa y las papas.	Papa y las papas.
+ambiguous	El camino es largo.	El camino es largo.
+ambiguous	Deja este examen.	Deja este examen.
+ambiguous	Contamos con vos y ustedes.	Contamos con vos y ustedes.
+disabled	Ich moechte Strasse und fuer.	Ich moechte Strasse und fuer.
+disabled	heens nuawx ww tooi	heens nuawx ww tooi
+disabled	Bonjour etudiant et tres interessant.	Bonjour etudiant et tres interessant.
+disabled	Dans le coeur et l'ecole.	Dans le coeur et l'ecole.
+recovery	manana	manana
+recovery	espanol	espanol
+recovery	tambien	tambien
+recovery	pinguino	pinguino

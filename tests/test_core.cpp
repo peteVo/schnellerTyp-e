@@ -17,6 +17,7 @@
 #include "core/german/GermanRuleEngine.hpp"
 #include "core/vietnamese/VietnameseRuleEngine.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <iterator>
 #include <random>
@@ -332,6 +333,118 @@ void testAutomatic()
           std::u32string(1024, U'a') + U" ", engine);
 }
 
+void testAutomaticProfiles()
+{
+    using st::AutoLanguage;
+    const auto* legacy = st::automaticProfile("auto");
+    const auto* bilingual = st::automaticProfile("auto-vi-en");
+    checkTrue("profiles/three-language capability", legacy && legacy->includes(AutoLanguage::Vietnamese)
+             && legacy->includes(AutoLanguage::English) && legacy->includes(AutoLanguage::German)
+             && !legacy->includes(AutoLanguage::French) && legacy->badge == "AUTO");
+    checkTrue("profiles/two-language capability", bilingual && bilingual->includes(AutoLanguage::Vietnamese)
+             && bilingual->includes(AutoLanguage::English) && !bilingual->includes(AutoLanguage::German)
+             && !bilingual->includes(AutoLanguage::Spanish) && bilingual->badge == "VI+EN");
+    checkTrue("profiles/standalone IDs stay manual", !st::automaticProfile("fr") && !st::automaticProfile("es"));
+
+    // Exercise the arbitration seam without adding a selectable pairwise mode.
+    constexpr st::AutomaticProfile sample{"test-european", "Test", "TEST",
+        AutoLanguage::English | AutoLanguage::French, st::AutoPolicy::European};
+    st::AutoRuleEngine european(sample);
+    check("profiles/enabled lexicon", U"Bonjour ca etudiant ", U"Bonjour ça étudiant ", european);
+    check("profiles/disabled candidates", U"moechte heens manana ", U"moechte heens manana ", european);
+    check("profiles/ties preserve raw", U"ou a du sur ", U"ou a du sur ", european);
+    checkTrue("profiles/test fixture stays unregistered",
+              !st::RuleEngineRegistry::instance().contains(sample.id));
+}
+
+void testGermanEnglish()
+{
+    auto& registry = st::RuleEngineRegistry::instance();
+    auto engine = registry.create("auto-de-en");
+    checkTrue("auto-de-en/identity", engine && engine->badge() == "DE+EN");
+    if (!engine)
+        return;
+    check("auto-de-en/mixed", U"Ich moechte coffee. Die Strasse ist fuer today. ",
+          U"Ich möchte coffee. Die Straße ist für today. ", *engine);
+    check("auto-de-en/literal ss", U"Mein Wasser Kuss Masse Borussia ",
+          U"Mein Wasser Kuss Masse Borussia ", *engine);
+    check("auto-de-en/English words", U"The gross total caused a fuss. Coffee street address. ",
+          U"The gross total caused a fuss. Coffee street address. ", *engine);
+    check("auto-de-en/case", U"MOECHTE Fuer Strasse STRASSE ",
+          U"MÖCHTE Für Straße STRASSE ", *engine);
+    check("auto-de-en/disabled languages", U"heens nuawx ww etudiant manana ",
+          U"heens nuawx ww etudiant manana ", *engine);
+    check("auto-de-en/technical literals",
+          U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
+          U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
+          *engine);
+    check("auto-de-en/Unicode token", U"ñmoechte x\u0301strasse schon für ",
+          U"ñmoechte x\u0301strasse schon für ", *engine);
+    engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
+    check("auto-de-en/personal literals", U"Die Strasse. fuer ",
+          U"Die Strasse. für ", *engine);
+    engine->applyOptions({});
+
+    st::CompositionSession composition(std::move(engine));
+    for (const auto letter : std::u32string_view(U"fuer"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    auto altGr = st::KeyEvent::character_(U'@');
+    altGr.altGr = true;
+    const auto address = composition.processKey(altGr);
+    checkTrue("auto-de-en/AltGr protects native address prefix",
+              address.commit && !address.handled && address.text == U"fuer");
+    std::u32string visible;
+    for (const auto letter : std::u32string_view(U"fuer")) {
+        const auto result = composition.processKey(st::KeyEvent::character_(letter));
+        if (result.commit)
+            visible += result.text;
+    }
+    visible += composition.processKey(st::KeyEvent::of(st::KeyKind::Space)).text;
+    checkTrue("auto-de-en/AltGr protects native address suffix", visible == U"fuer ");
+    for (const auto letter : std::u32string_view(U"heens"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    auto force = st::KeyEvent::character_(U'v');
+    force.ctrl = force.alt = true;
+    const auto forced = composition.processKey(force);
+    checkTrue("auto-de-en/force VI disabled",
+              forced.commit && !forced.handled && forced.text == U"heens" && !composition.vietnameseOverride());
+    for (const auto letter : std::u32string_view(U"fuer"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    auto shiftedEscape = st::KeyEvent::of(st::KeyKind::Escape);
+    shiftedEscape.shift = true;
+    const auto forwarded = composition.processKey(shiftedEscape);
+    checkTrue("auto-de-en/Shift+Escape forwarded",
+              forwarded.commit && !forwarded.handled && forwarded.text == U"für");
+}
+
+void testCombinedProfiles()
+{
+    using st::AutoLanguage;
+    auto& registry = st::RuleEngineRegistry::instance();
+    const auto* european = st::automaticProfile("auto-european");
+    const auto* experimental = st::automaticProfile("auto-multilingual");
+    const auto listed = registry.descriptors();
+    checkTrue("combined/European advertised", european && !european->includes(AutoLanguage::Vietnamese)
+              && std::any_of(listed.begin(), listed.end(), [](const auto& profile) {
+                  return profile.id == "auto-european";
+              }));
+    checkTrue("combined/all-five hidden", experimental && experimental->experimental
+              && experimental->includes(AutoLanguage::Vietnamese)
+              && std::none_of(listed.begin(), listed.end(), [](const auto& profile) {
+                  return profile.id == "auto-multilingual";
+              }));
+    auto mixed = registry.create("auto-multilingual");
+    checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
+    if (!mixed)
+        return;
+    check("combined/Vietnamese priority", U"teen queen heens Strasse ", U"tên quên hến Straße ", *mixed);
+    check("combined/Vietnamese before punctuation", U"teen. heens. ", U"tên. hến. ", *mixed);
+    mixed->applyOptions({{"literalWords", "teen"}});
+    check("combined/personal literal before punctuation", U"teen. queen ", U"teen. quên ", *mixed);
+    mixed->applyOptions({{"method", "vni"}});
+    check("combined/VNI selection", U"to6i nuo7c1 ", U"tôi nước ", *mixed);
+}
+
 void testComposition()
 {
     st::CompositionSession session(std::make_unique<st::AutoRuleEngine>());
@@ -553,6 +666,9 @@ int main()
     testRuleSet();
     testRegistry();
     testAutomatic();
+    testAutomaticProfiles();
+    testGermanEnglish();
+    testCombinedProfiles();
     testComposition();
     testLiveComposition();
 

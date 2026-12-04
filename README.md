@@ -1,20 +1,27 @@
 # schnellerTyp-e
 
-An offline cross-platform typing assistant for mixing English, Vietnamese and German
-without switching language modes between words. C++20, Qt 6 and QML.
+An offline cross-platform typing assistant for English, Vietnamese, German,
+French and Spanish. C++20, Qt 6 and QML.
 
 ## Downloads and development
 
 | Platform | Latest published download |
 | --- | --- |
 | Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) |
-| Linux / Omarchy / Arch x86_64 | [Linux 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.4.0) |
+| Linux / Omarchy / Arch x86_64 | [Linux 0.6.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.0) |
 
-The unified source targets the unreleased 0.5.0 candidate. Published 0.4.0 artifacts do not contain the consolidated changes. Develop from `master` using short-lived feature branches once integration is accepted. Platform release tags and binaries remain independent. Omarchy/Hyprland is the primary development environment.
+Omarchy/Hyprland is the primary development environment.
 
 ## Automatic typing
 
 Select **Automatic** for Vietnamese, English and German, or **Automatic (Vietnamese + English)** to disable German conversion. Type Vietnamese using Telex or VNI and, in three-language mode, German using ae, oe, ue and ss. The current word can adjust as you type; Space settles it.
+Select **Automatic (English + German)** for German conversion and English
+protection in the same mode. This profile enables English and German.
+**Automatic (English + French)** restores frequent French accents in mixed
+prose and supports French elisions.
+**Automatic (English + Spanish)** restores frequent Spanish accents and
+preserves typed question and exclamation marks.
+Use **Automatic (European)** to combine English, German, French and Spanish.
 For example, with Telex:
 
     Keys:   hoom nay tooi ddeens New York
@@ -27,10 +34,15 @@ In Vietnamese Telex mode, `w` makes `ư`, `ww` types a literal `w`, and `uww`
 types `uw`. Automatic also resolves delayed Telex input `nuawx` and `nuwax`
 to `nữa`; literal undo remains literal after Space.
 
-Automatic compares literal input with Vietnamese and German candidates using 80,403 offline word-frequency entries and language context. Both Automatic modes prioritize a valid complete Vietnamese candidate over English, including common collisions (`teen` → `tên`, `queen` → `quên`, `is` → `í`). German retains contextual handling when enabled. Use Escape or personal literal words to preserve English spellings. Identical keystrokes can express different intentions; this is not perfect automatic interpretation.
+The two original Automatic profiles compare literal input with their enabled
+candidates using offline word frequencies and prior-word context. Both
+prioritize a valid complete Vietnamese candidate over English, including
+`teen` → `tên`, `queen` → `quên`, and `is` → `í`. German retains contextual
+handling when enabled. Use Escape or personal literal words to preserve English
+spellings in those cases.
 
 - Press **Escape before Space** to restore the original keys of the current word.
-- In Automatic mode, **Ctrl+Alt+V** composes the current word as Vietnamese,
+- In Automatic profiles that include Vietnamese, **Ctrl+Alt+V** composes the current word as Vietnamese,
   even when a dictionary or personal literal preference would block it. The
   override ends with the word and never changes saved preferences.
 - **Ctrl+Alt+Z** undoes the last current-word keystroke, conversion or temporary
@@ -51,12 +63,22 @@ Everything needed for typing runs locally. No account, network service or
 typing-history collection is required. Optional debug tracing can include
 keystrokes; leave SCHNELLERTYPE_DEBUG unset for normal use.
 
+## Standalone French and Spanish
+
+Select **French** or **Spanish** in the Qt Typing page, tray menu, or Fcitx
+configuration. Each mode restores common accents using its own offline
+word frequencies. The default backtick compose key lets you enter accents
+explicitly, including French ligatures and Spanish inverted punctuation.
+Double the prefix to enter it literally. Compose also works with lexical
+restoration disabled. See the [key maps and examples](docs/TYPING.md).
+
 ## Desktop interface
 
 The compact terminal-inspired Qt/QML settings interface follows the system appearance.
 **Typing** contains the mode selector and a live practice field using the real
-configured engine. **Preferences** contains Telex/VNI, German rules, personal
-literal words and shortcuts. **Setup** contains availability, permissions and
+configured engine. **Preferences** contains Telex/VNI, German rules, French
+and Spanish compose settings, personal literal words and shortcuts.
+**Setup** contains availability, permissions and
 custom-rule recovery. The interface follows the system light/dark appearance
 and supports keyboard navigation.
 

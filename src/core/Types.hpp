@@ -75,6 +75,12 @@ struct KeyEvent {
     return key;
 }
 
+enum class PreeditAction {
+    Continue,
+    Commit,
+    FinishAndForward, ///< Apply the edit to native preedit, then forward the actual key.
+};
+
 /// What the engine wants the hook layer to do about a keystroke.
 ///
 /// The contract is deliberately narrow: "delete `backspaces` characters that are
@@ -88,6 +94,7 @@ struct EngineResult {
     int            backspaces = 0;
     std::u32string text;
     int cursor = -1; ///< Optional codepoint offset for native preedit; -1 means end.
+    PreeditAction preedit = PreeditAction::Continue;
 
     [[nodiscard]] static EngineResult passthrough() noexcept { return {}; }
 

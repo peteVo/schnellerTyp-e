@@ -1,0 +1,31 @@
+# Five-language experiment. Positive and safety rows separate productive samples from English collisions.
+positive	teen queen heens Strasse	tên quên hến Straße
+positive	tooi ddeens Berlin	tôi đến Berlin
+positive	nuawx	nữa
+positive	hoom nay	hôm nay
+positive	Die Strasse ist offen.	Die Straße ist offen.
+positive	Ich moechte coffee.	Ich möchte coffee.
+positive	Bonjour, comment ca va?	Bonjour, comment ça va?
+positive	Je suis etudiant.	Je suis étudiant.
+positive	Manana hablo espanol.	Mañana hablo español.
+positive	Buenos dias.	Buenos días.
+literal	This is a new plan.	This is a new plan.
+literal	Our teen is here.	Our teen is here.
+literal	The queen is on the stage.	The queen is on the stage.
+literal	I think the owner was right.	I think the owner was right.
+literal	This is a familiar English sentence.	This is a familiar English sentence.
+literal	She has been using new tools.	She has been using new tools.
+literal	They are as ready as we are.	They are as ready as we are.
+literal	https://hoom.test/manana	https://hoom.test/manana
+literal	teen@queen.example	teen@queen.example
+literal	Print [etudiant, manana, hoom] from the list.	Print [etudiant, manana, hoom] from the list.
+ambiguous	resume	resume
+ambiguous	cafe	cafe
+ambiguous	solo	solo
+ambiguous	meme	meme
+disabled	Istanbul Stockholm Warszawa	Istanbul Stockholm Warszawa
+disabled	東京 서울 Αθήνα	東京 서울 Αθήνα
+recovery	heens	heens
+recovery	Strasse	Strasse
+recovery	etudiant	etudiant
+recovery	manana	manana

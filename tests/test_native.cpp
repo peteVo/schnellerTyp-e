@@ -86,6 +86,113 @@ int main(int argc, char** argv)
     st::CompositionSession learned(st::loadNativeEngine());
     for (const auto c : U"hoom") if (c) (void)learned.processKey(st::KeyEvent::character_(c));
     check("learned word is literal after reload", learned.finish().text == U"hoom");
+
+    settings.setLanguageId(QStringLiteral("fr"));
+    settings.setEngineOptions(QStringLiteral("fr"), {{"composePrefix", "~"}, {"restoreAccents", "false"}});
+    check("standalone app overrides save",
+          settings.setApplicationModes({{"french-editor", "fr"}, {"spanish-chat", "es"}, {"raw", "literal"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native global French uses shared compose settings", engine && engine->id() == "fr"
+          && engine->options().at("composePrefix") == "~"
+          && engine->options().at("restoreAccents") == "false");
+    engine = st::loadNativeEngine("spanish-chat");
+    check("native Spanish app override keeps its own defaults", engine && engine->id() == "es"
+          && engine->options().at("composePrefix") == "`"
+          && engine->options().at("restoreAccents") == "true");
+    settings.setLanguageId(QStringLiteral("es"));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native Spanish saved mode is independently selectable", engine && engine->id() == "es");
+    engine = st::loadNativeEngine("french-editor");
+    check("native French app override takes precedence", engine && engine->id() == "fr"
+          && engine->options().at("composePrefix") == "~");
+    check("native literal override bypasses standalone modes", !st::loadNativeEngine("raw"));
+
+    settings.setLanguageId(QStringLiteral("auto-de-en"));
+    settings.setEngineOptions(QStringLiteral("de"), {{"sharpS", "false"}});
+    check("English + German is a valid native per-app selection",
+          settings.setApplicationModes({{"german-editor", "auto-de-en"}, {"raw", "literal"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + German reloads with its saved identity",
+          engine && engine->id() == "auto-de-en" && engine->badge() == "DE+EN");
+    const auto germanOptions = engine ? engine->options() : st::EngineOptions{};
+    check("native English + German uses shared literals and German options without Vietnamese settings",
+          germanOptions.contains("sharpS") && germanOptions.at("sharpS") == "false"
+          && germanOptions.contains("literalWords") && germanOptions.at("literalWords") == "hoom"
+          && !germanOptions.contains("method"));
+
+    settings.setLanguageId(QStringLiteral("auto-vi-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("german-editor");
+    check("native English + German exact app override wins over global Vietnamese + English",
+          engine && engine->id() == "auto-de-en");
+    engine = st::loadNativeEngine("legacy-editor");
+    const auto vietnameseOptions = engine ? engine->options() : st::EngineOptions{};
+    check("native Vietnamese + English still reloads its VNI setting without German options",
+          engine && engine->id() == "auto-vi-en" && vietnameseOptions.contains("method")
+          && vietnameseOptions.at("method") == "vni" && !vietnameseOptions.contains("sharpS"));
+
+    settings.setLanguageId(QStringLiteral("auto-fr-en"));
+    check("native English + French app preference saves",
+          settings.setApplicationModes({{"french-editor", "auto-fr-en"}, {"manual-french", "fr"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + French reloads only Automatic options",
+          engine && engine->id() == "auto-fr-en" && engine->badge() == "FR+EN"
+          && engine->options() == settings.engineOptions(QStringLiteral("auto")));
+    settings.setLanguageId(QStringLiteral("auto-de-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("french-editor");
+    check("native English + French app override wins over the global mode",
+          engine && engine->id() == "auto-fr-en");
+    engine = st::loadNativeEngine("manual-french");
+    check("native standalone French retains its own settings",
+          engine && engine->id() == "fr" && engine->options().at("restoreAccents") == "false"
+          && engine->options().at("composePrefix") == "~");
+
+    settings.setLanguageId(QStringLiteral("auto-es-en"));
+    settings.setEngineOptions(QStringLiteral("es"), {{"composePrefix", "~"}, {"restoreAccents", "false"}});
+    check("native English + Spanish app preference saves",
+          settings.setApplicationModes({{"spanish-editor", "auto-es-en"}, {"manual-spanish", "es"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native English + Spanish reloads with shared Automatic options",
+          engine && engine->id() == "auto-es-en" && engine->badge() == "ES+EN"
+          && engine->options() == settings.engineOptions(QStringLiteral("auto")));
+    settings.setLanguageId(QStringLiteral("auto-fr-en"));
+    settings.sync();
+    engine = st::loadNativeEngine("spanish-editor");
+    check("native English + Spanish app override wins over the global mode",
+          engine && engine->id() == "auto-es-en");
+    engine = st::loadNativeEngine("manual-spanish");
+    check("native standalone Spanish retains its independent preferences",
+          engine && engine->id() == "es" && engine->options().at("restoreAccents") == "false"
+          && engine->options().at("composePrefix") == "~");
+
+    settings.setLanguageId(QStringLiteral("auto-european"));
+    check("native combined mode per-app IDs are valid without migration",
+          settings.setApplicationModes({{"european-editor", "auto-european"}, {"all-five-editor", "auto-multilingual"}}));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("native European mode reloads with German options and no Vietnamese settings",
+          engine && engine->id() == "auto-european" && engine->badge() == "EU"
+          && engine->options().at("sharpS") == "false" && !engine->options().contains("method"));
+    engine = st::loadNativeEngine("all-five-editor");
+    check("explicit experimental app override reloads with Vietnamese and German settings",
+          engine && engine->id() == "auto-multilingual" && engine->badge() == "MULTI"
+          && engine->options().at("method") == "vni" && engine->options().at("sharpS") == "false");
+    settings.setLanguageId(QStringLiteral("auto-multilingual"));
+    settings.sync();
+    engine = st::loadNativeEngine();
+    check("explicit experimental global selection reloads without changing its ID",
+          engine && engine->id() == "auto-multilingual"
+          && st::Settings().languageId() == QStringLiteral("auto-multilingual"));
+    engine = st::loadNativeEngine("european-editor");
+    check("European per-app override wins over the experimental global selection",
+          engine && engine->id() == "auto-european");
+
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

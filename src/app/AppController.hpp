@@ -32,6 +32,9 @@ class AppController : public QObject {
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
     Q_PROPERTY(QString languageName READ languageName NOTIFY languageChanged)
+    Q_PROPERTY(bool automaticMode READ automaticMode NOTIFY languageChanged)
+    Q_PROPERTY(bool usesVietnamese READ usesVietnamese NOTIFY languageChanged)
+    Q_PROPERTY(bool usesGerman READ usesGerman NOTIFY languageChanged)
 
     // --- shortcut -----------------------------------------------------------
     Q_PROPERTY(QString cycleChord READ cycleChord WRITE setCycleChord NOTIFY cycleChordChanged)
@@ -69,6 +72,13 @@ class AppController : public QObject {
     Q_PROPERTY(QString literalWords READ literalWords WRITE setLiteralWords
                    NOTIFY autoOptionsChanged)
 
+    // --- Standalone accent modes --------------------------------------------
+    Q_PROPERTY(bool accentMode READ accentMode NOTIFY languageChanged)
+    Q_PROPERTY(QString accentComposePrefix READ accentComposePrefix WRITE setAccentComposePrefix
+                   NOTIFY accentOptionsChanged)
+    Q_PROPERTY(bool restoreAccents READ restoreAccents WRITE setRestoreAccents
+                   NOTIFY accentOptionsChanged)
+
 public:
     explicit AppController(QObject* parent = nullptr);
     ~AppController() override;
@@ -90,6 +100,9 @@ public:
     [[nodiscard]] QString      languageName() const;
     [[nodiscard]] QVariantList languages() const { return languages_; }
     [[nodiscard]] QString      trayBadge() const;
+    [[nodiscard]] bool         automaticMode() const;
+    [[nodiscard]] bool         usesVietnamese() const;
+    [[nodiscard]] bool         usesGerman() const;
 
     /// The cycle shortcut, as "ctrl+shift" / "ctrl+alt" / "alt+shift" / "none".
     [[nodiscard]] QString      cycleChord() const;
@@ -139,6 +152,12 @@ public:
     [[nodiscard]] QString literalWords() const { return literalWords_; }
     void                  setLiteralWords(const QString& words);
 
+    [[nodiscard]] bool    accentMode() const;
+    [[nodiscard]] QString accentComposePrefix() const;
+    void                  setAccentComposePrefix(const QString& prefix);
+    [[nodiscard]] bool    restoreAccents() const;
+    void                  setRestoreAccents(bool restore);
+
     // --- actions ------------------------------------------------------------
 public slots:
     void toggleEnabled();
@@ -164,6 +183,7 @@ signals:
     void vnOptionsChanged();
     void deOptionsChanged();
     void autoOptionsChanged();
+    void accentOptionsChanged();
     void customRulesChanged();
     void cycleChordChanged();
     /// Emitted when the tray or a second instance asks for the window.
@@ -172,6 +192,7 @@ signals:
 private:
     void rebuildLanguageList();
     void applyEngine();
+    void setAccentOption(const char* key, const std::string& value);
     [[nodiscard]] EnginePtr createConfiguredEngine(const QString& id) const;
     void persist();
     void onStatus(HookService::Status status);

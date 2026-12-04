@@ -1,0 +1,42 @@
+# Four-language evaluation, with the English and technical baselines held literal.
+positive	Die Strasse ist offen.	Die Straße ist offen.
+positive	Ich moechte coffee.	Ich möchte coffee.
+positive	Das Buch ist fuer heute.	Das Buch ist für heute.
+positive	Bonjour, comment ca va?	Bonjour, comment ça va?
+positive	Je suis etudiant today.	Je suis étudiant today.
+positive	Here is l'ecole.	Here is l'école.
+positive	C'est tres interessant!	C'est très intéressant!
+positive	Buenos dias.	Buenos días.
+positive	Manana we meet.	Mañana we meet.
+positive	Tambien hablo espanol.	También hablo español.
+positive	El corazon is a muscle.	El corazón is a muscle.
+positive	Look at the pinguino.	Look at the pingüino.
+positive	Ich moechte coffee, etudiant. Manana we meet.	Ich möchte coffee, étudiant. Mañana we meet.
+literal	I sent my resume from the cafe.	I sent my resume from the cafe.
+literal	Alice joined Cafe Luna in London.	Alice joined Cafe Luna in London.
+literal	Noel paid the gross amount.	Noel paid the gross amount.
+literal	The gross total caused a fuss.	The gross total caused a fuss.
+literal	We die in this game.	We die in this game.
+literal	He plays a solo.	He plays a solo.
+literal	Do you know the street address?	Do you know the street address?
+literal	Die Tür ist offen. Le café est prêt. ¡Hasta mañana!	Die Tür ist offen. Le café est prêt. ¡Hasta mañana!
+literal	Etudiant@example.org	Etudiant@example.org
+literal	/tmp/manana/strasse.txt	/tmp/manana/strasse.txt
+literal	https://etudiant.test/manana	https://etudiant.test/manana
+literal	fuer+notes@etudiant.test	fuer+notes@etudiant.test
+literal	Print [etudiant, manana, Strasse] from the list.	Print [etudiant, manana, Strasse] from the list.
+literal	strasse42 corazon_name etudiant()	strasse42 corazon_name etudiant()
+literal	Wasser Kuss Masse Borussia	Wasser Kuss Masse Borussia
+ambiguous	resume	resume
+ambiguous	cafe	cafe
+ambiguous	solo	solo
+ambiguous	die	die
+ambiguous	gross	gross
+ambiguous	meme	meme
+ambiguous	ou a du sur	ou a du sur
+ambiguous	si el tu te mas solo	si el tu te mas solo
+disabled	teen queen heens nuawx ww	teen queen heens nuawx ww
+disabled	tooi hoom ddeens	tooi hoom ddeens
+recovery	Strasse	Strasse
+recovery	etudiant	etudiant
+recovery	manana	manana

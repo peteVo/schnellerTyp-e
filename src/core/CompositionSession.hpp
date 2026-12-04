@@ -28,6 +28,7 @@ private:
     std::u32string preedit_;
     std::size_t cursor_ = 0;
     bool learningAllowed_ = true;
+    bool engineCommitted_ = false;
 };
 
 } // namespace st

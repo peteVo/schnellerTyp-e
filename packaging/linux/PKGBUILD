@@ -11,9 +11,9 @@
 # helper resolve it as a dependency of this package.
 
 pkgname=schnellertype-e
-pkgver=0.1.0
+pkgver=0.6.0
 pkgrel=1
-pkgdesc="Cross-platform input method editor: German umlauts and Vietnamese Telex/VNI"
+pkgdesc="Offline multilingual typing assistant with Qt settings"
 arch=('x86_64' 'aarch64')
 url="https://example.invalid/schnellerTyp-e"
 license=('MIT')
