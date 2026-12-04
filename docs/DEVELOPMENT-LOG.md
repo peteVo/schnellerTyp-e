@@ -155,6 +155,21 @@
   `linux-v0.6.0` after hosted checks pass. The release notes record the
   remaining physical checks and separate Windows and macOS gates.
 
+## 2026-12-04 10:56 UTC — macOS InputMethodKit verification baseline
+
+- Cloned the upstream branches and tags into an empty workspace, refreshed
+  `origin` and created `verify/macos-input-method-0.6.0` from `origin/master`.
+  The baseline `7c17a2238358c30872439980aaac07e77bbdb36c` is also the commit
+  tagged `linux-v0.6.0`.
+- Confirmed 6/6 hosted jobs and 17/17 hosted macOS adapter CTest tests on
+  the baseline. Recorded the local arm64 Mac toolchain, configure command
+  and pending physical matrix in [VERIFICATION.md](../VERIFICATION.md).
+  The saved global language key is unset. The default is `auto`.
+- The local build needs approval to install CMake and Homebrew `qtbase`.
+  The input source has yet to be installed or registered. The authenticated
+  account has read access upstream and no fork. Creating a fork requires
+  approval before pushing the feature branch and opening a draft PR.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

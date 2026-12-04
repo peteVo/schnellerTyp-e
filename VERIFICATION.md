@@ -1,5 +1,59 @@
 # Verification
 
+## macOS InputMethodKit — 4 December 2026
+
+Source `7c17a2238358c30872439980aaac07e77bbdb36c` on
+`verify/macos-input-method-0.6.0`. Upstream `master` and the peeled
+`linux-v0.6.0` tag both resolve to this commit.
+
+| Environment | Version |
+| --- | --- |
+| CPU architecture | Apple Silicon (`arm64`) |
+| macOS | 26.5.2 (25F84) |
+| Xcode Command Line Tools | 26.6.0.0.1781586589 |
+| Apple Clang | 21.0.0 (clang-2100.1.1.101) |
+| macOS SDK | 26.5 |
+| Ninja | 1.13.2 |
+| CMake and Qt 6 Core | Pending installation approval |
+
+Hosted CI passed all 6 jobs on this exact source. The native macOS adapter
+job built the bundle and passed 17/17 CTest tests with warnings treated as
+errors. The local build and CTest suite are pending.
+[Upstream workflow run](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708)
+[macOS job](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708/job/144973604936)
+
+The local build will use Release mode with warnings treated as errors and
+the desktop keyboard hook target disabled.
+
+```sh
+cmake -S . -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSCHNELLERTYPE_BUILD_APP=OFF \
+  -DSCHNELLERTYPE_BUILD_MACOS_INPUT_METHOD=ON \
+  -DSCHNELLERTYPE_WERROR=ON \
+  -DCMAKE_PREFIX_PATH="$(brew --prefix qtbase)"
+cmake --build build-mac --parallel 2
+ctest --test-dir build-mac --output-on-failure
+```
+
+| Physical check | Result |
+| --- | --- |
+| Default Automatic in TextEdit | Pending |
+| Escape and literal commit | Pending |
+| Caret editing, Backspace and undo | Pending |
+| One-time commit when switching documents | Pending |
+| Standalone French compose and restoration | Pending |
+| Standalone Spanish compose and restoration | Pending |
+| Automatic English + German | Pending |
+| Automatic English + French | Pending |
+| Automatic English + Spanish | Pending |
+| Automatic European and literal URL | Pending |
+| Secure Event Input and literal dummy text | Pending |
+
+The native adapter reloads the global mode on activation. The initial local
+`app/language` preference was unset, which selects the default `auto` mode.
+The adapter's secure-input guard uses the system-wide Secure Event Input
+flag. A scratch-field result applies to the tested field and session.
+
 ## 0.6.0 multilingual candidate — 29 November 2026
 
 Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
