@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Local working-tree package: cd packaging/linux/fcitx5 && makepkg -f
 pkgname=schnellertype-e-fcitx5
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='Offline multilingual typing assistant for Fcitx 5'
 arch=('x86_64' 'aarch64')
@@ -9,6 +9,7 @@ url='https://github.com/peteVo/schnellerTyp-e'
 license=('MIT' 'CC-BY-SA-4.0' 'CC0-1.0')
 depends=('fcitx5' 'qt6-base')
 makedepends=('cmake' 'ninja' 'gcc')
+checkdepends=('dbus')
 optdepends=('fcitx5-gtk: GTK and Chromium XWayland integration'
             'fcitx5-qt: Qt integration')
 source=()

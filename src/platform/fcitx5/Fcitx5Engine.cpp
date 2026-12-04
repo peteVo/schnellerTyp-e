@@ -132,7 +132,7 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         settings.sync();
         refreshContexts();
     });
-    setupAction_.setShortText("Status & Setup…");
+    setupAction_.setShortText("schnellerTyp-e Settings…");
     setupAction_.setIcon("preferences-system");
     setupAction_.registerAction("schnellertype-setup", &instance_->userInterfaceManager());
     setupConnection_ = setupAction_.connect<fcitx::SimpleAction::Activated>([](fcitx::InputContext *) {
@@ -172,6 +172,15 @@ const fcitx::Configuration *Engine::getConfig() const
 {
     config_.readSettings();
     return &config_;
+}
+
+const fcitx::Configuration *Engine::getSubConfig(const std::string& path) const
+{
+    if (path != "application")
+        return nullptr;
+    const auto* context = instance_->mostRecentInputContext();
+    applicationInfo_.program.setValue(context && !bypass(context->capabilityFlags()) ? context->program() : "");
+    return &applicationInfo_;
 }
 
 void Engine::setConfig(const fcitx::RawConfig &config)

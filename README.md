@@ -8,7 +8,7 @@ French and Spanish. C++20, Qt 6 and QML.
 | Platform | Latest published download |
 | --- | --- |
 | Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) |
-| Linux / Omarchy / Arch x86_64 | [Linux 0.6.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.0) |
+| Linux / Omarchy / Arch x86_64 | [Linux 0.6.1](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.1) |
 
 Omarchy/Hyprland is the primary development environment.
 
@@ -104,9 +104,11 @@ zip and its dependencies. tools/package-windows.ps1 is the MSVC packaging path.
 
 Optional native adapters use Fcitx 5 on Linux and InputMethodKit on macOS. They
 share the language engine and saved built-in preferences with the desktop app.
-The Fcitx addon provides native status/menu controls and a standard Fcitx
-configuration dialog. **Status & Setup** checks the session and exports a
-diagnostic report without typed text, personal words, app IDs or paths.
+On Arch and Omarchy, open **schnellerTyp-e** from the app launcher. Switch
+between English (US) and the native input source, choose a typing mode and
+try it in the practice editor. **Preferences** holds language options and
+literal words. **Applications** lets you set rules for individual apps.
+**Setup** checks the session and exports privacy-preserving diagnostics.
 In Automatic mode, **Ctrl+Alt+L** keeps the current word literal and remembers
 its raw spelling. App preferences can choose a mode or literal input for an
 exact client ID. Unsupported saved JSON profiles pass through literally;

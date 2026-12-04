@@ -155,6 +155,24 @@
   `linux-v0.6.0` after hosted checks pass. The release notes record the
   remaining physical checks and separate Windows and macOS gates.
 
+## 2026-12-04 — 0.6.1 native Arch settings
+
+- Branch `feat/omarchy-settings`, baseline `7c17a2238358c30872439980aaac07e77bbdb36c`.
+  The native package’s launcher now opens the integrated settings window.
+  The existing addon and launcher binary names keep working.
+- Typing includes input-source setup and switching, the assistance toggle,
+  built-in modes and practice. Preferences and Applications write changes
+  through the active Fcitx controller. Setup keeps diagnostics, backup-based
+  repair, the Fcitx settings shortcut and private report export.
+- Release Werror CTest passed 20/20 for the native build and 17/17 for
+  the legacy desktop build. The new private D-Bus tests verify source
+  addition, switching, settings round trips and write confirmation.
+  Ten isolated Qt checks used the actual built Fcitx addon for first-run
+  source addition, mode and preference writes, practice and per-app rules.
+- The owner requested a remote push and Linux 0.6.1 release. Verify the
+  merged commit’s hosted jobs and rebuild the Arch package from that exact
+  commit before tagging.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
