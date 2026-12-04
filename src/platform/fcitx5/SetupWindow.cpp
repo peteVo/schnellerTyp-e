@@ -199,6 +199,9 @@ SettingsWindow::SettingsWindow()
     colors.setColor(QPalette::Highlight, QColor(ink));
     colors.setColor(QPalette::HighlightedText, QColor(window));
     colors.setColor(QPalette::PlaceholderText, QColor(muted));
+    const QColor disabledInk(dark ? "#93938a" : "#74746c");
+    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
+        colors.setColor(QPalette::Disabled, role, disabledInk);
     QApplication::setPalette(colors);
     setPalette(colors);
     setStyleSheet(QStringLiteral(R"STYLE(
