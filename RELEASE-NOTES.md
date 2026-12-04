@@ -1,4 +1,4 @@
-# schnellerTyp-e 0.6.0 development candidate
+# schnellerTyp-e Linux 0.6.0
 
 - Standalone French and Spanish provide offline accent restoration and
   explicit compose for letters, French ligatures and Spanish inverted marks.
@@ -10,12 +10,30 @@
 - The five-language experiment requires explicit opt-in. It missed its
   accuracy targets, including literal preservation in ordinary English.
 
-The pairwise profiles met their fixed corpus gates. The candidate passed
-all 420 private desktop checks and all six hosted jobs. The local x86_64
-Arch package built and verified. Physical platform acceptance remains pending.
+## Install on Arch / Omarchy x86_64
 
-See the [typing guide](docs/TYPING.md), the [platform gates](PLATFORMS.md)
-and the [verification record](VERIFICATION.md).
+Download `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst` and
+`SHA256SUMS`. The debug package is optional.
+
+```sh
+sha256sum --ignore-missing -c SHA256SUMS
+sudo pacman -U ./schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst
+```
+
+Select **schnellerTyp-e** in Fcitx and choose a typing mode. The verified
+Chromium path uses XWayland and the Fcitx GTK module. The native Wayland
+route remains experimental.
+
+## Verification
+
+The pairwise profiles met their fixed corpus gates. Version 0.6.0 passed
+all 420 isolated desktop checks and all six hosted jobs. Physical Omarchy
+and TryOmarchy checks remain pending. The 0.6.0 download is the Linux Fcitx
+package. Windows and macOS have separate platform acceptance gates.
+
+[Fcitx setup and rollback](packaging/linux/fcitx5/README.md),
+[typing guide](docs/TYPING.md), [platform gates](PLATFORMS.md),
+[verification record](VERIFICATION.md)
 
 ## Previous Linux release 0.4.0
 

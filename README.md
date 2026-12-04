@@ -8,10 +8,8 @@ French and Spanish. C++20, Qt 6 and QML.
 | Platform | Latest published download |
 | --- | --- |
 | Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) |
-| Linux / Omarchy / Arch x86_64 | [Linux 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.4.0) |
+| Linux / Omarchy / Arch x86_64 | [Linux 0.6.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.0) |
 
-The development source targets the unreleased 0.6.0 candidate.
-The downloads above are the published 0.4.0 platform builds.
 Omarchy/Hyprland is the primary development environment.
 
 ## Automatic typing

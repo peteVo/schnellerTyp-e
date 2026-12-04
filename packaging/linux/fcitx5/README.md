@@ -1,16 +1,12 @@
 # Fcitx 5 adapter on Omarchy
 
-> The development source is the unreleased 0.6.0 candidate. For the
-> published 0.4.0 package, use the
-> [previous release instructions](../../../RELEASE-NOTES.md#previous-linux-release-040).
-
 The native addon composes English, Vietnamese, German, French and Spanish
 text through Fcitx 5.
 It needs Fcitx 5 and Qt 6 at runtime; libuiohook, XTest, Qt Quick and the
 legacy tray app are not required. The normal settings interface is Fcitx's
 configuration tool.
 
-## Build the Arch candidate
+## Build the Arch package
 
 With GCC, CMake, Ninja, Qt 6 Base and Fcitx 5 available, run from the
 repository root.
@@ -24,13 +20,15 @@ The local working-tree build runs the native test suites before packaging.
 On x86_64 it creates `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst`.
 Use the matching architecture filename on aarch64.
 
-## Install an approved candidate
+## Install the package
 
-Verify the package checksum and review the [physical acceptance
-checks](../../../PLATFORMS.md#060-physical-acceptance-and-approval). For an
-approved x86_64 package, run from its download or build directory.
+Download the package and `SHA256SUMS` from the Linux 0.6.0 release, or
+use your local build. From the download directory, verify the checksum
+before installing.
+[Linux 0.6.0 downloads](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.0)
 
 ```sh
+sha256sum --ignore-missing -c SHA256SUMS
 sudo pacman -U ./schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst
 ```
 

@@ -143,6 +143,18 @@
 - Exported the runtime commit with `git archive` and ran `makepkg --noconfirm --nosign` from its `packaging/linux/fcitx5` directory with `PKGDEST=dist/0.6.0` resolved to the workspace output directory. All 19 native suites passed and package inspection verified metadata and payload. The main archive is `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst`, SHA-256 `258ea219bf7d712b604a56c487c81cd9f4f0a72d9f0f72a4ab36605e2d372fb5`. `sha256sum -c SHA256SUMS` verified the main and debug archives in `dist/0.6.0/`. Package installation and live-session testing are owner gates.
 - Owner gates are physical ThinkPad Omarchy and independent TryOmarchy, native Windows MinGW CTest/hook/UI/portable startup, macOS InputMethodKit runtime and explicit merge/release approval. The [platform handoff](../PLATFORMS.md#060-physical-acceptance-and-approval) details each. The final audit verifies the evidence-only PR head after this checkpoint.
 
+## 2026-12-04 — 0.6.0 release preparation
+
+- The owner authorized merging both outstanding PRs and publishing 0.6.0.
+  [Consolidation PR #5](https://github.com/peteVo/schnellerTyp-e/pull/5) merged
+  into the default branch `master` at `ece3e5591d3ef0acade768283fc0363182262e03`.
+  [Multilingual PR #6](https://github.com/peteVo/schnellerTyp-e/pull/6) now
+  targets `master`. The branch history preserves both development stages.
+- The Linux x86_64 Fcitx package is the 0.6.0 release artifact. Build and
+  verify the archive from the final merged source, then publish using
+  `linux-v0.6.0` after hosted checks pass. The release notes record the
+  remaining physical checks and separate Windows and macOS gates.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

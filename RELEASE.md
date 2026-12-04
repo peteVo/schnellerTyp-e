@@ -2,7 +2,9 @@
 
 ## OS release channels
 
-Maintain one shared source branch, `master`, with short-lived feature branches and PRs. Build and validate each platform independently from the exact selected commit. Use `windows-vX.Y.Z` and `linux-vX.Y.Z` tags. The 0.6.0 development candidate awaits platform gates and owner review.
+Maintain one shared source branch, `master`, with short-lived feature branches
+and PRs. Build and validate each platform independently from the exact selected
+commit. Use `windows-vX.Y.Z` and `linux-vX.Y.Z` tags.
 
 Windows releases require native MinGW build, full CTest and interactive hook/packaging verification; Linux releases require native Fcitx build, desktop matrix and Omarchy acceptance. macOS adapter compilation is not runtime certification.
 

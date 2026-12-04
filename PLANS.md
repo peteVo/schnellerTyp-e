@@ -1,8 +1,7 @@
 # Execution plan — individual French/Spanish, then multilingual Automatic
 
-Status: the 0.6.0 candidate passed the automated M00–M10 gates. The feature
-draft remains stacked on consolidation PR #5. Physical acceptance and
-release approval are owner gates. [Verification](VERIFICATION.md),
+Status: 0.6.0 passed the automated M00–M10 gates. Physical platform
+acceptance remains pending. [Verification](VERIFICATION.md),
 [platform handoff](PLATFORMS.md#060-physical-acceptance-and-approval)
 
 | ID | Deliverable | Dependencies | State |
