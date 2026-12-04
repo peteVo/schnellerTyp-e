@@ -170,6 +170,21 @@
   account has read access upstream and no fork. Creating a fork requires
   approval before pushing the feature branch and opening a draft PR.
 
+## 2026-12-04 14:12 UTC — local macOS build and test gate
+
+- Installed CMake 4.5.1 and Qt Core 6.12.1 via Homebrew with owner approval.
+  Configured and built the native Release target at checkout
+  `b6009f961c7ea362de3c667f739d13c0aee1763e` with CMake, Ninja, Werror and the
+  desktop hook target disabled. CTest passed 17/17 in 7.47 seconds. The
+  checkout adds two verification documents to the tagged runtime source.
+- Verified the 0.6.0 arm64 bundle and its direct dependencies. The build
+  uses Homebrew Qt Core. A staged ad-hoc signed copy passed strict
+  signature verification. Commands and physical checks are tracked in
+  [VERIFICATION.md](../VERIFICATION.md).
+- The owner approved creating the GitHub fork. The local `fork` remote
+  points to the authenticated account's writable fork. Local input-source
+  installation and registration still need approval before physical tests.
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:

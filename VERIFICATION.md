@@ -2,9 +2,11 @@
 
 ## macOS InputMethodKit — 4 December 2026
 
-Source `7c17a2238358c30872439980aaac07e77bbdb36c` on
-`verify/macos-input-method-0.6.0`. Upstream `master` and the peeled
-`linux-v0.6.0` tag both resolve to this commit.
+Local build checkout `b6009f961c7ea362de3c667f739d13c0aee1763e` on
+`verify/macos-input-method-0.6.0`. This checkout differs from upstream
+`master` and the peeled `linux-v0.6.0` tag only in two verification
+documents. Both upstream refs resolved to the same runtime source,
+`7c17a2238358c30872439980aaac07e77bbdb36c`.
 
 | Environment | Version |
 | --- | --- |
@@ -14,16 +16,17 @@ Source `7c17a2238358c30872439980aaac07e77bbdb36c` on
 | Apple Clang | 21.0.0 (clang-2100.1.1.101) |
 | macOS SDK | 26.5 |
 | Ninja | 1.13.2 |
-| CMake and Qt 6 Core | Pending installation approval |
+| CMake | 4.5.1 |
+| Qt 6 Core | Homebrew `qtbase` 6.12.1 |
 
-Hosted CI passed all 6 jobs on this exact source. The native macOS adapter
-job built the bundle and passed 17/17 CTest tests with warnings treated as
-errors. The local build and CTest suite are pending.
+Hosted CI passed all 6 jobs on the tested runtime source. The native macOS
+adapter job built the bundle and passed 17/17 CTest tests.
 [Upstream workflow run](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708)
 [macOS job](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708/job/144973604936)
 
-The local build will use Release mode with warnings treated as errors and
-the desktop keyboard hook target disabled.
+The local Release build passed 17/17 CTest tests in 7.47 seconds with the
+repository's warnings-as-errors option enabled and the desktop keyboard
+hook target disabled.
 
 ```sh
 cmake -S . -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -33,6 +36,31 @@ cmake -S . -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$(brew --prefix qtbase)"
 cmake --build build-mac --parallel 2
 ctest --test-dir build-mac --output-on-failure
+```
+
+The built bundle identifier is `org.schnellertype.inputmethod`. Both
+bundle versions are `0.6.0`. The executable is thin `arm64` and its Mach-O
+minimum is macOS 26.0. It links InputMethodKit and other system libraries,
+plus Qt Core 6.12.1 at `/opt/homebrew/opt/qtbase`. That Homebrew path must be
+replaced and the dependent libraries bundled before packaging a portable
+test ZIP. The build has a linker-provided ad-hoc signature. A separately
+staged bundle copy passed strict verification after ad-hoc bundle signing.
+
+```sh
+bundle=build-mac/schnellerTyp-e-input-method.app
+binary="$bundle/Contents/MacOS/schnellerTyp-e-input-method"
+plutil -lint "$bundle/Contents/Info.plist"
+for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do
+  /usr/libexec/PlistBuddy -c "Print :$key" "$bundle/Contents/Info.plist"
+done
+xcrun lipo -archs "$binary"
+xcrun vtool -show-build "$binary"
+xcrun otool -L "$binary"
+xcrun otool -l "$binary"
+staged=build-mac-probes/schnellerTyp-e-input-method.app
+ditto "$bundle" "$staged"
+codesign --force --sign - "$staged"
+codesign --verify --strict --verbose=2 "$staged"
 ```
 
 | Physical check | Result |
