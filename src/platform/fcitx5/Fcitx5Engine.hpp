@@ -32,6 +32,7 @@ public:
     bool learnCurrentWord(fcitx::InputContext *ic);
     bool wordCommand(fcitx::InputContext *ic, KeyKind command);
     const fcitx::Configuration *getConfig() const override;
+    const fcitx::Configuration *getSubConfig(const std::string& path) const override;
     void setConfig(const fcitx::RawConfig &config) override;
 
     void keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEvent &event) override;
@@ -52,6 +53,7 @@ private:
 
     fcitx::Instance *instance_;
     mutable Config config_;
+    mutable ApplicationInfo applicationInfo_;
     std::unique_ptr<fcitx::Action> statusAction_;
     fcitx::SimpleAction learnAction_;
     fcitx::SimpleAction pauseAction_;

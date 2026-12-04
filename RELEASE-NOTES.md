@@ -1,4 +1,20 @@
-# schnellerTyp-e Linux 0.6.0
+# schnellerTyp-e Linux 0.6.1
+
+The Arch and Omarchy package now opens a dedicated **schnellerTyp-e** app
+from the application launcher.
+
+- Switch between English (US) and schnellerTyp-e, pause assistance, and
+  pick an Automatic or standalone language from one window.
+- Try a mode with a sample or your own raw keystrokes in Practice.
+- Set language options, personal literal words and per-app typing modes.
+- Check Fcitx setup, repair supported integration files and export a
+  diagnostic report with versions and check results.
+
+Download the x86_64 package and checksum from this release. After upgrading,
+restart the existing Fcitx service and open **schnellerTyp-e** from the
+launcher. [Setup and rollback](packaging/linux/fcitx5/README.md)
+
+## Previous Linux release 0.6.0
 
 - Standalone French and Spanish provide offline accent restoration and
   explicit compose for letters, French ligatures and Spanish inverted marks.

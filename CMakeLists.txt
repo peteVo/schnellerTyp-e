@@ -10,7 +10,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(schnellerTyp-e
-    VERSION 0.6.0
+    VERSION 0.6.1
     DESCRIPTION "Cross-platform input method editor and text transformation tool"
     LANGUAGES CXX
 )
@@ -243,6 +243,7 @@ add_subdirectory(qml/components)
 qt_add_executable(schnellerTyp-e
     src/main.cpp
     src/app/AppController.cpp
+    src/app/TypingPreview.cpp
     src/app/Diagnostics.cpp
     src/app/RuleSetLoader.cpp
     src/app/Settings.cpp
@@ -422,15 +423,25 @@ if(SCHNELLERTYPE_BUILD_FCITX5)
         SCHNELLERTYPE_VERSION="${PROJECT_VERSION}"
         SCHNELLERTYPE_SYSTEM_LIBDIR="${FCITX_INSTALL_LIBDIR}")
     set_target_properties(schnellertype_setup_checks PROPERTIES AUTOMOC OFF)
-    add_executable(schnellertype-setup src/platform/fcitx5/setup_main.cpp)
-    target_link_libraries(schnellertype-setup PRIVATE schnellertype_setup_checks Qt6::Widgets)
+    add_library(schnellertype_fcitx_config STATIC src/platform/fcitx5/Fcitx5Config.cpp)
+    target_link_libraries(schnellertype_fcitx_config PUBLIC schnellertype_native Fcitx5::Core)
+    target_compile_options(schnellertype_fcitx_config PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    set_target_properties(schnellertype_fcitx_config PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC OFF)
+    add_library(schnellertype_settings_client STATIC src/platform/fcitx5/SettingsClient.cpp)
+    target_include_directories(schnellertype_settings_client PUBLIC src)
+    target_link_libraries(schnellertype_settings_client PUBLIC Qt6::DBus)
+    target_compile_options(schnellertype_settings_client PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    set_target_properties(schnellertype_settings_client PROPERTIES AUTOMOC OFF)
+    add_executable(schnellertype-setup src/platform/fcitx5/setup_main.cpp
+        src/platform/fcitx5/SetupWindow.cpp src/app/TypingPreview.cpp)
+    target_link_libraries(schnellertype-setup PRIVATE schnellertype_setup_checks
+        schnellertype_fcitx_config schnellertype_settings_client Qt6::Widgets)
     target_compile_definitions(schnellertype-setup PRIVATE SCHNELLERTYPE_VERSION="${PROJECT_VERSION}")
     target_compile_options(schnellertype-setup PRIVATE ${SCHNELLERTYPE_WARNINGS})
     set_target_properties(schnellertype-setup PROPERTIES AUTOMOC OFF)
     include(GNUInstallDirs)
-    add_library(schnellerTyp-e-fcitx5 MODULE src/platform/fcitx5/Fcitx5Engine.cpp
-        src/platform/fcitx5/Fcitx5Config.cpp)
-    target_link_libraries(schnellerTyp-e-fcitx5 PRIVATE schnellertype_native Fcitx5::Core)
+    add_library(schnellerTyp-e-fcitx5 MODULE src/platform/fcitx5/Fcitx5Engine.cpp)
+    target_link_libraries(schnellerTyp-e-fcitx5 PRIVATE schnellertype_fcitx_config)
     target_compile_definitions(schnellerTyp-e-fcitx5 PRIVATE QT_NO_FOREACH)
     target_compile_options(schnellerTyp-e-fcitx5 PRIVATE ${SCHNELLERTYPE_WARNINGS})
     set_target_properties(schnellerTyp-e-fcitx5 PROPERTIES AUTOMOC OFF PREFIX "")
@@ -584,6 +595,12 @@ if(SCHNELLERTYPE_BUILD_TESTS)
         target_compile_options(schnellertype_setup_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
         set_target_properties(schnellertype_setup_tests PROPERTIES AUTOMOC OFF)
         add_test(NAME setup-and-privacy COMMAND schnellertype_setup_tests)
+        add_executable(schnellertype_linux_settings_client_tests tests/test_linux_settings_client.cpp)
+        target_link_libraries(schnellertype_linux_settings_client_tests PRIVATE schnellertype_settings_client)
+        target_compile_options(schnellertype_linux_settings_client_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+        set_target_properties(schnellertype_linux_settings_client_tests PROPERTIES AUTOMOC OFF)
+        add_test(NAME linux-settings-client COMMAND schnellertype_linux_settings_client_tests)
+        set_tests_properties(linux-settings-client PROPERTIES TIMEOUT 30)
         set_tests_properties(setup-and-privacy PROPERTIES TIMEOUT 10)
         add_executable(schnellertype_fcitx5_tests tests/test_fcitx5.cpp)
         add_dependencies(schnellertype_fcitx5_tests schnellerTyp-e-fcitx5)

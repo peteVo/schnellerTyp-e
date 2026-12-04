@@ -17,19 +17,19 @@ makepkg --noconfirm --nosign
 ```
 
 The local working-tree build runs the native test suites before packaging.
-On x86_64 it creates `schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst`.
+On x86_64 it creates `schnellertype-e-fcitx5-0.6.1-1-x86_64.pkg.tar.zst`.
 Use the matching architecture filename on aarch64.
 
 ## Install the package
 
-Download the package and `SHA256SUMS` from the Linux 0.6.0 release, or
+Download the package and `SHA256SUMS` from the Linux 0.6.1 release, or
 use your local build. From the download directory, verify the checksum
 before installing.
-[Linux 0.6.0 downloads](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.0)
+[Linux 0.6.1 downloads](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.1)
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
-sudo pacman -U ./schnellertype-e-fcitx5-0.6.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./schnellertype-e-fcitx5-0.6.1-1-x86_64.pkg.tar.zst
 ```
 
 Use `fcitx5-gtk` and `fcitx5-qt` integration packages for the toolkits you
@@ -39,13 +39,15 @@ Finish the current word before restarting the existing input-method service:
 
 ```sh
 systemctl --user restart omarchy-fcitx5.service
-fcitx5-configtool
+schnellertype-setup
 ```
 
-In the input-method list, add **schnellerTyp-e** (clear the current-language
-filter if needed). Keep the existing keyboard and other input sources so you
-can switch back. Select schnellerTyp-e, then use its configuration button to
-choose a typing mode, Telex/VNI, German rules and literal words. **Automatic**
+Open **schnellerTyp-e** from the app launcher or run `schnellertype-setup`.
+If needed, click **Add schnellerTyp-e**. Select **schnellerTyp-e** in
+**Input source** and click **Switch source**. Select **English (US)** there
+to return to ordinary typing. **Typing mode** changes the saved built-in
+mode immediately. **Preferences** controls Telex/VNI, German rules,
+standalone compose prefixes and literal words. **Automatic**
 includes Vietnamese, English and German. **Automatic (Vietnamese + English)**
 uses the same Vietnamese input and literal-word settings and keeps spellings
 such as `Strasse` unchanged.
@@ -77,7 +79,7 @@ With schnellerTyp-e selected, open the Fcitx status menu. It shows the active
 mode, **Paused**, **Literal for this application**, or a sensitive-field or
 unsupported-profile message. **Enable typing assistance** changes the saved
 global preference; Fcitx's activation shortcut also pauses the input source.
-Selecting another source is shown as **Not selected** in Status & Setup.
+The app's header shows the source from the most recent Fcitx text field.
 
 In any Automatic mode, while the current word is still underlined, press
 **Ctrl+Alt+L** or choose **Keep current word literal**. The raw spelling is
@@ -124,6 +126,10 @@ Fcitx configuration dialog. For example:
 org.example.Editor=literal; example-chat=vi; example-mail=auto
 ```
 
+The dedicated **Applications** page edits the same rules as a table.
+To reuse the last eligible Fcitx client ID, focus a text field in that app
+before opening schnellerTyp-e and choose **Use previous app**.
+
 Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
 (Vietnamese + English), `auto-de-en`, `auto-fr-en`, `auto-es-en`,
 `auto-european`, `de`, `vi`, `fr`, `es` and `literal`.
@@ -136,8 +142,7 @@ Custom JSON profiles are preserved in preferences but explicitly unsupported
 by the native adapter: input stays literal until a built-in mode is selected
 (or an app has a built-in override).
 
-Launch **schnellerTyp-e Status & Setup** from the desktop launcher, the Fcitx
-menu, or `schnellertype-setup`. Select a check to see its recovery instructions.
+Open **Setup** in the **schnellerTyp-e** app. Select a check to see its recovery instructions.
 **Repair setup files** sets the Qt/GTK input modules and Chromium's supported
 XWayland flags in your user configuration, preserving unrelated lines and
 creating `.bak.<unique-id>` copies first. Managed symlinks and oversized files

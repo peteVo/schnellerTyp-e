@@ -41,6 +41,10 @@ struct ApplicationModesConstrain {
 FCITX_CONFIG_ENUM(Method, Telex, VNI);
 FCITX_CONFIG_ENUM(ComposePrefix, Backtick, Tilde);
 
+FCITX_CONFIGURATION_CLASS(ApplicationInfo,
+    fcitx::Option<std::string> program{this, "Program", "Application ID", ""};
+);
+
 FCITX_CONFIGURATION_CLASS(Config,
     fcitx::Option<bool> enabled{this, "Enabled", "Enable typing assistance", true};
     fcitx::Option<Mode, fcitx::NoConstrain<Mode>, fcitx::DefaultMarshaller<Mode>, ModeAnnotation>

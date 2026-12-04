@@ -27,8 +27,9 @@ QString environmentState(const char* name) {
          : value.isEmpty() ? QStringLiteral("missing") : QStringLiteral("conflicting");
 }
 QVariant controller(const QString& method) {
-    const auto request = QDBusMessage::createMethodCall(QStringLiteral("org.fcitx.Fcitx5"),
+    auto request = QDBusMessage::createMethodCall(QStringLiteral("org.fcitx.Fcitx5"),
         QStringLiteral("/controller"), QStringLiteral("org.fcitx.Fcitx.Controller1"), method);
+    request.setAutoStartService(false);
     const auto reply = QDBusConnection::sessionBus().call(request, QDBus::Block, 750);
     return reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() ? reply.arguments().first() : QVariant();
 }
@@ -73,7 +74,7 @@ SetupReport collectSetupReport()
     add(QStringLiteral("Login startup"), enabled ? QStringLiteral("enabled") : QStringLiteral("check required"),
         QStringLiteral("Run systemctl --user enable --now omarchy-fcitx5.service if disabled. Reuse this service; do not add a second autostart."));
     add(QStringLiteral("Saved profile"), supported ? QStringLiteral("supported") : QStringLiteral("unsupported"),
-        QStringLiteral("Native modes include both Automatic modes, German and Vietnamese. Custom JSON profiles pass through literally."));
+        QStringLiteral("Native modes include the supported Automatic profiles and standalone German, Vietnamese, French and Spanish."));
     for (const auto* name : {"GTK_IM_MODULE", "QT_IM_MODULE"})
         add(QString::fromLatin1(name), environmentState(name), QStringLiteral("Use fcitx. Existing applications must be reopened after environment changes."));
     const auto plugins = QDir(QLibraryInfo::path(QLibraryInfo::PluginsPath) + QStringLiteral("/platforminputcontexts"))
