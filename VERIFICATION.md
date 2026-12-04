@@ -1,5 +1,116 @@
 # Verification
 
+## macOS InputMethodKit — 4 December 2026
+
+Local build checkout `b6009f961c7ea362de3c667f739d13c0aee1763e` on
+`verify/macos-input-method-0.6.0`. This checkout differs from upstream
+`master` and the peeled `linux-v0.6.0` tag only in two verification
+documents. Both upstream refs resolved to the same runtime source,
+`7c17a2238358c30872439980aaac07e77bbdb36c`.
+
+| Environment | Version |
+| --- | --- |
+| CPU architecture | Apple Silicon (`arm64`) |
+| macOS | 26.5.2 (25F84) |
+| Xcode Command Line Tools | 26.6.0.0.1781586589 |
+| Apple Clang | 21.0.0 (clang-2100.1.1.101) |
+| macOS SDK | 26.5 |
+| Ninja | 1.13.2 |
+| CMake | 4.5.1 |
+| Qt 6 Core | Homebrew `qtbase` 6.12.1 |
+
+Hosted CI passed all 6 jobs on the tested runtime source. The native macOS
+adapter job built the bundle and passed 17/17 CTest tests.
+[Upstream workflow run](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708)
+[macOS job](https://github.com/peteVo/schnellerTyp-e/actions/runs/47313223708/job/144973604936)
+
+The local Release build passed 17/17 CTest tests in 7.47 seconds with the
+repository's warnings-as-errors option enabled and the desktop keyboard
+hook target disabled.
+
+```sh
+cmake -S . -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSCHNELLERTYPE_BUILD_APP=OFF \
+  -DSCHNELLERTYPE_BUILD_MACOS_INPUT_METHOD=ON \
+  -DSCHNELLERTYPE_WERROR=ON \
+  -DCMAKE_PREFIX_PATH="$(brew --prefix qtbase)"
+cmake --build build-mac --parallel 2
+ctest --test-dir build-mac --output-on-failure
+```
+
+The built bundle identifier is `org.schnellertype.inputmethod`. Both
+bundle versions are `0.6.0`. The executable is thin `arm64` and its Mach-O
+minimum is macOS 26.0. It links InputMethodKit and other system libraries,
+plus Qt Core 6.12.1 at `/opt/homebrew/opt/qtbase`. That Homebrew path must be
+replaced and the dependent libraries bundled before packaging a portable
+test ZIP. The build has a linker-provided ad-hoc signature. A separately
+staged bundle copy passed strict verification after ad-hoc bundle signing.
+
+```sh
+bundle=build-mac/schnellerTyp-e-input-method.app
+binary="$bundle/Contents/MacOS/schnellerTyp-e-input-method"
+plutil -lint "$bundle/Contents/Info.plist"
+for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do
+  /usr/libexec/PlistBuddy -c "Print :$key" "$bundle/Contents/Info.plist"
+done
+xcrun lipo -archs "$binary"
+xcrun vtool -show-build "$binary"
+xcrun otool -L "$binary"
+xcrun otool -l "$binary"
+staged=build-mac-probes/schnellerTyp-e-input-method.app
+ditto "$bundle" "$staged"
+codesign --force --sign - "$staged"
+codesign --verify --strict --verbose=2 "$staged"
+```
+
+| Physical check | Result |
+| --- | --- |
+| Input-source discovery in Keyboard Settings | Failed on macOS 26.5.2 |
+| Default Automatic in TextEdit | Pending |
+| Escape and literal commit | Pending |
+| Caret editing, Backspace and undo | Pending |
+| One-time commit when switching documents | Pending |
+| Standalone French compose and restoration | Pending |
+| Standalone Spanish compose and restoration | Pending |
+| Automatic English + German | Pending |
+| Automatic English + French | Pending |
+| Automatic English + Spanish | Pending |
+| Automatic European and literal URL | Pending |
+| Secure Event Input and literal dummy text | Pending |
+
+The native adapter reloads the global mode on activation. The initial local
+`app/language` preference was unset, which selects the default `auto` mode.
+The adapter's secure-input guard uses the system-wide Secure Event Input
+flag. A scratch-field result applies to the tested field and session.
+
+### Input-source discovery on macOS 26.5.2
+
+The approved ad-hoc signed copy was installed in `~/Library/Input Methods/`.
+There was no previous copy at that path. Its strict signature check passed,
+and its executable stayed running during a two-second startup smoke check.
+Launch Services recorded bundle registration, but the tester could not
+find the source in Keyboard Settings. In the Aqua session, Carbon's
+`TISRegisterInputSource` returned `noErr`, and a fresh unfiltered
+`TISCreateInputSourceList` query contained zero entries for the bundle ID
+or its input-source IDs. The source could not be selected. The saved
+language key remained unset.
+
+```sh
+installed="$HOME/Library/Input Methods/schnellerTyp-e-input-method.app"
+codesign --verify --strict --verbose=2 "$installed"
+spctl --assess --type execute --verbose=4 "$installed"
+security find-identity -v -p codesigning
+```
+
+Gatekeeper rejected the ad-hoc bundle, and the keychain check found no
+usable Developer ID Application identity. A separate Tahoe input-method
+project reports this same registration symptom before notarization.
+A Developer ID signed and notarized candidate is needed to test that
+explanation on this bundle. The local bundle has no notarization ticket.
+The physical typing matrix and ZIP remain pending.
+[Tahoe registration notes](https://github.com/ptrinh/viettelex/blob/main/docs/MACOS_IME_NOTES.md)
+[Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+
 ## 0.6.0 multilingual candidate — 29 November 2026
 
 Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on

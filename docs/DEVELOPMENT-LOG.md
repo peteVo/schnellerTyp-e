@@ -155,6 +155,51 @@
   `linux-v0.6.0` after hosted checks pass. The release notes record the
   remaining physical checks and separate Windows and macOS gates.
 
+## 2026-12-04 10:56 UTC — macOS InputMethodKit verification baseline
+
+- Cloned the upstream branches and tags into an empty workspace, refreshed
+  `origin` and created `verify/macos-input-method-0.6.0` from `origin/master`.
+  The baseline `7c17a2238358c30872439980aaac07e77bbdb36c` is also the commit
+  tagged `linux-v0.6.0`.
+- Confirmed 6/6 hosted jobs and 17/17 hosted macOS adapter CTest tests on
+  the baseline. Recorded the local arm64 Mac toolchain, configure command
+  and pending physical matrix in [VERIFICATION.md](../VERIFICATION.md).
+  The saved global language key is unset. The default is `auto`.
+- The local build needs approval to install CMake and Homebrew `qtbase`.
+  The input source has yet to be installed or registered. The authenticated
+  account has read access upstream and no fork. Creating a fork requires
+  approval before pushing the feature branch and opening a draft PR.
+
+## 2026-12-04 14:12 UTC — local macOS build and test gate
+
+- Installed CMake 4.5.1 and Qt Core 6.12.1 via Homebrew with owner approval.
+  Configured and built the native Release target at checkout
+  `b6009f961c7ea362de3c667f739d13c0aee1763e` with CMake, Ninja, Werror and the
+  desktop hook target disabled. CTest passed 17/17 in 7.47 seconds. The
+  checkout adds two verification documents to the tagged runtime source.
+- Verified the 0.6.0 arm64 bundle and its direct dependencies. The build
+  uses Homebrew Qt Core. A staged ad-hoc signed copy passed strict
+  signature verification. Commands and physical checks are tracked in
+  [VERIFICATION.md](../VERIFICATION.md).
+- The owner approved creating the GitHub fork. The local `fork` remote
+  points to the authenticated account's writable fork. Local input-source
+  installation and registration still need approval before physical tests.
+
+## 2026-12-04 16:52 UTC — macOS input-source discovery failed
+
+- Installed the owner-approved ad-hoc bundle under `~/Library/Input Methods/`.
+  No older copy was present. The installed copy passed strict signature
+  verification and a two-second executable startup smoke check.
+- The source was absent from the Keyboard Settings picker. Carbon
+  registration returned `noErr` in the Aqua login session, but a fresh
+  registry enumeration returned zero matching input sources. Gatekeeper
+  rejected the bundle, and the Mac has no usable Developer ID Application
+  identity. The saved language remained at its original unset state.
+- [Draft PR #7](https://github.com/peteVo/schnellerTyp-e/pull/7) tracks
+  the local results. A signed and notarized candidate is needed to retry
+  discovery and isolate the signing issue. The typing matrix and ZIP are
+  pending. [Verification details](../VERIFICATION.md)
+
 ## Entry template (append actual evidence)
 - Date/time, milestone, branch and exact commit:
 - Changes and decisions:
