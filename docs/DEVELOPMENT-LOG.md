@@ -180,3 +180,11 @@
 - CI link / PR:
 - Pending gates/blockers:
 - Next smallest actionable step:
+
+## 2026-12-11 — Windows-first Retro Workstation campaign handoff
+
+- Owner requested substantial retro redesign and recommended improvements, with long-running local Codex on Windows. New active R00–R17 plan, DESIGN, GOAL and Windows guide replace previous active M00–M10 plan (archived verbatim under docs/history). No runtime implementation performed by this planning commit.
+- Base 5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e (feat/omarchy-settings, exact published linux-v0.6.1 code); master 7c17a2238358c30872439980aaac07e77bbdb36c includes merged #5/#6. #8 remains draft and is the planned stacked PR base until merged. #7 external macOS documentation remains separate. No previous branch/tag altered.
+- Known blocker: identical 0.6.1 source passed branch push 47365269768 and PR 47365281551, but tag run 47366939084 job 145159171821 timed out in supported desktop clients after 20/20 native tests; cause not established. R01/R10/R16 must investigate and preserve failure evidence. #7 Apple Silicon build passed 17/17 but input source not discoverable; signing/notarization suspected not proven, Qt dependency unbundled. R16 owner/hardware/signing gate.
+- Proposed design late-1990s editorial/workstation, light/dark, real QML and Widgets semantic alignment, no framework rewrite; Windows portable distribution, safety, broader independent quality, bounded optional experimental tuning. Version 0.7.0 proposed, no merge/release approval. No local builds/tests/screenshots performed by planner.
+- Next: R00 inspect Windows checkout/toolchain, establish baseline and draft campaign PR, start persistent Goal. Use docs/CODEX-WINDOWS.md. Continue all implementable milestones; preserve exact evidence and owner gates.

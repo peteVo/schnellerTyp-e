@@ -1,32 +1,29 @@
-# Codex orchestration and recovery
+# Orchestrator contract — Windows-first Retro Workstation
 
-## Execution contract
-Root Codex thread is lead/orchestrator; select a strong available coding model with High reasoning via /model. Use built-in subagents if available; otherwise perform tasks sequentially. Limit worker concurrency to 2 or 3 (ThinkPad CPU/RAM and subscription usage). Prefer a smaller capable model or Medium reasoning for bounded tests and reviews when available; the lead retains ownership. Do not hard-code model identifiers that may be unsupported on the account. No recursive delegation or multiple independent leads.
+## Roles
+One persistent root thread owns goal, schedule, integration and remote PR. Use strongest appropriate available coding model at High reasoning for root, lower-cost capable agents for scoped tasks if available. Maximum three concurrent workers initially; no recursive delegation or two writers to same files/ref. Worker results are reviewed, not trusted blindly. If no subagents available work serially. Avoid hardcoded model aliases that may not be available.
 
-| Role | Scope | Output |
+| Role | Allowed lane (examples) | Evidence |
 | --- | --- | --- |
-| Lead | dependency ordering, shared architecture, integration, git, goal and CI | accepted commits, checkpoints, draft PR |
-| French worker | French-only engine/corpus and later French pairwise tests when assigned | disjoint diff or findings, exact commands |
-| Spanish worker | Spanish-only engine/corpus and later Spanish pairwise tests when assigned | disjoint diff or findings, exact commands |
-| Reviewer/tester | read-only conflict, safety, adapters, fixtures, CI analysis | actionable findings and evidence |
+| Lead | Shared contracts, CMake, settings migration, conflicts, integration, Git, goal | dependency decisions, commits, exact CI |
+| UI implementation | QML components/pages or isolated Widgets view, assigned paths only | real app screenshots, interaction tests, file diff |
+| Reliability worker | core/hook isolated bug, corpus/fixtures, or read-only Linux CI diagnosis | reproduction, regression, actual tests |
+| Independent reviewer | accessibility, privacy, diff, package or CI review, read-only unless assigned | prioritized findings, exact paths, commands |
 
-Give each worker the milestone, allowed paths, expected outputs and tests; no independent push, no editing shared registry/config/CMake unless explicitly assigned alone, no new features outside phase. Workers may research/test in parallel; lead integrates serialized shared changes. Do not start Automatic implementation until the standalone gate passes. Assign only disjoint writable paths; if shared mutable state cannot be isolated use read-only review or serial work. Separate temporary builds and use low parallelism.
+Lead assigns specific milestone, bounded path list, expected outcome/tests, no independent push. For multiple writable lanes use separate worktrees only if safe and clean; workers must not share build directories. UI worker must not rewrite engines, engine worker must not overwrite QML/settings. Serialize CMake/registry/controllers/theme schema changes. Start with 4 build threads; inspect RAM/CPU and avoid more concurrent large links. On Ryzen desktop 4–8 may be appropriate after measuring; do not exhaust 32 GB or interfere with owner desktop. Keep compiler/build caches, avoid repeated regeneration. Review user model preference if explicit; otherwise select available models.
 
-## Loop
-1. Inspect checkpoint and exact local/remote state; reconcile safely.
-2. Select earliest incomplete milestone whose dependencies are satisfied; convert its checklist to concrete tasks.
-3. Delegate disjoint work only if useful; implement; run targeted tests.
-4. Review diffs, run regression gates, diagnose and repair failures. Keep safety assertions intact.
-5. Update PLANS.md, log exact tests and next action, stage selectively, commit and push feature branch. Update draft PR. Do not treat commit or progress message as a stop signal.
-6. Continue the next eligible milestone. Before completion, independently audit goal, checklist, exact final commit, CI and evidence.
-7. For blocked items, record failed commands, attempts, blocker and specific owner action; continue unblocked tasks. Owner-only physical tests remain pending release gates. Stop only when no safe next action exists or goal's automated completion condition is met. Do not claim completion for pending required work.
+## Execution loop
+1. Fetch origin, inspect current local/ref status, upstream #8/#7, checkpoint. Resume existing campaign branch, not new fork. Confirm safe sandbox/network operations and actual session.
+2. Read AGENTS, PLANS, GOAL, DESIGN, RETRO-ACCEPTANCE. Select earliest eligible task, write brief internal dependency plan, delegate only independent lanes. R01 bug diagnosis and R02 design can run independently; don't start release before gates.
+3. Reproduce before fix; implement real functionality, targeted tests and negative cases; verify no hidden OS changes or sensitive input capture. For visual work inspect screenshots from actual executable (no-hook/no-tray, temp settings); for physical hooks stop if focus unsafe, use scratch only with owner-approved conditions.
+4. Review diff, run required targeted and broad tests; inspect errors, fix root cause, retry only meaningfully. Capture exact SHA and actual evidence. Never weaken prior regression/safety assertions or rename a failing gate.
+5. Update PLANS checkbox and DEVELOPMENT-LOG entry with actual commands/results, blocker class, next action. Stage explicit files, git diff --check, inspect staged diff, commit/push branch. Verify remote head; open/update draft PR against #8 while pending, retarget master only if #8 merged and ancestry verified. Do not close/merge other PRs.
+6. Continue earliest ready task immediately after checkpoint, not stop after summary. Keep independent work running when CI queues or owner-only hardware blocks; no duplicate processes. If agent completion occurs at a milestone, root schedules next; if context compacts read log, status, next step. Do not repeatedly start over or rewrite working components.
+7. Final review after R17: compare actual branch, PR diff, checklist, all tests and exact-head CI. Independent reviewer checks no fake UI, regression, unsafe hooks, misleading release claims. Repair findings before final. If required available gate fails, not complete. Optional R12 has bounded iteration and documented decision. If all remaining work requires owner, report exact action, not pretend done.
 
-## Recoveries
-- Context compaction/new turns: checkpoint files and Git, not chat memory, are authoritative. Re-read AGENTS.md and GOAL.md before proceeding.
-- Rate-limit: use unsnooze only to resume after supported usage reset, not to circumvent limits or create new paid usage. Check status and exact session ID; never launch a duplicate root in the same checkout.
-- Approval/credentials/system packages: report smallest manual action; do not change permissions or disable sandbox automatically.
-- Dirty tree/conflict: inspect, preserve, do not reset/force-push; only lead resolves and publishes integration.
-- CI: read logs, fix real failures, rerun. CI queue delays do not justify inventing results. Finish independent tasks while pending.
-- Physical UI: never send keys to user's actual apps or real passwords. Use scratch clients only; package without installing.
-
-Native Goals controls continuation between idle turns; unsnooze addresses a different problem (usage-limit stops). Neither guarantees indefinite execution. Keep the laptop awake and connected; review the process periodically.
+## Recovery
+- Context reset: state is Git + log + plan, not chat memory. Read goal, run git status, check latest commit, verify next action. Do not reset dirty work; inspect and preserve.
+- Usage-limit: native Goal may pause/stop. Resume supported session after reset using actual session ID; use installed unsnooze only if verified on this Windows environment, not to circumvent limits or create unapproved paid usage. No rapid polling or new accounts to bypass cap.
+- CI: read exact job logs; identify flaky transport vs app defect with bounded experiments. Fix reproducible failures, rerun required gates, record remaining issues. Do not approve fork workflow or expose secrets. No automatic merge.
+- Hardware/permission: owner approves real hook scratch conditions, system dependency install, package installation, signing, paid services and release. Continue core, UI no-hook, CI, docs while blocked. Never bypass Windows UIPI/secure desktop, Linux service isolation or macOS Gatekeeper.
+- Long-running session: use workspace-write and approvals; never blanket unrestricted access. Keep PC awake if user permits, no automatic system setting changes. Goal and checkpoints reduce interruptions but cannot guarantee infinite work.
