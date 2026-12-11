@@ -1,32 +1,22 @@
-# Codex orchestration and recovery
+# Single-agent execution contract — Windows-first Retro Workstation
 
-## Execution contract
-Root Codex thread is lead/orchestrator; select a strong available coding model with High reasoning via /model. Use built-in subagents if available; otherwise perform tasks sequentially. Limit worker concurrency to 2 or 3 (ThinkPad CPU/RAM and subscription usage). Prefer a smaller capable model or Medium reasoning for bounded tests and reviews when available; the lead retains ownership. Do not hard-code model identifiers that may be unsupported on the account. No recursive delegation or multiple independent leads.
+## Operating policy
+One OpenCode primary Build session using the owner's configured RWTHgpt Astra model. **No AI delegation at all.** Do not call Task, Agent, Explore, General or other subagent tools, even read-only; do not spawn another OpenCode/Codex instance, invoke model APIs through shell/MCP, use a second model, or ask a plugin to launch a child. Do not create model-specific agents or modify provider/credential settings. Follow the version-specific local deny configuration in docs/OPENCODE-WINDOWS.md if the owner elects to enforce it. Do not alter permissions to get around a deny. Ordinary local scripts, compiler parallelism, tests, and CI jobs remain useful and allowed under normal approvals.
 
-| Role | Scope | Output |
-| --- | --- | --- |
-| Lead | dependency ordering, shared architecture, integration, git, goal and CI | accepted commits, checkpoints, draft PR |
-| French worker | French-only engine/corpus and later French pairwise tests when assigned | disjoint diff or findings, exact commands |
-| Spanish worker | Spanish-only engine/corpus and later Spanish pairwise tests when assigned | disjoint diff or findings, exact commands |
-| Reviewer/tester | read-only conflict, safety, adapters, fixtures, CI analysis | actionable findings and evidence |
+The single agent is architect, UI developer, engine developer, tester, reviewer and integrator. Work sequentially; conduct distinct self-review passes, and label them as self-review rather than independent agent review. Dependency ordering is a scheduling aid, not a delegation plan. Start builds at 4 threads, increase to 4–8 if measured resource headroom on Windows; do not exhaust RAM or interfere with owner desktop. Keep separate build dirs per ABI and reuse caches.
 
-Give each worker the milestone, allowed paths, expected outputs and tests; no independent push, no editing shared registry/config/CMake unless explicitly assigned alone, no new features outside phase. Workers may research/test in parallel; lead integrates serialized shared changes. Do not start Automatic implementation until the standalone gate passes. Assign only disjoint writable paths; if shared mutable state cannot be isolated use read-only review or serial work. Separate temporary builds and use low parallelism.
+## Execution loop
+1. Fetch origin, inspect status and existing branch/worktree, upstream #8/#7, last checkpoint. Read current GOAL.md and active plan; do not restart completed work.
+2. Select earliest eligible task. Batch related file reads/grep/git checks or local test commands when safe, retain concise relevant output, avoid reading giant generated dictionaries or full historical logs repeatedly. Do not make a separate model request just to test the provider or seek a second opinion.
+3. Reproduce, implement, run targeted and negative tests; capture actual UI screenshots in isolated no-hook session; physical hooks only under explicitly approved scratch-focus conditions.
+4. Review your own diff in a separate pass, run required broader regression and inspect failures. Fix root causes, not assertions; bounded retry only for diagnosed transient infrastructure. No other AI reviewer.
+5. Checkpoint after coherent increments, not just milestones: append date, branch, source SHA (or working-tree status), changed files, commands/results, exact blocker and next action to docs/DEVELOPMENT-LOG.md; update PLANS.md. Never record private input or keys. Commit validated changes, push explicit campaign branch, confirm remote head and draft PR; target #8 branch until merged, then verify ancestry and retarget master. Do not push broken intermediate work as a passed milestone.
+6. Continue the next ready task within current session and quota. While CI pending, use the same session for another eligible task; avoid excessive polling. A blocked signing or hardware gate is not a reason to stop unrelated work. If the owner needs to approve something, state the smallest action and continue safe work.
+7. At final R17 audit, re-read exact checklist, verify branch/diff, CI, evidence, package, quality and owner gates. Perform a critical separate self-review pass of UI/safety/regressions. Repair material findings. A failed available required gate is not complete. Optional R12 stays bounded and experimental.
 
-## Loop
-1. Inspect checkpoint and exact local/remote state; reconcile safely.
-2. Select earliest incomplete milestone whose dependencies are satisfied; convert its checklist to concrete tasks.
-3. Delegate disjoint work only if useful; implement; run targeted tests.
-4. Review diffs, run regression gates, diagnose and repair failures. Keep safety assertions intact.
-5. Update PLANS.md, log exact tests and next action, stage selectively, commit and push feature branch. Update draft PR. Do not treat commit or progress message as a stop signal.
-6. Continue the next eligible milestone. Before completion, independently audit goal, checklist, exact final commit, CI and evidence.
-7. For blocked items, record failed commands, attempts, blocker and specific owner action; continue unblocked tasks. Owner-only physical tests remain pending release gates. Stop only when no safe next action exists or goal's automated completion condition is met. Do not claim completion for pending required work.
-
-## Recoveries
-- Context compaction/new turns: checkpoint files and Git, not chat memory, are authoritative. Re-read AGENTS.md and GOAL.md before proceeding.
-- Rate-limit: use unsnooze only to resume after supported usage reset, not to circumvent limits or create new paid usage. Check status and exact session ID; never launch a duplicate root in the same checkout.
-- Approval/credentials/system packages: report smallest manual action; do not change permissions or disable sandbox automatically.
-- Dirty tree/conflict: inspect, preserve, do not reset/force-push; only lead resolves and publishes integration.
-- CI: read logs, fix real failures, rerun. CI queue delays do not justify inventing results. Finish independent tasks while pending.
-- Physical UI: never send keys to user's actual apps or real passwords. Use scratch clients only; package without installing.
-
-Native Goals controls continuation between idle turns; unsnooze addresses a different problem (usage-limit stops). Neither guarantees indefinite execution. Keep the laptop awake and connected; review the process periodically.
+## Quota and recovery
+- Owner reports ten Astra messages daily. Provider accounting can differ; one OpenCode turn may use multiple API calls during tool loops. Do not guess remaining allowance, request reset through unauthorized means, switch accounts/models to circumvent quota or make extra requests to test subagents. No quota spent on delegation. Do not promise a full overnight/day run.
+- Persist checkpoints early and often so abrupt quota failures don't lose state. If interrupted mid-change, the next turn inspects git status/diff and tests before resuming; never discard work. Use supported OpenCode same-session resume (see guide), or a new primary session only when previous session has ended/unavailable, reading checkpoint. No simultaneous roots.
+- If quota/rate limit reached, stop attempts; resume only once provider allowance is available. Do not create automated retry loops, cron/model keepalive, new accounts, parallel sessions or install unsnooze/goal plugin just for this campaign. The local model cannot execute after provider rejects requests. No promise of automatic resumption.
+- Keep existing approval settings; do not elevate, disable security or edit provider/permissions. Owner approves OS install, live hook scratch use, signing, release/merge. Continue safe unblocked tasks and record owner gates.
+- CI: read exact logs, distinguish flaky transport vs app defect, fix and re-run meaningful checks. No untrusted fork workflow approval or secrets. No automatic merge.

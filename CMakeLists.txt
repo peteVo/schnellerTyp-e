@@ -531,6 +531,27 @@ endif()
 
 if(SCHNELLERTYPE_BUILD_TESTS)
     enable_testing()
+    if(TARGET schnellerTyp-e)
+        target_sources(schnellerTyp-e PRIVATE tests/qt_smoke.cpp)
+        target_include_directories(schnellerTyp-e PRIVATE tests)
+        target_compile_definitions(schnellerTyp-e PRIVATE SCHNELLERTYPE_ENABLE_SMOKE_TEST)
+        foreach(appearance light dark)
+            set(_smoke_options "")
+            if(appearance STREQUAL "dark")
+                list(APPEND _smoke_options --smoke-dark)
+            endif()
+            add_test(NAME desktop-smoke-${appearance} COMMAND schnellerTyp-e
+                --no-hook --no-tray --smoke-test "${CMAKE_CURRENT_BINARY_DIR}/smoke-${appearance}" ${_smoke_options})
+            set_tests_properties(desktop-smoke-${appearance} PROPERTIES TIMEOUT 25
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+            if(WIN32)
+                # Offscreen uses FreeType rather than Windows font discovery.
+                # Read installed fonts; never bundle/download a test font.
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "QT_QPA_FONTDIR=$ENV{WINDIR}/Fonts")
+            endif()
+        endforeach()
+    endif()
     add_executable(schnellertype_tests tests/test_core.cpp)
     set_target_properties(schnellertype_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_tests PRIVATE schnellertype_core)

@@ -47,6 +47,10 @@ public:
     /// exception list. Created on first use.
     [[nodiscard]] static QString configDirectory();
 
+    /// Process-local test profile. Call before constructing any Settings.
+    /// The caller owns a fresh temporary directory for the entire app lifetime.
+    static bool useIsolatedDirectory(const QString& directory);
+
     void sync();
 
 private:

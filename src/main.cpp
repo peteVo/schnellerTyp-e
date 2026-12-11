@@ -15,16 +15,21 @@
 #include "app/AppController.hpp"
 #include "app/Diagnostics.hpp"
 #include "app/TrayController.hpp"
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+#include "qt_smoke.hpp"
+#endif
 
 #include <QApplication>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QDir>
 #include <QIcon>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QTemporaryDir>
 #include <QTimer>
 
 #include <memory>
@@ -35,10 +40,10 @@ constexpr auto kSingleInstanceKey = "schnellerTyp-e.instance";
 
 /// Returns false when another instance is already running; in that case it is
 /// asked to show its settings window and this process should exit.
-bool claimSingleInstance(QLocalServer& server)
+bool claimSingleInstance(QLocalServer& server, const QString& key)
 {
     QLocalSocket probe;
-    probe.connectToServer(QString::fromLatin1(kSingleInstanceKey));
+    probe.connectToServer(key);
     if (probe.waitForConnected(200)) {
         probe.write("show");
         probe.waitForBytesWritten(200);
@@ -47,8 +52,8 @@ bool claimSingleInstance(QLocalServer& server)
     }
 
     // A stale socket file is left behind by an unclean exit on Unix.
-    QLocalServer::removeServer(QString::fromLatin1(kSingleInstanceKey));
-    server.listen(QString::fromLatin1(kSingleInstanceKey));
+    QLocalServer::removeServer(key);
+    server.listen(key);
     return true;
 }
 
@@ -60,8 +65,6 @@ int main(int argc, char* argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("schnellerTyp-e"));
     QCoreApplication::setApplicationName(QStringLiteral("schnellerTyp-e"));
     QCoreApplication::setApplicationVersion(QStringLiteral(SCHNELLERTYPE_VERSION));
-
-    st::diagnostics::install();
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
@@ -76,12 +79,44 @@ int main(int argc, char* argv[])
                        "instead. Pairs with --no-hook to bisect a startup fault."));
     parser.addOption(noHookOption);
     parser.addOption(noTrayOption);
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    parser.addOption({QStringLiteral("smoke-test"),
+                      QStringLiteral("Run isolated synthetic UI checks and save window-only screenshots; requires --no-hook --no-tray."),
+                      QStringLiteral("output-directory")});
+    parser.addOption({QStringLiteral("smoke-dark"), QStringLiteral("Use a dark test palette (only with --smoke-test).")});
+#endif
     parser.addHelpOption();
     parser.addVersionOption();
     parser.process(app);
 
     const bool startHook = !parser.isSet(noHookOption);
     const bool useTray   = !parser.isSet(noTrayOption);
+    QString instanceKey = QString::fromLatin1(kSingleInstanceKey);
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    std::unique_ptr<QTemporaryDir> smokeProfile;
+    const bool smoke = parser.isSet(QStringLiteral("smoke-test"));
+    if (parser.isSet(QStringLiteral("smoke-dark")) && !smoke)
+        return 2;
+    if (smoke) {
+        if (startHook || useTray) {
+            qCritical("UI smoke requires both --no-hook and --no-tray");
+            return 2;
+        }
+        smokeProfile = std::make_unique<QTemporaryDir>(
+            QDir(parser.value(QStringLiteral("smoke-test"))).absolutePath() + QStringLiteral("-profile-XXXXXX"));
+        if (!smokeProfile->isValid() || !st::Settings::useIsolatedDirectory(smokeProfile->path()))
+            return 2;
+        // Never contact or activate the owner's normal instance.
+        instanceKey += QStringLiteral(".smoke.%1").arg(QCoreApplication::applicationPid());
+        st::smoke::setPalette(parser.isSet(QStringLiteral("smoke-dark")));
+    }
+#endif
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    // Keep smoke logging on stderr: open crash-log handles prevent temporary
+    // profile cleanup on Windows. CTest retains this synthetic output.
+    if (!smoke)
+#endif
+        st::diagnostics::install();
     if (!startHook)
         qInfo("--no-hook: the keyboard hook will not be installed");
     if (!useTray)
@@ -93,13 +128,14 @@ int main(int argc, char* argv[])
 
     st::diagnostics::milestone(QStringLiteral("claiming single instance"));
     QLocalServer instanceServer;
-    if (!claimSingleInstance(instanceServer)) {
+    if (!claimSingleInstance(instanceServer, instanceKey)) {
         qInfo("another instance is already running; asked it to show its window");
         return 0;
     }
 
     st::diagnostics::milestone(QStringLiteral("constructing AppController"));
     st::AppController controller;
+    controller.setAutoStartHook(startHook);
 
     st::diagnostics::milestone(QStringLiteral("rendering window icon"));
     QApplication::setWindowIcon(st::TrayController::renderBadge(QStringLiteral("ST"), true, 128));
@@ -144,5 +180,9 @@ int main(int argc, char* argv[])
     });
 
     st::diagnostics::milestone(QStringLiteral("entering event loop"));
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    if (smoke)
+        st::smoke::schedule(controller, engine, parser.value(QStringLiteral("smoke-test")));
+#endif
     return QApplication::exec();
 }

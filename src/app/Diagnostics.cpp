@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "app/Diagnostics.hpp"
+#include "app/Settings.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -287,7 +288,7 @@ void install()
     if (gLogFile != nullptr)
         return;
 
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    QString dir = Settings::configDirectory();
     if (dir.isEmpty())
         dir = QDir::tempPath();
     QDir().mkpath(dir);

@@ -10,6 +10,8 @@
 namespace st {
 namespace {
 
+QString isolatedDirectory;
+
 // The group is called "app", not "general": QSettings reserves the section name
 // "General" (case-insensitively) for keys that have no group, and writing a
 // group of that name produces a second [%General] section in the INI file which
@@ -154,10 +156,24 @@ bool Settings::addLiteralWord(const QString& word)
 
 QString Settings::configDirectory()
 {
+    if (!isolatedDirectory.isEmpty())
+        return isolatedDirectory;
     const QString path =
         QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     QDir().mkpath(path);
     return path;
+}
+
+bool Settings::useIsolatedDirectory(const QString& directory)
+{
+    const QDir dir(directory);
+    if (!dir.isAbsolute() || !dir.exists() || !dir.isEmpty())
+        return false;
+    isolatedDirectory = dir.absolutePath();
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, isolatedDirectory);
+    QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, isolatedDirectory);
+    return true;
 }
 
 void Settings::sync() { settings_.sync(); }
