@@ -1,6 +1,6 @@
-# Local Codex campaign — Windows PowerShell
+# Windows build reference — Retro Workstation
 
-This is the active Windows launch guide; docs/CODEX-LOCAL.md remains the earlier Omarchy environment guide (its old branch/goal are historical). Use the existing repository if clean or add a new worktree; do not delete/reset old files. The campaign planning commit starts from PR #8, not master.
+The active AI launch guide is docs/OPENCODE-WINDOWS.md. The owner now uses OpenCode with RWTHgpt Astra, one agent only. The Codex-specific launch steps below have been retired; this file retains the checkout and build instructions. docs/CODEX-LOCAL.md remains the earlier Omarchy environment guide. For historical context, docs/CODEX-LOCAL.md remains the earlier Omarchy environment guide (its old branch/goal are historical). Use the existing repository if clean or add a new worktree; do not delete/reset old files. The campaign planning commit starts from PR #8, not master.
 
 ## 1. Get the branch
 From the existing repository (historical location E:\Projects\schnellerTyp-e; verify your actual location):
@@ -27,20 +27,15 @@ Do not run clone into an existing directory. Check upstream tracking; for worktr
 ```powershell
 git --version
 gh auth status
-codex --version
-codex login status
-Get-Command codex, cmake, ninja, g++, cl, python -ErrorAction SilentlyContinue
+opencode --version
+Get-Command opencode, cmake, ninja, g++, cl, python -ErrorAction SilentlyContinue
 Get-ChildItem C:\Qt -ErrorAction SilentlyContinue
 ```
-Previously reported Qt MinGW kit C:/Qt/6.11.2/mingw_64, MinGW C:/Qt/Tools/mingw1310_64/bin, CMake C:/Qt/Tools/CMake_64/bin, Ninja C:/Qt/Tools/Ninja. Treat as clues, not assumptions. Check actual versions, Qt kit architecture and matching libuiohook install. Do not mix MinGW .a/.dll with MSVC .lib/.dll. Use existing tools, consult BUILD.md and current CI workflow for pin and dependency setup; owner installs missing dependencies. Don't install/update system tools or add persistent PATH automatically. Use current Codex install method; if npm-managed and update needed, owner may run npm install -g @openai/codex@latest. If account status stale, exit old sessions and use supported login/daemon commands shown by installed codex --help; do not delete ~/.codex.
+Previously reported Qt MinGW kit C:/Qt/6.11.2/mingw_64, MinGW C:/Qt/Tools/mingw1310_64/bin, CMake C:/Qt/Tools/CMake_64/bin, Ninja C:/Qt/Tools/Ninja. Treat as clues, not assumptions. Check actual versions, Qt kit architecture and matching libuiohook install. Do not mix MinGW .a/.dll with MSVC .lib/.dll. Use existing tools, consult BUILD.md and current CI workflow for pin and dependency setup; owner installs missing dependencies. Don't install/update system tools or add persistent PATH automatically. Keep the existing OpenCode installation and provider configuration. Do not expose keys or modify credentials. See active OpenCode guide.
 
-## 3. Start native Windows Codex
-```powershell
-codex --sandbox workspace-write --ask-for-approval on-request
-```
-Inside Codex use /status to verify correct account, repo directory and AGENTS.md. /model choose strong available coding model with High reasoning (root), smaller available workers if supported. Use native /goal command in GOAL.md; paste its single line into a new root thread. If goals unavailable, inspect CLI help/update and use ordinary goal prompt temporarily. No need to ask for a new prompt at each milestone. Approve only specific needed operations after review, never disable sandbox/approval to force overnight execution. User can authorize normal git push/network commands within intended branch. No merge or release authorization in this guide.
+## 3. Start OpenCode
 
-To resume use codex resume with actual session ID and /goal status/resume if supported. Do not run duplicate leads on same checkout. Keep PC awake/connected for long tasks using your normal OS settings (do not have agent change power/registry). On Windows, unsnooze is optional: inspect installed unsnooze --help, unsnooze doctor/status and official docs for native Windows support/wrapper; don't blindly reuse Linux tmux/systemd setup or install unsupported integration. If not supported, rely on native Goal, checkpoint and manual session resume after provider reset. WSL is not a native Windows hook test environment. No limit bypass, account switching to circumvent limits or unexpected paid usage.
+Use docs/OPENCODE-WINDOWS.md. No Codex native /goal or subagents for this campaign. Use existing RWTHgpt Astra provider and the normal prompt in GOAL.md. Keep the existing approval settings and no AI delegation. Resume only after quota permits.
 
 ## 4. Core and full app build
 Core (from suitable compiler shell; choose explicit kit if needed):
