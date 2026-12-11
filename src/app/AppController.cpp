@@ -440,6 +440,9 @@ QString AppController::platformName() const
 
 void AppController::requestPermissions()
 {
+    // --no-hook is a run-wide capture prohibition, including UI retry actions.
+    if (!autoStartHook_)
+        return;
     const platform::PermissionInfo info = platform::requestPermissions();
     status_.permission                  = info;
     emit statusChanged();
