@@ -22,10 +22,10 @@ Historical monochrome terminal design: docs/history/DESIGN-terminal-0.3.1.md. Th
 | raised | #D6CEBA | #3C463B | toolbar/button |
 | ink | #34382F | #F0EAD7 | primary text |
 | secondary | #57584B | #D0CCB8 | supporting text |
-| muted | #615B4C | #B9B7A7 | secondary metadata (verify contrast) |
+| muted | #5C5647 | #B9B7A7 | secondary metadata |
 | select | #233E52 | #A8C6D5 | selection/action |
 | onSelect | #FFF5DF | #182A32 | text on selection |
-| border | #79715D | #858A77 | control outline |
+| border | #79715D | #909580 | control outline |
 | bevelHighlight | #FFF8E8 | #697363 | raised upper/left edge |
 | bevelShadow | #8D8571 | #111710 | lower/right edge |
 | success | #365B3A | #B0D5A1 | active, verified |
@@ -107,3 +107,21 @@ single-column scrolling; footer wraps or ellipsizes only real status.
 ```
 
 Use system UI sans (Segoe UI on Windows where installed), native font fallback for Vietnamese/European glyphs, fixed-width only for raw/result and keyboard chords. No new bundled font. Palette: System follows OS, Retro Light and Retro Dark are optional independent presentation settings; warning/success/error are service states, not selected profile colors. Maintain native chrome, 4/8/12/16/24 spacing, restrained 1px bevel and visible keyboard focus. Test system appearance and high-contrast separately; no motion required. Widgets and QML should share one semantic color contract while retaining their platform-specific controls and sources of truth.
+
+The System colors option follows the current Qt application palette for high contrast and custom accessibility colors. On the Widgets surface it also restores the platform style. This preference is independent of Apply preferences and does not change the Fcitx configuration.
+
+| Surface inventory | Placement and implementation |
+| --- | --- |
+| Qt Quick mode, practice example and raw/result editors | Typing keeps the real C++ replay. Languages will provide discovery and use the same validated profile IDs. |
+| Qt Quick Vietnamese method, Modern tone, Spelling check and Restore invalid words | Preferences / Vietnamese, including the scope used by Automatic modes. |
+| Qt Quick German umlauts, sharp S, capital sharp S, exceptions, repeated-key undo | Preferences / German. Keep the existing behavior and defaults. |
+| Qt Quick French and Spanish restoration and compose prefix | Preferences / French and Spanish. Native Widgets keeps both standalone panels. |
+| Qt Quick literal draft, cycle chord and appearance | Preferences. Preserve staged literal editing and expose only supported cycle chords. Apply appearance immediately. |
+| Qt Quick permission status/retry/settings, config folder and rule reload | Diagnostics. Use actual adapter state and keep OS settings links conditional. |
+| Tray opening, enablement, mode change, config folder, rule reload and quit | Keep the native tray actions and their C++ ownership. The footer describes what closing does. |
+| Widgets enablement, Add source and Switch source | Keep in the shell where the effective Fcitx source and switch/add context are visible. |
+| Widgets mode, raw/result, sample and existing shortcuts | Typing. Retain the native preferences source and shared C++ preview. |
+| Widgets preferences Apply and Reset draft, per-app table and last app action | Keep native preferences and application routes, including dirty and write-readback behavior. |
+| Widgets setup status, checks, local report and backup repair | Keep in Status & Setup. Preserve native service checks and explicit repair. |
+
+Qt Quick now uses actual Qt Controls for the beveled actions, text editors, switches and combos. The legacy component module also contained unused mouse-driven button, toggle, choice, status, badge and card templates. The workbench controls use the new semantic palette on the actual settings pages. Native Engine and Fcitx SettingsClient continue to own typing and confirmed settings operations respectively.

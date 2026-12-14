@@ -58,6 +58,18 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON -DCMAKE_INSTALL_PREFIX=/usr
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
+      - name: Capture native settings previews
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          mkdir -p "$XDG_CONFIG_HOME/schnellerTyp-e" build/settings-previews
+          for theme in retro-light retro-dark; do
+            printf '[presentation]\nappearance=%s\n' "$theme" > "$XDG_CONFIG_HOME/schnellerTyp-e/schnellerTyp-e.conf"
+            for page in 1 2 3 4; do
+              dbus-run-session -- build/schnellertype-setup --page "$page" --snapshot "build/settings-previews/$theme-$page.png"
+              dbus-run-session -- build/schnellertype-setup --page "$page" --compact --snapshot "build/settings-previews/$theme-$page-compact.png"
+            done
+          done
       - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
       - run: python3 tests/test_generate_frequency_data.py
       - name: Install desktop verification dependencies
@@ -83,6 +95,7 @@ jobs:
             build/desktop-verification-*/context.json
             build/desktop-verification-*/input-trace.json
             build/desktop-verification-*/*.log
+            build/settings-previews/*.png
           if-no-files-found: ignore
 
   macos-input-method:

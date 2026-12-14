@@ -3,7 +3,7 @@
 
 #include "app/Diagnostics.hpp"
 #include "app/RuleSetLoader.hpp"
-#include "app/RetroPalette.hpp"
+#include "app/RetroQtPalette.hpp"
 #include "app/TypingPreview.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
@@ -34,8 +34,7 @@ AppController::AppController(QObject* parent)
 
 bool AppController::eventFilter(QObject* watched, QEvent* event)
 {
-    if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange
-        && settings_.appearance() == QStringLiteral("system"))
+    if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange)
         emit appearanceChanged();
     return QObject::eventFilter(watched, event);
 }
@@ -353,12 +352,8 @@ QString AppController::cycleChordName() const
 
 void AppController::setAppearance(const QString& choice)
 {
-    if (choice != QStringLiteral("system") && choice != QStringLiteral("retro-light")
-        && choice != QStringLiteral("retro-dark"))
+    if (settings_.appearance() == choice || !settings_.setAppearance(choice))
         return;
-    if (settings_.appearance() == choice)
-        return;
-    settings_.setAppearance(choice);
     settings_.sync();
     if (settings_.appearance() == choice)
         emit appearanceChanged();
@@ -367,10 +362,28 @@ void AppController::setAppearance(const QString& choice)
 QVariantMap AppController::presentationPalette() const
 {
     const QString choice = settings_.appearance();
-    const bool dark = choice == QStringLiteral("retro-dark")
-        || (choice == QStringLiteral("system")
-            && QGuiApplication::palette().color(QPalette::Window).lightnessF() < 0.48);
-    const auto& p = dark ? retro::dark : retro::light;
+    const QPalette system = QGuiApplication::palette();
+    if (choice == QStringLiteral("system-colors")) {
+        const auto color = [&system](QPalette::ColorRole role) { return system.color(role); };
+        return {{QStringLiteral("canvas"), color(QPalette::Window)},
+                {QStringLiteral("panel"), color(QPalette::Window)},
+                {QStringLiteral("field"), color(QPalette::Base)},
+                {QStringLiteral("output"), color(QPalette::Base)},
+                {QStringLiteral("raised"), color(QPalette::Button)},
+                {QStringLiteral("ink"), color(QPalette::WindowText)},
+                {QStringLiteral("secondary"), color(QPalette::WindowText)},
+                {QStringLiteral("muted"), color(QPalette::WindowText)},
+                {QStringLiteral("select"), color(QPalette::Highlight)},
+                {QStringLiteral("onSelect"), color(QPalette::HighlightedText)},
+                {QStringLiteral("border"), color(QPalette::WindowText)},
+                {QStringLiteral("highlight"), color(QPalette::Light)},
+                {QStringLiteral("shadow"), color(QPalette::Dark)},
+                {QStringLiteral("success"), color(QPalette::WindowText)},
+                {QStringLiteral("warning"), color(QPalette::WindowText)},
+                {QStringLiteral("error"), color(QPalette::WindowText)},
+                {QStringLiteral("focus"), color(QPalette::Highlight)}};
+    }
+    const auto& p = retro::resolve(choice, system);
     return {{QStringLiteral("canvas"), QString::fromLatin1(p.canvas)},
             {QStringLiteral("panel"), QString::fromLatin1(p.panel)},
             {QStringLiteral("field"), QString::fromLatin1(p.field)},

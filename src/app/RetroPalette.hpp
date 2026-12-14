@@ -25,9 +25,9 @@ struct Palette {
 };
 
 inline constexpr Palette light{"#E5DECA", "#F7F1DF", "#FFFAF0", "#E4E9D8",
-    "#D6CEBA", "#34382F", "#57584B", "#615B4C", "#233E52", "#FFF5DF",
+    "#D6CEBA", "#34382F", "#57584B", "#5C5647", "#233E52", "#FFF5DF",
     "#79715D", "#FFF8E8", "#8D8571", "#365B3A", "#785019", "#952F29", "#245D91"};
 inline constexpr Palette dark{"#242923", "#30362E", "#1C251F", "#26392F",
     "#3C463B", "#F0EAD7", "#D0CCB8", "#B9B7A7", "#A8C6D5", "#182A32",
-    "#858A77", "#697363", "#111710", "#B0D5A1", "#E7BD72", "#F1AAA2", "#C6E2F0"};
+    "#909580", "#697363", "#111710", "#B0D5A1", "#E7BD72", "#F1AAA2", "#C6E2F0"};
 } // namespace st::retro

@@ -8,8 +8,8 @@
 | --- | --- | --- | --- |
 | R00 | Source/toolchain inventory and clean baseline | none | Complete |
 | R01 | Reliability triage and reproducible baseline | R00 | In progress; Linux tag failure diagnosed, not resolved |
-| R02 | Retro design system and real baseline screenshots | R00 | In progress; offscreen captures reviewed |
-| R03 | Shared theme primitives and assets | R02 | In progress; desktop palette and appearance preference validated locally |
+| R02 | Retro design system and real baseline screenshots | R00 | Complete |
+| R03 | Shared theme primitives and assets | R02 | In progress; controls validated locally, Widgets palette awaits hosted checks |
 | R04 | Windows shell, navigation, status and tray | R03 | Pending |
 | R05 | Typing laboratory and mode discovery | R04 | Pending |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Pending |
@@ -40,9 +40,9 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [ ] Verify 0.6.1 package source and current published tags untouched; note the exact code baseline and platform evidence. Fix reproducible baseline bugs separately from design commits; add regression tests before fix where feasible. Continue independent UI tasks if Linux hardware pending.
 
 ## R02 — design direction, information architecture and baseline proof
-- [ ] Read DESIGN.md and existing historical DESIGN/Theme.qml/.impeccable/design.json (if present). Inventory qml/Main.qml, each qml/components/* control, AppController/TrayController/Settings/NativeEngine/TypingPreview, Fcitx SetupWindow/SettingsClient, actual route and capability differences. Map every existing action and setting to new placement; preserve stable setting IDs and functional control/object names used by tests.
+- [x] Read DESIGN.md and existing historical DESIGN/Theme.qml/.impeccable/design.json (if present). Inventory qml/Main.qml, each qml/components/* control, AppController/TrayController/Settings/NativeEngine/TypingPreview, Fcitx SetupWindow/SettingsClient, actual route and capability differences. Map every existing action and setting to new placement; preserve stable setting IDs and functional control/object names used by tests.
 - [x] Capture actual Windows baseline at normal and minimum dimensions in light/dark, no hook/tray, isolated settings. Inventory problems: density, navigation, ambiguous active profile, unsurfaced help, preference discoverability, accidental close/quit, UI overflow. Review images visually (not just screenshot existence).
-- [ ] Design desktop shell with native titlebar, compact toolbar, left section list or classic tabs at narrow widths, main workbench and status bar. Define wireframes in DESIGN.md (text/diagram fine); choose component rhythm, palettes, state matrix, labels, icon grammar and DPI strategy. Map Linux parity and capability-specific sections. Do not introduce fake menu items or decorative clutter. Decide real typography using installed fonts plus Vietnamese/French/Spanish glyph tests. Document design tradeoffs before implementation.
+- [x] Design desktop shell with native titlebar, compact toolbar, left section list or classic tabs at narrow widths, main workbench and status bar. Define wireframes in DESIGN.md (text/diagram fine); choose component rhythm, palettes, state matrix, labels, icon grammar and DPI strategy. Map Linux parity and capability-specific sections. Do not introduce fake menu items or decorative clutter. Decide real typography using installed fonts plus Vietnamese/French/Spanish glyph tests. Document design tradeoffs before implementation.
 
 ## R03 — real reusable components and cohesive visual tokens
 - [ ] Implement semantic Theme.qml tokens and Qt Widgets palette/helper derived from same palette contract; prefer a small checked-in shared token manifest or tests asserting matching values over duplicating dozens of magic constants. Keep Qt 6.4 compatible. Support System/Retro Light/Retro Dark, store presentation setting independently and migrate legacy default to System. Do not change global OS theme. Respect high contrast/reduced motion or provide an accessible override; use native font scaling.

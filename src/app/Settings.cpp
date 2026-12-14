@@ -22,6 +22,12 @@ const auto kStartHookKey = QStringLiteral("app/startHookOnLaunch");
 const auto kCycleChordKey = QStringLiteral("app/cycleChord");
 const auto kAppearanceKey = QStringLiteral("presentation/appearance");
 
+bool validAppearance(const QString& choice)
+{
+    return choice == QStringLiteral("system") || choice == QStringLiteral("system-colors")
+        || choice == QStringLiteral("retro-light") || choice == QStringLiteral("retro-dark");
+}
+
 } // namespace
 
 Settings::Settings()
@@ -73,15 +79,15 @@ void Settings::setCycleChord(const QString& chord)
 QString Settings::appearance() const
 {
     const auto choice = settings_.value(kAppearanceKey, QStringLiteral("system")).toString();
-    return choice == QStringLiteral("retro-light") || choice == QStringLiteral("retro-dark")
-        ? choice : QStringLiteral("system");
+    return validAppearance(choice) ? choice : QStringLiteral("system");
 }
 
-void Settings::setAppearance(const QString& value)
+bool Settings::setAppearance(const QString& value)
 {
-    if (value == QStringLiteral("system") || value == QStringLiteral("retro-light")
-        || value == QStringLiteral("retro-dark"))
-        settings_.setValue(kAppearanceKey, value);
+    if (!validAppearance(value))
+        return false;
+    settings_.setValue(kAppearanceKey, value);
+    return true;
 }
 
 EngineOptions Settings::engineOptions(const QString& engineId) const

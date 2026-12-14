@@ -9,13 +9,43 @@
 #include <QFontMetrics>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
 #include <QPalette>
 #include <QQmlApplicationEngine>
+#include <QQuickItem>
 #include <QQuickWindow>
 #include <QTimer>
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 namespace st::smoke {
+namespace {
+double luminance(const QColor& color)
+{
+    const auto linear = [](double value) {
+        return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * linear(color.redF()) + 0.7152 * linear(color.greenF())
+        + 0.0722 * linear(color.blueF());
+}
+
+double contrast(const QVariantMap& palette, const char* foreground, const char* background)
+{
+    const double a = luminance(QColor(palette.value(QString::fromLatin1(foreground)).toString()));
+    const double b = luminance(QColor(palette.value(QString::fromLatin1(background)).toString()));
+    return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+}
+
+void press(QQuickWindow& window, Qt::Key key, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QKeyEvent down(QEvent::KeyPress, key, modifiers);
+    QKeyEvent up(QEvent::KeyRelease, key, modifiers);
+    QCoreApplication::sendEvent(&window, &down);
+    QCoreApplication::sendEvent(&window, &up);
+}
+} // namespace
+
 void setPalette(bool dark)
 {
     QPalette palette;
@@ -68,6 +98,20 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             controller.setAppearance(QStringLiteral("retro-light"));
             check("explicit light palette", window && window->color() == lightCanvas);
             check("private appearance profile roundtrip", appearanceSaved.appearance() == controller.appearance());
+            for (const auto& theme : {QStringLiteral("retro-light"), QStringLiteral("retro-dark")}) {
+                controller.setAppearance(theme);
+                const auto palette = controller.presentationPalette();
+                for (const auto surface : {"canvas", "panel", "field", "output", "raised"}) {
+                    check("palette primary and metadata contrast",
+                          contrast(palette, "ink", surface) >= 4.5 && contrast(palette, "muted", surface) >= 4.5);
+                    check("palette control and focus contrast",
+                          contrast(palette, "border", surface) >= 3 && contrast(palette, "focus", surface) >= 3);
+                }
+                check("palette selected text contrast", contrast(palette, "onSelect", "select") >= 4.5);
+            }
+            controller.setAppearance(QStringLiteral("system-colors"));
+            check("system colors use the actual application palette",
+                  window && window->color() == QApplication::palette().color(QPalette::Window));
             controller.setAppearance(QStringLiteral("system"));
             QStringList stableIds;
             for (const auto& row : controller.languages()) {
@@ -115,6 +159,30 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             const auto* footer = window ? window->findChild<QObject*>(QStringLiteral("statusFooter")) : nullptr;
             check("no-tray footer reports stopped capture", footer && footer->property("text").toString().contains(
                 QStringLiteral("Close quits · Capture stopped")));
+            if (window) {
+                auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
+                check("preferences navigation is focusable", nav && nav->property("activeFocusOnTab").toBool());
+                if (nav) {
+                    nav->forceActiveFocus(Qt::TabFocusReason);
+                    check("keyboard focus reaches navigation", nav->hasActiveFocus());
+                    press(*window, Qt::Key_Space);
+                    check("Space opens Preferences", window->property("page") == QStringLiteral("preferences"));
+                    press(*window, Qt::Key_Space);
+                    check("selected page stays checked when activated again", nav->property("checked").toBool());
+                }
+                window->setProperty("page", QStringLiteral("typing"));
+                auto* input = window->findChild<QQuickItem*>(QStringLiteral("practiceInput"));
+                auto* result = window->findChild<QQuickItem*>(QStringLiteral("practiceResult"));
+                check("practice input exists", input != nullptr);
+                check("practice result is read-only", result && result->property("readOnly").toBool());
+                if (input) {
+                    input->forceActiveFocus(Qt::TabFocusReason);
+                    check("practice input receives keyboard focus", input->hasActiveFocus());
+                    press(*window, Qt::Key_Tab);
+                    check("Tab leaves the editor without entering text", !input->hasActiveFocus()
+                          && input->property("text") == window->property("defaultPracticeExample"));
+                }
+            }
             check("screenshot directory", QDir().mkpath(output));
         }
         if (!window) {

@@ -33,7 +33,7 @@ public:
 
     /// Presentation only; never stored in an engine's settings group.
     [[nodiscard]] QString appearance() const;
-    void                  setAppearance(const QString& value);
+    bool                  setAppearance(const QString& value);
 
     /// Per-engine option maps, stored under "engines/<id>/<key>".
     [[nodiscard]] EngineOptions engineOptions(const QString& engineId) const;

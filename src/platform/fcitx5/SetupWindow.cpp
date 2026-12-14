@@ -5,6 +5,7 @@
 #include "SettingsClient.hpp"
 #include "SetupChecks.hpp"
 #include "app/NativeEngine.hpp"
+#include "app/RetroQtPalette.hpp"
 #include "app/Settings.hpp"
 #include "app/TypingPreview.hpp"
 #include "core/RuleEngineRegistry.hpp"
@@ -110,12 +111,14 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
     enum Page { Typing, Preferences, Applications, Setup };
 
     struct PageLayout { QVBoxLayout* content; QVBoxLayout* footer; };
     PageLayout page(const QString& label);
+    void updateAppearance();
     void buildTyping();
     void buildPreferences();
     void buildApplications();
@@ -135,6 +138,7 @@ private:
     void saveApplications();
     void updateDraftActions();
 
+    Settings presentation_;
     SettingsSnapshot settings_;
     QVariantMap preferenceBase_;
     QVariant applicationBase_;
@@ -175,62 +179,6 @@ SettingsWindow::SettingsWindow()
     setWindowTitle(tr("schnellerTyp-e"));
     setMinimumSize(640, 560);
     resize(820, 740);
-    auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    font.setPixelSize(14);
-    QApplication::setFont(font);
-    setFont(font);
-
-    const bool dark = palette().color(QPalette::Window).lightnessF() < 0.5;
-    const auto window = dark ? "#101010" : "#f2f2ee";
-    const auto surface = dark ? "#171717" : "#fafaf7";
-    const auto raised = dark ? "#292929" : "#e2e2dc";
-    const auto ink = dark ? "#e4e4df" : "#20201e";
-    const auto muted = dark ? "#b7b7af" : "#4c4c46";
-    const auto border = dark ? "#686868" : "#777770";
-    const auto divider = dark ? "#383838" : "#cdcdc5";
-    auto colors = palette();
-    colors.setColor(QPalette::Window, QColor(window));
-    colors.setColor(QPalette::Base, QColor(surface));
-    colors.setColor(QPalette::AlternateBase, QColor(raised));
-    colors.setColor(QPalette::WindowText, QColor(ink));
-    colors.setColor(QPalette::Text, QColor(ink));
-    colors.setColor(QPalette::Button, QColor(surface));
-    colors.setColor(QPalette::ButtonText, QColor(ink));
-    colors.setColor(QPalette::Highlight, QColor(ink));
-    colors.setColor(QPalette::HighlightedText, QColor(window));
-    colors.setColor(QPalette::PlaceholderText, QColor(muted));
-    const QColor disabledInk(dark ? "#93938a" : "#74746c");
-    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
-        colors.setColor(QPalette::Disabled, role, disabledInk);
-    QApplication::setPalette(colors);
-    setPalette(colors);
-    setStyleSheet(QStringLiteral(R"STYLE(
-        QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
-        QWidget[settingsFooter="true"] { border-top: 1px solid %7; }
-        QLabel[muted="true"] { color: %5; }
-        QTabWidget::pane { border: 1px solid %7; }
-        QTabBar::tab { background: %2; border: 1px solid %7; padding: 8px 17px; margin-right: 4px; }
-        QTabBar::tab:selected { background: %4; color: %1; }
-        QTabBar::tab:!selected:hover { background: %3; }
-        QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget {
-            background: %2; border: 1px solid %6; border-radius: 0;
-        }
-        QPushButton { padding: 6px 12px; min-height: 20px; }
-        QComboBox, QLineEdit { padding: 5px 8px; min-height: 22px; }
-        QComboBox { padding-right: 22px; }
-        QPushButton:hover:enabled, QComboBox:hover:enabled { background: %3; }
-        QPushButton:disabled, QComboBox:disabled { border-color: %7; }
-        QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
-        QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %4; }
-        QPlainTextEdit { padding: 8px; placeholder-text-color: %5; }
-        QPlainTextEdit[typingResult="true"] { background: %3; border-color: %7; }
-        QPlainTextEdit[typingResult="true"]:focus { border-color: %4; }
-        QHeaderView::section { border: none; border-bottom: 1px solid %7; padding: 6px; background: %3; }
-        QTreeWidget::item:selected, QTableWidget::item:selected { background: %4; color: %1; }
-    )STYLE").arg(QString::fromLatin1(window), QString::fromLatin1(surface), QString::fromLatin1(raised),
-                 QString::fromLatin1(ink), QString::fromLatin1(muted), QString::fromLatin1(border),
-                 QString::fromLatin1(divider)));
-
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 21, 24, 16);
     root->setSpacing(13);
@@ -305,9 +253,59 @@ SettingsWindow::SettingsWindow()
     }
     connect(new QShortcut(QKeySequence::Close, this), &QShortcut::activated, this, &QWidget::close);
 
+    updateAppearance();
     previousApp_ = lastApplicationId();
     refresh();
     loadSample();
+}
+
+void SettingsWindow::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::ApplicationPaletteChange)
+        updateAppearance();
+}
+
+void SettingsWindow::updateAppearance()
+{
+    const auto choice = presentation_.appearance();
+    const auto system = QApplication::palette();
+    if (choice == QStringLiteral("system-colors")) {
+        setStyleSheet({});
+        setPalette(QPalette{});
+        return;
+    }
+    const auto& theme = retro::resolve(choice, system);
+    setPalette(retro::widgetPalette(system, theme));
+    setStyleSheet(QStringLiteral(R"STYLE(
+        QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
+        QWidget[settingsFooter="true"] { border-top: 1px solid %4; }
+        QLabel[muted="true"] { color: %5; }
+        QTabWidget::pane { border: 1px solid %4; }
+        QTabBar::tab { background: %3; border: 1px solid %4; padding: 8px 17px; margin-right: 4px; }
+        QTabBar::tab:selected { background: %6; color: %7; }
+        QTabBar::tab:!selected:hover { background: %2; }
+        QPushButton, QComboBox { background: %3; }
+        QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget { background: %8; }
+        QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget {
+            border: 1px solid %4; border-radius: 0;
+        }
+        QPushButton { padding: 6px 12px; min-height: 20px; }
+        QComboBox, QLineEdit { padding: 5px 8px; min-height: 22px; }
+        QComboBox { padding-right: 22px; }
+        QPushButton:hover:enabled, QComboBox:hover:enabled { background: %2; }
+        QPushButton:pressed { background: %8; }
+        QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
+        QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %10; }
+        QPlainTextEdit { padding: 8px; placeholder-text-color: %5; }
+        QPlainTextEdit[typingResult="true"] { background: %9; }
+        QHeaderView::section { border: none; border-bottom: 1px solid %4; padding: 6px; background: %3; }
+        QTreeWidget::item:selected, QTableWidget::item:selected { background: %6; color: %7; }
+    )STYLE").arg(QString::fromLatin1(theme.canvas), QString::fromLatin1(theme.panel),
+                 QString::fromLatin1(theme.raised), QString::fromLatin1(theme.border),
+                 QString::fromLatin1(theme.muted), QString::fromLatin1(theme.select),
+                 QString::fromLatin1(theme.onSelect), QString::fromLatin1(theme.field),
+                 QString::fromLatin1(theme.output), QString::fromLatin1(theme.focus)));
 }
 
 SettingsWindow::PageLayout SettingsWindow::page(const QString& label)
@@ -383,6 +381,7 @@ void SettingsWindow::buildTyping()
     raw_ = new QPlainTextEdit;
     raw_->setObjectName(QStringLiteral("practiceInput"));
     raw_->setAttribute(Qt::WA_InputMethodEnabled, false);
+    raw_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     raw_->setAccessibleName(tr("Raw keys"));
     raw_->setPlaceholderText(tr("Type raw keys to try this mode"));
     raw_->setMinimumHeight(100);
@@ -391,6 +390,7 @@ void SettingsWindow::buildTyping()
     preview_ = new QPlainTextEdit;
     preview_->setObjectName(QStringLiteral("practiceResult"));
     preview_->setReadOnly(true);
+    preview_->setFont(raw_->font());
     preview_->setAccessibleName(tr("Typing preview result"));
     preview_->setProperty("typingResult", true);
     preview_->setMinimumHeight(100);
@@ -489,6 +489,26 @@ void SettingsWindow::buildPreferences()
     literals->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     preferences_.insert(QStringLiteral("LiteralWords"), literals);
     layout->addWidget(literals);
+
+    auto* appearance = new QComboBox;
+    appearance->setObjectName(QStringLiteral("appearancePicker"));
+    appearance->addItem(tr("System"), QStringLiteral("system"));
+    appearance->addItem(tr("Retro Light"), QStringLiteral("retro-light"));
+    appearance->addItem(tr("Retro Dark"), QStringLiteral("retro-dark"));
+    appearance->addItem(tr("System colors"), QStringLiteral("system-colors"));
+    appearance->setAccessibleDescription(tr("Choose System colors to use your accessibility palette."));
+    appearance->setCurrentIndex(appearance->findData(presentation_.appearance()));
+    auto* appearanceLabel = new QLabel(tr("Appearance"));
+    appearanceLabel->setBuddy(appearance);
+    auto* appearanceRow = new QFormLayout;
+    appearanceRow->addRow(appearanceLabel, appearance);
+    layout->addLayout(appearanceRow);
+    connect(appearance, &QComboBox::activated, this, [this, appearance](int index) {
+        if (presentation_.setAppearance(appearance->itemData(index).toString())) {
+            presentation_.sync();
+            updateAppearance();
+        }
+    });
     layout->addStretch();
     connect(literals, &QPlainTextEdit::textChanged, this, &SettingsWindow::updateDraftActions);
 
