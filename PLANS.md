@@ -16,7 +16,7 @@
 | R07 | Application profiles and configuration integrity | R06 | In progress; guarded Windows rules and staged editing pass synthetic checks |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
 | R09 | Windows hook safety and real delivery | R01,R06 | In progress; synthetic delivery and native control guard pass |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Pending |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | In progress; native palette reviewed, live addon widget checks queued |
 | R11 | Language correctness and technical literals | R01,R05 | Pending |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Pending |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Pending |

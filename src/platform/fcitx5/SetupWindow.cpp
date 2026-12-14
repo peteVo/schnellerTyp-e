@@ -199,6 +199,7 @@ SettingsWindow::SettingsWindow()
     sourceRow->addWidget(sourceLabel);
     sourceRow->addWidget(source_, 1);
     switchSource_ = new QPushButton(tr("Switch source"));
+    switchSource_->setObjectName(QStringLiteral("switchInputSource"));
     connect(switchSource_, &QPushButton::clicked, this, [this] {
         const auto error = selectInputSource(source_->currentData().toString());
         refresh();
@@ -522,6 +523,7 @@ void SettingsWindow::buildPreferences()
     savePreferences_ = new QPushButton(tr("Apply preferences"));
     savePreferences_->setObjectName(QStringLiteral("applyPreferences"));
     reloadPreferences_ = new QPushButton(tr("Reset draft"));
+    reloadPreferences_->setObjectName(QStringLiteral("resetPreferencesDraft"));
     actions->addWidget(savePreferences_);
     actions->addWidget(reloadPreferences_);
     actions->addStretch();
@@ -553,6 +555,7 @@ void SettingsWindow::buildApplications()
 
     auto* edit = new QHBoxLayout;
     addApp_ = new QPushButton(tr("Add rule"));
+    addApp_->setObjectName(QStringLiteral("addApplicationRule"));
     previousAppButton_ = new QPushButton(tr("Use previous app"));
     removeApp_ = new QPushButton(tr("Remove rule"));
     edit->addWidget(addApp_);

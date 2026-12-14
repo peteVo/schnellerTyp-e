@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: MIT
+#include "app/Settings.hpp"
+#include "platform/fcitx5/SettingsClient.hpp"
+#include "platform/fcitx5/SetupWindow.hpp"
+
+#include <QApplication>
+#include <QCheckBox>
+#include <QColor>
+#include <QComboBox>
+#include <QDir>
+#include <QLabel>
+#include <QPalette>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QTableWidget>
+
+#include <cstdio>
+
+namespace {
+
+bool choose(QComboBox& combo, const QString& value)
+{
+    const auto index = combo.findData(value);
+    if (index < 0)
+        return false;
+    combo.setCurrentIndex(index);
+    return QMetaObject::invokeMethod(&combo, "activated", Qt::DirectConnection, Q_ARG(int, index));
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    const auto output = QString::fromUtf8(qgetenv("SCHNELLERTYPE_TEST_OUTPUT"));
+    const auto config = QString::fromUtf8(qgetenv("XDG_CONFIG_HOME"));
+    const auto bus = qgetenv("DBUS_SESSION_BUS_ADDRESS");
+    if (output.isEmpty() || config != QDir(output).filePath(QStringLiteral("config"))
+        || !QDir(config + QStringLiteral("/fcitx5")).exists()
+        || bus.isEmpty() || bus == qgetenv("SCHNELLERTYPE_ORIGINAL_BUS")
+        || qgetenv("QT_QPA_PLATFORM") != "offscreen") {
+        std::puts("Run the settings probe inside verify-linux-desktop.py's private session.");
+        return 2;
+    }
+
+    QApplication app(argc, argv);
+    const auto original = st::fcitx5::readTypingSettings();
+    if (!original.error.isEmpty() || original.currentSource != QStringLiteral("schnellerTyp-e")) {
+        std::puts("The private Fcitx addon is not selected.");
+        return 2;
+    }
+
+    int total = 0;
+    int failures = 0;
+    const auto check = [&](const char* description, bool passed) {
+        ++total;
+        if (!passed)
+            ++failures;
+        std::printf("%s %s\n", passed ? "PASS" : "FAIL", description);
+    };
+    const auto read = [](const char* key) {
+        return st::fcitx5::readTypingSettings().values.value(QString::fromLatin1(key)).toString();
+    };
+
+    auto window = st::fcitx5::makeSettingsWindow();
+    window->show();
+    QApplication::processEvents();
+    auto* tabs = window->findChild<QTabWidget*>("settingsTabs");
+    auto* source = window->findChild<QComboBox*>("inputSource");
+    auto* switchSource = window->findChild<QPushButton*>("switchInputSource");
+    auto* assistance = window->findChild<QCheckBox*>("typingAssistance");
+    auto* mode = window->findChild<QComboBox*>("typingMode");
+    auto* raw = window->findChild<QPlainTextEdit*>("practiceInput");
+    auto* result = window->findChild<QPlainTextEdit*>("practiceResult");
+    auto* method = window->findChild<QComboBox*>("Method");
+    auto* apply = window->findChild<QPushButton*>("applyPreferences");
+    auto* reset = window->findChild<QPushButton*>("resetPreferencesDraft");
+    auto* appearance = window->findChild<QComboBox*>("appearancePicker");
+    auto* applications = window->findChild<QTableWidget*>("applicationRules");
+    auto* add = window->findChild<QPushButton*>("addApplicationRule");
+    auto* save = window->findChild<QPushButton*>("saveApplicationRules");
+    auto* status = window->findChild<QLabel*>("settingsMessage");
+    if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method
+        || !apply || !reset || !appearance || !applications || !add || !save || !status) {
+        std::puts("Expected controls are missing.");
+        return 2;
+    }
+
+    check("all native settings routes exist", tabs->count() == 4);
+    check("source and assistance are confirmed at startup",
+          source->currentData().toString() == original.currentSource && assistance->isChecked());
+    assistance->click();
+    check("pause reaches real addon", read("Enabled").compare(QStringLiteral("False"), Qt::CaseInsensitive) == 0);
+    assistance->click();
+    check("resume reaches real addon", read("Enabled").compare(QStringLiteral("True"), Qt::CaseInsensitive) == 0);
+
+    check("choose the plain keyboard source", choose(*source, QStringLiteral("keyboard-us")));
+    switchSource->click();
+    check("source switches to plain keyboard", st::fcitx5::readTypingSettings().currentSource == QStringLiteral("keyboard-us"));
+    check("choose the native source again", choose(*source, original.currentSource));
+    switchSource->click();
+    check("source returns to the native addon", st::fcitx5::readTypingSettings().currentSource == original.currentSource);
+
+    check("select French via the real mode control",
+          choose(*mode, QStringLiteral("French")) && read("Mode") == QStringLiteral("French"));
+    raw->setPlainText(QStringLiteral("Je suis etudiant "));
+    check("native practice shows actual accented output",
+          result->isReadOnly() && result->toPlainText() == QStringLiteral("Je suis étudiant "));
+
+    tabs->setCurrentIndex(1);
+    const auto initialMethod = read("Method");
+    const auto alternate = initialMethod == QStringLiteral("VNI") ? QStringLiteral("Telex") : QStringLiteral("VNI");
+    method->setCurrentText(alternate);
+    check("method change remains staged", apply->isEnabled() && read("Method") == initialMethod);
+    reset->click();
+    check("reset draft reloads known values", method->currentText() == initialMethod && !apply->isEnabled());
+    method->setCurrentText(alternate);
+    apply->click();
+    check("applying method verifies addon write", read("Method") == alternate && !apply->isEnabled());
+    check("native dark appearance persists independently",
+          choose(*appearance, QStringLiteral("retro-dark"))
+          && st::Settings{}.appearance() == QStringLiteral("retro-dark")
+          && window->palette().color(QPalette::Window) == QColor("#242923")
+          && read("Mode") == QStringLiteral("French"));
+
+    tabs->setCurrentIndex(2);
+    const int row = applications->rowCount();
+    add->click();
+    check("add opens a staged application row", applications->rowCount() == row + 1);
+    if (applications->rowCount() == row + 1) {
+        applications->item(row, 0)->setText(QStringLiteral("invalid rule"));
+        save->click();
+        check("invalid rule is rejected before write", !status->text().isEmpty()
+              && read("ApplicationModes") == original.values.value(QStringLiteral("ApplicationModes")).toString());
+        applications->item(row, 0)->setText(QStringLiteral("org.example.Scratch"));
+        save->click();
+        check("exact application rule is confirmed by addon", read("ApplicationModes").contains(QStringLiteral("org.example.Scratch=literal")));
+    }
+    tabs->setCurrentIndex(3);
+    window->resize(window->minimumSize());
+    QApplication::processEvents();
+    const auto snapshot = window->grab();
+    check("compact settings window renders with the private addon",
+          !snapshot.isNull() && snapshot.save(QDir(output).filePath(QStringLiteral("settings-confirmed.png"))));
+
+    QVariantMap restore;
+    for (const auto* key : {"Mode", "Enabled", "Method", "ApplicationModes"}) {
+        const auto name = QString::fromLatin1(key);
+        restore.insert(name, original.values.value(name));
+    }
+    check("scratch probe restores original private configuration", st::fcitx5::applyTypingSettings(restore).isEmpty());
+    std::printf("%d settings widget checks, %d failures\n", total, failures);
+    return failures ? 1 : 0;
+}

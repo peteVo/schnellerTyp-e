@@ -54,7 +54,7 @@ def wait_for_browser_debugger(process, profile, log):
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False, trace_input=False):
+            automatic_profiles=False, trace_input=False, verify_settings=False):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -246,6 +246,18 @@ Layout=
             run("fcitx5-remote", "-s", selected)
             wait_for(lambda: run("fcitx5-remote", "-n").strip(), lambda value: value == selected)
             wait_for(lambda: run("fcitx5-remote").strip(), lambda value: value == "2")
+
+            if verify_settings and name == "gtk-wayland":
+                probe = subprocess.run(
+                    [str(build / "schnellertype_settings_probe")],
+                    env={**env, "QT_QPA_PLATFORM": "offscreen", "QT_IM_MODULE": ""},
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
+                (output / "settings-widgets.log").write_text(probe.stdout)
+                print(probe.stdout, end="", flush=True)
+                if probe.returncode:
+                    raise RuntimeError(f"Native settings widget probe failed with status {probe.returncode}")
+                results.append({"client": "settings-widgets", "check": "real addon settings UI", "passed": True})
+                break
 
             def check(label, field, expected, literal=None):
                 if engine == "keyboard" and literal is not None:
@@ -688,6 +700,8 @@ def main():
                         help="Include checks for the stable European and pairwise Automatic profiles")
     parser.add_argument("--trace-input", action="store_true",
                         help="Record command timing and GTK delivery on the private scratch desktop")
+    parser.add_argument("--verify-settings", action="store_true",
+                        help="Exercise native settings widgets against the private Fcitx addon")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -698,6 +712,9 @@ def main():
         parser.error("password repetitions must be between 0 and 100")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
         parser.error("mode checks require the addon matrix without password repetitions")
+    if args.verify_settings and (args.engine != "addon" or args.password_repeats or args.standalone
+                                 or args.automatic_profiles or args.clients != ["gtk-wayland"]):
+        parser.error("settings verification requires only the GTK Wayland addon client and no typing scenarios")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -705,7 +722,8 @@ def main():
             parser.error("Internal session mode requires the harness's private D-Bus session")
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
-                standalone=args.standalone, automatic_profiles=args.automatic_profiles, trace_input=args.trace_input)
+                standalone=args.standalone, automatic_profiles=args.automatic_profiles,
+                trace_input=args.trace_input, verify_settings=args.verify_settings)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -713,6 +731,8 @@ def main():
     for probe in ("schnellertype_qt_probe", "schnellertype_gtk_probe", "schnellertype_wayland_keyboard"):
         if not (build / probe).is_file():
             parser.error("Build with SCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON first")
+    if args.verify_settings and not (build / "schnellertype_settings_probe").is_file():
+        parser.error("Build the native settings probe with tests and Linux desktop probes enabled")
     if not args.installed:
         subprocess.run(["cmake", "--install", str(build)], check=True,
                        env={**os.environ, "DESTDIR": str(build / "stage")})
@@ -726,6 +746,7 @@ def main():
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
                              *(["--trace-input"] if args.trace_input else []),
+                             *(["--verify-settings"] if args.verify_settings else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
