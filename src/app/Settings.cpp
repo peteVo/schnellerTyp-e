@@ -20,6 +20,7 @@ const auto kEnabledKey   = QStringLiteral("app/enabled");
 const auto kLanguageKey  = QStringLiteral("app/language");
 const auto kStartHookKey = QStringLiteral("app/startHookOnLaunch");
 const auto kCycleChordKey = QStringLiteral("app/cycleChord");
+const auto kAppearanceKey = QStringLiteral("presentation/appearance");
 
 } // namespace
 
@@ -67,6 +68,20 @@ QString Settings::cycleChord() const
 void Settings::setCycleChord(const QString& chord)
 {
     settings_.setValue(kCycleChordKey, chord);
+}
+
+QString Settings::appearance() const
+{
+    const auto choice = settings_.value(kAppearanceKey, QStringLiteral("system")).toString();
+    return choice == QStringLiteral("retro-light") || choice == QStringLiteral("retro-dark")
+        ? choice : QStringLiteral("system");
+}
+
+void Settings::setAppearance(const QString& value)
+{
+    if (value == QStringLiteral("system") || value == QStringLiteral("retro-light")
+        || value == QStringLiteral("retro-dark"))
+        settings_.setValue(kAppearanceKey, value);
 }
 
 EngineOptions Settings::engineOptions(const QString& engineId) const

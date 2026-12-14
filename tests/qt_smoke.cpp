@@ -49,6 +49,26 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("capture stopped", controller.hookState() == QStringLiteral("stopped"));
             controller.requestPermissions();
             check("retry cannot start capture in no-hook run", controller.hookState() == QStringLiteral("stopped"));
+            check("default appearance is system", controller.appearance() == QStringLiteral("system"));
+            const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.48;
+            const QColor lightCanvas(QStringLiteral("#E5DECA"));
+            const QColor darkCanvas(QStringLiteral("#242923"));
+            check("system starts with the application palette", window && window->color() == (dark ? darkCanvas : lightCanvas));
+            setPalette(!dark);
+            check("system follows live application palette change", window && window->color() == (dark ? lightCanvas : darkCanvas));
+            controller.setAppearance(QStringLiteral("retro-dark"));
+            check("dark palette is selected", controller.presentationPalette().value(QStringLiteral("canvas")).toString() == QStringLiteral("#242923"));
+            check("QML palette follows a live preference change", window && window->color() == darkCanvas);
+            setPalette(dark);
+            check("explicit theme keeps its palette", window && window->color() == darkCanvas);
+            Settings appearanceSaved;
+            check("appearance persisted independently", appearanceSaved.appearance() == QStringLiteral("retro-dark"));
+            controller.setAppearance(QStringLiteral("not-a-theme"));
+            check("invalid appearance ignored", controller.appearance() == QStringLiteral("retro-dark"));
+            controller.setAppearance(QStringLiteral("retro-light"));
+            check("explicit light palette", window && window->color() == lightCanvas);
+            check("private appearance profile roundtrip", appearanceSaved.appearance() == controller.appearance());
+            controller.setAppearance(QStringLiteral("system"));
             QStringList stableIds;
             for (const auto& row : controller.languages()) {
                 const auto id = row.toMap().value(QStringLiteral("id")).toString();
@@ -92,6 +112,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("compose option affects real preview", controller.previewTyping(QStringLiteral("~'e ")) == QStringLiteral("é "));
             controller.setLanguageId(QStringLiteral("auto"));
             check("QML preview binding", window && window->property("previewOutput").toString() == QStringLiteral("hôm nay tôi đến New York"));
+            const auto* footer = window ? window->findChild<QObject*>(QStringLiteral("statusFooter")) : nullptr;
+            check("no-tray footer reports stopped capture", footer && footer->property("text").toString().contains(
+                QStringLiteral("Close quits · Capture stopped")));
             check("screenshot directory", QDir().mkpath(output));
         }
         if (!window) {

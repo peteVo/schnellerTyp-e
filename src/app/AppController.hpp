@@ -31,6 +31,7 @@ class AppController : public QObject {
     Q_PROPERTY(QString languageId READ languageId WRITE setLanguageId NOTIFY languageChanged)
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
+    Q_PROPERTY(bool trayAvailable READ trayAvailable CONSTANT)
     Q_PROPERTY(QString languageName READ languageName NOTIFY languageChanged)
     Q_PROPERTY(bool automaticMode READ automaticMode NOTIFY languageChanged)
     Q_PROPERTY(bool usesVietnamese READ usesVietnamese NOTIFY languageChanged)
@@ -40,6 +41,8 @@ class AppController : public QObject {
     Q_PROPERTY(QString cycleChord READ cycleChord WRITE setCycleChord NOTIFY cycleChordChanged)
     Q_PROPERTY(QString cycleChordName READ cycleChordName NOTIFY cycleChordChanged)
     Q_PROPERTY(QVariantList cycleChordOptions READ cycleChordOptions CONSTANT)
+    Q_PROPERTY(QString appearance READ appearance WRITE setAppearance NOTIFY appearanceChanged)
+    Q_PROPERTY(QVariantMap presentationPalette READ presentationPalette NOTIFY appearanceChanged)
 
     // --- diagnostics --------------------------------------------------------
     Q_PROPERTY(QString hookState READ hookState NOTIFY statusChanged)
@@ -91,6 +94,8 @@ public:
     /// only, without writing it back. This is what --no-hook drives: it splits
     /// the program in half for diagnosis without changing the user's config.
     void setAutoStartHook(bool value) { autoStartHook_ = value; }
+    void setTrayAvailable(bool value) { trayAvailable_ = value; }
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     // --- properties ---------------------------------------------------------
     [[nodiscard]] bool         enabled() const { return enabled_; }
@@ -100,6 +105,7 @@ public:
     [[nodiscard]] QString      languageName() const;
     [[nodiscard]] QVariantList languages() const { return languages_; }
     [[nodiscard]] QString      trayBadge() const;
+    [[nodiscard]] bool         trayAvailable() const { return trayAvailable_; }
     [[nodiscard]] bool         automaticMode() const;
     [[nodiscard]] bool         usesVietnamese() const;
     [[nodiscard]] bool         usesGerman() const;
@@ -111,6 +117,9 @@ public:
     [[nodiscard]] QString      cycleChordName() const;
     /// [{ value, label }, …] for the settings window.
     [[nodiscard]] QVariantList cycleChordOptions() const;
+    [[nodiscard]] QString appearance() const { return settings_.appearance(); }
+    void setAppearance(const QString& choice);
+    [[nodiscard]] QVariantMap presentationPalette() const;
 
     [[nodiscard]] QString hookState() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
@@ -186,6 +195,7 @@ signals:
     void accentOptionsChanged();
     void customRulesChanged();
     void cycleChordChanged();
+    void appearanceChanged();
     /// Emitted when the tray or a second instance asks for the window.
     void settingsWindowRequested();
 
@@ -206,6 +216,7 @@ private:
     QString                          literalWords_;
     bool                             enabled_ = true;
     bool                             autoStartHook_ = true;
+    bool                             trayAvailable_ = false;
 
     // Mirrors of the engine option structs so QML can bind to them without the
     // engine having to exist yet.

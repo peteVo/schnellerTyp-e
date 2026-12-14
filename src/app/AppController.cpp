@@ -3,6 +3,7 @@
 
 #include "app/Diagnostics.hpp"
 #include "app/RuleSetLoader.hpp"
+#include "app/RetroPalette.hpp"
 #include "app/TypingPreview.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
@@ -11,6 +12,9 @@
 
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QEvent>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QDebug>
 #include <QMetaObject>
 #include <QUrl>
@@ -25,6 +29,15 @@ AppController::AppController(QObject* parent)
     : QObject(parent), hook_(std::make_unique<HookService>())
 {
     germanExceptions_ = GermanRuleEngine::builtinExceptions();
+    qApp->installEventFilter(this);
+}
+
+bool AppController::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange
+        && settings_.appearance() == QStringLiteral("system"))
+        emit appearanceChanged();
+    return QObject::eventFilter(watched, event);
 }
 
 AppController::~AppController()
@@ -336,6 +349,45 @@ void AppController::setCycleChord(const QString& chord)
 QString AppController::cycleChordName() const
 {
     return QString::fromLatin1(HookService::chordDisplayName(hook_->chord()));
+}
+
+void AppController::setAppearance(const QString& choice)
+{
+    if (choice != QStringLiteral("system") && choice != QStringLiteral("retro-light")
+        && choice != QStringLiteral("retro-dark"))
+        return;
+    if (settings_.appearance() == choice)
+        return;
+    settings_.setAppearance(choice);
+    settings_.sync();
+    if (settings_.appearance() == choice)
+        emit appearanceChanged();
+}
+
+QVariantMap AppController::presentationPalette() const
+{
+    const QString choice = settings_.appearance();
+    const bool dark = choice == QStringLiteral("retro-dark")
+        || (choice == QStringLiteral("system")
+            && QGuiApplication::palette().color(QPalette::Window).lightnessF() < 0.48);
+    const auto& p = dark ? retro::dark : retro::light;
+    return {{QStringLiteral("canvas"), QString::fromLatin1(p.canvas)},
+            {QStringLiteral("panel"), QString::fromLatin1(p.panel)},
+            {QStringLiteral("field"), QString::fromLatin1(p.field)},
+            {QStringLiteral("output"), QString::fromLatin1(p.output)},
+            {QStringLiteral("raised"), QString::fromLatin1(p.raised)},
+            {QStringLiteral("ink"), QString::fromLatin1(p.ink)},
+            {QStringLiteral("secondary"), QString::fromLatin1(p.secondary)},
+            {QStringLiteral("muted"), QString::fromLatin1(p.muted)},
+            {QStringLiteral("select"), QString::fromLatin1(p.select)},
+            {QStringLiteral("onSelect"), QString::fromLatin1(p.onSelect)},
+            {QStringLiteral("border"), QString::fromLatin1(p.border)},
+            {QStringLiteral("highlight"), QString::fromLatin1(p.bevelHighlight)},
+            {QStringLiteral("shadow"), QString::fromLatin1(p.bevelShadow)},
+            {QStringLiteral("success"), QString::fromLatin1(p.success)},
+            {QStringLiteral("warning"), QString::fromLatin1(p.warning)},
+            {QStringLiteral("error"), QString::fromLatin1(p.error)},
+            {QStringLiteral("focus"), QString::fromLatin1(p.focus)}};
 }
 
 QVariantList AppController::cycleChordOptions() const

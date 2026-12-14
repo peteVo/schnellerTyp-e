@@ -16,6 +16,12 @@ ApplicationWindow {
     visible: false
     title: qsTr("schnellerTyp-e")
     color: Theme.background
+    onClosing: { if (!App.trayAvailable) App.quit() }
+    readonly property string captureStatus: !App.enabled ? qsTr("Paused")
+        : App.hookRunning ? qsTr("Capture active")
+        : App.hookState === "starting" ? qsTr("Starting")
+        : App.hookState === "failed" ? qsTr("Capture failed")
+        : qsTr("Capture stopped")
 
     font.family: Theme.fontFamily
     font.pixelSize: 13
@@ -50,10 +56,10 @@ ApplicationWindow {
 
     palette.window: Theme.background
     palette.windowText: Theme.textPrimary
-    palette.base: Theme.surface
+    palette.base: Theme.fieldSurface
     palette.alternateBase: Theme.surfaceRaised
     palette.text: Theme.textPrimary
-    palette.button: Theme.surface
+    palette.button: Theme.surfaceRaised
     palette.buttonText: Theme.textPrimary
     palette.highlight: Theme.accent
     palette.highlightedText: Theme.accentText
@@ -145,9 +151,7 @@ ApplicationWindow {
                 }
                 TerminalLabel {
                     Layout.fillWidth: true
-                    text: App.enabled && App.hookRunning
-                          ? qsTr("Ready · %1").arg(App.languageName)
-                          : (App.enabled ? App.hookMessage : qsTr("Paused"))
+                    text: qsTr("%1 · %2 selected").arg(window.captureStatus).arg(App.languageName)
                     color: App.enabled && App.hookRunning ? Theme.success
                            : App.enabled && App.hookState === "failed" ? Theme.danger : Theme.textSecondary
                     font.pixelSize: 12
@@ -156,10 +160,10 @@ ApplicationWindow {
             }
             TerminalSwitch {
                 id: enabledSwitch
-                text: App.enabled ? qsTr("On") : qsTr("Off")
+                text: App.enabled ? qsTr("Enabled") : qsTr("Paused")
                 checked: App.enabled
                 Accessible.name: qsTr("Enable typing assistance")
-                Accessible.description: qsTr("Turn automatic typing assistance on or off.")
+                Accessible.description: qsTr("Allow typing assistance when capture is available. This does not start a stopped hook.")
                 onToggled: App.enabled = checked
             }
         }
@@ -317,7 +321,7 @@ ApplicationWindow {
 
                             TerminalEditor {
                                 id: rawInput
-                                font.family: Theme.fontFamily
+                                font.family: Theme.monoFamily
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 104
                                 text: window.defaultPracticeExample
@@ -328,7 +332,7 @@ ApplicationWindow {
                                 onTextChanged: window.updatePreview()
                                 background: Rectangle {
                                     radius: 0
-                                    color: Theme.surface
+                                    color: Theme.fieldSurface
                                     border.color: rawInput.activeFocus ? Theme.accent : Theme.border
                                     border.width: rawInput.activeFocus ? 2 : 1
                                 }
@@ -368,7 +372,7 @@ ApplicationWindow {
 
                             TerminalEditor {
                                 id: outputArea
-                                font.family: Theme.fontFamily
+                                font.family: Theme.monoFamily
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 128
                                 text: window.previewOutput
@@ -731,6 +735,28 @@ ApplicationWindow {
                             }
                         }
 
+                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            TerminalLabel {
+                                text: qsTr("Appearance")
+                                color: Theme.textPrimary
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                            }
+                            TerminalCombo {
+                                id: appearancePicker
+                                objectName: "appearancePicker"
+                                Layout.preferredWidth: 240
+                                model: [qsTr("System"), qsTr("Retro Light"), qsTr("Retro Dark")]
+                                currentIndex: App.appearance === "retro-light" ? 1 : App.appearance === "retro-dark" ? 2 : 0
+                                Accessible.name: qsTr("Application appearance")
+                                onActivated: index => App.appearance = ["system", "retro-light", "retro-dark"][index]
+                            }
+                        }
+
                         Item { Layout.preferredHeight: 16 }
                     }
                 }
@@ -890,8 +916,12 @@ ApplicationWindow {
                 spacing: 14
 
                 TerminalLabel {
+                    objectName: "statusFooter"
                     Layout.fillWidth: true
-                    text: qsTr("Closing this window keeps the app in the tray.")
+                    text: (App.trayAvailable
+                        ? qsTr("Close hides this window · %1 · Offline · %2")
+                        : qsTr("Close quits · %1 · Offline · %2"))
+                        .arg(window.captureStatus).arg(Qt.application.version)
                     color: Theme.textMuted
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -932,7 +962,7 @@ ApplicationWindow {
 
     component TerminalButton: Button {
         id: control
-        implicitHeight: 34
+        implicitHeight: Math.max(34, contentItem.implicitHeight + topPadding + bottomPadding)
         font.family: Theme.fontFamily
         font.pixelSize: 13
         leftPadding: 12
@@ -941,15 +971,15 @@ ApplicationWindow {
         bottomPadding: 8
         opacity: enabled ? 1 : 0.45
         background: Rectangle {
-            color: control.checked ? Theme.textPrimary
-                   : control.down || control.hovered ? Theme.surfaceRaised : "transparent"
-            border.color: control.activeFocus ? Theme.textPrimary : Theme.border
+            color: control.checked ? Theme.accent
+                   : control.down || control.hovered ? Theme.surface : Theme.surfaceRaised
+            border.color: control.activeFocus ? Theme.focus : Theme.border
             border.width: control.activeFocus ? 2 : 1
         }
         contentItem: TerminalLabel {
             text: control.text
             font: control.font
-            color: control.checked ? Theme.background : Theme.textPrimary
+            color: control.checked ? Theme.accentText : Theme.textPrimary
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -1007,7 +1037,7 @@ ApplicationWindow {
 
     component TerminalCombo: ComboBox {
         id: control
-        implicitHeight: 34
+        implicitHeight: Math.max(34, contentItem.implicitHeight + topPadding + bottomPadding)
         palette.light: Theme.textPrimary
         palette.midlight: Theme.accentStrong
         palette.mid: Theme.border
@@ -1019,9 +1049,15 @@ ApplicationWindow {
         topPadding: 7
         bottomPadding: 7
         opacity: enabled ? 1 : 0.45
+        contentItem: TerminalLabel {
+            text: control.displayText
+            font: control.font
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
         background: Rectangle {
-            color: control.hovered ? Theme.surfaceRaised : Theme.surface
-            border.color: control.activeFocus ? Theme.textPrimary : Theme.border
+            color: control.hovered ? Theme.surfaceRaised : Theme.fieldSurface
+            border.color: control.activeFocus ? Theme.focus : Theme.border
             border.width: control.activeFocus ? 2 : 1
         }
     }

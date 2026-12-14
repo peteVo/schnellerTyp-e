@@ -31,6 +31,10 @@ public:
     [[nodiscard]] QString cycleChord() const;
     void                  setCycleChord(const QString& chord);
 
+    /// Presentation only; never stored in an engine's settings group.
+    [[nodiscard]] QString appearance() const;
+    void                  setAppearance(const QString& value);
+
     /// Per-engine option maps, stored under "engines/<id>/<key>".
     [[nodiscard]] EngineOptions engineOptions(const QString& engineId) const;
     void setEngineOptions(const QString& engineId, const EngineOptions& options);

@@ -76,3 +76,34 @@ Buttons have default, hover, pressed, disabled, keyboard focus, checked/selected
 
 ## Implementation and visual review
 Map Theme.qml and Widgets SetupWindow to semantic tokens; share manifest/helper/test rather than independent inconsistent hex palettes. Refactor large Main.qml into pages and small controls with accessible names/object names; keep data/state in C++ controllers and actual source-of-truth Fcitx D-Bus. Maintain feature capability differences explicitly. No new UI framework. Use real app screenshots via capture-disabled isolated tests and visual inspection per docs/RETRO-ACCEPTANCE.md. Verify light/dark, DPI, min size, Unicode, focus, error and empty states, tray. No mockups as evidence, no private data screenshots. Keep docs current with implementation.
+
+## R02 runtime baseline and implementation map (2026-12-11)
+
+The actual Windows Qt 6.11.2/MinGW app was rendered with `--no-hook --no-tray --smoke-test` in a private INI profile and software-backed offscreen window, light/dark at 820×740 and 640×560. Local window-only screenshots: `build-retro-mingw/smoke-{light,dark}/{typing,preferences,setup}-{normal,minimum}.png`. Both reports passed 58/58 synthetic checks. These are runtime renderings, not native-GPU/physical-DPI/assistive-tech evidence. Viewed screenshots show genuine raw→composed engine text, but the current Consolas monochrome terminal style obscures hierarchy; three equal tabs, double frame and a 640px maximum content column waste space at wide sizes, raw/result always stack, and at minimum Preferences requires scrolling to find the other language settings. The footer wrongly promises a tray under `--no-tray`. `.impeccable/design.json` still describes a terminal and must be updated. System-installed Windows fonts in offscreen Qt covered the tested Vietnamese/European glyphs; test real application fonts and scaling separately.
+
+| Existing behavior | New location | Truth boundary |
+| --- | --- | --- |
+| Mode ComboBox, `App.languages`, cycle, native saved mode | Header active profile + Languages grouped list; preview selection distinct | Actual hook/Fcitx status is separate from saved mode |
+| Raw TextArea, `App.previewTyping`, sample, output TextArea | Typing laboratory raw/result panes, sample, clear/copy, recovery help | Practice is local; capture must not transform the practice field |
+| Telex/VNI, German options, standalone FR/ES restore/compose | Preferences language cards, linked from Languages | Keep all engine group IDs, defaults and native config names |
+| Modifier cycle and staged personal literal words | Preferences Shortcuts and Personal literals | No fake remapping, save feedback must reflect persistence |
+| Windows permission/setup, folder/reload, Quit; Linux source, settings, backup repair | Diagnostics, About; Linux native Setup retains source and repair | No fake Windows app override or Linux controls in Qt hook app |
+| Fcitx Applications table, `SettingsClient` | Linux Applications; Windows only if safe foreground identity implemented | No titles or background app history |
+
+```
+>=820 logical px: native chrome
+  [ST · Workstation] [actual service] [selected mode ▼] [Pause/Resume]
+  ┌─────────────────┬───────────────────────────────────────────────┐
+  │ Typing          │ page title + context                          │
+  │ Languages       │ workbench (Typing: raw/result side by side)   │
+  │ Preferences     │ scrollable detail                              │
+  │ Applications    │                                               │
+  │ Diagnostics     │                                               │
+  │ About           │                                               │
+  └─────────────────┴───────────────────────────────────────────────┘
+  [actual service · saved mode/override · offline · platform · version]
+<820 logical px: compact accessible section picker, stacked Typing panes,
+single-column scrolling; footer wraps or ellipsizes only real status.
+```
+
+Use system UI sans (Segoe UI on Windows where installed), native font fallback for Vietnamese/European glyphs, fixed-width only for raw/result and keyboard chords. No new bundled font. Palette: System follows OS, Retro Light and Retro Dark are optional independent presentation settings; warning/success/error are service states, not selected profile colors. Maintain native chrome, 4/8/12/16/24 spacing, restrained 1px bevel and visible keyboard focus. Test system appearance and high-contrast separately; no motion required. Widgets and QML should share one semantic color contract while retaining their platform-specific controls and sources of truth.

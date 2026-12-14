@@ -6,10 +6,10 @@
 
 | ID | Deliverable | Prerequisite | State |
 | --- | --- | --- | --- |
-| R00 | Source/toolchain inventory and clean baseline | none | Complete (local; PR/CI follow-up) |
+| R00 | Source/toolchain inventory and clean baseline | none | Complete |
 | R01 | Reliability triage and reproducible baseline | R00 | In progress; Linux tag failure diagnosed, not resolved |
 | R02 | Retro design system and real baseline screenshots | R00 | In progress; offscreen captures reviewed |
-| R03 | Shared theme primitives and assets | R02 | Pending |
+| R03 | Shared theme primitives and assets | R02 | In progress; desktop palette and appearance preference validated locally |
 | R04 | Windows shell, navigation, status and tray | R03 | Pending |
 | R05 | Typing laboratory and mode discovery | R04 | Pending |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Pending |
@@ -31,7 +31,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Fetch origin and inspect every local branch/worktree/stash and unpushed commit; verify remote branch ancestry. Start or resume feat/retro-workstation based on 5a82ea1 (Linux 0.6.1 settings). Do not checkout over a dirty tree, overwrite local work or start from old codex/windows. Current master 7c17a22 already includes #5/#6. Existing #8 must be an ancestor; #7 external documentation is not a runtime fix.
 - [x] Record local Windows version, architecture, Qt kits, Ninja, CMake, GCC/MinGW or MSVC, pinned libuiohook version/path/architecture, Python and available disk. Inspect earlier CODEX-HANDOFF.md as historical clues only (Qt 6.11.2 MinGW was reported previously; discover actual). Inspect CI pins and packaging parameters. Match each Qt/compiler/hook library architecture and ABI. Resolve missing dependencies using existing approved tools or give smallest owner action; no unauthorised install.
 - [x] Configure fresh core Release Werror (no Qt) and native app Release Werror with interactive probes built; run every available CTest. Capture baseline logs, fixture counts, app binary size and startup with --no-hook --no-tray only if supported, exact source and toolchain. Never attach global hook in unattended UI baseline. Confirm settings isolation using temp configuration paths; inspect AppController/main before relying on flags.
-- [ ] Collect exact head CI for #8 (PR and push passed six jobs) and release tag failure; compare baseline test output rather than repeating old screenshots. Create/update stacked draft PR against feat/omarchy-settings unless #8 is already merged. Record base SHA and branch status; no merge or publication. Push checkpoint.
+- [x] Collect exact head CI for #8 (PR and push passed six jobs) and release tag failure; compare baseline test output rather than repeating old screenshots. Create/update stacked draft PR against feat/omarchy-settings unless #8 is already merged. Record base SHA and branch status; no merge or publication. Push checkpoint.
 
 ## R01 — reproducible bug triage before cosmetic masking
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.
@@ -41,7 +41,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## R02 — design direction, information architecture and baseline proof
 - [ ] Read DESIGN.md and existing historical DESIGN/Theme.qml/.impeccable/design.json (if present). Inventory qml/Main.qml, each qml/components/* control, AppController/TrayController/Settings/NativeEngine/TypingPreview, Fcitx SetupWindow/SettingsClient, actual route and capability differences. Map every existing action and setting to new placement; preserve stable setting IDs and functional control/object names used by tests.
-- [ ] Capture actual Windows baseline at normal and minimum dimensions in light/dark, no hook/tray, isolated settings. Inventory problems: density, navigation, ambiguous active profile, unsurfaced help, preference discoverability, accidental close/quit, UI overflow. Review images visually (not just screenshot existence).
+- [x] Capture actual Windows baseline at normal and minimum dimensions in light/dark, no hook/tray, isolated settings. Inventory problems: density, navigation, ambiguous active profile, unsurfaced help, preference discoverability, accidental close/quit, UI overflow. Review images visually (not just screenshot existence).
 - [ ] Design desktop shell with native titlebar, compact toolbar, left section list or classic tabs at narrow widths, main workbench and status bar. Define wireframes in DESIGN.md (text/diagram fine); choose component rhythm, palettes, state matrix, labels, icon grammar and DPI strategy. Map Linux parity and capability-specific sections. Do not introduce fake menu items or decorative clutter. Decide real typography using installed fonts plus Vietnamese/French/Spanish glyph tests. Document design tradeoffs before implementation.
 
 ## R03 — real reusable components and cohesive visual tokens

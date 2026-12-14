@@ -122,7 +122,7 @@ int main(int argc, char* argv[])
     if (!useTray)
         qInfo("--no-tray: the tray icon will not be created");
 
-    // The window is a settings panel; closing it must not end the process.
+    // Let the settings window decide whether to quit based on tray availability.
     QApplication::setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Basic"));  // we style everything ourselves
 
@@ -140,6 +140,12 @@ int main(int argc, char* argv[])
     st::diagnostics::milestone(QStringLiteral("rendering window icon"));
     QApplication::setWindowIcon(st::TrayController::renderBadge(QStringLiteral("ST"), true, 128));
 
+    std::unique_ptr<st::TrayController> tray;
+    if (useTray) {
+        tray = std::make_unique<st::TrayController>(controller);
+        controller.setTrayAvailable(tray->isAvailable());
+    }
+
     st::diagnostics::milestone(QStringLiteral("loading QML"));
     QQmlApplicationEngine engine;
     qmlRegisterSingletonInstance("SchnellerTypE.Backend", 1, 0, "App", &controller);
@@ -151,10 +157,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    std::unique_ptr<st::TrayController> tray;
-    if (useTray) {
+    if (controller.trayAvailable()) {
         st::diagnostics::milestone(QStringLiteral("creating tray icon"));
-        tray = std::make_unique<st::TrayController>(controller);
         tray->show();
         st::diagnostics::milestone(QStringLiteral("tray icon created"));
     }
@@ -169,13 +173,13 @@ int main(int argc, char* argv[])
 
     // Start the hook after the event loop is up so the first status callback
     // has somewhere to land.
-    QTimer::singleShot(0, &controller, [&controller, &tray, startHook] {
+    QTimer::singleShot(0, &controller, [&controller, startHook] {
         st::diagnostics::milestone(QStringLiteral("initialising"));
         controller.setAutoStartHook(startHook);
         controller.initialise();
         st::diagnostics::milestone(QStringLiteral("initialised"));
 
-        if (!tray || !tray->isAvailable())
+        if (!controller.trayAvailable())
             controller.showSettings();  // no tray: keep the window as the only UI
     });
 

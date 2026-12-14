@@ -3,33 +3,35 @@ pragma Singleton
 // SPDX-License-Identifier: MIT
 
 import QtQuick
+import SchnellerTypE.Backend
 
 QtObject {
-    readonly property SystemPalette systemPalette: SystemPalette {}
-    readonly property bool dark: systemPalette.window.hsvValue < 0.48
-
-    // Cyberghost/Omarchy's restrained terminal grammar, adapted to Qt Controls.
-    readonly property string fontFamily: Qt.platform.os === "windows" ? "Consolas" : "monospace"
-    readonly property color background: dark ? "#101010" : "#f2f2ee"
-    readonly property color rail: dark ? "#101010" : "#f2f2ee"
-    readonly property color surface: dark ? "#171717" : "#fafaf7"
-    readonly property color surfaceRaised: dark ? "#292929" : "#e2e2dc"
-    readonly property color outputSurface: dark ? "#101010" : "#f2f2ee"
-    readonly property color border: dark ? "#686868" : "#777770"
-    readonly property color borderSubtle: dark ? "#383838" : "#cdcdc5"
-
-    readonly property color textPrimary: dark ? "#e4e4df" : "#20201e"
-    readonly property color textSecondary: dark ? "#b7b7af" : "#4c4c46"
-    readonly property color textMuted: dark ? "#999991" : "#62625a"
-
-    readonly property color accent: textPrimary
-    readonly property color accentStrong: dark ? "#c4c4bb" : "#393933"
-    readonly property color accentSoft: surfaceRaised
-    readonly property color accentText: background
-
-    readonly property color success: dark ? "#ffcf36" : "#795900"
-    readonly property color warning: dark ? "#e9ba68" : "#785112"
-    readonly property color danger: dark ? "#f29b91" : "#a33025"
+    readonly property var colors: App.presentationPalette
+    // Qt's offscreen default can resolve to a narrow display face on Windows.
+    // Segoe UI is installed with Windows; native Qt fallback handles other OSes.
+    readonly property string fontFamily: Qt.platform.os === "windows" ? "Segoe UI" : Qt.application.font.family
+    readonly property string monoFamily: Qt.platform.os === "windows" ? "Consolas" : "monospace"
+    readonly property color background: colors.canvas
+    readonly property color rail: colors.raised
+    readonly property color surface: colors.panel
+    readonly property color surfaceRaised: colors.raised
+    readonly property color outputSurface: colors.output
+    readonly property color fieldSurface: colors.field
+    readonly property color border: colors.border
+    readonly property color borderSubtle: colors.border
+    readonly property color bevelHighlight: colors.highlight
+    readonly property color bevelShadow: colors.shadow
+    readonly property color textPrimary: colors.ink
+    readonly property color textSecondary: colors.secondary
+    readonly property color textMuted: colors.muted
+    readonly property color accent: colors.select
+    readonly property color accentStrong: colors.select
+    readonly property color accentSoft: colors.raised
+    readonly property color accentText: colors.onSelect
+    readonly property color success: colors.success
+    readonly property color warning: colors.warning
+    readonly property color danger: colors.error
+    readonly property color focus: colors.focus
 
     readonly property int radius: 0
     readonly property int radiusSmall: 0
