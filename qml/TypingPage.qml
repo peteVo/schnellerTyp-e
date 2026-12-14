@@ -75,7 +75,7 @@ ScrollView {
 
         RetroLabel {
             text: qsTr("Typing laboratory")
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
 
@@ -108,7 +108,7 @@ ScrollView {
         GridLayout {
             id: practice
             Layout.fillWidth: true
-            columns: width >= 660 ? 2 : 1
+            columns: width >= 660 * Theme.textScale ? 2 : 1
             columnSpacing: 12
             rowSpacing: 12
 
@@ -122,9 +122,9 @@ ScrollView {
                     id: rawInput
                     objectName: "practiceInput"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 128
+                    Layout.preferredHeight: Math.max(128, 6 * font.pixelSize + 24)
                     font.family: Theme.monoFamily
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.textSize(16)
                     text: typing.defaultPracticeExample
                     wrapMode: TextEdit.Wrap
                     selectByMouse: true
@@ -148,9 +148,9 @@ ScrollView {
                     id: outputArea
                     objectName: "practiceResult"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 128
+                    Layout.preferredHeight: Math.max(128, 6 * font.pixelSize + 24)
                     font.family: Theme.monoFamily
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.textSize(16)
                     text: typing.previewOutput
                     readOnly: true
                     wrapMode: TextEdit.Wrap

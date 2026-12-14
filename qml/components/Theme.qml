@@ -39,10 +39,17 @@ QtObject {
     readonly property int gapSmall: 8
     readonly property int padding: 16
 
-    readonly property int fontSizeTitle: 22
-    readonly property int fontSizeSection: 12
-    readonly property int fontSizeBody: 14
-    readonly property int fontSizeSmall: 12
+    // Widget fonts follow the application font by default. Scale custom Quick
+    // sizes with that font as well, independently of the display scale.
+    readonly property real textScale: Math.max(1, Qt.application.font.pointSize / (Qt.platform.os === "windows" ? 9 : 10))
+    readonly property int fontSizeTitle: textSize(22)
+    readonly property int fontSizeHeading: textSize(18)
+    readonly property int fontSizeSection: textSize(12)
+    readonly property int fontSizeBody: textSize(14)
+    readonly property int fontSizeControl: textSize(13)
+    readonly property int fontSizeSmall: textSize(12)
+
+    function textSize(pixels) { return Math.round(pixels * textScale) }
 
     function statusColor(state) {
         switch (state) {

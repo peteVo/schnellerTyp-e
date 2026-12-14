@@ -19,7 +19,7 @@
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | In progress; native palette and 19 private widget checks verified |
 | R11 | Language correctness and technical literals | R01,R05 | Expanded gate measured; French, Spanish and European positives below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
-| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Pending |
+| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Windows offscreen DPI, text scale, keyboard and contrast verified; physical assistive tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Pending |
 | R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Pending |
 | R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Pending |

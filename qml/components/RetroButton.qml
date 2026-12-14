@@ -9,7 +9,7 @@ Button {
     readonly property bool emphasized: primary || checked
     implicitHeight: Math.max(34, contentItem.implicitHeight + topPadding + bottomPadding)
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSizeControl
     leftPadding: 12
     rightPadding: 12
     topPadding: 8

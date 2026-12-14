@@ -19,11 +19,12 @@ ApplicationWindow {
     onClosing: { if (!App.trayAvailable) App.quit() }
 
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSizeControl
 
     property string page: "typing"
     readonly property var pageOrder: ["typing", "languages", "preferences", "applications", "setup", "about"]
-    readonly property bool wideNavigation: width >= 820
+    readonly property int navigationWidth: 12 * Theme.fontSizeControl
+    readonly property bool wideNavigation: width >= 664 + navigationWidth
     readonly property string previewOutput: typingScroll.previewOutput
     readonly property string defaultPracticeExample: typingScroll.defaultPracticeExample
 
@@ -91,8 +92,9 @@ ApplicationWindow {
         spacing: 12
 
         RowLayout {
+            id: header
             Layout.fillWidth: true
-            Layout.preferredHeight: 58
+            Layout.preferredHeight: Math.max(58, header.implicitHeight)
             spacing: 16
 
             ColumnLayout {
@@ -102,7 +104,7 @@ ApplicationWindow {
                 RetroLabel {
                     Layout.fillWidth: true
                     text: qsTr("schnellerTyp-e")
-                    font.pixelSize: 21
+                    font.pixelSize: Theme.fontSizeTitle
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -111,8 +113,8 @@ ApplicationWindow {
                     text: qsTr("%1 · Default: %2").arg(App.captureStatus).arg(App.languageName)
                     color: App.enabled && App.hookRunning ? Theme.success
                            : App.enabled && App.hookState === "failed" ? Theme.danger : Theme.textSecondary
-                    font.pixelSize: 12
-                    elide: Text.ElideRight
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
                 }
             }
             RetroButton {
@@ -136,8 +138,8 @@ ApplicationWindow {
                 Layout.column: 0
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: !window.wideNavigation
-                Layout.preferredWidth: window.wideNavigation ? 156 : -1
-                columns: window.wideNavigation ? 1 : 3
+                Layout.preferredWidth: window.wideNavigation ? window.navigationWidth : -1
+                columns: window.wideNavigation ? 1 : width >= 3 * window.navigationWidth + 12 ? 3 : 2
                 columnSpacing: 6
                 rowSpacing: 6
                 RetroButton {
@@ -235,7 +237,7 @@ ApplicationWindow {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 40
+            Layout.preferredHeight: Math.max(40, footer.implicitHeight + 4)
             color: Theme.background
 
             Rectangle {
@@ -247,6 +249,7 @@ ApplicationWindow {
             }
 
             RowLayout {
+                id: footer
                 anchors.fill: parent
                 anchors.leftMargin: 0
                 anchors.rightMargin: 0
@@ -260,8 +263,8 @@ ApplicationWindow {
                         : qsTr("Close quits · %1 · %2 · Offline · %3"))
                         .arg(App.captureStatus).arg(App.platformName).arg(Qt.application.version)
                     color: Theme.textMuted
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
+                    font.pixelSize: Theme.textSize(11)
+                    wrapMode: Text.WordWrap
                 }
                 RetroButton {
                     id: quitButton

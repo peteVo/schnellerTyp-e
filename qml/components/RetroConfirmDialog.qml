@@ -11,7 +11,21 @@ Dialog {
     width: panelWidth
     implicitWidth: panelWidth
     modal: true
-    standardButtons: Dialog.Ok | Dialog.Cancel
+    focus: true
+    background: RetroFrame { color: Theme.surface; beveled: false }
+    footer: DialogButtonBox {
+        alignment: Qt.AlignRight
+        spacing: 8
+        padding: 12
+        background: Item {}
+        RetroButton { text: qsTr("OK"); DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
+        RetroButton {
+            id: cancel
+            text: qsTr("Cancel")
+            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+        }
+    }
+    onOpened: cancel.forceActiveFocus(Qt.TabFocusReason)
     contentItem: Item {
         implicitHeight: explanation.implicitHeight
         RetroLabel {

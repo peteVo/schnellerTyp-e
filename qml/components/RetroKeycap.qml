@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic
 
 Label {
     font.family: Theme.monoFamily
-    font.pixelSize: 12
+    font.pixelSize: Theme.fontSizeSmall
     color: Theme.textPrimary
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter

@@ -79,7 +79,7 @@ ScrollView {
 
         RetroLabel {
             text: qsTr("Applications")
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
         RetroLabel {
@@ -112,8 +112,9 @@ ScrollView {
             }
             ListView {
                 id: rows
+                readonly property int rowHeight: Math.max(44, Math.ceil(1.35 * Theme.fontSizeControl) + 22)
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(132, count * 44)
+                Layout.preferredHeight: Math.min(3, count) * rowHeight
                 visible: count > 0
                 model: apps.matches
                 clip: true
@@ -125,6 +126,7 @@ ScrollView {
                     id: row
                     required property var modelData
                     width: ListView.view.width
+                    height: rows.rowHeight
                     highlighted: apps.editing === modelData.image
                     text: qsTr("%1 · %2").arg(modelData.image).arg(apps.modeName(modelData.mode))
                     onClicked: apps.edit(modelData)

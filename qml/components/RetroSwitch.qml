@@ -7,7 +7,7 @@ Switch {
     id: control
     implicitHeight: Math.max(34, contentItem.implicitHeight + topPadding + bottomPadding)
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSizeControl
     leftPadding: 0
     rightPadding: 4
     topPadding: 6

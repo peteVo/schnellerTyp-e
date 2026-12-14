@@ -20,6 +20,7 @@
 #endif
 
 #include <QApplication>
+#include <QFont>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCryptographicHash>
@@ -111,6 +112,8 @@ int main(int argc, char* argv[])
                       QStringLiteral("Run isolated synthetic UI checks and save window-only screenshots; requires --no-hook --no-tray."),
                       QStringLiteral("output-directory")});
     parser.addOption({QStringLiteral("smoke-dark"), QStringLiteral("Use a dark test palette (only with --smoke-test).")});
+    parser.addOption({QStringLiteral("smoke-large-text"),
+                      QStringLiteral("Use a larger test font (only with --smoke-test).")});
 #endif
     parser.addHelpOption();
     parser.addVersionOption();
@@ -124,7 +127,8 @@ int main(int argc, char* argv[])
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
     std::unique_ptr<QTemporaryDir> smokeProfile;
     const bool smoke = parser.isSet(QStringLiteral("smoke-test"));
-    if (parser.isSet(QStringLiteral("smoke-dark")) && !smoke)
+    const bool largeSmokeText = parser.isSet(QStringLiteral("smoke-large-text"));
+    if ((parser.isSet(QStringLiteral("smoke-dark")) || largeSmokeText) && !smoke)
         return 2;
     if (smoke) {
         if (startHook || useTray) {
@@ -142,6 +146,11 @@ int main(int argc, char* argv[])
         instanceKey += QStringLiteral(".smoke.") + QString::fromLatin1(key);
         instanceLockPath = output + QStringLiteral(".instance.lock");
         st::smoke::setPalette(parser.isSet(QStringLiteral("smoke-dark")));
+        if (largeSmokeText) {
+            auto font = app.font();
+            font.setPointSize(14);
+            app.setFont(font);
+        }
     }
 #endif
     if (instanceLockPath.isEmpty()) {

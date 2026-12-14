@@ -31,7 +31,7 @@ ScrollView {
 
         RetroLabel {
             text: qsTr("Languages")
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
 

@@ -11,7 +11,7 @@ ComboBox {
     palette.mid: Theme.border
     palette.dark: Theme.textPrimary
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSizeControl
     leftPadding: 10
     rightPadding: 28
     topPadding: 7

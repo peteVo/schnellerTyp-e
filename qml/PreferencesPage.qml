@@ -36,7 +36,7 @@ ScrollView {
             Layout.fillWidth: true
             text: qsTr("Preferences")
             color: Theme.textPrimary
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
         RetroCombo {
@@ -124,14 +124,14 @@ ScrollView {
             RetroLabel {
                 text: qsTr("Vietnamese")
                 color: Theme.accent
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
                 text: qsTr("Used by Vietnamese mode and Automatic profiles that include Vietnamese.")
                 color: Theme.textSecondary
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
             RetroCombo {
@@ -177,14 +177,14 @@ ScrollView {
             RetroLabel {
                 text: qsTr("German")
                 color: Theme.accent
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
                 text: qsTr("Used by German mode and Automatic profiles that include German.")
                 color: Theme.textSecondary
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
             RetroSwitch {
@@ -242,14 +242,14 @@ ScrollView {
             RetroLabel {
                 text: qsTr("Keyboard shortcuts")
                 color: Theme.accent
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
                 text: qsTr("Hold the selected modifiers, then release them without pressing another key to cycle modes and pause.")
                 color: Theme.textSecondary
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
             RetroCombo {
@@ -294,7 +294,7 @@ ScrollView {
             RetroLabel {
                 text: qsTr("Appearance")
                 color: Theme.textPrimary
-                font.pixelSize: 15
+                font.pixelSize: Theme.textSize(15)
                 font.weight: Font.DemiBold
             }
             RetroCombo {

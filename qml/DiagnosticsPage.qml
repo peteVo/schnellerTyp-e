@@ -38,14 +38,14 @@ ScrollView {
             Layout.fillWidth: true
             text: qsTr("Diagnostics")
             color: Theme.textPrimary
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
         RetroLabel {
             Layout.fillWidth: true
             text: qsTr("Review capture, keyboard access and local rule files.")
             color: Theme.textSecondary
-            font.pixelSize: 14
+            font.pixelSize: Theme.fontSizeBody
             wrapMode: Text.WordWrap
         }
 
@@ -55,7 +55,7 @@ ScrollView {
             RetroLabel {
                 text: qsTr("Keyboard access")
                 color: Theme.accent
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
             }
             RowLayout {
@@ -119,21 +119,21 @@ ScrollView {
             RetroLabel {
                 text: qsTr("Custom rules")
                 color: Theme.accent
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
                 text: qsTr("Add JSON rules, keyboard layout overrides, or German exception words in the config folder.")
                 color: Theme.textSecondary
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
             RetroLabel {
                 Layout.fillWidth: true
                 text: App.customRulesSummary
                 color: Theme.textPrimary
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
             RowLayout {

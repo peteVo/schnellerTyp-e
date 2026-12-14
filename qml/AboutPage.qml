@@ -19,7 +19,7 @@ ScrollView {
         spacing: 14
         RetroLabel {
             text: qsTr("About schnellerTyp-e")
-            font.pixelSize: 18
+            font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
         RetroLabel {

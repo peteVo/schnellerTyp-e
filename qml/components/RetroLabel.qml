@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic
 
 Text {
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSizeControl
     color: Theme.textPrimary
     textFormat: Text.PlainText
 }

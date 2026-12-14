@@ -424,8 +424,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         const QStringList pages = {QStringLiteral("typing"), QStringLiteral("languages"),
                                    QStringLiteral("preferences"), QStringLiteral("applications"),
                                    QStringLiteral("setup"), QStringLiteral("about")};
-        const QList<QSize> sizes = {QSize(820, 740), QSize(640, 560), QSize(920, 720)};
-        const QStringList labels = {QStringLiteral("normal"), QStringLiteral("minimum"), QStringLiteral("wide")};
+        const QList<QSize> sizes = {QSize(820, 740), QSize(640, 560), QSize(920, 720), QSize(1024, 768)};
+        const QStringList labels = {QStringLiteral("normal"), QStringLiteral("minimum"),
+                                    QStringLiteral("wide"), QStringLiteral("large")};
         const auto frames = 2 * pages.size() * sizes.size();
         // Let actual bindings/layout/render settle between changing and grabbing.
         if (run->frame % 2 == 0 && run->frame < frames) {
@@ -436,11 +437,16 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         } else if (run->frame < frames) {
             const int shot = run->frame / 2;
             const auto size = sizes[shot / pages.size()];
-            check("navigation adapts to window width", window->property("wideNavigation").toBool() == (size.width() >= 820));
+            const int railWidth = window->property("navigationWidth").toInt();
+            check("navigation adapts to window width and text size",
+                  railWidth >= 156 && window->property("wideNavigation").toBool() == (size.width() >= 664 + railWidth));
+            const bool largeText = QCoreApplication::arguments().contains(QStringLiteral("--smoke-large-text"));
+            if (largeText)
+                check("large application font reaches the navigation controls", railWidth >= 216);
             if (shot % pages.size() == 0) {
                 const auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
                 check("practice panes adapt to the workbench width",
-                      typing && typing->property("practiceColumns").toInt() == (size.width() >= 920 ? 2 : 1));
+                      typing && typing->property("practiceColumns").toInt() == (size.width() >= 920 && !largeText ? 2 : 1));
             }
             const auto image = window->grabWindow();
             const auto scale = window->devicePixelRatio();
@@ -449,6 +455,43 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                   && std::abs(image.height() - qRound(window->height() * scale)) <= 1);
             check("window-only runtime screenshot", !image.isNull() && image.save(
                 QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % pages.size()], labels[shot / pages.size()]))));
+        } else if (run->frame == frames) {
+            window->resize(640, 560);
+            window->setProperty("page", QStringLiteral("typing"));
+        } else if (run->frame < frames + 6) {
+            auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
+            auto* input = window->findChild<QQuickItem*>(QStringLiteral("practiceInput"));
+            auto* sample = window->findChild<QQuickItem*>(QStringLiteral("loadPracticeSample"));
+            auto* dialog = window->findChild<QObject*>(QStringLiteral("replacePracticeSample"));
+            const auto draft = QStringLiteral("Unsaved practice, tiếng Việt and français.");
+            if (!typing || !input || !sample || !dialog) {
+                check("minimum-window typing and dialog controls exist", false);
+            } else if (run->frame == frames + 1) {
+                input->setProperty("text", draft);
+                sample->forceActiveFocus(Qt::TabFocusReason);
+            } else if (run->frame == frames + 2) {
+                const auto button = sample->mapRectToItem(typing, QRectF(0, 0, sample->width(), sample->height()));
+                check("focus scroll reveals the practice action at minimum size", sample->hasActiveFocus()
+                      && button.top() >= -1 && button.bottom() <= typing->height() + 1);
+                press(*window, Qt::Key_Space);
+                check("keyboard opens the confirmation at minimum size", dialog->property("visible").toBool());
+            } else if (run->frame == frames + 3) {
+                const auto image = window->grabWindow();
+                check("window-only confirmation screenshot", dialog->property("visible").toBool()
+                      && !image.isNull() && image.save(QDir(output).filePath(QStringLiteral("confirmation-minimum.png"))));
+                press(*window, Qt::Key_Escape);
+                check("Escape closes confirmation and preserves the draft",
+                      !dialog->property("visible").toBool() && input->property("text") == draft);
+            } else if (run->frame == frames + 4) {
+                sample->forceActiveFocus(Qt::TabFocusReason);
+                press(*window, Qt::Key_Space);
+            } else {
+                press(*window, Qt::Key_Backtab, Qt::ShiftModifier);
+                press(*window, Qt::Key_Space);
+                check("keyboard confirms and loads the replacement sample",
+                      !dialog->property("visible").toBool()
+                      && input->property("text") == typing->property("sample"));
+            }
         } else {
             check("second isolated launch revealed the primary window",
                   run->revealRequests == run->revealsBeforeSecondLaunch + 1);
