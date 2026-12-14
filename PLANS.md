@@ -21,7 +21,7 @@
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Windows offscreen DPI, text scale, keyboard and contrast verified; physical assistive tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows timings and audit recorded; sanitizer CI and candidate size pending |
-| R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Pending |
+| R15 | Windows portable candidate and upgrade path | R09,R13,R14 | 0.7.0 packaging preflight; exact-source extraction and clean-machine verification pending |
 | R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Arch and macOS bundle checks queued; physical runtime pending |
 | R17 | Final audit, docs, remote sync and handoff | all above | Pending |
 

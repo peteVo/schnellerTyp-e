@@ -8,6 +8,57 @@ commit. Use `windows-vX.Y.Z` and `linux-vX.Y.Z` tags.
 
 Windows releases require native MinGW build, full CTest and interactive hook/packaging verification; Linux releases require native Fcitx build, desktop matrix and Omarchy acceptance. macOS adapter compilation is not runtime certification.
 
+## Local Windows 0.7.0 candidate
+
+Use the matching x64 Qt MinGW kit and libuiohook 1.2.2 at commit
+`23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`. Start in the campaign checkout at
+the exact committed revision. Put the matching CMake, Ninja, Qt and compiler
+executables on the build shell's PATH. Use a fresh build and output directory.
+[Windows deployment tooling](https://doc.qt.io/qt-6/windows-deployment.html)
+
+```powershell
+cmake -S . -B build/candidate-mingw -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON `
+  "-DCMAKE_PREFIX_PATH=$qtKit" "-DUIOHOOK_ROOT=$uiohookInstall"
+cmake --build build/candidate-mingw --parallel
+ctest --test-dir build/candidate-mingw --output-on-failure --output-junit candidate-ctest.xml
+
+.\tools\package-windows-mingw.ps1 -Candidate -BuildDir build/candidate-mingw `
+  -QtDir $qtKit -MinGWBin $mingwBin -UiohookSourceDir $uiohookSource `
+  -UiohookDll "$uiohookInstall/bin/libuiohook.dll" -OutRoot build/portable-candidate
+
+.\tools\verify-windows-portable.ps1 `
+  -ZipPath build/portable-candidate/schnellerTyp-e-0.7.0-windows-x64-mingw.zip `
+  -ScratchDir build/portable-candidate-check
+```
+
+The archive contains the committed source identity, kit versions and CTest
+count. Verify the archive using the accompanying `SHA256SUMS`. The extraction
+test checks the runtime, settings window, preview and exit with capture disabled
+and Qt developer paths removed. The smoke switches are available in test builds.
+Record the separate live hook and clean Windows machine checks
+before distribution. The archive is unsigned. Confirm its checksum from your
+trusted copy before opening it and keep Windows protection enabled.
+
+### Upgrade from Windows 0.4.0
+
+1. Quit 0.4.0 from its tray menu. Keep the existing extracted folder intact.
+2. Back up the current user settings and the folder opened by **Open config
+   folder**, including custom rules and layout overrides. Windows settings use
+   the per-user `HKCU\Software\schnellerTyp-e\schnellerTyp-e` key. Export it
+   to a private location if present. Keep the backup outside this repository.
+3. Extract the 0.7.0 candidate to a new folder. Use `--no-hook --no-tray` to
+   check the workbench, saved language and practice first. The candidate reads
+   existing language IDs and preferences. New appearance, window and
+   application-rule settings have defaults for older profiles.
+4. To roll back, quit 0.7.0 and reopen the saved 0.4.0 folder. Restore the
+   private settings backup only if you need to revert preferences changed
+   during evaluation. Removing an extracted folder leaves your settings
+   available for future builds.
+
+The MinGW candidate follows the procedure above. The older MSVC packaging
+section is retained for its own kit. The campaign CI compiles and tests MSVC.
+
 ## Omarchy / Fcitx 5 release
 
 Update `project(VERSION ...)` in `CMakeLists.txt` and `pkgver` in

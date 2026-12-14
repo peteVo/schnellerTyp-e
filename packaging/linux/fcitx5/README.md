@@ -17,7 +17,8 @@ makepkg --noconfirm --nosign
 ```
 
 The local working-tree build runs the native test suites before packaging.
-On x86_64 it creates `schnellertype-e-fcitx5-0.6.1-1-x86_64.pkg.tar.zst`.
+On x86_64 the campaign checkout creates
+`schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst` for local verification.
 Use the matching architecture filename on aarch64.
 
 ## Install the package

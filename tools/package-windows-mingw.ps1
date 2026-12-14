@@ -6,7 +6,9 @@ param(
     [string]$QtDir = 'C:\Qt\6.11.2\mingw_64',
     [string]$MinGWBin = 'C:\Qt\Tools\mingw1310_64\bin',
     [string]$UiohookDll = '',
-    [string]$OutRoot = ''
+    [string]$UiohookSourceDir = '',
+    [string]$OutRoot = '',
+    [switch]$Candidate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,20 +34,71 @@ if (-not $UiohookDll) {
     $UiohookDll = Join-Path $SourceDir 'build\uiohook-mingw-install\bin\libuiohook.dll'
 }
 if (-not (Test-Path $UiohookDll)) { Fail "libuiohook DLL not found: $UiohookDll" }
+if (-not $UiohookSourceDir) { $UiohookSourceDir = Join-Path $SourceDir 'build\libuiohook-src' }
+$uiohookNotice = Join-Path $UiohookSourceDir 'COPYING.LESSER.md'
+$uiohookGpl = Join-Path $UiohookSourceDir 'COPYING.md'
+foreach ($licensePath in $uiohookNotice, $uiohookGpl) {
+    if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf)) { Fail "License text missing: $licensePath" }
+}
 
 $cmakeLists = Get-Content (Join-Path $SourceDir 'CMakeLists.txt') -Raw
 if ($cmakeLists -notmatch '(?s)project\s*\(\s*schnellerTyp-e.*?VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
     Fail 'Could not read the project version from CMakeLists.txt.'
 }
 $version = $Matches[1]
+if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -ne "$version.0") {
+    Fail 'Executable and source versions differ. Configure and rebuild Release before packaging.'
+}
+$buildManifestPath = Join-Path $BuildDir 'desktop-build-Release.json'
+if (-not (Test-Path -LiteralPath $buildManifestPath -PathType Leaf)) {
+    Fail 'Release build manifest missing. Configure and build Release before packaging.'
+}
+$buildManifest = Get-Content -LiteralPath $buildManifestPath -Raw | ConvertFrom-Json
+$qtVersion = (Get-Item -LiteralPath (Join-Path $QtDir 'bin\Qt6Core.dll')).VersionInfo.ProductVersion
+if ($buildManifest.version -ne $version -or $buildManifest.compiler -ne 'GNU' -or
+    "$($buildManifest.qt).0" -ne $qtVersion) {
+    Fail 'Release build and deployment kits differ.'
+}
+$uiohookRevision = git -C $UiohookSourceDir rev-parse HEAD
+$uiohookHash = (Get-FileHash -LiteralPath $UiohookDll -Algorithm SHA256).Hash
+if ((Get-FileHash -LiteralPath (Join-Path $BuildDir 'libuiohook.dll') -Algorithm SHA256).Hash -ne $uiohookHash) {
+    Fail 'Packaging libuiohook differs from the DLL copied alongside the build.'
+}
+$verifiedTests = $null
+if ($Candidate) {
+    $currentRevision = git -C $SourceDir rev-parse HEAD
+    git -C $SourceDir diff --quiet HEAD --
+    if ($LASTEXITCODE -ne 0 -or $buildManifest.commit -ne $currentRevision -or
+        $buildManifest.source -notmatch '^[a-f0-9]{12}$') {
+        Fail 'A candidate needs a Release build configured at the clean source checkout HEAD.'
+    }
+    if ($uiohookRevision -ne '23acecfe207f8a8b5161bec97a8a6fd6ad0aea88') {
+        Fail 'A candidate needs the pinned libuiohook 1.2.2 source.'
+    }
+    $reportPath = Join-Path $BuildDir 'candidate-ctest.xml'
+    if (-not (Test-Path -LiteralPath $reportPath -PathType Leaf)) {
+        Fail 'Run CTest with --output-junit candidate-ctest.xml in the Release build directory.'
+    }
+    $suite = ([xml](Get-Content -LiteralPath $reportPath -Raw)).testsuite
+    $verifiedTests = [int]$suite.tests
+    if (-not $buildManifest.testBuild -or $verifiedTests -le 0 -or
+        [int]$suite.failures -ne 0 -or [int]$suite.errors -ne 0 -or
+        [int]$suite.skipped -ne 0 -or [int]$suite.disabled -ne 0) {
+        Fail 'The candidate CTest report contains failed, skipped or missing tests.'
+    }
+}
 $packageName = "schnellerTyp-e-$version-windows-x64-mingw"
 $stageDir = Join-Path $OutRoot $packageName
 $zipPath = Join-Path $OutRoot "$packageName.zip"
+$checksumName = if ($Candidate) { 'SHA256SUMS' } else { "$packageName-SHA256SUMS" }
+$checksum = Join-Path $OutRoot $checksumName
 
 # Never remove prior output: each package run gets a fresh, versioned folder.
 if (Test-Path $stageDir) { Fail "Staging folder already exists; move it aside before retrying: $stageDir" }
 if (Test-Path $zipPath) { Fail "Package already exists; move it aside before retrying: $zipPath" }
+if (Test-Path -LiteralPath $checksum) { Fail "Checksum file already exists: $checksum" }
 New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+$originalPath = $env:PATH
 
 try {
     Copy-Item $exe $stageDir
@@ -55,7 +108,8 @@ try {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
-        & $windeployqt --release --qmldir (Join-Path $SourceDir 'qml') --compiler-runtime `
+        & $windeployqt --release --qmldir (Join-Path $SourceDir 'qml') --no-compiler-runtime `
+            --include-plugins qoffscreen --skip-plugin-types qmltooling,networkinformation,tls --verbose 0 `
             (Join-Path $stageDir 'schnellerTyp-e.exe')
         $windeployqtExitCode = $LASTEXITCODE
     } finally {
@@ -70,7 +124,8 @@ try {
         Copy-Item $runtimePath $stageDir -Force
     }
 
-    foreach ($document in 'README.md', 'BUILD.md', 'PLATFORMS.md', 'VERIFICATION.md', 'NOTICE.md', 'LICENSE') {
+    foreach ($document in 'README.md', 'BUILD.md', 'PLATFORMS.md', 'VERIFICATION.md', 'RELEASE.md',
+                          'RELEASE-NOTES.md', 'NOTICE.md', 'LICENSE') {
         $path = Join-Path $SourceDir $document
         if (Test-Path $path) { Copy-Item $path $stageDir }
     }
@@ -83,28 +138,48 @@ try {
     Copy-Item (Join-Path $SourceDir 'src\core\auto\data\NOTICE-wordfreq.md') $wordfreq
     Copy-Item (Join-Path $SourceDir 'src\core\auto\data\LICENSE-CC0-1.0.txt') $germanSpelling
     Copy-Item (Join-Path $SourceDir 'src\core\auto\data\NOTICE-german-spelling.md') $germanSpelling
-    Copy-Item (Join-Path $SourceDir 'build\libuiohook-src\COPYING.LESSER.md') $uiohookLicenses
-    Copy-Item (Join-Path $SourceDir 'build\libuiohook-src\COPYING.md') $uiohookLicenses
-    Copy-Item (Join-Path $SourceDir 'build\libuiohook-src\COPYING.LESSER.md') `
-        (Join-Path $licenses 'Qt-LGPL-3.0.txt')
-    @'
-Qt 6 is dynamically linked and uses the LGPL-3.0 license text included beside
-this file. Qt licensing information: https://www.qt.io/licensing
-'@ | Set-Content (Join-Path $licenses 'Qt-LICENSE.txt') -Encoding UTF8
+    Copy-Item $uiohookNotice,$uiohookGpl $uiohookLicenses
+    $qtLicenses = Join-Path $licenses 'qt'
+    New-Item -ItemType Directory -Path $qtLicenses -Force | Out-Null
+    Copy-Item $uiohookNotice (Join-Path $qtLicenses 'LGPL-3.0.md')
+    Copy-Item $uiohookGpl (Join-Path $qtLicenses 'GPL-3.0.md')
+    $qtAttribution = Join-Path (Split-Path -Parent (Split-Path -Parent $QtDir)) 'Licenses'
+    if (Test-Path -LiteralPath $qtAttribution -PathType Container) {
+        Copy-Item (Join-Path $qtAttribution '*') $qtLicenses -Recurse
+    }
+    @"
+Qt $($buildManifest.qt) uses the license texts in this directory.
+Qt licensing and component attributions: https://doc.qt.io/qt-6/licensing.html
+Qt sources: https://download.qt.io/official_releases/qt/
+libuiohook source: https://github.com/kwhat/libuiohook/tree/$uiohookRevision
+"@ | Set-Content (Join-Path $licenses 'SOURCES.txt') -Encoding UTF8
+
+    [ordered]@{
+        build = $buildManifest
+        architecture = 'x86_64'
+        osVersion = [Environment]::OSVersion.Version.ToString()
+        libuiohookCommit = $uiohookRevision
+        libuiohookSha256 = $uiohookHash
+        exeSha256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+        ctestPassed = $verifiedTests
+    } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $stageDir 'BUILD-MANIFEST.json') -Encoding UTF8
 
     @"
 schnellerTyp-e $version — portable Windows x64 build (MinGW)
 ============================================================
 
-1. Unzip the folder and double-click schnellerTyp-e.exe.
-2. Choose Automatic in the language menu or settings for word-by-word German,
+1. Verify the archive using SHA256SUMS, then extract the entire folder.
+2. Launch schnellerTyp-e.exe as a standard user. The About page shows the source
+   revision. Use --no-hook --no-tray to open the workbench with capture disabled.
+3. Choose Automatic in the language menu or settings for word-by-word German,
    Vietnamese, English or literal text selection.
-3. The current word can change while you type. Space commits the selection;
+4. The current word can change while you type. Space commits the selection;
    Escape restores the original keys for the current word.
 
 The app lives in the system tray. Left click pauses or resumes it; double click
 opens settings; right click opens its menu. Ctrl + Shift cycles languages.
-Nothing is installed. Quit from the tray, then delete this folder to remove it.
+Quit before replacing or removing this folder. See RELEASE.md for the Windows
+upgrade and rollback steps. This package is unsigned.
 
 The offline word frequency data attribution and CC BY-SA 4.0 license are in
 licenses\wordfreq. German sharp-S word data attribution and CC0 license are in
@@ -113,11 +188,14 @@ licenses\german-spelling. libuiohook license texts are in licenses\libuiohook.
 
     Compress-Archive -Path $stageDir -DestinationPath $zipPath -CompressionLevel Optimal
 } catch {
-    if (Test-Path $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+    if (Test-Path -LiteralPath $zipPath -PathType Leaf) { Remove-Item -LiteralPath $zipPath -Force }
     throw
+} finally {
+    $env:PATH = $originalPath
 }
 
 $sha = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+"$($sha.ToLowerInvariant())  $packageName.zip" | Set-Content -LiteralPath $checksum -Encoding Ascii
 $size = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
 Write-Host "Package: $zipPath"
 Write-Host "Stage:   $stageDir"

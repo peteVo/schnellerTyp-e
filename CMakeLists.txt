@@ -10,7 +10,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(schnellerTyp-e
-    VERSION 0.6.1
+    VERSION 0.7.0
     DESCRIPTION "Cross-platform input method editor and text transformation tool"
     LANGUAGES CXX
 )
@@ -267,19 +267,38 @@ qt_add_qml_module(schnellerTyp-e
 
 find_package(Git QUIET)
 set(_source_revision "unknown")
+set(_source_commit "unknown")
 if(Git_FOUND)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short=12 HEAD
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --show-prefix
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        OUTPUT_VARIABLE _git_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-    if(_git_revision MATCHES "^[0-9a-f]+$")
-        set(_source_revision "${_git_revision}")
-        execute_process(COMMAND "${GIT_EXECUTABLE}" diff --quiet HEAD --
-            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" RESULT_VARIABLE _git_dirty)
-        if(NOT _git_dirty EQUAL 0)
-            string(APPEND _source_revision "-working-tree")
+        RESULT_VARIABLE _git_root_found OUTPUT_VARIABLE _git_prefix
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_git_root_found EQUAL 0 AND _git_prefix STREQUAL "")
+        execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            OUTPUT_VARIABLE _git_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        if(_git_revision MATCHES "^[0-9a-f]+$")
+            set(_source_commit "${_git_revision}")
+            string(SUBSTRING "${_source_commit}" 0 12 _source_revision)
+            execute_process(COMMAND "${GIT_EXECUTABLE}" diff --quiet HEAD --
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" RESULT_VARIABLE _git_dirty)
+            if(NOT _git_dirty EQUAL 0)
+                string(APPEND _source_revision "-working-tree")
+            endif()
         endif()
     endif()
 endif()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/desktop-build-$<CONFIG>.json" CONTENT "{
+  \"version\": \"${PROJECT_VERSION}\",
+  \"commit\": \"${_source_commit}\",
+  \"source\": \"${_source_revision}\",
+  \"configuration\": \"$<CONFIG>\",
+  \"compiler\": \"${CMAKE_CXX_COMPILER_ID}\",
+  \"compilerVersion\": \"${CMAKE_CXX_COMPILER_VERSION}\",
+  \"qt\": \"${Qt6_VERSION}\",
+  \"testBuild\": $<IF:$<BOOL:${SCHNELLERTYPE_BUILD_TESTS}>,true,false>
+}
+")
 target_compile_definitions(schnellerTyp-e PRIVATE
     SCHNELLERTYPE_VERSION="${PROJECT_VERSION}"
     SCHNELLERTYPE_SOURCE_REVISION="${_source_revision}"
