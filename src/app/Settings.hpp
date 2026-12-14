@@ -38,6 +38,7 @@ public:
     /// Per-engine option maps, stored under "engines/<id>/<key>".
     [[nodiscard]] EngineOptions engineOptions(const QString& engineId) const;
     void setEngineOptions(const QString& engineId, const EngineOptions& options);
+    bool saveEngineOptions(const QString& engineId, const EngineOptions& options);
 
     /// Exact client program IDs map to built-in modes or literal input.
     [[nodiscard]] EngineOptions applicationModes() const;

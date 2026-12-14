@@ -15,9 +15,13 @@
 #include <QEvent>
 #include <QGuiApplication>
 #include <QPalette>
+#include <QRegularExpression>
+#include <QSet>
 #include <QDebug>
 #include <QMetaObject>
 #include <QUrl>
+
+#include <algorithm>
 #include <QVariantMap>
 
 #include <exception>
@@ -341,7 +345,7 @@ QString AppController::cycleChord() const
 void AppController::setCycleChord(const QString& chord)
 {
     const HookService::Chord parsed = HookService::chordFromString(chord.toStdString());
-    if (parsed == hook_->chord())
+    if (chord != QString::fromLatin1(HookService::chordToString(parsed)) || parsed == hook_->chord())
         return;
     hook_->setChord(parsed);
     settings_.setCycleChord(QString::fromLatin1(HookService::chordToString(parsed)));
@@ -356,11 +360,17 @@ QString AppController::cycleChordName() const
 
 void AppController::setAppearance(const QString& choice)
 {
-    if (settings_.appearance() == choice || !settings_.setAppearance(choice))
-        return;
-    settings_.sync();
+    saveAppearance(choice);
+}
+
+bool AppController::saveAppearance(const QString& choice)
+{
     if (settings_.appearance() == choice)
-        emit appearanceChanged();
+        return true;
+    if (!settings_.setAppearance(choice))
+        return false;
+    emit appearanceChanged();
+    return true;
 }
 
 QVariantMap AppController::presentationPalette() const
@@ -614,12 +624,37 @@ void AppController::setVnMethod(const QString& method)
 
 void AppController::setLiteralWords(const QString& words)
 {
-    if (literalWords_ == words)
-        return;
-    literalWords_ = words;
+    saveLiteralWordList(words);
+}
+
+QString AppController::saveLiteralWordList(const QString& words)
+{
+    constexpr int maxListSize = 32768;
+    if (words.size() > maxListSize)
+        return tr("The word list is too long.");
+    QStringList checked;
+    QSet<QString> seen;
+    const auto entries = words.split(QRegularExpression(QStringLiteral("[, \\t\\r\\n]+")), Qt::SkipEmptyParts);
+    for (const auto& word : entries) {
+        if (word.size() > 256 || std::any_of(word.begin(), word.end(), [](QChar c) {
+                return c.isSpace() || c.category() == QChar::Other_Control;
+            }))
+            return tr("Enter words of up to 256 characters without spaces or control characters.");
+        const auto folded = word.toCaseFolded();
+        if (!seen.contains(folded)) {
+            checked.append(word);
+            seen.insert(folded);
+        }
+    }
+    const auto normal = checked.join(QLatin1Char('\n'));
+    if (normal == literalWords_)
+        return {};
+    if (!settings_.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", normal.toStdString()}}))
+        return tr("Could not save your literal words.");
+    literalWords_ = normal;
     applyEngine();
-    persist();
     emit autoOptionsChanged();
+    return {};
 }
 
 #define ST_SIMPLE_SETTER(setter, field, signalName)                                               \
@@ -668,11 +703,30 @@ QString AppController::accentPrefixFor(const QString& id) const
 
 bool AppController::restoreAccents() const
 {
-    if (!accentMode())
-        return true;
-    const auto options = settings_.engineOptions(languageId_);
+    return accentOptionsFor(languageId_).value(QStringLiteral("restore")).toBool();
+}
+
+QVariantMap AppController::accentOptionsFor(const QString& id) const
+{
+    const auto options = settings_.engineOptions(id);
     const auto restore = options.find("restoreAccents");
-    return restore == options.end() || (restore->second != "false" && restore->second != "0");
+    const bool enabled = !((id == QStringLiteral("fr") || id == QStringLiteral("es"))
+        && restore != options.end() && (restore->second == "false" || restore->second == "0"));
+    return {{QStringLiteral("restore"), enabled}, {QStringLiteral("prefix"), accentPrefixFor(id)}};
+}
+
+bool AppController::saveAccentOptions(const QString& id, bool restore, const QString& prefix)
+{
+    if ((id != QStringLiteral("fr") && id != QStringLiteral("es"))
+        || (prefix != QStringLiteral("~") && prefix != QStringLiteral("`")))
+        return false;
+    if (!settings_.saveEngineOptions(id, {{"restoreAccents", restore ? "true" : "false"},
+                                         {"composePrefix", prefix.toStdString()}}))
+        return false;
+    if (id == languageId_)
+        applyEngine();
+    emit accentOptionsChanged();
+    return true;
 }
 
 void AppController::setAccentComposePrefix(const QString& prefix)
@@ -692,8 +746,8 @@ void AppController::setAccentOption(const char* key, const std::string& value)
 {
     if (!accentMode())
         return;
-    settings_.setEngineOptions(languageId_, {{key, value}});
-    settings_.sync();
+    if (!settings_.saveEngineOptions(languageId_, {{key, value}}))
+        return;
     applyEngine();
     emit accentOptionsChanged();
 }

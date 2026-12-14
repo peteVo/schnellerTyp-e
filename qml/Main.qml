@@ -189,6 +189,10 @@ ApplicationWindow {
                         window.page = "typing"
                         Qt.callLater(typingScroll.focusInput)
                     }
+                    onPreferencesRequested: id => {
+                        preferencesScroll.openLanguage(id)
+                        window.page = "preferences"
+                    }
                 }
                 PreferencesPage { id: preferencesScroll }
                 DiagnosticsPage { id: setupScroll }

@@ -24,6 +24,7 @@ qt_add_qml_module(schnellertype_components
         RetroCombo.qml
         RetroEditor.qml
         RetroFrame.qml
+        RetroKeycap.qml
         RetroLabel.qml
         RetroSwitch.qml
         AccentButton.qml

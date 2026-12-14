@@ -509,8 +509,10 @@ void SettingsWindow::buildPreferences()
     layout->addLayout(appearanceRow);
     connect(appearance, &QComboBox::activated, this, [this, appearance](int index) {
         if (presentation_.setAppearance(appearance->itemData(index).toString())) {
-            presentation_.sync();
             updateAppearance();
+        } else {
+            appearance->setCurrentIndex(appearance->findData(presentation_.appearance()));
+            setMessage(tr("Could not save appearance."));
         }
     });
     layout->addStretch();

@@ -179,6 +179,17 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             controller.setRestoreAccents(true);
             controller.setAccentComposePrefix(QStringLiteral("~"));
             check("compose option affects real preview", controller.previewTyping(QStringLiteral("~'e ")) == QStringLiteral("é "));
+            check("standalone language preferences can change independently",
+                  controller.saveAccentOptions(QStringLiteral("es"), false, QStringLiteral("~"))
+                  && controller.languageId() == QStringLiteral("fr")
+                  && controller.restoreAccents()
+                  && controller.previewTypingFor(QStringLiteral("es"), QStringLiteral("manana ~'a ")) == QStringLiteral("manana á "));
+            check("standalone options reject Automatic and malformed prefixes",
+                  !controller.saveAccentOptions(QStringLiteral("auto-es-en"), false, QStringLiteral("~"))
+                  && !controller.saveAccentOptions(QStringLiteral("es"), true, QStringLiteral("!")));
+            const auto shortcut = controller.cycleChord();
+            controller.setCycleChord(QStringLiteral("some-unsupported-shortcut"));
+            check("invalid shortcut leaves the supported chord in place", controller.cycleChord() == shortcut);
             controller.setLanguageId(QStringLiteral("auto"));
             check("QML preview binding", window && window->property("previewOutput").toString() == QStringLiteral("hôm nay tôi đến New York"));
             const auto limitedText = QString(controller.previewLimit() - 1, QLatin1Char('0')) + QStringLiteral("😀extra");
@@ -278,6 +289,46 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                               && Settings{}.languageId() == controller.languageId());
                     }
                     controller.setLanguageId(QStringLiteral("auto"));
+                }
+                auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
+                auto* words = window->findChild<QQuickItem*>(QStringLiteral("literalWordsEditor"));
+                auto* entry = window->findChild<QQuickItem*>(QStringLiteral("literalWordEntry"));
+                auto* list = window->findChild<QQuickItem*>(QStringLiteral("literalWordList"));
+                auto* applyWords = window->findChild<QQuickItem*>(QStringLiteral("applyLiteralWords"));
+                auto* discardWords = window->findChild<QQuickItem*>(QStringLiteral("discardLiteralWords"));
+                check("literal draft controls loaded", preferences && words && entry && list && applyWords && discardWords);
+                if (preferences && words && entry && list && applyWords && discardWords) {
+                    window->setProperty("page", QStringLiteral("preferences"));
+                    preferences->setProperty("section", QStringLiteral("literal"));
+                    entry->setProperty("text", QStringLiteral("heens"));
+                    entry->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Return);
+                    check("literal editor stages a word without changing saved options",
+                          list->property("count").toInt() == 1 && controller.literalWords().isEmpty());
+                    entry->setProperty("text", QStringLiteral("HEENS"));
+                    press(*window, Qt::Key_Return);
+                    check("duplicate input leaves the draft unchanged", list->property("count").toInt() == 1);
+                    discardWords->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                    check("discard restores the saved draft", list->property("count").toInt() == 0);
+                    entry->setProperty("text", QStringLiteral("heens"));
+                    entry->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Return);
+                    applyWords->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                    const auto savedOptions = Settings{}.engineOptions(QStringLiteral("auto"));
+                    const auto savedWords = savedOptions.find("literalWords");
+                    check("applied literal word roundtrips and changes the real preview",
+                          savedWords != savedOptions.end() && savedWords->second == "heens"
+                          && controller.previewTyping(QStringLiteral("heens ")) == QStringLiteral("heens "));
+                    check("Unicode words and duplicates are handled during save",
+                          controller.saveLiteralWordList(QStringLiteral("heens, Über \n HEENS")).isEmpty()
+                          && controller.literalWords() == QStringLiteral("heens\nÜber"));
+                    check("invalid literal data leaves prior values intact",
+                          !controller.saveLiteralWordList(QString(QChar(0x0001))).isEmpty()
+                          && controller.literalWords() == QStringLiteral("heens\nÜber"));
+                    check("reset the isolated word list", controller.saveLiteralWordList(QString()).isEmpty());
+                    preferences->setProperty("section", QStringLiteral("languages"));
                 }
             }
             check("screenshot directory", QDir().mkpath(output));

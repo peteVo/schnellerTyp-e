@@ -12,7 +12,7 @@
 | R03 | Shared theme primitives and assets | R02 | In progress; controls validated locally, Widgets palette awaits hosted checks |
 | R04 | Windows shell, navigation, status and tray | R03 | In progress; responsive shell and tray source built |
 | R05 | Typing laboratory and mode discovery | R04 | In progress; independent preview and language finder validated locally |
-| R06 | Preferences, language cards, shortcuts and literals | R04 | Pending |
+| R06 | Preferences, language cards, shortcuts and literals | R04 | In progress; sections, scoped saves and literal drafts validated locally |
 | R07 | Application profiles and configuration integrity | R06 | Pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | Pending |
 | R09 | Windows hook safety and real delivery | R01,R06 | Pending |
@@ -62,7 +62,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [ ] Create optional local-only structured practice replay with predefined synthetic fixtures; user-entered raw text never written to logs or settings. Add tests for sample equivalence to shared engine and option reload. Verify UI reflects real output with capture disabled. Document keyboard map. Commit/push.
 
 ## R06 — preferences and language-specific affordances
-- [ ] Divide Preferences into Behavior, language settings, shortcuts and appearance, or clear hierarchy with labels and help. Telex/VNI and German options only where relevant, French/Spanish compose prefix, restore accents toggle, explicit mapping, preserve personal literal and custom rules. Do not hide existing controls behind broken routes. Add searchable settings only if useful and functional.
+- [x] Divide Preferences into Behavior, language settings, shortcuts and appearance, or clear hierarchy with labels and help. Telex/VNI and German options only where relevant, French/Spanish compose prefix, restore accents toggle, explicit mapping, preserve personal literal and custom rules. Do not hide existing controls behind broken routes. Add searchable settings only if useful and functional.
 - [ ] Add language detail page/card with examples and exact keyboard sequences; display independent restore/compose settings with appropriate scope; if automatic profiles don't support standalone compose explain it. Preserve all IDs, defaults, old JSON formats and settings groups. UI state and engine state roundtrip; native writes verify read-back. Use immediate apply for simple safe preferences and explicit apply/cancel for staged multi-field operations; error/dirty markers; confirm destructive reset or deletion. Reset only selected settings with clear scope, never purge all files silently.
 - [ ] Personal literal words editor: list, filter, add/remove with validation, duplicate handling, Unicode, undo/confirmation, import/export only if explicit file selection and small bounded validated local format (no auto-export personal words with diagnostics). Do not infer language preferences from user text. Shortcut reference with fixed vs configurable distinction; only expose remapping if supported end-to-end, validate conflicts and preserve AltGr. Include default Escape, Ctrl+Alt+V/Z/L behavior and limits. Avoid new global shortcuts unless demonstrably safe and owner-approved.
 - [ ] Test persistence, legacy settings migration, invalid/unsupported values, dirty-state navigation, cancel, reset, no-hook startup, mode changes, setting save and actual preview output. Commit/push.

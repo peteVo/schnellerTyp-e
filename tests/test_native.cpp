@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -192,6 +193,27 @@ int main(int argc, char** argv)
     engine = st::loadNativeEngine("european-editor");
     check("European per-app override wins over the experimental global selection",
           engine && engine->id() == "auto-european");
+
+    check("transactional engine preferences save",
+          settings.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "true"}})
+          && st::Settings{}.engineOptions(QStringLiteral("fr")).at("restoreAccents") == "true"
+          && settings.engineOptions(QStringLiteral("fr")).at("composePrefix") == "~");
+    QTemporaryDir blocked(temporary.path() + QStringLiteral("/blocked-XXXXXX"));
+    QFile obstruction(blocked.filePath(QStringLiteral("schnellerTyp-e")));
+    const bool ready = blocked.isValid() && obstruction.open(QIODevice::WriteOnly);
+    check("prepare an isolated blocked settings path", ready);
+    if (ready) {
+        obstruction.close();
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, blocked.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, blocked.path());
+        st::Settings unavailable;
+        check("engine preferences report a blocked write and retain old values",
+              !unavailable.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "false"}})
+              && unavailable.engineOptions(QStringLiteral("fr")).empty());
+        check("appearance reports a blocked write and retains System",
+              !unavailable.setAppearance(QStringLiteral("retro-dark"))
+              && unavailable.appearance() == QStringLiteral("system"));
+    }
 
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;

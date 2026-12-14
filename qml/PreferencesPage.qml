@@ -9,16 +9,19 @@ import SchnellerTypE.Components
 ScrollView {
     id: preferencesScroll
 
-    property string literalWordsDraft: App.literalWords
-    property bool literalWordsDirty: false
+    objectName: "preferencesPage"
+    property string section: "languages"
+    property string language: App.accentMode ? App.languageId : App.usesVietnamese ? "vi" : App.usesGerman ? "de" : "fr"
 
-    Connections {
-        target: App
-        function onAutoOptionsChanged() {
-            if (!preferencesScroll.literalWordsDirty)
-                preferencesScroll.literalWordsDraft = App.literalWords
-        }
+    function openLanguage(id) {
+        section = "languages"
+        if (["vi", "de", "fr", "es"].includes(id))
+            language = id
+        else if (id.startsWith("auto-") && ["vi", "de", "fr", "es"].includes(id.slice(5, 7)))
+            language = id.slice(5, 7)
     }
+
+    onSectionChanged: { if (contentItem) contentItem.contentY = 0 }
 
     clip: true
     contentWidth: availableWidth
@@ -36,62 +39,103 @@ ScrollView {
             font.pixelSize: 18
             font.weight: Font.DemiBold
         }
-        RetroLabel {
-            Layout.fillWidth: true
-            text: qsTr("Shape how each writing mode handles your words.")
-            color: Theme.textSecondary
-            font.pixelSize: 14
-            wrapMode: Text.WordWrap
+        RetroCombo {
+            id: sectionPicker
+            objectName: "preferencesSection"
+            readonly property var sections: ["languages", "literal", "shortcuts", "appearance"]
+            model: [qsTr("Language settings"), qsTr("Literal words"), qsTr("Shortcuts"), qsTr("Appearance")]
+            currentIndex: sections.indexOf(preferencesScroll.section)
+            Accessible.name: qsTr("Preferences section")
+            onActivated: index => preferencesScroll.section = sections[index]
+        }
+
+        RetroCombo {
+            id: languagePicker
+            readonly property var ids: ["vi", "de", "fr", "es"]
+            visible: preferencesScroll.section === "languages"
+            model: [qsTr("Vietnamese"), qsTr("German"), qsTr("French"), qsTr("Spanish")]
+            currentIndex: ids.indexOf(preferencesScroll.language)
+            Accessible.name: qsTr("Language preferences")
+            onActivated: index => preferencesScroll.language = ids[index]
         }
 
         ColumnLayout {
+            id: accentOptions
             Layout.fillWidth: true
-            visible: App.accentMode
-            spacing: 12
+            visible: preferencesScroll.section === "languages" && (mode === "fr" || mode === "es")
+            spacing: 10
+            readonly property string mode: preferencesScroll.language
+            property var values: App.accentOptionsFor(mode)
+            property string message: ""
+
+            function save(restore, prefix) {
+                const saved = App.saveAccentOptions(mode, restore, prefix)
+                values = App.accentOptionsFor(mode)
+                message = saved ? "" : qsTr("Could not save accent options.")
+            }
+
+            onModeChanged: { values = App.accentOptionsFor(mode); message = "" }
+            Connections {
+                target: App
+                function onAccentOptionsChanged() { accentOptions.values = App.accentOptionsFor(accentOptions.mode) }
+            }
+
+            Dialog {
+                id: resetAccent
+                anchors.centerIn: Overlay.overlay
+                title: qsTr("Reset these accent settings?")
+                modal: true
+                standardButtons: Dialog.Ok | Dialog.Cancel
+                onAccepted: accentOptions.save(true, "`")
+                contentItem: RetroLabel {
+                    text: qsTr("This restores lexical accents and the backtick prefix for the selected language.")
+                    wrapMode: Text.WordWrap
+                }
+            }
 
             RetroLabel {
-                text: App.languageName
-                color: Theme.accent
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+                text: qsTr("These settings apply in the standalone mode. Automatic profiles do not use the standalone compose prefix.")
+                color: Theme.textSecondary
+                wrapMode: Text.WordWrap
             }
             RetroSwitch {
                 Layout.fillWidth: true
                 text: qsTr("Restore accents")
-                checked: App.restoreAccents
-                Accessible.name: qsTr("Restore accents")
+                checked: accentOptions.values.restore
                 Accessible.description: qsTr("Restore accents in recognized words. Explicit compose works either way.")
-                onToggled: App.restoreAccents = checked
+                onToggled: accentOptions.save(checked, accentOptions.values.prefix)
             }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
                 RetroLabel { text: qsTr("Compose prefix") }
                 RetroCombo {
-                    id: composePrefixPicker
                     Layout.preferredWidth: 180
                     model: [qsTr("Backtick (`)"), qsTr("Tilde (~)")]
-                    currentIndex: App.accentComposePrefix === "~" ? 1 : 0
+                    currentIndex: accentOptions.values.prefix === "~" ? 1 : 0
                     Accessible.name: qsTr("Compose prefix")
-                    onActivated: (index) => App.accentComposePrefix = index === 1 ? "~" : "`"
+                    onActivated: index => accentOptions.save(accentOptions.values.restore, index === 1 ? "~" : "`")
                 }
             }
+            RetroButton { text: qsTr("Reset accent options"); onClicked: resetAccent.open() }
+            RetroLabel { visible: text.length > 0; color: Theme.danger; text: accentOptions.message }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            visible: App.usesVietnamese
+            visible: preferencesScroll.section === "languages" && preferencesScroll.language === "vi"
             spacing: 12
 
             RetroLabel {
-                text: App.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
+                text: qsTr("Vietnamese")
                 color: Theme.accent
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
-                text: qsTr("Telex or VNI rules used when Automatic finds a valid Vietnamese candidate.")
+                text: qsTr("Used by Vietnamese mode and Automatic profiles that include Vietnamese.")
                 color: Theme.textSecondary
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -131,22 +175,20 @@ ScrollView {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
-
         ColumnLayout {
             Layout.fillWidth: true
-            visible: App.usesGerman
+            visible: preferencesScroll.section === "languages" && preferencesScroll.language === "de"
             spacing: 12
 
             RetroLabel {
-                text: App.automaticMode ? qsTr("German in Automatic") : qsTr("German")
+                text: qsTr("German")
                 color: Theme.accent
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
             }
             RetroLabel {
                 Layout.fillWidth: true
-                text: qsTr("German typing rules used when Automatic recognizes German.")
+                text: qsTr("Used by German mode and Automatic profiles that include German.")
                 color: Theme.textSecondary
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -194,74 +236,17 @@ ScrollView {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
-
-        ColumnLayout {
+        PersonalWords {
             Layout.fillWidth: true
-            visible: App.automaticMode
-            spacing: 10
-
-            RetroLabel {
-                text: qsTr("Always keep literal")
-                color: Theme.accent
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
-            }
-            RetroLabel {
-                Layout.fillWidth: true
-                text: qsTr("Words in this list are left as typed, one per line.")
-                color: Theme.textSecondary
-                font.pixelSize: 12
-                wrapMode: Text.WordWrap
-            }
-            RetroEditor {
-                id: literalWordsInput
-                font.family: Theme.fontFamily
-                Layout.fillWidth: true
-                Layout.preferredHeight: 110
-                text: preferencesScroll.literalWordsDraft
-                wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                Accessible.name: qsTr("Literal words")
-                Accessible.description: qsTr("Enter one word per line that Automatic should always leave unchanged.")
-                onTextChanged: {
-                    preferencesScroll.literalWordsDraft = text
-                    preferencesScroll.literalWordsDirty = text !== App.literalWords
-                }
-                color: Theme.textPrimary
-                selectionColor: Theme.accent
-                selectedTextColor: Theme.accentText
-                leftPadding: 12
-                rightPadding: 12
-                topPadding: 10
-                bottomPadding: 10
-                font.pixelSize: 14
-                placeholderText: qsTr("e.g. a name or technical term")
-            }
-            RetroButton {
-                id: saveLiteralWords
-                text: qsTr("Save word list")
-                Accessible.name: qsTr("Save literal words")
-                enabled: preferencesScroll.literalWordsDirty
-                onClicked: {
-                    preferencesScroll.literalWordsDirty = false
-                    App.literalWords = preferencesScroll.literalWordsDraft
-                }
-                leftPadding: 14
-                rightPadding: 14
-                topPadding: 9
-                bottomPadding: 9
-                primary: true
-            }
+            visible: preferencesScroll.section === "literal"
         }
 
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
-
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 10
+            visible: preferencesScroll.section === "shortcuts"
             RetroLabel {
-                text: qsTr("Keyboard shortcut")
+                text: qsTr("Keyboard shortcuts")
                 color: Theme.accent
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
@@ -286,13 +271,32 @@ ScrollView {
                 Accessible.name: qsTr("Mode cycling shortcut")
                 onActivated: (index) => App.cycleChord = App.cycleChordOptions[index].value
             }
+            Repeater {
+                model: [
+                    {key: qsTr("Escape"), explanation: qsTr("Keep the active word literal.")},
+                    {key: qsTr("Ctrl+Alt+Z"), explanation: qsTr("Undo the last composition edit in supported modes.")},
+                    {key: qsTr("Ctrl+Alt+V"), explanation: qsTr("Force Vietnamese for the current word when the active Automatic profile includes it.")},
+                    {key: qsTr("Ctrl+Alt+L"), explanation: qsTr("Learn a literal word in compatible native Fcitx fields. Use the literal words panel on Windows.")}
+                ]
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    RetroKeycap { text: modelData.key; Layout.preferredWidth: 100 }
+                    RetroLabel {
+                        Layout.fillWidth: true
+                        text: modelData.explanation
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
         }
-
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
 
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
+            property bool saveFailed: false
+            id: appearanceOptions
+            visible: preferencesScroll.section === "appearance"
             RetroLabel {
                 text: qsTr("Appearance")
                 color: Theme.textPrimary
@@ -308,8 +312,13 @@ ScrollView {
                 currentIndex: choices.indexOf(App.appearance)
                 Accessible.name: qsTr("Application appearance")
                 Accessible.description: qsTr("Choose System colors to use your accessibility palette.")
-                onActivated: index => App.appearance = choices[index]
+                onActivated: index => {
+                    appearanceOptions.saveFailed = !App.saveAppearance(choices[index])
+                    if (appearanceOptions.saveFailed)
+                        currentIndex = Qt.binding(() => choices.indexOf(App.appearance))
+                }
             }
+            RetroLabel { visible: appearanceOptions.saveFailed; color: Theme.danger; text: qsTr("Could not save appearance.") }
         }
 
         Item { Layout.preferredHeight: 16 }

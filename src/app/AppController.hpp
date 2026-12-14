@@ -189,6 +189,10 @@ public slots:
     Q_INVOKABLE QString previewTypingFor(const QString& id, const QString& raw);
     Q_INVOKABLE QString practiceSample(const QString& id) const;
     Q_INVOKABLE QString accentPrefixFor(const QString& id) const;
+    Q_INVOKABLE QVariantMap accentOptionsFor(const QString& id) const;
+    Q_INVOKABLE bool saveAccentOptions(const QString& id, bool restore, const QString& prefix);
+    Q_INVOKABLE bool saveAppearance(const QString& choice);
+    Q_INVOKABLE QString saveLiteralWordList(const QString& words);
 
 signals:
     void enabledChanged();

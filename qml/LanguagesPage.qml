@@ -17,6 +17,7 @@ ScrollView {
     })
     readonly property int matchCount: matching.length
     signal previewRequested(string id)
+    signal preferencesRequested(string id)
 
     clip: true
     contentWidth: availableWidth
@@ -77,6 +78,11 @@ ScrollView {
                     enabled: languages.selectedId !== App.languageId
                     primary: true
                     onClicked: App.languageId = languages.selectedId
+                }
+                RetroButton {
+                    text: qsTr("Preferences")
+                    visible: !!languages.selected && !languages.selectedId.startsWith("custom:")
+                    onClicked: languages.preferencesRequested(languages.selectedId)
                 }
             }
         }

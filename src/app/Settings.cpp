@@ -7,6 +7,8 @@
 #include <QRegularExpression>
 #include <QVariantMap>
 
+#include <algorithm>
+
 namespace st {
 namespace {
 
@@ -86,8 +88,17 @@ bool Settings::setAppearance(const QString& value)
 {
     if (!validAppearance(value))
         return false;
+    const auto previous = settings_.value(kAppearanceKey);
     settings_.setValue(kAppearanceKey, value);
-    return true;
+    settings_.sync();
+    if (settings_.status() == QSettings::NoError && appearance() == value)
+        return true;
+    if (previous.isValid())
+        settings_.setValue(kAppearanceKey, previous);
+    else
+        settings_.remove(kAppearanceKey);
+    settings_.sync();
+    return false;
 }
 
 EngineOptions Settings::engineOptions(const QString& engineId) const
@@ -108,6 +119,33 @@ void Settings::setEngineOptions(const QString& engineId, const EngineOptions& op
     for (const auto& [key, value] : options)
         settings_.setValue(QString::fromStdString(key), QString::fromStdString(value));
     settings_.endGroup();
+}
+
+bool Settings::saveEngineOptions(const QString& engineId, const EngineOptions& options)
+{
+    const auto previous = engineOptions(engineId);
+    setEngineOptions(engineId, options);
+    settings_.sync();
+    if (settings_.status() == QSettings::NoError) {
+        const auto saved = engineOptions(engineId);
+        if (std::all_of(options.begin(), options.end(), [&](const auto& option) {
+                const auto it = saved.find(option.first);
+                return it != saved.end() && it->second == option.second;
+            }))
+            return true;
+    }
+
+    settings_.beginGroup(QStringLiteral("engines/") + engineId);
+    for (const auto& option : options) {
+        const auto name = QString::fromStdString(option.first);
+        if (const auto it = previous.find(option.first); it != previous.end())
+            settings_.setValue(name, QString::fromStdString(it->second));
+        else
+            settings_.remove(name);
+    }
+    settings_.endGroup();
+    settings_.sync();
+    return false;
 }
 
 EngineOptions Settings::applicationModes() const

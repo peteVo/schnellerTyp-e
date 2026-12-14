@@ -250,7 +250,7 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-foreach(page Main TypingPage LanguagesPage PreferencesPage DiagnosticsPage)
+foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords DiagnosticsPage)
     set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
 endforeach()
 
@@ -260,7 +260,8 @@ qt_add_qml_module(schnellerTyp-e
     # Pinned explicitly: Qt 6.5 changed the default from "/" to "/qt/qml", and
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
-    QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml qml/DiagnosticsPage.qml
+    QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml
+              qml/PersonalWords.qml qml/DiagnosticsPage.qml
 )
 
 target_compile_definitions(schnellerTyp-e PRIVATE
@@ -557,7 +558,7 @@ if(SCHNELLERTYPE_BUILD_TESTS)
             add_test(NAME desktop-smoke-${appearance} COMMAND schnellerTyp-e
                 --no-hook --no-tray --smoke-test "${CMAKE_CURRENT_BINARY_DIR}/smoke-${appearance}" ${_smoke_options})
             set_tests_properties(desktop-smoke-${appearance} PROPERTIES TIMEOUT 25
-                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=${_smoke_scale}")
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=${_smoke_scale};QT_FORCE_STDERR_LOGGING=1")
             if(WIN32)
                 # Offscreen uses FreeType rather than Windows font discovery.
                 # Read installed fonts; never bundle/download a test font.
