@@ -99,7 +99,11 @@ jobs:
       - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
       - run: python3 tests/test_generate_frequency_data.py
       - name: Install desktop verification dependencies
-        run: sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland fcitx5 fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
+        run: >-
+          sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          install -y --no-install-recommends sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland
+          fcitx5 fcitx5-module-wayland fcitx5-module-xorg
+          fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
       - name: Verify supported desktop clients
         id: desktop-clients
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles --trace-input
@@ -119,6 +123,15 @@ jobs:
       - name: Compare rapid password input with plain Fcitx
         if: ${{ !cancelled() && (steps.addon-password.outcome == 'success' || steps.addon-password.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --engine keyboard --key-delay-ms 5 --password-repeats 15
+      - name: Check rapid GTK delivery with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input
+      - name: Check rapid GTK delivery with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input --engine keyboard
+      - name: Check rapid GTK delivery with synchronous processing
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input --gtk-sync
       - uses: actions/upload-artifact@v4
         if: always()
         with:

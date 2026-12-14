@@ -54,7 +54,8 @@ def wait_for_browser_debugger(process, profile, log):
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False):
+            automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
+            gtk_delivery_repeats=0):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -73,7 +74,8 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
-                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME"):
+                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
+                 "FCITX_ENABLE_SYNC_MODE"):
         env.pop(name, None)
     if gtk_sync:
         env["FCITX_ENABLE_SYNC_MODE"] = "1"
@@ -374,6 +376,31 @@ Layout=
                 key("Tab")
                 wait_for(state, lambda value: value["focus"] == "second")
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
+
+            if gtk_delivery_repeats:
+                # Exercise the reported sequences without the selection wait
+                # used to isolate unrelated assertions in the main matrix.
+                for attempt in range(1, gtk_delivery_repeats + 1):
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if engine == "addon":
+                        set_mode("es")
+                    send({"layout": "de"})
+                    clear()
+                    address = "manana@manana "
+                    type_text(address)
+                    check(f"AltGr address {attempt}", "normal", address)
+                    send({"layout": "us"})
+
+                    if engine == "addon":
+                        set_mode("auto")
+                    clear()
+                    marker = "replace 12345 "
+                    type_text(marker)
+                    check(f"Selection marker {attempt}", "normal", marker)
+                    send({"key": "a", "ctrl": True})
+                    type_text("hoom ")
+                    check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
+                break
 
             if password_repeats:
                 if not browser:
@@ -676,7 +703,8 @@ Layout=
             (output / "context.json").write_text(json.dumps({"engine": engine, "delay_ms": key_delay_ms,
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
-                "standalone": standalone, "automatic_profiles": automatic_profiles}, indent=2))
+                "standalone": standalone, "automatic_profiles": automatic_profiles,
+                "gtk_delivery_repeats": gtk_delivery_repeats}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
             (output / "input-trace.json").write_text(json.dumps(traces, indent=2))
@@ -717,6 +745,8 @@ def main():
                         help="Exercise native settings widgets against the private Fcitx addon")
     parser.add_argument("--gtk-sync", action="store_true",
                         help="Compare the GTK toolkit module under synchronous key processing in a private session")
+    parser.add_argument("--gtk-delivery-repeats", type=int, default=0, choices=range(31), metavar="0..30",
+                        help="Repeat the GTK AltGr and immediate Ctrl+A replacement scenarios")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -732,6 +762,10 @@ def main():
         parser.error("settings verification requires only the GTK Wayland addon client and no typing scenarios")
     if args.gtk_sync and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol):
         parser.error("GTK sync comparison requires only the GTK Wayland client with its toolkit module")
+    if args.gtk_delivery_repeats and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol
+                                      or args.standalone or args.automatic_profiles or args.password_repeats
+                                      or args.verify_settings):
+        parser.error("GTK delivery comparison requires only the GTK Wayland toolkit client")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -740,7 +774,8 @@ def main():
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
-                trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync)
+                trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
+                gtk_delivery_repeats=args.gtk_delivery_repeats)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -765,6 +800,7 @@ def main():
                              *(["--trace-input"] if args.trace_input else []),
                              *(["--verify-settings"] if args.verify_settings else []),
                              *(["--gtk-sync"] if args.gtk_sync else []),
+                             "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
