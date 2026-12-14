@@ -37,6 +37,8 @@ foreach ($dependency in 'libuiohook.dll', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widge
                         'Qt6Quick.dll', 'libstdc++-6.dll', 'libwinpthread-1.dll', 'libgcc_s_seh-1.dll',
                         'platforms\qwindows.dll', 'platforms\qoffscreen.dll', 'qml\QtQuick\qmldir',
                         'licenses\qt\LGPL-3.0.md', 'licenses\libuiohook\COPYING.LESSER.md',
+                        'licenses\gcc\COPYING3', 'licenses\gcc\COPYING.RUNTIME',
+                        'licenses\winpthreads\COPYING',
                         'licenses\wordfreq\LICENSE-CC-BY-SA-4.0.txt', 'LICENSE') {
     if (-not (Test-Path -LiteralPath (Join-Path $app $dependency) -PathType Leaf)) {
         throw "Missing packaged file: $dependency"

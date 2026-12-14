@@ -5,6 +5,7 @@ param(
     [string]$BuildDir = '',
     [string]$QtDir = 'C:\Qt\6.11.2\mingw_64',
     [string]$MinGWBin = 'C:\Qt\Tools\mingw1310_64\bin',
+    [string]$MinGWLicenseDir = '',
     [string]$UiohookDll = '',
     [string]$UiohookSourceDir = '',
     [string]$OutRoot = '',
@@ -30,6 +31,7 @@ $windeployqt = Join-Path $QtDir 'bin\windeployqt.exe'
 if (-not (Test-Path $exe)) { Fail "Built executable not found: $exe" }
 if (-not (Test-Path $windeployqt)) { Fail "windeployqt.exe not found: $windeployqt" }
 if (-not (Test-Path $MinGWBin)) { Fail "MinGW runtime folder not found: $MinGWBin" }
+if (-not $MinGWLicenseDir) { $MinGWLicenseDir = Join-Path (Split-Path -Parent $MinGWBin) 'licenses' }
 if (-not $UiohookDll) {
     $UiohookDll = Join-Path $SourceDir 'build\uiohook-mingw-install\bin\libuiohook.dll'
 }
@@ -74,6 +76,11 @@ if ($Candidate) {
     }
     if ($uiohookRevision -ne '23acecfe207f8a8b5161bec97a8a6fd6ad0aea88') {
         Fail 'A candidate needs the pinned libuiohook 1.2.2 source.'
+    }
+    $compiler = Join-Path $MinGWBin 'g++.exe'
+    if ((& $compiler -dumpfullversion) -ne $buildManifest.compilerVersion -or
+        (& $compiler -dumpmachine) -ne 'x86_64-w64-mingw32') {
+        Fail 'The supplied MinGW runtime kit differs from the Release compiler.'
     }
     $reportPath = Join-Path $BuildDir 'candidate-ctest.xml'
     if (-not (Test-Path -LiteralPath $reportPath -PathType Leaf)) {
@@ -147,11 +154,26 @@ try {
     if (Test-Path -LiteralPath $qtAttribution -PathType Container) {
         Copy-Item (Join-Path $qtAttribution '*') $qtLicenses -Recurse
     }
+    foreach ($component in 'gcc', 'winpthreads') {
+        $files = if ($component -eq 'gcc') { 'COPYING3', 'COPYING.RUNTIME' } else { 'COPYING' }
+        foreach ($file in $files) {
+            $source = Join-Path (Join-Path $MinGWLicenseDir $component) $file
+            if (Test-Path -LiteralPath $source -PathType Leaf) {
+                $destination = Join-Path $licenses $component
+                New-Item -ItemType Directory -Path $destination -Force | Out-Null
+                Copy-Item -LiteralPath $source -Destination $destination
+            } elseif ($Candidate) {
+                Fail "License text missing from the MinGW kit: $component/$file"
+            }
+        }
+    }
     @"
 Qt $($buildManifest.qt) uses the license texts in this directory.
 Qt licensing and component attributions: https://doc.qt.io/qt-6/licensing.html
 Qt sources: https://download.qt.io/official_releases/qt/
 libuiohook source: https://github.com/kwhat/libuiohook/tree/$uiohookRevision
+GCC $($buildManifest.compilerVersion) runtime source: https://gcc.gnu.org/releases.html
+MinGW-w64 runtime source: https://www.mingw-w64.org/source/
 "@ | Set-Content (Join-Path $licenses 'SOURCES.txt') -Encoding UTF8
 
     [ordered]@{

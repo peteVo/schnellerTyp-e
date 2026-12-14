@@ -20,9 +20,9 @@
 | R11 | Language correctness and technical literals | R01,R05 | Expanded gate measured; French, Spanish and European positives below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Windows offscreen DPI, text scale, keyboard and contrast verified; physical assistive tools pending |
-| R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows timings and audit recorded; sanitizer CI and candidate size pending |
+| R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, portable size and Clang sanitizer checks verified |
 | R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Exact-source 0.7.0 Windows ZIP extracted and verified; clean machine pending |
-| R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Arch and macOS bundle checks queued; physical runtime pending |
+| R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Hosted Arch package and macOS bundle verified; physical runtime pending |
 | R17 | Final audit, docs, remote sync and handoff | all above | Candidate audited; hosted and open release gates tracked |
 
 Single-agent execution only: one primary local Codex session using the owner's selected OpenAI coding model performs all roles sequentially. The previous OpenCode/Astra experiment is historical. Preserve any unfinished local theme changes, verify them and use the native Goal in GOAL.md. The December 11 progress checkboxes and evidence remain valid only for the recorded source and tests. Independent dependencies allow changing the order of ready tasks when CI/hardware is blocked, not spawning agents. R01/R02 and R05/R06 can be handled in sequence; perform test/corpus and visual review yourself as separate passes. Keep changes and verification coherent, checkpoint frequently, and resume after quota reset. No subagent, alternative AI model, or secondary session delegation. A blocked hardware gate must not stop design/engine/testing tasks. No scope creep into more languages, cloud prediction, full TSF rewrite, mobile port, online auto-updater or new framework before the complete core campaign. Optional R12 stays bounded and experimental; don't spend unlimited time tuning it.

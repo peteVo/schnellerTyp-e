@@ -23,6 +23,17 @@ the package, 221 from Windows system modules and three from Windows API sets.
 The portable executable is unsigned. The Qt deployment tool reported unavailable
 optional D3D12 compiler DLLs. The offscreen check completed without them.
 
+The [next exact branch check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49381665354)
+passed Clang ASan/UBSan core 16/16 and the Arch native package test suite
+20/20. Arch built `schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst`
+from `aabdc16b211dcd195f016a3383c369f1fe63cb54` with GCC 16.2.1, Fcitx
+5.1.25 and Qt Base 6.12.1. The 3,138,081-byte package has SHA-256
+`4e5c896edf4ca8d28d264c3064ef8230be0fab15c0b7f64cb4dd7a9e0b12e6fb`.
+The runner retained the checksum and layout evidence. No native package
+was installed. The same source passed 17/17 in the macOS adapter job.
+That hosted bundle's Mach-O deployment target was macOS 26.0.
+Registration and native typing remain physical tests.
+
 Reproduce the build and smoke with the [local packaging instructions](RELEASE.md#local-windows-070-candidate).
 A clean Windows machine, actual hook operation and physical accessibility
 checks remain pending. [Physical acceptance](PLATFORMS.md#physical-acceptance-and-approval)
@@ -224,6 +235,10 @@ delay and readiness polling. Median app peak working set increased from
 2.5-second idle sample, at the resolution of the process counter. The
 uninstrumented executables were 12,609,286 and 14,603,018 bytes. Hardware GPU,
 tray-only and OS delivery latency remain separate measurements.
+
+With the same Qt deployment flags and runtime DLLs, the baseline and current
+runtime-only ZIPs were 36,942,634 and 44,744,223 bytes, respectively.
+Both size comparisons omit package documents and license directories.
 
 For either source revision, link the same benchmark source against the matching
 Release static library. Repeat each profile three times with order alternated.
