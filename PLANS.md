@@ -10,7 +10,7 @@
 | R01 | Reliability triage and reproducible baseline | R00 | In progress; Linux tag failure diagnosed, not resolved |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | In progress; controls validated locally, Widgets palette awaits hosted checks |
-| R04 | Windows shell, navigation, status and tray | R03 | Pending |
+| R04 | Windows shell, navigation, status and tray | R03 | In progress; responsive shell and tray source built |
 | R05 | Typing laboratory and mode discovery | R04 | Pending |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Pending |
 | R07 | Application profiles and configuration integrity | R06 | Pending |
@@ -37,7 +37,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.
 - [ ] Reproduce same seed/sequence, collect sanitized synthetic event trace, focus/preedit states and timing. Separate test harness race, transport dropped events, settings race and actual engine defect; add targeted deterministic regression where possible. If Windows cannot run native Linux, use hosted CI and prepare Linux command/issue; do not pretend WSL equals Hyprland. Add bounded repeated private matrix runs to expose nondeterminism, not blindly retry failures to green. Fix the root cause or keep release blocker with exact reproduction and owner action.
 - [ ] Audit existing open issues and smoke startup/exit, invalid saved profile, service restart/disconnected state, duplicate instance, settings persistence, locale/UTF-8 rendering. Rank P0 data corruption, dropped/duplicated input, unsafe sensitive behavior, incorrect target; P1 broken core workflows; P2 visual/quality. Record a triage table in docs/DEVELOPMENT-LOG.md with tests. Resolve P0/P1 within campaign, not defer to a design-only release.
-- [ ] Verify 0.6.1 package source and current published tags untouched; note the exact code baseline and platform evidence. Fix reproducible baseline bugs separately from design commits; add regression tests before fix where feasible. Continue independent UI tasks if Linux hardware pending.
+- [x] Verify 0.6.1 package source and current published tags untouched; note the exact code baseline and platform evidence. Fix reproducible baseline bugs separately from design commits; add regression tests before fix where feasible. Continue independent UI tasks if Linux hardware pending.
 
 ## R02 — design direction, information architecture and baseline proof
 - [x] Read DESIGN.md and existing historical DESIGN/Theme.qml/.impeccable/design.json (if present). Inventory qml/Main.qml, each qml/components/* control, AppController/TrayController/Settings/NativeEngine/TypingPreview, Fcitx SetupWindow/SettingsClient, actual route and capability differences. Map every existing action and setting to new placement; preserve stable setting IDs and functional control/object names used by tests.

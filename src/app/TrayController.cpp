@@ -3,6 +3,7 @@
 
 #include "app/AppController.hpp"
 #include "app/Diagnostics.hpp"
+#include "app/RetroPalette.hpp"
 
 #include <QAction>
 #include <QActionGroup>
@@ -20,17 +21,10 @@
 namespace st {
 namespace {
 
-// Same palette as the QML side, so the tray badge does not look like it belongs
-// to a different application.
-const QColor kActiveBackground(0x00, 0x6D, 0x62);
-const QColor kActiveText(0xFA, 0xFA, 0xFA);
-const QColor kInactiveBackground(0x3F, 0x3F, 0x46); // zinc-700
-const QColor kInactiveText(0xA1, 0xA1, 0xAA);       // zinc-400
-
-/// How many language actions to create up front. Two built-ins plus room for
-/// custom rule sets; a hidden QAction costs a few hundred bytes, so being
-/// generous here is free and overflowing is the case we want never to hit.
-constexpr qsizetype kLanguageActionPool = 16;
+const QColor kActiveBackground(retro::light.select);
+const QColor kActiveText(retro::light.onSelect);
+const QColor kInactiveBackground(retro::dark.raised);
+const QColor kInactiveText(retro::dark.ink);
 
 } // namespace
 
@@ -45,18 +39,25 @@ TrayController::TrayController(AppController& controller, QObject* parent)
     tray_ = new QSystemTrayIcon(this);
     menu_ = new QMenu();
 
+    statusAction_ = menu_->addAction(QString());
+    statusAction_->setEnabled(false);
     auto* settingsAction = menu_->addAction(tr("Open Settings…"));
     connect(settingsAction, &QAction::triggered, &controller_, &AppController::showSettings);
 
     menu_->addSeparator();
 
-    enabledAction_ = menu_->addAction(tr("Enabled"));
-    enabledAction_->setCheckable(true);
-    connect(enabledAction_, &QAction::toggled, &controller_, &AppController::setEnabled);
+    enabledAction_ = menu_->addAction(QString());
+    connect(enabledAction_, &QAction::triggered, &controller_, &AppController::toggleEnabled);
 
     languageMenu_  = menu_->addMenu(tr("Language"));
     languageGroup_ = new QActionGroup(this);
     languageGroup_->setExclusive(true);
+    // Populate both groups before giving the menu a native counterpart.
+    // Changing the structure of the attached Windows menu caused a crash.
+    individualActions_ = createLanguageActions(*languageMenu_->addMenu(tr("Individual and custom")), 24);
+    automaticActions_ = createLanguageActions(*languageMenu_->addMenu(tr("Automatic")), 8);
+    extraLanguages_ = languageMenu_->addAction(tr("More modes in Settings…"));
+    connect(extraLanguages_, &QAction::triggered, &controller_, &AppController::showSettings);
 
     menu_->addSeparator();
 
@@ -71,16 +72,9 @@ TrayController::TrayController(AppController& controller, QObject* parent)
     auto* quitAction = menu_->addAction(tr("Quit schnellerTyp-e"));
     connect(quitAction, &QAction::triggered, &controller_, &AppController::quit);
 
-    // Every language action this process will ever own is created here, while
-    // the menu is still a plain widget. The next line is what turns it into a
-    // native menu; after that, adding items is the operation that killed us.
-    // See rebuildLanguageMenu().
-    growLanguageActions(kLanguageActionPool);
-
     tray_->setContextMenu(menu_);
     connect(tray_, &QSystemTrayIcon::activated, this, &TrayController::onActivated);
 
-    connect(&controller_, &AppController::enabledChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::languageChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::statusChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::languagesChanged, this,
@@ -111,8 +105,8 @@ void TrayController::show()
 void TrayController::onActivated(QSystemTrayIcon::ActivationReason reason)
 {
     switch (reason) {
-    case QSystemTrayIcon::Trigger:      // left click: the master switch
-        controller_.toggleEnabled();
+    case QSystemTrayIcon::Trigger:
+        controller_.showSettings();
         break;
     case QSystemTrayIcon::MiddleClick:  // middle click: next language
         controller_.cycleLanguage();
@@ -125,74 +119,50 @@ void TrayController::onActivated(QSystemTrayIcon::ActivationReason reason)
     }
 }
 
-/// Create language actions until there are at least `count` of them.
-///
-/// Kept separate from rebuildLanguageMenu() so the constructor can call it at
-/// the one moment when adding to this menu is unambiguously safe: before
-/// QSystemTrayIcon::setContextMenu() has given the menu a native counterpart.
-void TrayController::growLanguageActions(qsizetype count)
+QList<QAction*> TrayController::createLanguageActions(QMenu& menu, qsizetype count)
 {
-    while (languageActions_.size() < count) {
-        QAction* action = languageMenu_->addAction(QString());
+    QList<QAction*> actions;
+    for (qsizetype i = 0; i < count; ++i) {
+        auto* action = menu.addAction(QString());
         action->setCheckable(true);
         action->setVisible(false);
         languageGroup_->addAction(action);
-        // The id is read back from the action when it fires rather than
-        // captured now, so relabelling an action also re-targets it.
         connect(action, &QAction::triggered, this,
                 [this, action] { controller_.setLanguageId(action->data().toString()); });
-        languageActions_.append(action);
+        actions.append(action);
     }
+    return actions;
 }
 
 void TrayController::rebuildLanguageMenu()
 {
     if (languageMenu_ == nullptr)
         return;
-    diagnostics::milestone(QStringLiteral("      tray: rebuilding language menu"));
 
-    const QVariantList languages = controller_.languages();
-    diagnostics::milestone(
-        QStringLiteral("      tray: read %1 language(s)").arg(languages.size()));
-
-    // This function must not add or remove menu items, and the pool built in
-    // the constructor is what lets it avoid both.
-    //
-    // QSystemTrayIcon gives its context menu a *native* platform menu —
-    // QWindowsPopupMenu on Windows — and that propagates into submenus. Adding
-    // or removing a QAction afterwards makes Qt create or destroy the matching
-    // native item from inside the ActionAdded/ActionRemoved event, and that is
-    // exactly where this application died. The startup log is unambiguous: at
-    // construction the language list was still empty, so this function did
-    // nothing and the process was fine; the first time it had three languages
-    // to insert, the process vanished mid-function with no structured
-    // exception reaching the crash handler at all.
-    //
-    // Relabelling is a different path — ActionChanged — and the same log proves
-    // it safe: refresh() drives it on every status change and always returns.
-    // So the actions are made once, up front, and from here on only ever have
-    // their text, data and visibility changed.
-    if (languages.size() > languageActions_.size()) {
-        qWarning("tray: %lld languages exceeds the pool of %lld; growing it",
-                 static_cast<long long>(languages.size()),
-                 static_cast<long long>(languageActions_.size()));
-        growLanguageActions(languages.size());
+    qsizetype individual = 0;
+    qsizetype automatic = 0;
+    bool overflow = false;
+    for (QAction* action : languageGroup_->actions()) {
+        action->setData(QString());
+        action->setVisible(false);
     }
-    diagnostics::milestone(
-        QStringLiteral("      tray: %1 action(s) available").arg(languageActions_.size()));
-
-    for (qsizetype i = 0; i < languageActions_.size(); ++i) {
-        QAction* action = languageActions_.at(i);
-        if (i < languages.size()) {
-            const QVariantMap map = languages.at(i).toMap();
-            action->setData(map.value(QStringLiteral("id")).toString());
-            action->setText(map.value(QStringLiteral("name")).toString());
-            action->setVisible(true);
-        } else {
-            action->setData(QString());
-            action->setVisible(false);
+    for (const auto& language : controller_.languages()) {
+        const auto mode = language.toMap();
+        const auto id = mode.value(QStringLiteral("id")).toString();
+        const bool isAutomatic = id == QStringLiteral("auto") || id.startsWith(QStringLiteral("auto-"));
+        const auto& group = isAutomatic ? automaticActions_ : individualActions_;
+        auto& next = isAutomatic ? automatic : individual;
+        if (next >= group.size()) {
+            overflow = true;
+            continue;
         }
+        auto* action = group.at(next++);
+        action->setData(id);
+        action->setText(mode.value(QStringLiteral("name")).toString());
+        action->setVisible(true);
     }
+    extraLanguages_->setVisible(overflow);
+
     // Advertise the shortcut where people look for it. Empty when the chord is
     // switched off, so the submenu just reads "Language".
     const QString chord = controller_.cycleChordName();
@@ -214,17 +184,15 @@ void TrayController::refresh()
     const bool    active = controller_.enabled() && controller_.hookRunning();
 
     diagnostics::milestone(QStringLiteral("      tray: setting icon"));
-    tray_->setIcon(renderBadge(badge, active));
+    QIcon icon;
+    for (const int size : {16, 20, 24, 32, 64})
+        icon.addPixmap(renderBadge(badge, active, size).pixmap(size, size));
+    tray_->setIcon(icon);
 
-    QString tip = QStringLiteral("schnellerTyp-e — %1").arg(controller_.languageName());
-    if (!active)
-        tip += QStringLiteral("\n%1").arg(controller_.hookMessage());
-    tray_->setToolTip(tip);
-
-    if (enabledAction_ != nullptr) {
-        QSignalBlocker blocker(enabledAction_);
-        enabledAction_->setChecked(controller_.enabled());
-    }
+    const auto capture = controller_.captureStatus();
+    statusAction_->setText(capture);
+    tray_->setToolTip(tr("schnellerTyp-e — %1\n%2").arg(controller_.languageName(), capture));
+    enabledAction_->setText(controller_.enabled() ? tr("Pause assistance") : tr("Resume assistance"));
 
     diagnostics::milestone(QStringLiteral("      tray: syncing check states"));
     const auto actions = languageGroup_->actions();
@@ -239,6 +207,14 @@ void TrayController::refresh()
 
 QIcon TrayController::renderBadge(const QString& text, bool active, int size)
 {
+    QString label = text;
+    if (size <= 24) {
+        if (const auto separator = label.indexOf(u'+'); separator >= 0)
+            label.truncate(separator + 1);
+        else if (label.size() > 3)
+            label.truncate(3);
+    }
+
     QPixmap pixmap(size, size);
     pixmap.fill(Qt::transparent);
 
@@ -246,7 +222,7 @@ QIcon TrayController::renderBadge(const QString& text, bool active, int size)
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
-    const qreal      radius = size * 0.24;
+    const qreal      radius = std::max(1.0, size * 0.08);
     const QRectF     body(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
     QPainterPath     path;
     path.addRoundedRect(body, radius, radius);
@@ -255,15 +231,15 @@ QIcon TrayController::renderBadge(const QString& text, bool active, int size)
 
     QFont font;
     font.setBold(true);
-    const int fontSize = std::max(1, static_cast<int>(size * (text.size() > 2 ? 0.36 : 0.46)));
+    const int fontSize = std::max(1, static_cast<int>(size * (label.size() > 2 ? 0.42 : 0.52)));
     font.setPixelSize(fontSize);
-    const qreal textWidth = QFontMetricsF(font, &pixmap).horizontalAdvance(text);
+    const qreal textWidth = QFontMetricsF(font, &pixmap).horizontalAdvance(label);
     const qreal availableWidth = body.width() - size * 0.08;
     if (availableWidth > 0 && textWidth > availableWidth)
         font.setPixelSize(std::max(1, static_cast<int>(fontSize * availableWidth / textWidth)));
     painter.setFont(font);
     painter.setPen(active ? kActiveText : kInactiveText);
-    painter.drawText(body, Qt::AlignCenter, text);
+    painter.drawText(body, Qt::AlignCenter, label);
     painter.end();
 
     QIcon icon(pixmap);

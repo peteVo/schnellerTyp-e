@@ -179,6 +179,13 @@ int main(int argc, char* argv[])
                   static_cast<int>(instanceLock.error()), qPrintable(instanceServer.errorString()));
         return 1;
     }
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    if (smoke) {
+        st::Settings saved;
+        saved.setLanguageId(QStringLiteral("unsupported-smoke-profile"));
+        saved.sync();
+    }
+#endif
 
     st::diagnostics::milestone(QStringLiteral("constructing AppController"));
     st::AppController controller;

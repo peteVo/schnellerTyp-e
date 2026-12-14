@@ -250,7 +250,9 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-set_source_files_properties(qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
+foreach(page Main TypingPage PreferencesPage DiagnosticsPage)
+    set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
+endforeach()
 
 qt_add_qml_module(schnellerTyp-e
     URI SchnellerTypE
@@ -258,7 +260,7 @@ qt_add_qml_module(schnellerTyp-e
     # Pinned explicitly: Qt 6.5 changed the default from "/" to "/qt/qml", and
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
-    QML_FILES qml/Main.qml
+    QML_FILES qml/Main.qml qml/TypingPage.qml qml/PreferencesPage.qml qml/DiagnosticsPage.qml
 )
 
 target_compile_definitions(schnellerTyp-e PRIVATE
@@ -535,15 +537,27 @@ if(SCHNELLERTYPE_BUILD_TESTS)
         target_sources(schnellerTyp-e PRIVATE tests/qt_smoke.cpp)
         target_include_directories(schnellerTyp-e PRIVATE tests)
         target_compile_definitions(schnellerTyp-e PRIVATE SCHNELLERTYPE_ENABLE_SMOKE_TEST)
-        foreach(appearance light dark)
+        set(_smoke_profiles light dark)
+        if(WIN32)
+            list(APPEND _smoke_profiles light-125 dark-150 light-200)
+        endif()
+        foreach(appearance IN LISTS _smoke_profiles)
             set(_smoke_options "")
-            if(appearance STREQUAL "dark")
+            if(appearance MATCHES "^dark")
                 list(APPEND _smoke_options --smoke-dark)
+            endif()
+            set(_smoke_scale 1)
+            if(appearance MATCHES "125$")
+                set(_smoke_scale 1.25)
+            elseif(appearance MATCHES "150$")
+                set(_smoke_scale 1.5)
+            elseif(appearance MATCHES "200$")
+                set(_smoke_scale 2)
             endif()
             add_test(NAME desktop-smoke-${appearance} COMMAND schnellerTyp-e
                 --no-hook --no-tray --smoke-test "${CMAKE_CURRENT_BINARY_DIR}/smoke-${appearance}" ${_smoke_options})
             set_tests_properties(desktop-smoke-${appearance} PROPERTIES TIMEOUT 25
-                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=${_smoke_scale}")
             if(WIN32)
                 # Offscreen uses FreeType rather than Windows font discovery.
                 # Read installed fonts; never bundle/download a test font.

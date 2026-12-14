@@ -351,14 +351,14 @@ lexical restoration. The [typing guide](docs/TYPING.md) lists the keys.
 
 | Action | Result |
 |---|---|
-| Left click | Pause / resume |
+| Left click | Open settings |
 | Middle click | Next language |
 | Ctrl + Shift | Next language, or Off (see below) |
 | Double click | Open settings |
-| Right click | Menu: settings, enable, language, reload rules, config folder, quit |
+| Right click | Menu: capture status, settings, pause/resume, grouped modes, reload rules, config folder, quit |
 
-Closing the settings window does not quit the app; use the tray menu or the
-Quit button.
+Closing settings hides the window if the tray is available. The tray menu
+and the Quit button exit the app. Without the tray, closing settings exits.
 
 ### The keyboard shortcut
 

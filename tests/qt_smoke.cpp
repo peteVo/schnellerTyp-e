@@ -2,14 +2,17 @@
 // Tests the real executable and QML without OS input, clipboard reads or a tray.
 #include "qt_smoke.hpp"
 #include "app/AppController.hpp"
+#include "app/TrayController.hpp"
 
 #include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QFontMetrics>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QPainter>
 #include <QPalette>
 #include <QProcess>
 #include <QQmlApplicationEngine>
@@ -59,6 +62,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
     struct Run {
         int checks = 0;
         int failures = 0;
+        QJsonArray failedChecks;
         int frame = 0;
         int revealRequests = 0;
         int revealsBeforeSecondLaunch = 0;
@@ -74,6 +78,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             ++run->checks;
             if (!ok) {
                 ++run->failures;
+                run->failedChecks.append(QString::fromLatin1(name));
                 qCritical("UI smoke FAIL: %s", name);
             }
         };
@@ -81,6 +86,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         if (!run->ready) {
             run->ready = true;
             check("window loaded", window != nullptr);
+            const Settings startupSettings;
+            check("invalid saved profile recovers to the stable default",
+                  controller.languageId() == QStringLiteral("auto")
+                  && startupSettings.languageId() == controller.languageId());
             check("capture stopped", controller.hookState() == QStringLiteral("stopped"));
             controller.requestPermissions();
             check("retry cannot start capture in no-hook run", controller.hookState() == QStringLiteral("stopped"));
@@ -164,6 +173,12 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             const auto* footer = window ? window->findChild<QObject*>(QStringLiteral("statusFooter")) : nullptr;
             check("no-tray footer reports stopped capture", footer && footer->property("text").toString().contains(
                 QStringLiteral("Close quits · Capture stopped")));
+            controller.setEnabled(false);
+            check("paused footer follows assistance state", footer && footer->property("text").toString().contains(
+                QStringLiteral("Close quits · Paused")));
+            controller.setEnabled(true);
+            check("resuming assistance preserves the no-hook state", !controller.hookRunning()
+                  && controller.captureStatus() == QStringLiteral("Capture stopped"));
             if (window) {
                 auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
                 check("preferences navigation is focusable", nav && nav->property("activeFocusOnTab").toBool());
@@ -189,6 +204,22 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 }
             }
             check("screenshot directory", QDir().mkpath(output));
+            QImage badges(112, 80, QImage::Format_ARGB32_Premultiplied);
+            badges.fill(Qt::transparent);
+            {
+                QPainter painter(&badges);
+                int x = 0;
+                for (const int size : {16, 20, 24, 32}) {
+                    for (int row = 0; row < 2; ++row) {
+                        const auto badge = TrayController::renderBadge(
+                            row == 0 ? QStringLiteral("VI+EN") : QStringLiteral("OFF"), row == 0, size).pixmap(size);
+                        check("tray badge rendered at requested size", badge.size() == QSize(size, size));
+                        painter.drawPixmap(x, row * 40, badge);
+                    }
+                    x += size + 5;
+                }
+            }
+            check("tray badge preview sheet", badges.save(QDir(output).filePath(QStringLiteral("tray-badges.png"))));
             run->revealsBeforeSecondLaunch = run->revealRequests;
             QProcess duplicate;
             duplicate.start(QCoreApplication::applicationFilePath(),
@@ -215,7 +246,12 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             window->show();
         } else if (run->frame < 12) {
             const int shot = run->frame / 2;
+            check("navigation adapts to window width", window->property("wideNavigation").toBool() == (shot < 3));
             const auto image = window->grabWindow();
+            const auto scale = window->devicePixelRatio();
+            check("window snapshot follows effective display scaling",
+                  std::abs(image.width() - qRound(window->width() * scale)) <= 1
+                  && std::abs(image.height() - qRound(window->height() * scale)) <= 1);
             check("window-only runtime screenshot", !image.isNull() && image.save(
                 QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % 3]).arg(shot < 3 ? "normal" : "minimum"))));
         } else {
@@ -224,6 +260,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("capture remains stopped", !controller.hookRunning());
             const QJsonObject report{{QStringLiteral("checks"), run->checks},
                                      {QStringLiteral("failures"), run->failures},
+                                     {QStringLiteral("failedChecks"), run->failedChecks},
                                      {QStringLiteral("version"), QCoreApplication::applicationVersion()},
                                      {QStringLiteral("capture"), controller.hookState()}};
             QFile file(QDir(output).filePath(QStringLiteral("result.json")));

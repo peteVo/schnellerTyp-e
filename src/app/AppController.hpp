@@ -46,6 +46,7 @@ class AppController : public QObject {
 
     // --- diagnostics --------------------------------------------------------
     Q_PROPERTY(QString hookState READ hookState NOTIFY statusChanged)
+    Q_PROPERTY(QString captureStatus READ captureStatus NOTIFY statusChanged)
     Q_PROPERTY(QString hookMessage READ hookMessage NOTIFY statusChanged)
     Q_PROPERTY(bool hookRunning READ hookRunning NOTIFY statusChanged)
     Q_PROPERTY(QString permissionState READ permissionState NOTIFY statusChanged)
@@ -122,6 +123,7 @@ public:
     [[nodiscard]] QVariantMap presentationPalette() const;
 
     [[nodiscard]] QString hookState() const;
+    [[nodiscard]] QString captureStatus() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
     [[nodiscard]] bool    hookRunning() const;
     [[nodiscard]] QString permissionState() const;

@@ -9,50 +9,22 @@ import SchnellerTypE.Components
 ApplicationWindow {
     id: window
 
-    width: 820
-    height: 740
+    width: 920
+    height: 720
     minimumWidth: 640
     minimumHeight: 560
     visible: false
-    title: qsTr("schnellerTyp-e")
+    title: qsTr("schnellerTyp-e — Workstation")
     color: Theme.background
     onClosing: { if (!App.trayAvailable) App.quit() }
-    readonly property string captureStatus: !App.enabled ? qsTr("Paused")
-        : App.hookRunning ? qsTr("Capture active")
-        : App.hookState === "starting" ? qsTr("Starting")
-        : App.hookState === "failed" ? qsTr("Capture failed")
-        : qsTr("Capture stopped")
 
     font.family: Theme.fontFamily
     font.pixelSize: 13
 
     property string page: "typing"
-    property string previewOutput: ""
-    property string literalWordsDraft: App.literalWords
-    property bool literalWordsDirty: false
-    readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
-    readonly property bool frenchEnglishPractice: App.languageId === "auto-fr-en"
-    readonly property bool spanishEnglishPractice: App.languageId === "auto-es-en"
-    readonly property bool europeanPractice: App.languageId === "auto-european"
-    readonly property bool multilingualPractice: App.languageId === "auto-multilingual"
-    readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
-    readonly property string practiceExample: App.languageId === "fr"
-        ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
-        : App.languageId === "es"
-        ? qsTr("%1?Manana? Buenos dias. Hablo espanol.").arg(App.accentComposePrefix)
-        : germanEnglishPractice
-        ? qsTr("Ich moechte coffee. Die Strasse ist offen.")
-        : frenchEnglishPractice
-        ? qsTr("Bonjour, comment ca va? I met l'etudiant yesterday.")
-        : spanishEnglishPractice
-        ? qsTr("Buenos dias! I will send the report manana. ¿Todo bien?")
-        : europeanPractice
-        ? qsTr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.")
-        : multilingualPractice
-        ? qsTr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
-        : defaultPracticeExample
-    readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
-    property string loadedPracticeExample: defaultPracticeExample
+    readonly property bool wideNavigation: width >= 820
+    readonly property string previewOutput: typingScroll.previewOutput
+    readonly property string defaultPracticeExample: typingScroll.defaultPracticeExample
 
     palette.window: Theme.background
     palette.windowText: Theme.textPrimary
@@ -69,20 +41,6 @@ ApplicationWindow {
         window.show()
         window.raise()
         window.requestActivate()
-    }
-
-    function updatePreview() {
-        previewOutput = App.previewTyping(rawInput.text)
-    }
-
-    function loadPracticeExample() {
-        loadedPracticeExample = practiceExample
-        rawInput.text = loadedPracticeExample
-    }
-
-    onPracticeExampleChanged: {
-        if (rawInput && rawInput.text === loadedPracticeExample)
-            loadPracticeExample()
     }
 
     function revealFocusedControl() {
@@ -109,35 +67,18 @@ ApplicationWindow {
     Connections {
         target: App
         function onSettingsWindowRequested() { window.reveal() }
-        function onLanguageChanged() { window.updatePreview() }
-        function onVnOptionsChanged() { window.updatePreview() }
-        function onDeOptionsChanged() { window.updatePreview() }
-        function onAccentOptionsChanged() { window.updatePreview() }
-        function onAutoOptionsChanged() {
-            if (!window.literalWordsDirty)
-                window.literalWordsDraft = App.literalWords
-            window.updatePreview()
-        }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: 16
-        color: Theme.background
-        border.color: Theme.border
-        border.width: 1
     }
 
     ButtonGroup { id: pageButtons }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 32
-        spacing: 0
+        anchors.margins: 20
+        spacing: 12
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 68
+            Layout.preferredHeight: 58
             spacing: 16
 
             ColumnLayout {
@@ -153,699 +94,86 @@ ApplicationWindow {
                 }
                 RetroLabel {
                     Layout.fillWidth: true
-                    text: qsTr("%1 · %2 selected").arg(window.captureStatus).arg(App.languageName)
+                    text: qsTr("%1 · %2 selected").arg(App.captureStatus).arg(App.languageName)
                     color: App.enabled && App.hookRunning ? Theme.success
                            : App.enabled && App.hookState === "failed" ? Theme.danger : Theme.textSecondary
                     font.pixelSize: 12
                     elide: Text.ElideRight
                 }
             }
-            RetroSwitch {
-                id: enabledSwitch
-                text: App.enabled ? qsTr("Enabled") : qsTr("Paused")
-                checked: App.enabled
-                Accessible.name: qsTr("Enable typing assistance")
-                Accessible.description: qsTr("Allow typing assistance when capture is available. This does not start a stopped hook.")
-                onToggled: App.enabled = checked
+            RetroButton {
+                text: App.enabled ? qsTr("Pause assistance") : qsTr("Resume assistance")
+                Accessible.description: qsTr("Changes typing assistance for the current capture session.")
+                onClicked: App.enabled = !App.enabled
             }
         }
 
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: 16
-            Layout.bottomMargin: 16
-            spacing: 6
-            RetroButton {
-                id: typingNav
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                text: qsTr("Typing")
-                checkable: true
-                ButtonGroup.group: pageButtons
-                checked: window.page === "typing"
-                Accessible.name: qsTr("Typing page")
-                onClicked: window.page = "typing"
-            }
-            RetroButton {
-                id: preferencesNav
-                objectName: "preferencesNavigation"
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                text: qsTr("Preferences")
-                checkable: true
-                ButtonGroup.group: pageButtons
-                checked: window.page === "preferences"
-                Accessible.name: qsTr("Preferences page")
-                onClicked: window.page = "preferences"
-            }
-            RetroButton {
-                id: setupNav
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                text: qsTr("Setup")
-                checkable: true
-                ButtonGroup.group: pageButtons
-                checked: window.page === "setup"
-                Accessible.name: qsTr("Setup page")
-                onClicked: window.page = "setup"
-            }
-        }
-
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            columns: window.wideNavigation ? 2 : 1
+            columnSpacing: 12
+            rowSpacing: 10
+
+            GridLayout {
+                Layout.row: 0
+                Layout.column: 0
+                Layout.alignment: Qt.AlignTop
+                Layout.fillWidth: !window.wideNavigation
+                Layout.preferredWidth: window.wideNavigation ? 156 : -1
+                columns: window.wideNavigation ? 1 : 3
+                columnSpacing: 6
+                rowSpacing: 6
+                RetroButton {
+                    id: typingNav
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Typing")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "typing"
+                    Accessible.name: qsTr("Typing page")
+                    onClicked: window.page = "typing"
+                }
+                RetroButton {
+                    id: preferencesNav
+                    objectName: "preferencesNavigation"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Preferences")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "preferences"
+                    Accessible.name: qsTr("Preferences page")
+                    onClicked: window.page = "preferences"
+                }
+                RetroButton {
+                    id: setupNav
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Diagnostics")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "setup"
+                    Accessible.name: qsTr("Diagnostics page")
+                    onClicked: window.page = "setup"
+                }
+            }
+
             StackLayout {
                 id: pages
+                Layout.row: window.wideNavigation ? 0 : 1
+                Layout.column: window.wideNavigation ? 1 : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 currentIndex: window.page === "typing" ? 0
                               : window.page === "preferences" ? 1 : 2
 
-                // ---------------------------------------------------------------- Typing
-                ScrollView {
-                    id: typingScroll
-                    clip: true
-                    contentWidth: availableWidth
-                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
-
-                    ColumnLayout {
-                        width: Math.min(640, typingScroll.availableWidth - 24)
-                        x: (typingScroll.availableWidth - width) / 2
-                        spacing: 16
-
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: qsTr("Typing preview")
-                            color: Theme.textPrimary
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                            wrapMode: Text.WordWrap
-                        }
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: App.languageId === "fr" ? qsTr("Français")
-                                : App.languageId === "es" ? qsTr("Español")
-                                : window.germanEnglishPractice ? qsTr("English / Deutsch")
-                                : window.frenchEnglishPractice ? qsTr("English / Français")
-                                : window.spanishEnglishPractice ? qsTr("English / Español")
-                                : window.europeanPractice ? qsTr("English / Deutsch / Français / Español")
-                                : window.multilingualPractice ? qsTr("Tiếng Việt / English / Deutsch / Français / Español")
-                                : qsTr("English / Tiếng Việt / Deutsch")
-                            color: Theme.textSecondary
-                            font.pixelSize: 15
-                            wrapMode: Text.WordWrap
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Layout.topMargin: 8
-                            spacing: 12
-
-                            RetroLabel {
-                                text: qsTr("Mode")
-                                color: Theme.textPrimary
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroCombo {
-                                id: modePicker
-                                objectName: "typingMode"
-                                Layout.preferredWidth: Math.min(currentIndex < 0 ? 360 : 260, typingScroll.availableWidth - 80)
-                                model: App.languages
-                                textRole: "name"
-                                currentIndex: {
-                                    for (let i = 0; i < App.languages.length; ++i)
-                                        if (App.languages[i].id === App.languageId) return i
-                                    return -1
-                                }
-                                displayText: currentIndex < 0 ? App.languageName : currentText
-                                Accessible.name: qsTr("Typing mode")
-                                Accessible.description: qsTr("Choose automatic or a specific language engine.")
-                                onActivated: (index) => {
-                                    if (index >= 0)
-                                        App.languageId = App.languages[index].id
-                                }
-                            }
-                            Item { Layout.fillWidth: true }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                RetroLabel {
-                                    text: qsTr("Try your typing")
-                                    color: Theme.textPrimary
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                }
-                                Item { Layout.fillWidth: true }
-                                RetroLabel {
-                                    visible: !window.hasModeExample
-                                    text: qsTr("INPUT")
-                                    color: Theme.textMuted
-                                    font.pixelSize: 10
-                                    font.weight: Font.DemiBold
-                                    font.letterSpacing: 1
-                                }
-                                RetroButton {
-                                    visible: window.hasModeExample
-                                    text: qsTr("Load example")
-                                    enabled: rawInput.text !== window.practiceExample
-                                    onClicked: window.loadPracticeExample()
-                                }
-                            }
-
-                            RetroEditor {
-                                id: rawInput
-                                objectName: "practiceInput"
-                                font.family: Theme.monoFamily
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 104
-                                text: window.defaultPracticeExample
-                                wrapMode: TextEdit.Wrap
-                                selectByMouse: true
-                                Accessible.name: qsTr("Practice input")
-                                Accessible.description: qsTr("Type raw keystrokes to see how the selected mode transforms them.")
-                                onTextChanged: window.updatePreview()
-                                color: Theme.textPrimary
-                                selectionColor: Theme.accent
-                                selectedTextColor: Theme.accentText
-                                leftPadding: 14
-                                rightPadding: 14
-                                topPadding: 13
-                                bottomPadding: 13
-                                font.pixelSize: 16
-                                placeholderText: qsTr("Type here…")
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                RetroLabel {
-                                    text: qsTr("Result")
-                                    color: Theme.textPrimary
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                }
-                                Item { Layout.fillWidth: true }
-                                RetroLabel {
-                                    text: qsTr("LIVE PREVIEW")
-                                    color: Theme.accent
-                                    font.pixelSize: 10
-                                    font.weight: Font.DemiBold
-                                    font.letterSpacing: 1
-                                }
-                            }
-
-                            RetroEditor {
-                                id: outputArea
-                                objectName: "practiceResult"
-                                font.family: Theme.monoFamily
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 128
-                                text: window.previewOutput
-                                readOnly: true
-                                wrapMode: TextEdit.Wrap
-                                selectByMouse: true
-                                Accessible.name: qsTr("Practice result")
-                                Accessible.description: qsTr("Read-only preview of the transformed text.")
-                                color: Theme.textPrimary
-                                selectionColor: Theme.accent
-                                selectedTextColor: Theme.accentText
-                                leftPadding: 14
-                                rightPadding: 14
-                                topPadding: 13
-                                bottomPadding: 13
-                                font.pixelSize: 18
-                                font.weight: Font.Medium
-                                placeholderText: qsTr("Your result appears here")
-                            }
-                        }
-
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            visible: App.automaticMode
-                            text: App.usesVietnamese
-                                ? qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
-                                : qsTr("Space settles the current word. Esc keeps its original keys. Ctrl+Alt+Z undoes the last composition edit.")
-                            color: Theme.textSecondary
-                            font.pixelSize: 12
-                            wrapMode: Text.WordWrap
-                        }
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            visible: App.accentMode
-                            text: App.languageId === "fr"
-                                ? qsTr("Type %1'e for é, %1gu for ù, or %1&o for œ. Press %1 twice for a literal prefix.").arg(App.accentComposePrefix)
-                                : qsTr("Type %1'a for á, %2 for ñ, or %1? for ¿. Press %1 twice for a literal prefix.")
-                                    .arg(App.accentComposePrefix).arg(App.accentComposePrefix === "~" ? "~nn" : "`~n")
-                            color: Theme.textSecondary
-                            font.pixelSize: 12
-                            wrapMode: Text.WordWrap
-                        }
-
-                        Item { Layout.preferredHeight: 12 }
-                    }
-                }
-
-                // ---------------------------------------------------------- Preferences
-                ScrollView {
-                    id: preferencesScroll
-                    clip: true
-                    contentWidth: availableWidth
-                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
-
-                    ColumnLayout {
-                        width: Math.min(640, preferencesScroll.availableWidth - 24)
-                        x: (preferencesScroll.availableWidth - width) / 2
-                        spacing: 18
-
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: qsTr("Preferences")
-                            color: Theme.textPrimary
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                        }
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: qsTr("Shape how each writing mode handles your words.")
-                            color: Theme.textSecondary
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            visible: App.accentMode
-                            spacing: 12
-
-                            RetroLabel {
-                                text: App.languageName
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Restore accents")
-                                checked: App.restoreAccents
-                                Accessible.name: qsTr("Restore accents")
-                                Accessible.description: qsTr("Restore accents in recognized words. Explicit compose works either way.")
-                                onToggled: App.restoreAccents = checked
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 12
-                                RetroLabel { text: qsTr("Compose prefix") }
-                                RetroCombo {
-                                    id: composePrefixPicker
-                                    Layout.preferredWidth: 180
-                                    model: [qsTr("Backtick (`)"), qsTr("Tilde (~)")]
-                                    currentIndex: App.accentComposePrefix === "~" ? 1 : 0
-                                    Accessible.name: qsTr("Compose prefix")
-                                    onActivated: (index) => App.accentComposePrefix = index === 1 ? "~" : "`"
-                                }
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            visible: App.usesVietnamese
-                            spacing: 12
-
-                            RetroLabel {
-                                text: App.automaticMode ? qsTr("Vietnamese in Automatic") : qsTr("Vietnamese")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: qsTr("Telex or VNI rules used when Automatic finds a valid Vietnamese candidate.")
-                                color: Theme.textSecondary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RetroCombo {
-                                id: vnMethodPicker
-                                Layout.preferredWidth: 220
-                                model: [qsTr("Telex"), qsTr("VNI")]
-                                currentIndex: App.vnMethod === "vni" ? 1 : 0
-                                Accessible.name: qsTr("Vietnamese input method")
-                                onActivated: (index) => App.vnMethod = index === 1 ? "vni" : "telex"
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Modern tone placement")
-                                checked: App.vnModernTone
-                                Accessible.name: qsTr("Modern Vietnamese tone placement")
-                                Accessible.description: qsTr("Use hoà and thuỷ instead of hòa and thủy.")
-                                onToggled: App.vnModernTone = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Spelling check")
-                                checked: App.vnSpellCheck
-                                Accessible.name: qsTr("Vietnamese spelling check")
-                                Accessible.description: qsTr("Reject diacritics that create impossible syllables.")
-                                onToggled: App.vnSpellCheck = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Restore non-Vietnamese words")
-                                checked: App.vnAutoRestore
-                                enabled: App.vnSpellCheck
-                                Accessible.name: qsTr("Restore non-Vietnamese words")
-                                Accessible.description: qsTr("Put original keystrokes back when a completed word is not Vietnamese.")
-                                onToggled: App.vnAutoRestore = checked
-                            }
-                        }
-
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            visible: App.usesGerman
-                            spacing: 12
-
-                            RetroLabel {
-                                text: App.automaticMode ? qsTr("German in Automatic") : qsTr("German")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: qsTr("German typing rules used when Automatic recognizes German.")
-                                color: Theme.textSecondary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Umlauts")
-                                checked: App.deUmlauts
-                                Accessible.name: qsTr("German umlauts")
-                                Accessible.description: qsTr("Convert ae, oe, and ue to their umlaut forms.")
-                                onToggled: App.deUmlauts = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Sharp S")
-                                checked: App.deSharpS
-                                Accessible.name: qsTr("German sharp S")
-                                Accessible.description: qsTr("Convert ss to sharp S.")
-                                onToggled: App.deSharpS = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Capital sharp S")
-                                checked: App.deCapitalSharpS
-                                enabled: App.deSharpS
-                                Accessible.name: qsTr("Capital German sharp S")
-                                Accessible.description: qsTr("Use ẞ for uppercase sharp S.")
-                                onToggled: App.deCapitalSharpS = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Exception dictionary")
-                                checked: App.deUseExceptions
-                                Accessible.name: qsTr("German exception dictionary")
-                                Accessible.description: qsTr("Keep words such as Dauer and Wasser literal.")
-                                onToggled: App.deUseExceptions = checked
-                            }
-                            RetroSwitch {
-                                Layout.fillWidth: true
-                                text: qsTr("Double-key undo")
-                                checked: App.deDoubleKeyRevert
-                                Accessible.name: qsTr("German double-key undo")
-                                Accessible.description: qsTr("Type the changed key again to restore the plain letters.")
-                                onToggled: App.deDoubleKeyRevert = checked
-                            }
-                        }
-
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; visible: !App.accentMode }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            visible: App.automaticMode
-                            spacing: 10
-
-                            RetroLabel {
-                                text: qsTr("Always keep literal")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: qsTr("Words in this list are left as typed, one per line.")
-                                color: Theme.textSecondary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RetroEditor {
-                                id: literalWordsInput
-                                font.family: Theme.fontFamily
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 110
-                                text: window.literalWordsDraft
-                                wrapMode: TextEdit.Wrap
-                                selectByMouse: true
-                                Accessible.name: qsTr("Literal words")
-                                Accessible.description: qsTr("Enter one word per line that Automatic should always leave unchanged.")
-                                onTextChanged: {
-                                    window.literalWordsDraft = text
-                                    window.literalWordsDirty = text !== App.literalWords
-                                }
-                                color: Theme.textPrimary
-                                selectionColor: Theme.accent
-                                selectedTextColor: Theme.accentText
-                                leftPadding: 12
-                                rightPadding: 12
-                                topPadding: 10
-                                bottomPadding: 10
-                                font.pixelSize: 14
-                                placeholderText: qsTr("e.g. a name or technical term")
-                            }
-                            RetroButton {
-                                id: saveLiteralWords
-                                text: qsTr("Save word list")
-                                Accessible.name: qsTr("Save literal words")
-                                enabled: window.literalWordsDirty
-                                onClicked: {
-                                    window.literalWordsDirty = false
-                                    App.literalWords = window.literalWordsDraft
-                                }
-                                leftPadding: 14
-                                rightPadding: 14
-                                topPadding: 9
-                                bottomPadding: 9
-                                primary: true
-                            }
-                        }
-
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 10
-                            RetroLabel {
-                                text: qsTr("Keyboard shortcut")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: qsTr("Hold the selected modifiers, then release them without pressing another key to cycle modes and pause.")
-                                color: Theme.textSecondary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RetroCombo {
-                                id: shortcutPicker
-                                Layout.preferredWidth: Math.min(280, preferencesScroll.availableWidth - 8)
-                                model: App.cycleChordOptions
-                                textRole: "label"
-                                currentIndex: {
-                                    for (let i = 0; i < App.cycleChordOptions.length; ++i)
-                                        if (App.cycleChordOptions[i].value === App.cycleChord) return i
-                                    return 0
-                                }
-                                Accessible.name: qsTr("Mode cycling shortcut")
-                                onActivated: (index) => App.cycleChord = App.cycleChordOptions[index].value
-                            }
-                        }
-
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            RetroLabel {
-                                text: qsTr("Appearance")
-                                color: Theme.textPrimary
-                                font.pixelSize: 15
-                                font.weight: Font.DemiBold
-                            }
-                            RetroCombo {
-                                id: appearancePicker
-                                objectName: "appearancePicker"
-                                readonly property var choices: ["system", "retro-light", "retro-dark", "system-colors"]
-                                Layout.preferredWidth: 240
-                                model: [qsTr("System"), qsTr("Retro Light"), qsTr("Retro Dark"), qsTr("System colors")]
-                                currentIndex: choices.indexOf(App.appearance)
-                                Accessible.name: qsTr("Application appearance")
-                                Accessible.description: qsTr("Choose System colors to use your accessibility palette.")
-                                onActivated: index => App.appearance = choices[index]
-                            }
-                        }
-
-                        Item { Layout.preferredHeight: 16 }
-                    }
-                }
-
-                // ---------------------------------------------------------------- Setup
-                ScrollView {
-                    id: setupScroll
-                    clip: true
-                    contentWidth: availableWidth
-                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
-
-                    ColumnLayout {
-                        width: Math.min(640, setupScroll.availableWidth - 24)
-                        x: (setupScroll.availableWidth - width) / 2
-                        spacing: 18
-
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: qsTr("Setup")
-                            color: Theme.textPrimary
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                        }
-                        RetroLabel {
-                            Layout.fillWidth: true
-                            text: qsTr("Keyboard access and local rule files.")
-                            color: Theme.textSecondary
-                            font.pixelSize: 14
-                            wrapMode: Text.WordWrap
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-                            RetroLabel {
-                                text: qsTr("Keyboard access")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                RetroLabel { Layout.preferredWidth: 132; text: qsTr("Hook"); color: Theme.textSecondary }
-                                RetroLabel {
-                                    Layout.fillWidth: true
-                                    text: App.hookMessage.length > 0 ? App.hookMessage : App.hookState
-                                    color: Theme.textPrimary
-                                    wrapMode: Text.WordWrap
-                                }
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                RetroLabel { Layout.preferredWidth: 132; text: qsTr("Platform"); color: Theme.textSecondary }
-                                RetroLabel { Layout.fillWidth: true; text: App.platformName; color: Theme.textPrimary; wrapMode: Text.WordWrap }
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                RetroLabel { Layout.preferredWidth: 132; text: qsTr("Permission"); color: Theme.textSecondary }
-                                RetroLabel { Layout.fillWidth: true; text: App.permissionDetail; color: Theme.textPrimary; wrapMode: Text.WordWrap }
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 10
-                                visible: App.permissionState === "denied"
-                                RetroButton {
-                                    id: grantAccess
-                                    text: qsTr("Grant access")
-                                    leftPadding: 12
-                                    rightPadding: 12
-                                    topPadding: 8
-                                    bottomPadding: 8
-                                    Accessible.name: qsTr("Grant keyboard access")
-                                    onClicked: App.requestPermissions()
-                                    primary: true
-                                }
-                                RetroButton {
-                                    id: openSettings
-                                    text: qsTr("Open system settings")
-                                    enabled: App.permissionActionable
-                                    Accessible.name: qsTr("Open operating system permission settings")
-                                    onClicked: App.openPermissionSettings()
-                                }
-                            }
-                        }
-
-                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 10
-                            RetroLabel {
-                                text: qsTr("Custom rules")
-                                color: Theme.accent
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: qsTr("Add JSON rules, keyboard layout overrides, or German exception words in the config folder.")
-                                color: Theme.textSecondary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RetroLabel {
-                                Layout.fillWidth: true
-                                text: App.customRulesSummary
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 10
-                                RetroButton {
-                                    id: openConfig
-                                    text: qsTr("Open config folder")
-                                    Accessible.name: qsTr("Open configuration folder")
-                                    onClicked: App.openConfigDirectory()
-                                }
-                                RetroButton {
-                                    id: reloadRules
-                                    text: qsTr("Reload rules")
-                                    leftPadding: 12
-                                    rightPadding: 12
-                                    topPadding: 8
-                                    bottomPadding: 8
-                                    Accessible.name: qsTr("Reload custom rules")
-                                    onClicked: App.reloadCustomRules()
-                                    primary: true
-                                }
-                            }
-                        }
-                    }
-                }
+                TypingPage { id: typingScroll }
+                PreferencesPage { id: preferencesScroll }
+                DiagnosticsPage { id: setupScroll }
             }
         }
 
@@ -872,9 +200,9 @@ ApplicationWindow {
                     objectName: "statusFooter"
                     Layout.fillWidth: true
                     text: (App.trayAvailable
-                        ? qsTr("Close hides this window · %1 · Offline · %2")
-                        : qsTr("Close quits · %1 · Offline · %2"))
-                        .arg(window.captureStatus).arg(Qt.application.version)
+                        ? qsTr("Close hides this window · %1 · %2 · Offline · %3")
+                        : qsTr("Close quits · %1 · %2 · Offline · %3"))
+                        .arg(App.captureStatus).arg(App.platformName).arg(Qt.application.version)
                     color: Theme.textMuted
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -893,5 +221,4 @@ ApplicationWindow {
         }
     }
 
-    Component.onCompleted: updatePreview()
 }

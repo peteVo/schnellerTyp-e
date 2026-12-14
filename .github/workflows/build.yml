@@ -45,6 +45,14 @@ jobs:
       - name: Compile Qt app and Windows scratch probe
         run: cmake --build build --config Release --parallel 2
       - run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-settings-previews
+          path: |
+            build/smoke-*/*.png
+            build/smoke-*/result.json
+          if-no-files-found: ignore
 
   linux-input-method:
     runs-on: ubuntu-24.04
@@ -82,6 +90,7 @@ jobs:
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input
       - name: Compare rapid password input with addon enabled
         id: addon-password
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --key-delay-ms 5 --password-repeats 15
       - name: Compare rapid password input with plain Fcitx
         if: ${{ !cancelled() && (steps.addon-password.outcome == 'success' || steps.addon-password.outcome == 'failure') }}

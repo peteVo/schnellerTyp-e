@@ -264,6 +264,7 @@ void AppController::setEnabled(bool enabled)
     hook_->setEnabled(enabled_);
     persist();
     emit enabledChanged();
+    emit statusChanged();
     emit trayBadgeChanged();
 }
 
@@ -473,6 +474,19 @@ QString AppController::hookState() const
     case HookService::State::Failed:   return QStringLiteral("failed");
     default:                           return QStringLiteral("stopped");
     }
+}
+
+QString AppController::captureStatus() const
+{
+    if (!enabled_)
+        return tr("Paused");
+    switch (status_.state) {
+    case HookService::State::Starting: return tr("Starting");
+    case HookService::State::Running: return tr("Capture active");
+    case HookService::State::Failed: return tr("Capture failed");
+    case HookService::State::Stopped: return tr("Capture stopped");
+    }
+    return tr("Capture unavailable");
 }
 
 bool AppController::hookRunning() const

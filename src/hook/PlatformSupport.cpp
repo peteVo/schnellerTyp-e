@@ -74,9 +74,8 @@ PermissionInfo checkPermissions()
 
 #elif defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     info.state  = PermissionState::NotRequired;
-    info.detail = "No special permission required. Note that keystrokes cannot be "
-                  "injected into windows running elevated unless schnellerTyp-e is "
-                  "also running elevated.";
+    info.detail = "Typing assistance uses a standard-user keyboard hook. "
+                  "It cannot deliver edits to elevated windows or protected desktop surfaces.";
 
 #elif defined(SCHNELLERTYPE_PLATFORM_LINUX)
     switch (sessionType()) {
