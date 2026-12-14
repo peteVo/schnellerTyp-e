@@ -2,14 +2,14 @@
 
 ## 0.7.0 Windows portable candidate
 
-Source `e6a9d34d73352dcf56868409b491aee6a068eece` is based on the published
+Source `91551a01adf9606797654f50dc227e3d62b15925` is based on the published
 Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
 Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
 build passed **24/24 CTest suites** with the Windows interactive probe compiled.
 
-The local ZIP is `build/rc-e6a9d34/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
-(44,942,196 bytes). SHA-256 is
-`e2cd45e4c514a40d6298a9041a23a246d4511dfbb99fb870f4d38db197dfa6ba`.
+The local ZIP is `build/rc-91551a0/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
+(44,959,888 bytes). SHA-256 is
+`4deb04658d4c851667b5a80959412d91f55f329b096d34f9c720ea3a9809b1be`.
 The verifier checked the archive and file hashes, x64 executable and DLL
 headers, release layout and licenses. It then extracted into a space and
 Unicode path and passed **226/226 application checks** with a Windows-only
@@ -18,10 +18,19 @@ the source SHA. The six build smoke profiles covered five light/dark and DPI
 combinations plus a 14-point dark font. The normal profiles passed 226 checks
 each and the large-text profile passed 250.
 
-A PE import scan covered 78 executables and DLLs. It resolved 338 imports from
+A PE import scan of the preceding portable build `e6a9d34` covered 78
+executables and DLLs. It resolved 338 imports from
 the package, 221 from Windows system modules and three from Windows API sets.
-The portable executable is unsigned. The Qt deployment tool reported unavailable
+The final ZIP also verifies the GCC and winpthreads license text. The portable
+executable is unsigned. The Qt deployment tool reported unavailable
 optional D3D12 compiler DLLs. The offscreen check completed without them.
+
+An isolated upgrade check wrote the profile through the published 0.4.0
+Settings implementation. 0.7.0 read the legacy mode, capture preferences,
+shortcut, VNI and personal literal settings with default appearance and no
+application rules. After it saved the two new settings, the 0.4.0 reader
+reopened the same profile and verified its original values. This used a
+private INI file in a Unicode path.
 
 The [next exact branch check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49381665354)
 passed Clang ASan/UBSan core 16/16 and the Arch native package test suite
@@ -45,6 +54,13 @@ trace replayed AltGr + @ after later characters. The numeric selection fixture
 and atomic scratch snapshots correct two separate harness problems.
 The asynchronous transport ordering issue remains open. See
 [the development log](docs/DEVELOPMENT-LOG.md) for the traces and CI links.
+
+The [e6a9d34 private Linux run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49380220320)
+passed 424/424 across GTK Wayland, Qt Wayland, Qt XWayland and Chromium
+XWayland. The separate asynchronous and synchronous GTK runs each passed
+103/103, native settings passed 19/19 and both rapid Chromium dummy password
+comparisons passed 15/15. The live macOS and Linux physical gates are separate
+from the hosted results.
 
 ## 0.6.0 multilingual candidate — 29 November 2026
 

@@ -21,7 +21,8 @@ cmake -S . -B build/candidate-mingw -G Ninja -DCMAKE_BUILD_TYPE=Release `
   -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON `
   "-DCMAKE_PREFIX_PATH=$qtKit" "-DUIOHOOK_ROOT=$uiohookInstall"
 cmake --build build/candidate-mingw --parallel
-ctest --test-dir build/candidate-mingw --output-on-failure --output-junit candidate-ctest.xml
+ctest --test-dir build/candidate-mingw --output-on-failure `
+  --output-junit "$PWD/build/candidate-mingw/candidate-ctest.xml"
 
 .\tools\package-windows-mingw.ps1 -Candidate -BuildDir build/candidate-mingw `
   -QtDir $qtKit -MinGWBin $mingwBin -UiohookSourceDir $uiohookSource `
