@@ -101,6 +101,23 @@ bool Settings::setAppearance(const QString& value)
     return false;
 }
 
+QRect Settings::windowBounds() const
+{
+    return settings_.value(QStringLiteral("presentation/windowBounds")).toRect();
+}
+
+QString Settings::windowPage() const
+{
+    return settings_.value(QStringLiteral("presentation/windowPage")).toString();
+}
+
+void Settings::setWindowLayout(const QRect& bounds, const QString& page)
+{
+    if (bounds.isValid())
+        settings_.setValue(QStringLiteral("presentation/windowBounds"), bounds);
+    settings_.setValue(QStringLiteral("presentation/windowPage"), page);
+}
+
 EngineOptions Settings::engineOptions(const QString& engineId) const
 {
     EngineOptions options;

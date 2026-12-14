@@ -35,6 +35,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QThread>
+#include <QWindow>
 
 #include <memory>
 
@@ -183,6 +184,7 @@ int main(int argc, char* argv[])
     if (smoke) {
         st::Settings saved;
         saved.setLanguageId(QStringLiteral("unsupported-smoke-profile"));
+        saved.setWindowLayout(QRect(100000, 100000, 820, 740), QStringLiteral("unavailable-smoke-page"));
         saved.sync();
     }
 #endif
@@ -209,6 +211,12 @@ int main(int argc, char* argv[])
     if (engine.rootObjects().isEmpty()) {
         qCritical("QML failed to load; see the messages above");
         return 1;
+    }
+    if (auto* window = qobject_cast<QWindow*>(engine.rootObjects().first())) {
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, window, [window, &controller] {
+            const auto bounds = window->windowState() == Qt::WindowNoState ? window->geometry() : QRect{};
+            controller.saveWindowLayout(bounds, window->property("page").toString());
+        });
     }
 
     if (controller.trayAvailable()) {

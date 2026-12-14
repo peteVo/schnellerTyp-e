@@ -14,7 +14,7 @@
 | R05 | Typing laboratory and mode discovery | R04 | In progress; independent preview and language finder validated locally |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | In progress; sections, scoped saves and literal drafts validated locally |
 | R07 | Application profiles and configuration integrity | R06 | Pending |
-| R08 | Diagnostics, onboarding and recovery | R04,R07 | Pending |
+| R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
 | R09 | Windows hook safety and real delivery | R01,R06 | In progress; synthetic delivery and native control guard pass |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Pending |
 | R11 | Language correctness and technical literals | R01,R05 | Pending |
@@ -75,7 +75,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 ## R08 — onboarding, diagnostics, recovery and About
 - [ ] First-run simple start: state actual hook/native source, mode, action to enable/configure, test in practice, local privacy summary, shortcuts. Not a forced wizard; skip/return without changing OS settings. Explain Windows standard user/UIPI/elevated/raw-input limits and Fcitx native requirements. Restore last valid page/window geometry within screen bounds. Avoid auto-run install, registry changes, auto-start toggles without consent; support existing startup preference only if implemented and reversible.
 - [ ] Diagnostics page: build version/source, runtime readiness, engine status, current adapter, keymap/setup checks, recent *synthetic* test status if known, actionable errors. Keep existing native Fcitx checks and backup-based repair. Explicit repair preview, backup, readback and rollback; never restart user service automatically. Export local redacted diagnostics only after user-selected file; exclude keystrokes, clipboard, personal words, app IDs, full paths/env/usernames, raw logs, secrets and machine identifiers. Test redaction with seeded canaries. Avoid uploading anything.
-- [ ] About page: exact build version and source, repository/guide links, supported platforms vs observed coverage, offline/privacy statement with debug caveat, license/wordfreq and assets attribution. No update checker contacting network silently; offer user-triggered link to releases or local version text. Document release-channel differences. Use actual working open-link actions and confirm external links where appropriate. No fabricated build/test data.
+- [x] About page: exact build version and source, repository/guide links, supported platforms vs observed coverage, offline/privacy statement with debug caveat, license/wordfreq and assets attribution. No update checker contacting network silently; offer user-triggered link to releases or local version text. Document release-channel differences. Use actual working open-link actions and confirm external links where appropriate. No fabricated build/test data.
 - [ ] Test all UI interactions with mock services/failure modes, no-hook startup, disabled controls and offline behavior. Commit/push.
 
 ## R09 — Windows keyboard hook and delivery hardening (P0)

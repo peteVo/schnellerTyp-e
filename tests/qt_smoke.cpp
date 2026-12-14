@@ -97,6 +97,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         if (!run->ready) {
             run->ready = true;
             check("window loaded", window != nullptr);
+            check("out-of-bounds geometry and unavailable page are ignored",
+                  window && window->property("page") == QStringLiteral("typing")
+                  && !controller.windowLayout().contains(QStringLiteral("width")));
             const Settings startupSettings;
             check("invalid saved profile recovers to the stable default",
                   controller.languageId() == QStringLiteral("auto")
@@ -104,6 +107,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("capture stopped", controller.hookState() == QStringLiteral("stopped"));
             controller.requestPermissions();
             check("retry cannot start capture in no-hook run", controller.hookState() == QStringLiteral("stopped"));
+            const auto* start = window ? window->findChild<QQuickItem*>(QStringLiteral("startCapture")) : nullptr;
+            check("capture controls respect the no-hook launch", start && !start->isVisible());
             check("default appearance is system", controller.appearance() == QStringLiteral("system"));
             const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.48;
             const QColor lightCanvas(QStringLiteral("#E5DECA"));
@@ -332,6 +337,26 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 }
             }
             check("screenshot directory", QDir().mkpath(output));
+            check("seed private synthetic diagnostic canaries",
+                  controller.saveLiteralWordList(QStringLiteral("diagnostic-personal-canary")).isEmpty());
+            const QString reportPath = QDir(output).absoluteFilePath(QStringLiteral("diagnostics.json"));
+            check("export local diagnostic report", controller.exportDiagnostics(QUrl::fromLocalFile(reportPath)));
+            QFile diagnosticFile(reportPath);
+            const bool reportOpened = diagnosticFile.open(QIODevice::ReadOnly);
+            const auto diagnosticBytes = diagnosticFile.readAll();
+            const auto diagnostic = QJsonDocument::fromJson(diagnosticBytes).object();
+            check("report matches the no-capture launch and build",
+                  reportOpened && diagnostic.size() == 8
+                  && diagnostic.value(QStringLiteral("capture")) == QStringLiteral("stopped")
+                  && diagnostic.value(QStringLiteral("captureAllowed")) == false
+                  && diagnostic.value(QStringLiteral("source")) == controller.buildRevision());
+            check("report excludes literal words and local paths",
+                  !diagnosticBytes.contains("diagnostic-personal-canary")
+                  && !diagnosticBytes.contains(QDir(output).absolutePath().toUtf8())
+                  && !diagnostic.contains(QStringLiteral("settings")));
+            check("diagnostics reject non-local destinations",
+                  !controller.exportDiagnostics(QUrl(QStringLiteral("https://example.invalid/report.json"))));
+            check("clear diagnostic canary from isolated settings", controller.saveLiteralWordList(QString()).isEmpty());
             QImage badges(112, 80, QImage::Format_ARGB32_Premultiplied);
             badges.fill(Qt::transparent);
             {
@@ -366,7 +391,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             return;
         }
         const QStringList pages = {QStringLiteral("typing"), QStringLiteral("languages"),
-                                   QStringLiteral("preferences"), QStringLiteral("setup")};
+                                   QStringLiteral("preferences"), QStringLiteral("setup"), QStringLiteral("about")};
         const QList<QSize> sizes = {QSize(820, 740), QSize(640, 560), QSize(920, 720)};
         const QStringList labels = {QStringLiteral("normal"), QStringLiteral("minimum"), QStringLiteral("wide")};
         const auto frames = 2 * pages.size() * sizes.size();

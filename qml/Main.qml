@@ -22,7 +22,7 @@ ApplicationWindow {
     font.pixelSize: 13
 
     property string page: "typing"
-    readonly property var pageOrder: ["typing", "languages", "preferences", "setup"]
+    readonly property var pageOrder: ["typing", "languages", "preferences", "setup", "about"]
     readonly property bool wideNavigation: width >= 820
     readonly property string previewOutput: typingScroll.previewOutput
     readonly property string defaultPracticeExample: typingScroll.defaultPracticeExample
@@ -65,6 +65,18 @@ ApplicationWindow {
     }
 
     onActiveFocusItemChanged: Qt.callLater(window.revealFocusedControl)
+
+    Component.onCompleted: {
+        const layout = App.windowLayout()
+        if (pageOrder.includes(layout.page))
+            page = layout.page
+        if (layout.width !== undefined) {
+            width = layout.width
+            height = layout.height
+            x = layout.x
+            y = layout.y
+        }
+    }
 
     Connections {
         target: App
@@ -172,6 +184,16 @@ ApplicationWindow {
                     Accessible.name: qsTr("Diagnostics page")
                     onClicked: window.page = "setup"
                 }
+                RetroButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("About")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "about"
+                    Accessible.name: qsTr("About page")
+                    onClicked: window.page = "about"
+                }
             }
 
             StackLayout {
@@ -196,6 +218,7 @@ ApplicationWindow {
                 }
                 PreferencesPage { id: preferencesScroll }
                 DiagnosticsPage { id: setupScroll }
+                AboutPage {}
             }
         }
 

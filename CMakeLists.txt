@@ -251,7 +251,7 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords DiagnosticsPage)
+foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords DiagnosticsPage AboutPage)
     set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
 endforeach()
 
@@ -262,11 +262,27 @@ qt_add_qml_module(schnellerTyp-e
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
     QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml
-              qml/PersonalWords.qml qml/DiagnosticsPage.qml
+              qml/PersonalWords.qml qml/DiagnosticsPage.qml qml/AboutPage.qml
 )
 
+find_package(Git QUIET)
+set(_source_revision "unknown")
+if(Git_FOUND)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short=12 HEAD
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        OUTPUT_VARIABLE _git_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_git_revision MATCHES "^[0-9a-f]+$")
+        set(_source_revision "${_git_revision}")
+        execute_process(COMMAND "${GIT_EXECUTABLE}" diff --quiet HEAD --
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" RESULT_VARIABLE _git_dirty)
+        if(NOT _git_dirty EQUAL 0)
+            string(APPEND _source_revision "-working-tree")
+        endif()
+    endif()
+endif()
 target_compile_definitions(schnellerTyp-e PRIVATE
     SCHNELLERTYPE_VERSION="${PROJECT_VERSION}"
+    SCHNELLERTYPE_SOURCE_REVISION="${_source_revision}"
 )
 
 target_link_libraries(schnellerTyp-e PRIVATE

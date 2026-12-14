@@ -8,6 +8,7 @@
 #include "core/LanguageRuleEngine.hpp"
 
 #include <QSettings>
+#include <QRect>
 #include <QString>
 #include <QStringList>
 
@@ -34,6 +35,9 @@ public:
     /// Presentation only; never stored in an engine's settings group.
     [[nodiscard]] QString appearance() const;
     bool                  setAppearance(const QString& value);
+    [[nodiscard]] QRect windowBounds() const;
+    [[nodiscard]] QString windowPage() const;
+    void setWindowLayout(const QRect& bounds, const QString& page);
 
     /// Per-engine option maps, stored under "engines/<id>/<key>".
     [[nodiscard]] EngineOptions engineOptions(const QString& engineId) const;

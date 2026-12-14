@@ -14,8 +14,12 @@
 #include <QDesktopServices>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QPalette>
 #include <QRegularExpression>
+#include <QSaveFile>
+#include <QScreen>
 #include <QSet>
 #include <QDebug>
 #include <QMetaObject>
@@ -526,6 +530,52 @@ bool AppController::permissionActionable() const
 QString AppController::platformName() const
 {
     return QString::fromStdString(platform::sessionTypeName());
+}
+
+QString AppController::buildRevision() const
+{
+    return QStringLiteral(SCHNELLERTYPE_SOURCE_REVISION);
+}
+
+bool AppController::exportDiagnostics(const QUrl& path) const
+{
+    if (!path.isLocalFile() || path.toLocalFile().isEmpty())
+        return false;
+    // Keep this allowlist independent of debug logs, rules, and user settings.
+    const QJsonObject report{
+        {QStringLiteral("schema"), 1},
+        {QStringLiteral("version"), QCoreApplication::applicationVersion()},
+        {QStringLiteral("source"), buildRevision()},
+        {QStringLiteral("platform"), platformName()},
+        {QStringLiteral("adapter"), injectorBackend()},
+        {QStringLiteral("capture"), hookState()},
+        {QStringLiteral("captureAllowed"), captureAllowed()},
+        {QStringLiteral("permission"), permissionState()},
+    };
+    const auto bytes = QJsonDocument(report).toJson();
+    QSaveFile file(path.toLocalFile());
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.commit();
+}
+
+QVariantMap AppController::windowLayout() const
+{
+    QVariantMap layout{{QStringLiteral("page"), settings_.windowPage()}};
+    const auto bounds = settings_.windowBounds();
+    const auto* screen = QGuiApplication::screenAt(bounds.center());
+    if (bounds.width() >= 640 && bounds.height() >= 560 && screen
+        && screen->availableGeometry().contains(bounds)) {
+        layout.insert(QStringLiteral("x"), bounds.x());
+        layout.insert(QStringLiteral("y"), bounds.y());
+        layout.insert(QStringLiteral("width"), bounds.width());
+        layout.insert(QStringLiteral("height"), bounds.height());
+    }
+    return layout;
+}
+
+void AppController::saveWindowLayout(const QRect& bounds, const QString& page)
+{
+    settings_.setWindowLayout(bounds, page);
+    settings_.sync();
 }
 
 // ---------------------------------------------------------------------------

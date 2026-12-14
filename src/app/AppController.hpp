@@ -17,6 +17,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QVariantList>
 
 #include <memory>
@@ -48,6 +49,8 @@ class AppController : public QObject {
     // --- diagnostics --------------------------------------------------------
     Q_PROPERTY(QString hookState READ hookState NOTIFY statusChanged)
     Q_PROPERTY(QString captureStatus READ captureStatus NOTIFY statusChanged)
+    Q_PROPERTY(bool captureAllowed READ captureAllowed CONSTANT)
+    Q_PROPERTY(QString buildRevision READ buildRevision CONSTANT)
     Q_PROPERTY(QString hookMessage READ hookMessage NOTIFY statusChanged)
     Q_PROPERTY(bool hookRunning READ hookRunning NOTIFY statusChanged)
     Q_PROPERTY(QString permissionState READ permissionState NOTIFY statusChanged)
@@ -125,6 +128,8 @@ public:
 
     [[nodiscard]] QString hookState() const;
     [[nodiscard]] QString captureStatus() const;
+    [[nodiscard]] bool captureAllowed() const { return autoStartHook_; }
+    [[nodiscard]] QString buildRevision() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
     [[nodiscard]] bool    hookRunning() const;
     [[nodiscard]] QString permissionState() const;
@@ -193,6 +198,9 @@ public slots:
     Q_INVOKABLE bool saveAccentOptions(const QString& id, bool restore, const QString& prefix);
     Q_INVOKABLE bool saveAppearance(const QString& choice);
     Q_INVOKABLE QString saveLiteralWordList(const QString& words);
+    Q_INVOKABLE bool exportDiagnostics(const QUrl& path) const;
+    Q_INVOKABLE QVariantMap windowLayout() const;
+    void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:
     void enabledChanged();
