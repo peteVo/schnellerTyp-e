@@ -54,7 +54,7 @@ def wait_for_browser_debugger(process, profile, log):
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False):
+            automatic_profiles=False, trace_input=False):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -126,13 +126,23 @@ Layout=
             "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
 
     keyboard = None
+    traces = []
+    client = None
+
+    def trace(event, **details):
+        if trace_input:
+            traces.append({"at_us": time.monotonic_ns() // 1000, "client": client,
+                           "event": event, **details})
 
     def send(command):
+        action = next(iter(command))
+        trace("send", action=action, length=len(command["text"]) if action == "text" else None)
         command["delayMs"] = key_delay_ms
         keyboard.stdin.write(json.dumps(command) + "\n")
         keyboard.stdin.flush()
         if not select.select([keyboard.stdout], [], [], 20)[0] or keyboard.stdout.readline().strip() != "ok":
             raise RuntimeError("Private keyboard failed to acknowledge input")
+        trace("compositor_ack", action=action)
 
     def key(name):
         send({"key": name})
@@ -143,8 +153,10 @@ Layout=
         time.sleep(0.2)
 
     def clear():
+        trace("clear_start")
         send({"key": "a", "ctrl": True})
         key("BackSpace")
+        trace("clear_end")
 
     try:
         sway = start(["sway", "-c", str(config)], "sway")
@@ -184,6 +196,7 @@ Layout=
         ]:
             if clients and name not in clients:
                 continue
+            client = name
             state_file = output / f"{name}.json"
             browser = name.startswith("chromium")
             connection = None
@@ -199,6 +212,8 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if trace_input and name == "gtk-wayland":
+                    command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
             application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")
@@ -235,7 +250,15 @@ Layout=
             def check(label, field, expected, literal=None):
                 if engine == "keyboard" and literal is not None:
                     expected = literal
-                actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                trace("check", label=label, field=field, expected_length=len(expected))
+                try:
+                    actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                except RuntimeError as error:
+                    results.append({"client": name, "check": label, "field": field,
+                                    "expected": expected, "passed": False, "error": str(error)})
+                    raise
+                trace("matched", focus=actual.get("focus"), normal_length=len(actual.get("normal", "")),
+                      preedit_length=len(actual.get("normalPreedit", "")), cursor=actual.get("cursor"))
                 results.append({"client": name, "engine": engine, "delay_ms": key_delay_ms, "transport": "native-protocol" if native_protocol else "toolkit-module", "check": label, "field": field, "expected": expected,
                                 "actual": actual[field], "passed": True})
                 print(f"PASS {name}: {label}", flush=True)
@@ -630,6 +653,8 @@ Layout=
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
                 "standalone": standalone, "automatic_profiles": automatic_profiles}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+        if trace_input:
+            (output / "input-trace.json").write_text(json.dumps(traces, indent=2))
         if env.get("SWAYSOCK"):
             subprocess.run(["swaymsg", "exit"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for process in reversed(processes):
@@ -661,6 +686,8 @@ def main():
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
+    parser.add_argument("--trace-input", action="store_true",
+                        help="Record command timing and GTK delivery on the private scratch desktop")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -678,7 +705,7 @@ def main():
             parser.error("Internal session mode requires the harness's private D-Bus session")
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
-                standalone=args.standalone, automatic_profiles=args.automatic_profiles)
+                standalone=args.standalone, automatic_profiles=args.automatic_profiles, trace_input=args.trace_input)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -698,6 +725,7 @@ def main():
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
+                             *(["--trace-input"] if args.trace_input else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),

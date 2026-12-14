@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <cstdio>
 
 struct State {
     GtkWidget *normal;
@@ -26,6 +27,25 @@ int main(int argc, char **argv)
     auto *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_container_add(GTK_CONTAINER(window), box);
     State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}};
+    if (g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS")) {
+        // This probe runs on the private compositor. Observe delivery before
+        // GTK or the toolkit input method filters the event.
+        gdk_event_handler_set(+[](GdkEvent* event, gpointer data) {
+            const auto& s = *static_cast<State*>(data);
+            if (event->type == GDK_KEY_PRESS || event->type == GDK_KEY_RELEASE) {
+                const auto* focus = gtk_window_get_focus(GTK_WINDOW(s.window));
+                const char* field = focus == s.normal ? "normal" : focus == s.second ? "second" : "redacted";
+                const bool visible = focus == s.normal || focus == s.second;
+                std::fprintf(stderr, "scratch-key %lld %s %s keyval=%u code=%u state=%u send_event=%d\n",
+                             static_cast<long long>(g_get_monotonic_time()), field,
+                             event->type == GDK_KEY_PRESS ? "press" : "release",
+                             visible ? event->key.keyval : 0u,
+                             visible ? static_cast<unsigned>(event->key.hardware_keycode) : 0u,
+                             visible ? event->key.state : 0u, static_cast<int>(event->key.send_event));
+            }
+            gtk_main_do_event(event);
+        }, &state, nullptr);
+    }
     g_signal_connect(state.normal, "preedit-changed", G_CALLBACK(+[](GtkEntry*, const gchar* text, gpointer data) {
         static_cast<State*>(data)->normalPreedit = QString::fromUtf8(text);
     }), &state);

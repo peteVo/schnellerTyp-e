@@ -63,7 +63,11 @@ jobs:
       - name: Install desktop verification dependencies
         run: sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland fcitx5 fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
       - name: Verify supported desktop clients
-        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles
+        id: desktop-clients
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles --trace-input
+      - name: Repeat GTK Wayland scenarios independently
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input
       - name: Compare rapid password input with addon enabled
         id: addon-password
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --key-delay-ms 5 --password-repeats 15
@@ -77,6 +81,7 @@ jobs:
           path: |
             build/desktop-verification-*/results.json
             build/desktop-verification-*/context.json
+            build/desktop-verification-*/input-trace.json
             build/desktop-verification-*/*.log
           if-no-files-found: ignore
 
