@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: MIT
+#include "hook/platform/WindowsFocus.hpp"
+#include "hook/platform/WindowsInputBatch.hpp"
+#include "hook/WindowsInputTag.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+
+std::vector<INPUT> events;
+int calls = 0;
+bool partial = false;
+
+UINT WINAPI scratchSender(UINT count, LPINPUT input, int size)
+{
+    ++calls;
+    if (size != sizeof(INPUT))
+        return 0;
+    events.assign(input, input + count);
+    return partial ? count - 1 : count;
+}
+
+} // namespace
+
+int main()
+{
+    int failures = 0;
+    const auto check = [&failures](const char* description, bool passed) {
+        if (!passed) {
+            std::printf("FAIL: %s\n", description);
+            ++failures;
+        }
+    };
+
+    // Hidden controls only. This test never acquires focus, starts a hook
+    // or calls the real SendInput.
+    const HWND parent = CreateWindowExW(0, L"STATIC", L"", WS_POPUP,
+        0, 0, 100, 100, nullptr, nullptr, nullptr, nullptr);
+    const HWND normal = parent ? CreateWindowExW(0, L"EDIT", L"", WS_CHILD,
+        0, 0, 100, 20, parent, nullptr, nullptr, nullptr) : nullptr;
+    const HWND sensitive = parent ? CreateWindowExW(0, L"EDIT", L"", WS_CHILD | ES_PASSWORD,
+        0, 20, 100, 20, parent, nullptr, nullptr, nullptr) : nullptr;
+    check("hidden edit controls created", normal && sensitive);
+    check("ordinary Win32 edit metadata is accepted",
+          st::windows::mayEditControl(reinterpret_cast<std::uintptr_t>(normal)));
+    check("password-style control is excluded",
+          !st::windows::mayEditControl(reinterpret_cast<std::uintptr_t>(sensitive)));
+    if (normal) {
+        SetWindowLongPtrW(normal, GWL_STYLE, GetWindowLongPtrW(normal, GWL_STYLE) | ES_PASSWORD);
+        check("password style change is detected without a focus change",
+              !st::windows::mayEditControl(reinterpret_cast<std::uintptr_t>(normal)));
+    }
+    check("missing control and own process cannot be used",
+          !st::windows::mayEditControl(0) && !st::windows::mayDeliverToProcess(GetCurrentProcessId())
+          && !st::windows::mayDeliverToProcess(0));
+    check("standard integrity can deliver to the same or lower integrity",
+          st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_MEDIUM_RID, SECURITY_MANDATORY_MEDIUM_RID)
+          && st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_MEDIUM_RID, SECURITY_MANDATORY_LOW_RID));
+    check("higher integrity targets and elevated capture are excluded",
+          !st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_MEDIUM_RID, SECURITY_MANDATORY_HIGH_RID)
+          && !st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_HIGH_RID, SECURITY_MANDATORY_MEDIUM_RID));
+    const st::windows::FocusTarget first{1, 2, 3, 4};
+    check("same-window edits still require the same control and process",
+          first != st::windows::FocusTarget{1, 5, 3, 4} && first != st::windows::FocusTarget{1, 2, 6, 4}
+          && !st::windows::FocusTarget{1, 0, 3, 4});
+    if (parent)
+        DestroyWindow(parent);
+
+    st::windows::sendReplacement(1, U"😀é", scratchSender);
+    check("backspace and complete replacement use one batch", calls == 1 && events.size() == 8);
+    if (events.size() == 8) {
+        check("backspace pair precedes Unicode", events[0].ki.wVk == VK_BACK
+              && !(events[0].ki.dwFlags & KEYEVENTF_KEYUP) && (events[1].ki.dwFlags & KEYEVENTF_KEYUP)
+              && events[2].ki.wScan == 0xd83d && events[4].ki.wScan == 0xde00
+              && events[6].ki.wScan == 0x00e9);
+        check("full down/up sequence is tagged and has the expected Unicode flags",
+              std::all_of(events.begin(), events.end(), [](const INPUT& event) {
+                  return event.type == INPUT_KEYBOARD && event.ki.dwExtraInfo == st::kWindowsInputTag;
+              })
+              && (events[2].ki.dwFlags & KEYEVENTF_UNICODE) && (events[3].ki.dwFlags & KEYEVENTF_KEYUP)
+              && (events[5].ki.dwFlags & KEYEVENTF_KEYUP) && (events[7].ki.dwFlags & KEYEVENTF_KEYUP));
+    }
+    st::windows::sendReplacement(0, {}, scratchSender);
+    check("an empty edit does not send inputs", calls == 1);
+    partial = true;
+    bool rejected = false;
+    try {
+        st::windows::sendReplacement(1, U"x", scratchSender);
+    } catch (const std::runtime_error&) {
+        rejected = true;
+    }
+    check("partial delivery is rejected without retry", rejected && calls == 2);
+    std::printf("Windows delivery checks: %d failures\n", failures);
+    return failures ? 1 : 0;
+}

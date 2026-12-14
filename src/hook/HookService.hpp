@@ -33,6 +33,9 @@
 #include "hook/KeyMapper.hpp"
 #include "hook/PlatformSupport.hpp"
 #include "hook/TextInjector.hpp"
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+#include "hook/platform/WindowsFocus.hpp"
+#endif
 
 #include <atomic>
 #include <cstdint>
@@ -41,6 +44,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -141,8 +145,7 @@ private:
         std::uint16_t virtualKey = 0;
         std::uint64_t  generation = 0;
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-        std::uintptr_t foreground = 0;
-        std::uintptr_t focus = 0;
+        windows::FocusTarget target{};
         bool waitForModifiers = false;
 #endif
     };
@@ -152,11 +155,11 @@ private:
 
     /// Chord tracking. Both are touched only from the hook thread.
     void trackChordPress(std::uint16_t keycode, std::uint16_t mask);
-    void trackChordRelease(std::uint16_t keycode, std::uint16_t mask);
+    void trackChordRelease(std::uint16_t keycode);
     void cancelChord() noexcept { chordArmed_ = false; }
 
-    void enqueue(Edit edit, std::uint64_t generation);
-    void discardQueuedEdits();
+    bool enqueue(Edit edit, std::uint64_t generation);
+    bool discardQueuedEdits(std::optional<std::uint64_t> expectedGeneration = std::nullopt);
     void injectorLoop();
     void hookLoop();
     void publish(State state, std::string message);
@@ -198,8 +201,10 @@ private:
     std::atomic_int syntheticPending_{0};
     std::atomic_uint64_t editGeneration_{0};
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-    std::uintptr_t foregroundWindow_ = 0;
-    std::uintptr_t focusWindow_ = 0;
+    windows::FocusTarget captureTarget_;
+    bool mayCaptureProcess_ = false;
+    bool previousControlAllowed_ = false;
+    std::atomic_uint32_t hookThreadId_{0};
 #endif
 
     std::thread      hookThread_;

@@ -1,6 +1,6 @@
 # Native input methods
 
-Omarchy/Hyprland is the primary development environment; Windows remains a supported release target. Its tray application uses tagged Windows input events and checks the target before applying queued edits.
+Windows is the primary development environment for the 0.7.0 campaign. Omarchy/Hyprland remains a native release target. The Windows tray application uses tagged input events and checks the target before applying queued edits.
 Automatic gives valid complete Vietnamese spellings priority over English; established German context and explicit literal overrides remain. The `auto-vi-en` mode disables German selection entirely. Ambiguous sequences may require Escape or a personal literal word.
 
 The optional native adapters reuse the same engine through `CompositionSession`:
@@ -35,8 +35,12 @@ translate the cursor to UTF-16, as the macOS adapter does. It should own a nativ
 composition buffer rather than backspace across application-owned text.
 Windows interactive hook tests remain opt-in; compilation and shared-core tests
 do not establish compatibility with every Windows application.
-The Windows hook lacks a general sensitive-field capability signal. Pause it
-when entering sensitive text.
+The Windows hook checks that the same foreground window, focused control,
+thread and process still own each queued edit. It excludes elevated processes,
+its own windows and Edit/RichEdit controls marked with the password style.
+Custom and browser fields can have no corresponding native password-style
+control. Pause assistance before entering sensitive text in those apps.
+The hook does not log key identities or edit text.
 
 ## Omarchy / Linux (Fcitx 5)
 

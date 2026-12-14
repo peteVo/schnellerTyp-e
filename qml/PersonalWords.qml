@@ -73,17 +73,11 @@ ColumnLayout {
         }
     }
 
-    Dialog {
+    RetroConfirmDialog {
         id: confirmRemoval
-        anchors.centerIn: Overlay.overlay
         title: qsTr("Save word removals?")
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        message: qsTr("The removed words will no longer be on your personal list.")
         onAccepted: words.save()
-        contentItem: RetroLabel {
-            text: qsTr("The removed words will no longer be on your personal list.")
-            wrapMode: Text.WordWrap
-        }
     }
 
     spacing: 10

@@ -538,8 +538,10 @@ void AppController::requestPermissions()
     const platform::PermissionInfo info = platform::requestPermissions();
     status_.permission                  = info;
     emit statusChanged();
-    if (info.state != platform::PermissionState::Denied && !hookRunning())
+    if (info.state != platform::PermissionState::Denied && !hookRunning()) {
+        hook_->setEnabled(enabled_);
         hook_->start();
+    }
 }
 
 void AppController::openPermissionSettings()
@@ -599,8 +601,6 @@ void AppController::showSettings() { emit settingsWindowRequested(); }
 void AppController::quit()
 {
     persist();
-    if (hook_)
-        hook_->stop();
     QCoreApplication::quit();
 }
 

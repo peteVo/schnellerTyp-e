@@ -80,17 +80,11 @@ ScrollView {
                 function onAccentOptionsChanged() { accentOptions.values = App.accentOptionsFor(accentOptions.mode) }
             }
 
-            Dialog {
+            RetroConfirmDialog {
                 id: resetAccent
-                anchors.centerIn: Overlay.overlay
                 title: qsTr("Reset these accent settings?")
-                modal: true
-                standardButtons: Dialog.Ok | Dialog.Cancel
+                message: qsTr("This restores lexical accents and the backtick prefix for the selected language.")
                 onAccepted: accentOptions.save(true, "`")
-                contentItem: RetroLabel {
-                    text: qsTr("This restores lexical accents and the backtick prefix for the selected language.")
-                    wrapMode: Text.WordWrap
-                }
             }
 
             RetroLabel {

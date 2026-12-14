@@ -60,18 +60,12 @@ ScrollView {
     contentWidth: availableWidth
     ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
-    Dialog {
+    RetroConfirmDialog {
         id: replaceSample
         objectName: "replacePracticeSample"
-        anchors.centerIn: Overlay.overlay
         title: qsTr("Replace practice text?")
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        message: qsTr("Loading the sample replaces the text you entered.")
         onAccepted: typing.loadSample()
-        contentItem: RetroLabel {
-            text: qsTr("Loading the sample replaces the text you entered.")
-            wrapMode: Text.WordWrap
-        }
     }
 
     ColumnLayout {

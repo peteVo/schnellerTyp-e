@@ -8,8 +8,8 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
-#include <cstdio>
-#include <cstdlib>
+#include <stdexcept>
+#include <system_error>
 #include <thread>
 
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
@@ -24,32 +24,6 @@ namespace {
 /// not carry a user pointer at all. Exactly one service owns the hook at a
 /// time, so a file-static pointer is the simplest correct bridge.
 std::atomic<HookService*> gActiveService{nullptr};
-
-/// True when the named environment variable is set to something non-empty.
-///
-/// MSVC deprecates std::getenv (C4996) in favour of _dupenv_s, which allocates
-/// rather than returning a pointer into the environment block. Wrapping both
-/// keeps the call site honest instead of silencing the warning wholesale.
-[[nodiscard]] bool environmentFlag(const char* name)
-{
-#if defined(_MSC_VER)
-    char*       value  = nullptr;
-    std::size_t length = 0;
-    if (_dupenv_s(&value, &length, name) != 0 || value == nullptr)
-        return false;
-    const bool set = value[0] != '\0';
-    std::free(value);
-    return set;
-#else
-    const char* value = std::getenv(name);
-    return value != nullptr && value[0] != '\0';
-#endif
-}
-
-/// SCHNELLERTYPE_DEBUG=1 traces every keystroke and every edit to stderr. The
-/// hook is the one part of the program that cannot be unit-tested, so it keeps
-/// a way to see what it is doing on a real desktop.
-const bool gTrace = environmentFlag("SCHNELLERTYPE_DEBUG");
 
 /// How long after an injection the hook keeps ignoring key events. Long enough
 /// for the platform to deliver the events we just generated, short enough that
@@ -69,7 +43,7 @@ LRESULT CALLBACK metadataHook(int code, WPARAM message, LPARAM data)
         if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN)
             if (auto* service = gActiveService.load())
                 service->acknowledgeSyntheticPress();
-        return 0;
+        return CallNextHookEx(nullptr, code, message, data);
     }
     if (code == HC_ACTION)
         if (auto* service = gActiveService.load())
@@ -78,30 +52,6 @@ LRESULT CALLBACK metadataHook(int code, WPARAM message, LPARAM data)
     return CallNextHookEx(nullptr, code, message, data);
 }
 
-struct FocusTarget {
-    std::uintptr_t foreground;
-    std::uintptr_t focus;
-};
-
-[[nodiscard]] FocusTarget foregroundFocus()
-{
-    const HWND foreground = GetForegroundWindow();
-    const DWORD thread = foreground ? GetWindowThreadProcessId(foreground, nullptr) : 0;
-    GUITHREADINFO info{};
-    info.cbSize = static_cast<DWORD>(sizeof(info));
-    const HWND focus = thread && GetGUIThreadInfo(thread, &info) && info.hwndFocus
-                           ? info.hwndFocus : foreground;
-    return {reinterpret_cast<std::uintptr_t>(foreground),
-            reinterpret_cast<std::uintptr_t>(focus)};
-}
-
-[[nodiscard]] bool isCurrentProcessWindow(std::uintptr_t window)
-{
-    DWORD process = 0;
-    if (window)
-        GetWindowThreadProcessId(reinterpret_cast<HWND>(window), &process);
-    return process == GetCurrentProcessId();
-}
 #endif
 
 #if defined(SCHNELLERTYPE_UIOHOOK_DISPATCH_USERDATA)
@@ -175,6 +125,8 @@ void HookService::acknowledgeSyntheticPress()
 bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data)
 {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    if (stopRequested_.load())
+        return false;
     const auto& native = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
     const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
     const bool released = message == WM_KEYUP || message == WM_SYSKEYUP;
@@ -202,21 +154,29 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     case VK_LWIN: case VK_RWIN: modifier = VC_META_L; break;
     }
     if (released) {
-        trackChordRelease(modifier, mask);
+        trackChordRelease(modifier);
         return false;
     }
 
-    const auto target = foregroundFocus();
-    if (!target.foreground || isCurrentProcessWindow(target.foreground)) {
+    const auto target = windows::foregroundFocus();
+    if (target != captureTarget_) {
+        discardQueuedEdits();
         resetEngineState();
+        cancelChord();
+        captureTarget_ = target;
+        mayCaptureProcess_ = target && windows::mayDeliverToProcess(target.process);
+        previousControlAllowed_ = false;
+    }
+    if (!mayCaptureProcess_ || !windows::mayEditControl(target.control)) {
+        if (previousControlAllowed_) {
+            discardQueuedEdits();
+            resetEngineState();
+            cancelChord();
+            previousControlAllowed_ = false;
+        }
         return false;
     }
-    if (target.foreground != foregroundWindow_ || target.focus != focusWindow_) {
-        discardQueuedEdits();
-        foregroundWindow_ = target.foreground;
-        focusWindow_ = target.focus;
-        resetEngineState();
-    }
+    previousControlAllowed_ = true;
     trackChordPress(modifier, mask);
     if (!enabled_.load())
         return false;
@@ -261,9 +221,8 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             state[VK_CAPITAL] = mapper_.capsLock() ? 1 : 0;
             state[vk & 0xff] |= 0x80;
             WCHAR text[4]{};
-            const DWORD thread = GetWindowThreadProcessId(reinterpret_cast<HWND>(target.foreground), nullptr);
             const int count = ToUnicodeEx(vk, native.scanCode, state, text, 4, 4,
-                                          GetKeyboardLayout(thread));
+                                          GetKeyboardLayout(target.thread));
             if (count == 1 && text[0] >= 0x20) {
                 key.kind = KeyKind::Character;
                 key.character = text[0];
@@ -285,35 +244,32 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         if (!engine_)
             return false;
         result = engine_->processKey(key);
-    } catch (const std::exception& error) {
+    } catch (...) {
         enabled_.store(false);
         discardQueuedEdits();
         resetEngineState();
-        publish(State::Failed, error.what());
+        publish(State::Failed, "Typing assistance could not process a key.");
         return false;
     }
     if (result.handled) {
         if (!result.isNoop()) {
             Edit edit{result.backspaces, std::move(result.text)};
             edit.waitForModifiers = compositionCommand;
-            enqueue(std::move(edit), generation);
+            return enqueue(std::move(edit), generation);
         }
         return true;
     }
     if (!key.isChord() && syntheticPending_.load(std::memory_order_acquire) > 0) {
         if (key.kind == KeyKind::Character || key.kind == KeyKind::Space) {
-            enqueue(Edit{0, std::u32string(1, key.character)}, generation);
-            return true;
+            return enqueue(Edit{0, std::u32string(1, key.character)}, generation);
         }
         if (key.kind == KeyKind::Backspace) {
-            enqueue(Edit{1, {}}, generation);
-            return true;
+            return enqueue(Edit{1, {}}, generation);
         }
         if (key.kind == KeyKind::Enter || key.kind == KeyKind::Tab || key.kind == KeyKind::Navigation) {
             Edit edit;
             edit.virtualKey = static_cast<std::uint16_t>(vk);
-            enqueue(std::move(edit), generation);
-            return true;
+            return enqueue(std::move(edit), generation);
         }
     }
 #else
@@ -382,8 +338,11 @@ void HookService::resetEngineState()
 
 bool HookService::start()
 {
-    if (running_.load())
+    const auto state = status().state;
+    if (state == State::Starting || (state == State::Running && running_.load()))
         return true;
+    if (hookThread_.joinable() || injectorThread_.joinable())
+        stop();
 
     const platform::PermissionInfo permission = platform::checkPermissions();
     if (permission.state == platform::PermissionState::Denied) {
@@ -400,25 +359,43 @@ bool HookService::start()
     stopRequested_.store(false);
     publish(State::Starting, "Installing the keyboard hook…");
 
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    captureTarget_ = {};
+    previousControlAllowed_ = false;
+    mayCaptureProcess_ = false;
+#endif
     injectorQuit_.store(false);
-    injectorThread_ = std::thread([this] { injectorLoop(); });
-    hookThread_     = std::thread([this] { hookLoop(); });
+    try {
+        injectorThread_ = std::thread([this] { injectorLoop(); });
+        hookThread_ = std::thread([this] { hookLoop(); });
+    } catch (const std::system_error&) {
+        stop();
+        publish(State::Failed, "Could not start the keyboard hook threads.");
+        return false;
+    }
     return true;
 }
 
 void HookService::stop()
 {
+    stopRequested_.store(true);
+    injectorQuit_.store(true);
+    discardQueuedEdits();
+    queueCv_.notify_all();
     if (hookThread_.joinable()) {
-        stopRequested_.store(true);
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+        if (const auto thread = hookThreadId_.load(); thread != 0)
+            PostThreadMessageW(thread, WM_QUIT, 0, 0);
+#else
         hook_stop();
+#endif
         hookThread_.join();
     }
-    if (injectorThread_.joinable()) {
-        injectorQuit_.store(true);
-        queueCv_.notify_all();
+    if (injectorThread_.joinable())
         injectorThread_.join();
-    }
-    gActiveService.store(nullptr);
+    HookService* expected = this;
+    gActiveService.compare_exchange_strong(expected, nullptr);
+    syntheticPending_.store(0);
     running_.store(false);
 }
 
@@ -430,19 +407,27 @@ void HookService::hookLoop()
     hook_set_dispatch_proc(&dispatchProc);
 #endif
 
-    const int code = hook_run();
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    // Create the queue before exposing the thread ID so stop can post WM_QUIT
+    // even while libuiohook is still installing its native callbacks.
+    MSG message{};
+    PeekMessageW(&message, nullptr, 0, 0, PM_NOREMOVE);
+    hookThreadId_.store(GetCurrentThreadId());
+#endif
+    const int code = stopRequested_.load() ? UIOHOOK_SUCCESS : hook_run();
 
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     if (gMetadataHook) {
         UnhookWindowsHookEx(gMetadataHook);
         gMetadataHook = nullptr;
     }
+    hookThreadId_.store(0);
 #endif
 
     running_.store(false);
-    if (code == UIOHOOK_SUCCESS || stopRequested_.load())
+    if (stopRequested_.load() || (code == UIOHOOK_SUCCESS && status().state != State::Failed))
         publish(State::Stopped, "Keyboard hook stopped.");
-    else
+    else if (code != UIOHOOK_SUCCESS)
         publish(State::Failed, describeStatus(code));
 }
 
@@ -460,11 +445,14 @@ void HookService::handleEvent(void* rawEvent)
 
     switch (event->type) {
     case EVENT_HOOK_ENABLED:
+        if (stopRequested_.load())
+            return;
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
         gMetadataHook = SetWindowsHookExW(WH_KEYBOARD_LL, metadataHook, GetModuleHandleW(nullptr), 0);
         if (!gMetadataHook) {
             enabled_.store(false);
             publish(State::Failed, "Windows could not initialise safe keyboard capture.");
+            PostQuitMessage(0);
             return;
         }
         mapper_.setCapsLock((GetKeyState(VK_CAPITAL) & 1) != 0);
@@ -498,8 +486,7 @@ void HookService::handleEvent(void* rawEvent)
         // presses, and the injectors never synthesise a modifier, so nothing
         // here can be an event of our own.
 #if !defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-        trackChordRelease(static_cast<std::uint16_t>(event->data.keyboard.keycode),
-                          static_cast<std::uint16_t>(event->mask));
+        trackChordRelease(static_cast<std::uint16_t>(event->data.keyboard.keycode));
 #endif
         return;
 
@@ -511,10 +498,6 @@ void HookService::handleEvent(void* rawEvent)
 void HookService::handleKeyPressed(void* rawEvent)
 {
     auto* event = static_cast<uiohook_event*>(rawEvent);
-
-    if (gTrace)
-        std::fprintf(stderr, "[st] key vc=%u pending=%d\n",
-                     unsigned(event->data.keyboard.keycode), syntheticPending_.load());
 
     // Drop the key events we generated ourselves.
 #if !defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
@@ -557,10 +540,8 @@ void HookService::handleKeyPressed(void* rawEvent)
         // Legacy macOS: consume the keystroke, then perform the edit. Note
         // that a "swallow" result (an escape key) has no edit at all, which is
         // exactly what the flag below achieves on its own.
-        event->reserved |= 0x01;
-        if (result.isNoop())
-            return;
-        enqueue(Edit{result.backspaces, std::move(result.text)}, generation);
+        if (result.isNoop() || enqueue(Edit{result.backspaces, std::move(result.text)}, generation))
+            event->reserved |= 0x01;
     } else {
         // X11: XRecord observes, it cannot consume, so the character the user
         // typed has already reached the application. Erase it along with
@@ -654,7 +635,7 @@ void HookService::trackChordPress(std::uint16_t keycode, std::uint16_t mask)
         chordArmed_ = true;
 }
 
-void HookService::trackChordRelease(std::uint16_t keycode, std::uint16_t mask)
+void HookService::trackChordRelease(std::uint16_t keycode)
 {
     const unsigned wanted = modifiersFor(chord_.load());
     if (wanted == 0 || !chordArmed_)
@@ -667,8 +648,6 @@ void HookService::trackChordRelease(std::uint16_t keycode, std::uint16_t mask)
     // Fire on the first of the chord's modifiers to come back up, then stand
     // down so letting go of the second one does not fire again.
     chordArmed_ = false;
-    if (gTrace)
-        std::fprintf(stderr, "[st] chord fired (mask now 0x%04X)\n", unsigned(mask));
     if (shortcutCallback_)
         shortcutCallback_();
 }
@@ -719,7 +698,7 @@ void HookService::setShortcutCallback(ShortcutCallback callback)
 
 // ---------------------------------------------------------------------------
 
-void HookService::enqueue(Edit edit, std::uint64_t generation)
+bool HookService::enqueue(Edit edit, std::uint64_t generation)
 {
     // Charge the counter before the events exist, so the hook can never see one
     // of them while the counter is still zero. Only presses are counted: the
@@ -727,34 +706,32 @@ void HookService::enqueue(Edit edit, std::uint64_t generation)
     const int presses = TextInjector::keyEventCount(edit.backspaces, edit.text) / 2 + (edit.virtualKey ? 1 : 0);
     edit.generation = generation;
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-    edit.foreground = foregroundWindow_;
-    edit.focus = focusWindow_;
+    edit.target = captureTarget_;
 #endif
-    if (gTrace)
-        std::fprintf(stderr, "[st] edit bs=%d text=%s presses=%d\n", edit.backspaces,
-                     unicode::toUtf8(edit.text).c_str(), presses);
     {
         std::scoped_lock lock(queueMutex_);
-        if (generation != editGeneration_.load(std::memory_order_acquire))
-            return;
+        if (generation != editGeneration_.load(std::memory_order_acquire) || injectorQuit_.load())
+            return false;
         syntheticPending_.fetch_add(presses, std::memory_order_acq_rel);
         queue_.push_back(std::move(edit));
     }
     queueCv_.notify_one();
+    return true;
 }
 
-void HookService::discardQueuedEdits()
+bool HookService::discardQueuedEdits(std::optional<std::uint64_t> expectedGeneration)
 {
+    std::scoped_lock lock(queueMutex_);
+    if (expectedGeneration && editGeneration_.load(std::memory_order_acquire) != *expectedGeneration)
+        return false;
     editGeneration_.fetch_add(1, std::memory_order_acq_rel);
-    {
-        std::scoped_lock lock(queueMutex_);
-        int canceledPresses = 0;
-        for (const Edit& edit : queue_)
-            canceledPresses += TextInjector::keyEventCount(edit.backspaces, edit.text) / 2 + (edit.virtualKey ? 1 : 0);
-        queue_.clear();
-        if (canceledPresses > 0)
-            subtractPending(syntheticPending_, canceledPresses);
-    }
+    int canceledPresses = 0;
+    for (const Edit& edit : queue_)
+        canceledPresses += TextInjector::keyEventCount(edit.backspaces, edit.text) / 2 + (edit.virtualKey ? 1 : 0);
+    queue_.clear();
+    if (canceledPresses > 0)
+        subtractPending(syntheticPending_, canceledPresses);
+    return true;
 }
 
 void HookService::injectorLoop()
@@ -798,19 +775,24 @@ void HookService::injectorLoop()
                 continue;
             }
         }
-        const FocusTarget target = foregroundFocus();
-        if (target.foreground != edit.foreground || target.focus != edit.focus
-            || isCurrentProcessWindow(target.foreground)) {
-            resetEngineState();
+        const auto target = windows::foregroundFocus();
+        if (!target || target != edit.target || !windows::mayEditControl(target.control)
+            || !windows::mayDeliverToProcess(target.process)) {
+            if (discardQueuedEdits(edit.generation))
+                resetEngineState();
             if (presses > 0)
                 subtractPending(syntheticPending_, presses);
+            continue;
+        }
+        if (edit.generation != editGeneration_.load(std::memory_order_acquire)) {
+            subtractPending(syntheticPending_, presses);
             continue;
         }
         if (modifiersHeld()) {
             // A delayed Backspace must not become Ctrl+Backspace when the user
             // begins a shortcut while replacement text is still queued.
-            discardQueuedEdits();
-            resetEngineState();
+            if (discardQueuedEdits(edit.generation))
+                resetEngineState();
             subtractPending(syntheticPending_, presses);
             continue;
         }

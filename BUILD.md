@@ -112,10 +112,13 @@ C:\Qt\6.8.2\msvc2022_64\bin\windeployqt.exe --qmldir qml build\schnellerTyp-e.ex
 
 - **No permission prompt.** The low-level keyboard hook (`SetWindowsHookEx`
   with `WH_KEYBOARD_LL`) and `SendInput` both work for a normal user account.
-- **Elevated windows are off limits.** User Interface Privilege Isolation stops
-  a normal-integrity process from sending input to an elevated one. If you want
-  schnellerTyp-e to work inside an elevated Command Prompt or an installer,
-  run schnellerTyp-e elevated too. The status pane says so as well.
+- **Elevated windows and ambiguous targets.** The app checks foreground and
+  focused control identity and delivers only at standard user integrity or
+  lower. UIPI and the Windows secure desktop also restrict delivery.
+- **Sensitive fields.** The hook bypasses native Edit and RichEdit controls
+  marked with the password style. Custom browser and toolkit password fields can
+  share the same native window as ordinary fields. Pause assistance before
+  entering sensitive text in those apps.
 - **Games and remote desktop clients** that read raw input (`WM_INPUT`,
   DirectInput) ignore synthesised keystrokes by design. Nothing can be done
   about that from user space.
@@ -525,6 +528,8 @@ physical keyboard: add a layout override, as above.
 `german-exceptions.txt` under `ss:`, or turn the rule off. The list ships with
 the common cases but no list is complete.
 
-**It ate a keystroke.** Set `SCHNELLERTYPE_DEBUG=1` and run from a terminal:
-every keystroke, and every edit the engine emits, is traced to stderr. That is
-the tool that found the two hardest bugs in this codebase.
+**It missed or repeated a keystroke.** Use the Typing laboratory to check the
+mode with synthetic text. Windows delivery testing uses the dedicated hook
+probe on a private scratch window. On Linux, use the private desktop
+verification harness with `--trace-input`. The app does not trace your keys
+or replacement text.
