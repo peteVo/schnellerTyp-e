@@ -121,6 +121,33 @@ The working directory is the source root.
 build-retro-core/schnellertype_automatic_quality_tests.exe auto-fr-en tests/quality/retro-fr.tsv
 ```
 
+### Hidden five-language experiment
+
+The scratch comparison gated Vietnamese in `auto-multilingual` when there was no
+established Vietnamese context and the current raw token was at most
+two letters or attested at 400 or above in the English, French or Spanish
+tables. The candidate then used the existing European fallback. Explicit
+Vietnamese composition was outside that arbitration.
+
+| Corpus | Shipped policy P/L/A/D/R | Scratch policy P/L/A/D/R |
+|---|---|---|
+| `all-five.tsv` | 8/10 · 3/10 · 4/4 · 1/2 · 4/4 | 9/10 · 10/10 · 4/4 · 1/2 · 4/4 |
+| `retro-five.tsv` | 17/20 · 8/18 · 3/6 · 3/4 · 6/6 | 20/20 · 17/18 · 4/6 · 3/4 · 6/6 |
+| `retro-european.tsv` as a stress test | 61/105 · 138/162 · 31/54 · 0/20 · 8/8 | 82/105 · 161/162 · 46/54 · 0/20 · 8/8 |
+
+P, L, A, D and R count exact positives, literals, ambiguity, disabled-language
+and Escape recovery. The mixed and European fixtures serve different
+purposes. European disabled rows include Vietnamese text that is enabled in
+the five-language experiment, so they show profile differences rather than a
+qualification score for the experiment. The scratch policy still changes
+literal command arguments, ambiguities and other-language text in the dedicated
+experiment suite. Keep the existing opt-in profile hidden. A future study can
+test explicit user-selected language transitions and technical-token boundaries
+on fresh examples before changing the opt-in policy.
+
+Reproduce the existing experimental policy with
+`build-retro-core/schnellertype_automatic_quality_tests.exe auto-multilingual tests/quality/retro-five.tsv --report-only`.
+
 ### ThinkPad Release benchmark
 
 Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad
