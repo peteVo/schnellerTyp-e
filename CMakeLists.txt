@@ -250,7 +250,7 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-foreach(page Main TypingPage PreferencesPage DiagnosticsPage)
+foreach(page Main TypingPage LanguagesPage PreferencesPage DiagnosticsPage)
     set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
 endforeach()
 
@@ -260,7 +260,7 @@ qt_add_qml_module(schnellerTyp-e
     # Pinned explicitly: Qt 6.5 changed the default from "/" to "/qt/qml", and
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
-    QML_FILES qml/Main.qml qml/TypingPage.qml qml/PreferencesPage.qml qml/DiagnosticsPage.qml
+    QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml qml/DiagnosticsPage.qml
 )
 
 target_compile_definitions(schnellerTyp-e PRIVATE

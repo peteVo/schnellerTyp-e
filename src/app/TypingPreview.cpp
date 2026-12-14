@@ -11,7 +11,10 @@ namespace st {
 
 QString previewTyping(const QString& raw, EnginePtr engine)
 {
-    const QString input = raw.left(MaxTypingPreviewLength);
+    const qsizetype limit = std::min(raw.size(), MaxTypingPreviewLength);
+    const bool splitsPair = limit > 0 && limit < raw.size()
+        && raw.at(limit - 1).isHighSurrogate() && raw.at(limit).isLowSurrogate();
+    const QString input = raw.left(splitsPair ? limit - 1 : limit);
     if (!engine)
         return input;
 

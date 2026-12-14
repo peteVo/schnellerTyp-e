@@ -280,7 +280,10 @@ void SettingsWindow::updateAppearance()
     setStyleSheet(QStringLiteral(R"STYLE(
         QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
         QWidget[settingsFooter="true"] { border-top: 1px solid %4; }
-        QLabel[muted="true"] { color: %5; }
+        QLabel, QCheckBox, QTabBar::tab, QPushButton, QComboBox, QLineEdit,
+        QPlainTextEdit, QTableWidget, QTreeWidget, QHeaderView::section { color: %11; }
+        QLabel[muted="true"], QCheckBox:disabled, QPushButton:disabled, QComboBox:disabled,
+        QLineEdit:disabled, QPlainTextEdit:disabled { color: %5; }
         QTabWidget::pane { border: 1px solid %4; }
         QTabBar::tab { background: %3; border: 1px solid %4; padding: 8px 17px; margin-right: 4px; }
         QTabBar::tab:selected { background: %6; color: %7; }
@@ -304,8 +307,9 @@ void SettingsWindow::updateAppearance()
     )STYLE").arg(QString::fromLatin1(theme.canvas), QString::fromLatin1(theme.panel),
                  QString::fromLatin1(theme.raised), QString::fromLatin1(theme.border),
                  QString::fromLatin1(theme.muted), QString::fromLatin1(theme.select),
-                 QString::fromLatin1(theme.onSelect), QString::fromLatin1(theme.field),
-                 QString::fromLatin1(theme.output), QString::fromLatin1(theme.focus)));
+                 QString::fromLatin1(theme.onSelect), QString::fromLatin1(theme.field))
+            .arg(QString::fromLatin1(theme.output), QString::fromLatin1(theme.focus),
+                 QString::fromLatin1(theme.ink)));
 }
 
 SettingsWindow::PageLayout SettingsWindow::page(const QString& label)
@@ -707,7 +711,7 @@ void SettingsWindow::updateCurrent()
     switchSource_->setEnabled(false);
     addSource_->setVisible(available && source_->count() > 0 && source_->findData(addonSource) < 0);
 
-    enabled_->setChecked(settings_.values.value(QStringLiteral("Enabled"), true).toBool());
+    enabled_->setChecked(available && settings_.values.value(QStringLiteral("Enabled"), true).toBool());
     enabled_->setEnabled(available);
     mode_->setEnabled(available);
     if (const auto previous = mode_->findData(QStringLiteral("Unsupported")); previous >= 0)

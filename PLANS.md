@@ -11,7 +11,7 @@
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | In progress; controls validated locally, Widgets palette awaits hosted checks |
 | R04 | Windows shell, navigation, status and tray | R03 | In progress; responsive shell and tray source built |
-| R05 | Typing laboratory and mode discovery | R04 | Pending |
+| R05 | Typing laboratory and mode discovery | R04 | In progress; independent preview and language finder validated locally |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Pending |
 | R07 | Application profiles and configuration integrity | R06 | Pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | Pending |
@@ -56,7 +56,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [ ] Implement consistent keyboard navigation (Tab/Shift+Tab, Enter/Space activation, appropriate arrow behavior, Esc closes dialog not app; don't steal typing Escape in practice; mnemonics optional), status bar version/platform/offline and error details accessible. Validate at 820×740 and 640×560, 100/125/150/200% DPI with real runtime screenshots; test resize/focus. Commit/push.
 
 ## R05 — Typing laboratory and language selection
-- [ ] Build first-use page around real engine preview using existing TypingPreview/NativeEngine (or safe reusable adapter) with raw keys and composed result side by side at wide size, stacked at narrow. No placeholder hardcoded transformed output. Inputs synthetic/local, explicit copy only, no automatic clipboard reads, no history by default. Label preview vs OS capture clearly.
+- [x] Build first-use page around real engine preview using existing TypingPreview/NativeEngine (or safe reusable adapter) with raw keys and composed result side by side at wide size, stacked at narrow. No placeholder hardcoded transformed output. Inputs synthetic/local, explicit copy only, no automatic clipboard reads, no history by default. Label preview vs OS capture clearly.
 - [ ] Search/filter language modes by name/code, grouped standalone vs Automatic, short description/behavior and keymap. Preserve exact IDs; active vs selected preview mode must be unambiguous. Provide quick mode switching and meaningful feedback. Offer samples for Vietnamese Telex/VNI, German, French, Spanish, all stable pairwise, European. Keep five-language experimental visibly opt-in and out of normal cycle; don't change defaults.
 - [ ] Practice actions: load sample, reset, undo current word, literal Escape explanation, copy result, explicit compose reference, sample case switch if appropriate. Use actual engine state and options (not simulated undo), if unsupported show explanation instead of dummy control. Keyboard editing, paste, Unicode, newline, focus, raw vs composed selection verified. Avoid inadvertently running live hook on raw practice input (suspend for designated field or capture-disabled preview; restore prior state reliably). Cover error/empty states, long text and rapid typing with bounded preview.
 - [ ] Create optional local-only structured practice replay with predefined synthetic fixtures; user-entered raw text never written to logs or settings. Add tests for sample equivalence to shared engine and option reload. Verify UI reflects real output with capture disabled. Document keyboard map. Commit/push.

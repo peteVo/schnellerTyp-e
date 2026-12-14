@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+﻿// SPDX-License-Identifier: MIT
 
 import QtQuick
 import QtQuick.Controls.Basic
@@ -7,245 +7,230 @@ import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
 ScrollView {
-    id: typingScroll
+    id: typing
+    objectName: "typingPage"
 
-    property string previewOutput: ""
-    readonly property bool germanEnglishPractice: App.languageId === "auto-de-en"
-    readonly property bool frenchEnglishPractice: App.languageId === "auto-fr-en"
-    readonly property bool spanishEnglishPractice: App.languageId === "auto-es-en"
-    readonly property bool europeanPractice: App.languageId === "auto-european"
-    readonly property bool multilingualPractice: App.languageId === "auto-multilingual"
+    property string previewModeId: ""
+    readonly property string effectiveModeId: App.languages.some(mode => mode.id === previewModeId)
+        ? previewModeId : App.languageId
+    readonly property var previewModes: [{id: "", name: qsTr("Follow active mode")}].concat(App.languages)
     readonly property string defaultPracticeExample: "hoom nay tooi ddeens New York"
-    readonly property string practiceExample: App.languageId === "fr"
-        ? qsTr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(App.accentComposePrefix)
-        : App.languageId === "es"
-        ? qsTr("%1?Manana? Buenos dias. Hablo espanol.").arg(App.accentComposePrefix)
-        : germanEnglishPractice
-        ? qsTr("Ich moechte coffee. Die Strasse ist offen.")
-        : frenchEnglishPractice
-        ? qsTr("Bonjour, comment ca va? I met l'etudiant yesterday.")
-        : spanishEnglishPractice
-        ? qsTr("Buenos dias! I will send the report manana. ¿Todo bien?")
-        : europeanPractice
-        ? qsTr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.")
-        : multilingualPractice
-        ? qsTr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
-        : defaultPracticeExample
-    readonly property bool hasModeExample: practiceExample !== defaultPracticeExample
-    property string loadedPracticeExample: defaultPracticeExample
+    property string loadedSample: defaultPracticeExample
+    property string sample: ""
+    property string composePrefix: ""
+    property string previewOutput: ""
+    readonly property int practiceColumns: practice.columns
 
     function updatePreview() {
-        previewOutput = App.previewTyping(rawInput.text)
+        previewOutput = App.previewTypingFor(effectiveModeId, rawInput.text)
     }
 
-    function loadPracticeExample() {
-        loadedPracticeExample = practiceExample
-        rawInput.text = loadedPracticeExample
+    function focusInput() {
+        rawInput.forceActiveFocus(Qt.OtherFocusReason)
     }
 
-    onPracticeExampleChanged: {
-        if (rawInput && rawInput.text === loadedPracticeExample)
-            loadPracticeExample()
+    function loadSample() {
+        loadedSample = sample
+        rawInput.text = sample
     }
+
+    function refreshPractice() {
+        if (!rawInput)
+            return
+        sample = App.practiceSample(effectiveModeId)
+        composePrefix = App.accentPrefixFor(effectiveModeId)
+        if (sample.length && rawInput.text === loadedSample && sample !== loadedSample)
+            loadSample()
+        updatePreview()
+    }
+
+    onEffectiveModeIdChanged: refreshPractice()
+    Component.onCompleted: refreshPractice()
 
     Connections {
         target: App
-        function onLanguageChanged() { typingScroll.updatePreview() }
-        function onVnOptionsChanged() { typingScroll.updatePreview() }
-        function onDeOptionsChanged() { typingScroll.updatePreview() }
-        function onAccentOptionsChanged() { typingScroll.updatePreview() }
-        function onAutoOptionsChanged() { typingScroll.updatePreview() }
+        function onVnOptionsChanged() { typing.refreshPractice() }
+        function onDeOptionsChanged() { typing.refreshPractice() }
+        function onAccentOptionsChanged() { typing.refreshPractice() }
+        function onAutoOptionsChanged() { typing.refreshPractice() }
+        function onCustomRulesChanged() { typing.refreshPractice() }
     }
-
-    Component.onCompleted: updatePreview()
 
     clip: true
     contentWidth: availableWidth
     ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
+    Dialog {
+        id: replaceSample
+        objectName: "replacePracticeSample"
+        anchors.centerIn: Overlay.overlay
+        title: qsTr("Replace practice text?")
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: typing.loadSample()
+        contentItem: RetroLabel {
+            text: qsTr("Loading the sample replaces the text you entered.")
+            wrapMode: Text.WordWrap
+        }
+    }
+
     ColumnLayout {
-        width: Math.min(640, typingScroll.availableWidth - 24)
-        x: (typingScroll.availableWidth - width) / 2
-        spacing: 16
+        width: Math.min(780, typing.availableWidth - 24)
+        x: (typing.availableWidth - width) / 2
+        spacing: 14
+
+        RetroLabel {
+            text: qsTr("Typing laboratory")
+            font.pixelSize: 18
+            font.weight: Font.DemiBold
+        }
 
         RetroLabel {
             Layout.fillWidth: true
-            text: qsTr("Typing preview")
-            color: Theme.textPrimary
-            font.pixelSize: 18
-            font.weight: Font.DemiBold
-            wrapMode: Text.WordWrap
-        }
-        RetroLabel {
-            Layout.fillWidth: true
-            text: App.languageId === "fr" ? qsTr("Français")
-                : App.languageId === "es" ? qsTr("Español")
-                : typingScroll.germanEnglishPractice ? qsTr("English / Deutsch")
-                : typingScroll.frenchEnglishPractice ? qsTr("English / Français")
-                : typingScroll.spanishEnglishPractice ? qsTr("English / Español")
-                : typingScroll.europeanPractice ? qsTr("English / Deutsch / Français / Español")
-                : typingScroll.multilingualPractice ? qsTr("Tiếng Việt / English / Deutsch / Français / Español")
-                : qsTr("English / Tiếng Việt / Deutsch")
+            text: qsTr("Try a mode with your own text. Practice stays on this device and is cleared when you quit.")
             color: Theme.textSecondary
-            font.pixelSize: 15
             wrapMode: Text.WordWrap
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 8
             spacing: 12
-
-            RetroLabel {
-                text: qsTr("Mode")
-                color: Theme.textPrimary
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
-            }
+            RetroLabel { text: qsTr("Preview mode"); font.weight: Font.DemiBold }
             RetroCombo {
                 id: modePicker
                 objectName: "typingMode"
-                Layout.preferredWidth: Math.min(currentIndex < 0 ? 360 : 260, typingScroll.availableWidth - 80)
-                model: App.languages
+                Layout.fillWidth: true
+                model: typing.previewModes
                 textRole: "name"
-                currentIndex: {
-                    for (let i = 0; i < App.languages.length; ++i)
-                        if (App.languages[i].id === App.languageId) return i
-                    return -1
-                }
-                displayText: currentIndex < 0 ? App.languageName : currentText
-                Accessible.name: qsTr("Typing mode")
-                Accessible.description: qsTr("Choose automatic or a specific language engine.")
-                onActivated: (index) => {
-                    if (index >= 0)
-                        App.languageId = App.languages[index].id
-                }
-            }
-            Item { Layout.fillWidth: true }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8
-
-            RowLayout {
-                Layout.fillWidth: true
-                RetroLabel {
-                    text: qsTr("Try your typing")
-                    color: Theme.textPrimary
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                }
-                Item { Layout.fillWidth: true }
-                RetroLabel {
-                    visible: !typingScroll.hasModeExample
-                    text: qsTr("INPUT")
-                    color: Theme.textMuted
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 1
-                }
-                RetroButton {
-                    visible: typingScroll.hasModeExample
-                    text: qsTr("Load example")
-                    enabled: rawInput.text !== typingScroll.practiceExample
-                    onClicked: typingScroll.loadPracticeExample()
-                }
-            }
-
-            RetroEditor {
-                id: rawInput
-                objectName: "practiceInput"
-                font.family: Theme.monoFamily
-                Layout.fillWidth: true
-                Layout.preferredHeight: 104
-                text: typingScroll.defaultPracticeExample
-                wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                Accessible.name: qsTr("Practice input")
-                Accessible.description: qsTr("Type raw keystrokes to see how the selected mode transforms them.")
-                onTextChanged: typingScroll.updatePreview()
-                color: Theme.textPrimary
-                selectionColor: Theme.accent
-                selectedTextColor: Theme.accentText
-                leftPadding: 14
-                rightPadding: 14
-                topPadding: 13
-                bottomPadding: 13
-                font.pixelSize: 16
-                placeholderText: qsTr("Type here…")
+                valueRole: "id"
+                currentIndex: Math.max(0, indexOfValue(typing.previewModeId))
+                displayText: currentIndex === 0 ? qsTr("Follow active mode (%1)").arg(App.languageName) : currentText
+                Accessible.name: qsTr("Preview mode")
+                Accessible.description: qsTr("Choose a mode for this preview without changing typing assistance in other apps.")
+                onActivated: typing.previewModeId = currentValue
             }
         }
 
-        ColumnLayout {
+        GridLayout {
+            id: practice
             Layout.fillWidth: true
-            spacing: 8
+            columns: width >= 660 ? 2 : 1
+            columnSpacing: 12
+            rowSpacing: 12
 
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
-                RetroLabel {
-                    text: qsTr("Result")
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                spacing: 8
+                RetroLabel { text: qsTr("Raw keys"); font.weight: Font.DemiBold }
+                RetroEditor {
+                    id: rawInput
+                    objectName: "practiceInput"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 128
+                    font.family: Theme.monoFamily
+                    font.pixelSize: 16
+                    text: typing.defaultPracticeExample
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    Accessible.name: qsTr("Raw practice keys")
+                    onTextChanged: typing.updatePreview()
                     color: Theme.textPrimary
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                }
-                Item { Layout.fillWidth: true }
-                RetroLabel {
-                    text: qsTr("LIVE PREVIEW")
-                    color: Theme.accent
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 1
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+                    padding: 12
+                    placeholderText: qsTr("Type raw keys here")
                 }
             }
 
-            RetroEditor {
-                id: outputArea
-                objectName: "practiceResult"
-                font.family: Theme.monoFamily
+            ColumnLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 128
-                text: typingScroll.previewOutput
-                readOnly: true
-                wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                Accessible.name: qsTr("Practice result")
-                Accessible.description: qsTr("Read-only preview of the transformed text.")
-                color: Theme.textPrimary
-                selectionColor: Theme.accent
-                selectedTextColor: Theme.accentText
-                leftPadding: 14
-                rightPadding: 14
-                topPadding: 13
-                bottomPadding: 13
-                font.pixelSize: 18
-                font.weight: Font.Medium
-                placeholderText: qsTr("Your result appears here")
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                spacing: 8
+                RetroLabel { text: qsTr("Composed result"); font.weight: Font.DemiBold }
+                RetroEditor {
+                    id: outputArea
+                    objectName: "practiceResult"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 128
+                    font.family: Theme.monoFamily
+                    font.pixelSize: 16
+                    text: typing.previewOutput
+                    readOnly: true
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    Accessible.name: qsTr("Composed practice result")
+                    color: Theme.textPrimary
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+                    padding: 12
+                    placeholderText: qsTr("Your result appears here")
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            RetroButton {
+                objectName: "loadPracticeSample"
+                text: qsTr("Load sample")
+                visible: typing.sample.length > 0
+                enabled: rawInput.text !== typing.sample
+                onClicked: {
+                    if (rawInput.text.length && rawInput.text !== typing.loadedSample)
+                        replaceSample.open()
+                    else
+                        typing.loadSample()
+                }
+            }
+            RetroButton {
+                objectName: "clearPractice"
+                text: qsTr("Clear")
+                enabled: rawInput.length > 0
+                onClicked: { rawInput.remove(0, rawInput.length); rawInput.forceActiveFocus() }
+            }
+            RetroButton {
+                text: qsTr("Copy result")
+                enabled: outputArea.length > 0
+                onClicked: {
+                    const start = outputArea.selectionStart
+                    const end = outputArea.selectionEnd
+                    outputArea.selectAll()
+                    outputArea.copy()
+                    outputArea.select(start, end)
+                }
             }
         }
 
         RetroLabel {
             Layout.fillWidth: true
-            visible: App.automaticMode
-            text: App.usesVietnamese
-                ? qsTr("The current word can change as you type. Space settles it. Esc restores its original keys.")
-                : qsTr("Space settles the current word. Esc keeps its original keys. Ctrl+Alt+Z undoes the last composition edit.")
-            color: Theme.textSecondary
-            font.pixelSize: 12
-            wrapMode: Text.WordWrap
-        }
-        RetroLabel {
-            Layout.fillWidth: true
-            visible: App.accentMode
-            text: App.languageId === "fr"
-                ? qsTr("Type %1'e for é, %1gu for ù, or %1&o for œ. Press %1 twice for a literal prefix.").arg(App.accentComposePrefix)
-                : qsTr("Type %1'a for á, %2 for ñ, or %1? for ¿. Press %1 twice for a literal prefix.")
-                    .arg(App.accentComposePrefix).arg(App.accentComposePrefix === "~" ? "~nn" : "`~n")
-            color: Theme.textSecondary
-            font.pixelSize: 12
+            visible: rawInput.length > App.previewLimit
+            text: qsTr("Preview is limited to the beginning of this text.")
+            color: Theme.warning
             wrapMode: Text.WordWrap
         }
 
-        Item { Layout.preferredHeight: 12 }
+        RetroLabel {
+            Layout.fillWidth: true
+            text: qsTr("In other apps, press Escape to keep the current word literal. Ctrl+Alt+Z undoes its last composition edit.")
+            color: Theme.textSecondary
+            wrapMode: Text.WordWrap
+        }
+
+        RetroLabel {
+            Layout.fillWidth: true
+            visible: typing.effectiveModeId === "fr" || typing.effectiveModeId === "es"
+            text: {
+                const prefix = typing.composePrefix
+                return typing.effectiveModeId === "fr"
+                    ? qsTr("Compose %1'e for é, %1gu for ù, or %1&o for œ. Double the prefix to type it literally.").arg(prefix)
+                    : qsTr("Compose %1'a for á, %2 for ñ, or %1? for ¿. Double the prefix to type it literally.")
+                        .arg(prefix).arg(prefix === "~" ? "~nn" : "`~n")
+            }
+            color: Theme.textSecondary
+            wrapMode: Text.WordWrap
+        }
     }
 }

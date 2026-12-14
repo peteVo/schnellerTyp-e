@@ -1,5 +1,18 @@
 # French and Spanish typing
 
+## Desktop practice
+
+In the Windows settings window, open **Typing** to replay raw keys locally.
+**Follow active mode** uses your current typing profile. Choosing another
+preview mode changes only the laboratory. You can also search **Languages**
+by name or code, then choose **Try in Typing** or **Use for typing**.
+
+**Load sample** uses the mode's practice text and asks before replacing an
+edited draft. **Clear** empties the editor and **Copy result** copies the
+composed result on request. The app does not save practice history.
+Use Escape or Ctrl+Alt+Z while typing with the engine in a supported external
+text field. The laboratory replays the contents of its raw editor.
+
 Choose the language in **Typing** or the tray menu. In Fcitx, select
 **schnellerTyp-e**, open its configuration and choose the language under
 **Typing mode**. Each language has independent compose and restoration

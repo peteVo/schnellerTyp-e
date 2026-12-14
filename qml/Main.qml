@@ -22,6 +22,7 @@ ApplicationWindow {
     font.pixelSize: 13
 
     property string page: "typing"
+    readonly property var pageOrder: ["typing", "languages", "preferences", "setup"]
     readonly property bool wideNavigation: width >= 820
     readonly property string previewOutput: typingScroll.previewOutput
     readonly property string defaultPracticeExample: typingScroll.defaultPracticeExample
@@ -45,8 +46,9 @@ ApplicationWindow {
 
     function revealFocusedControl() {
         const item = window.activeFocusItem
-        const view = window.page === "typing" ? typingScroll
-                   : window.page === "preferences" ? preferencesScroll : setupScroll
+        const view = pages.children[pages.currentIndex]
+        if (!view)
+            return
         const flick = view.contentItem
         if (!item || !flick || flick.contentY === undefined)
             return
@@ -138,6 +140,16 @@ ApplicationWindow {
                     onClicked: window.page = "typing"
                 }
                 RetroButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Languages")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "languages"
+                    Accessible.name: qsTr("Languages page")
+                    onClicked: window.page = "languages"
+                }
+                RetroButton {
                     id: preferencesNav
                     objectName: "preferencesNavigation"
                     Layout.fillWidth: true
@@ -168,10 +180,16 @@ ApplicationWindow {
                 Layout.column: window.wideNavigation ? 1 : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: window.page === "typing" ? 0
-                              : window.page === "preferences" ? 1 : 2
+                currentIndex: Math.max(0, window.pageOrder.indexOf(window.page))
 
                 TypingPage { id: typingScroll }
+                LanguagesPage {
+                    onPreviewRequested: id => {
+                        typingScroll.previewModeId = id
+                        window.page = "typing"
+                        Qt.callLater(typingScroll.focusInput)
+                    }
+                }
                 PreferencesPage { id: preferencesScroll }
                 DiagnosticsPage { id: setupScroll }
             }

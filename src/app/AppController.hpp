@@ -43,6 +43,7 @@ class AppController : public QObject {
     Q_PROPERTY(QVariantList cycleChordOptions READ cycleChordOptions CONSTANT)
     Q_PROPERTY(QString appearance READ appearance WRITE setAppearance NOTIFY appearanceChanged)
     Q_PROPERTY(QVariantMap presentationPalette READ presentationPalette NOTIFY appearanceChanged)
+    Q_PROPERTY(int previewLimit READ previewLimit CONSTANT)
 
     // --- diagnostics --------------------------------------------------------
     Q_PROPERTY(QString hookState READ hookState NOTIFY statusChanged)
@@ -184,6 +185,10 @@ public slots:
     void showSettings();
     void quit();
     Q_INVOKABLE QString previewTyping(const QString& raw);
+    [[nodiscard]] int previewLimit() const;
+    Q_INVOKABLE QString previewTypingFor(const QString& id, const QString& raw);
+    Q_INVOKABLE QString practiceSample(const QString& id) const;
+    Q_INVOKABLE QString accentPrefixFor(const QString& id) const;
 
 signals:
     void enabledChanged();
@@ -206,6 +211,7 @@ private:
     void applyEngine();
     void setAccentOption(const char* key, const std::string& value);
     [[nodiscard]] EnginePtr createConfiguredEngine(const QString& id) const;
+    [[nodiscard]] QString describeMode(const QString& id) const;
     void persist();
     void onStatus(HookService::Status status);
 

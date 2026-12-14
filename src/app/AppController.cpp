@@ -163,6 +163,9 @@ void AppController::rebuildLanguageList()
         entry[QStringLiteral("id")]    = QString::fromStdString(descriptor.id);
         entry[QStringLiteral("name")]  = QString::fromStdString(descriptor.displayName);
         entry[QStringLiteral("badge")] = QString::fromStdString(descriptor.badge);
+        const auto id = entry.value(QStringLiteral("id")).toString();
+        entry[QStringLiteral("automatic")] = automaticProfile(descriptor.id) != nullptr;
+        entry[QStringLiteral("description")] = describeMode(id);
         languages_.append(entry);
     }
 
@@ -649,8 +652,13 @@ bool AppController::accentMode() const
 
 QString AppController::accentComposePrefix() const
 {
-    if (accentMode()) {
-        const auto options = settings_.engineOptions(languageId_);
+    return accentPrefixFor(languageId_);
+}
+
+QString AppController::accentPrefixFor(const QString& id) const
+{
+    if (id == QStringLiteral("fr") || id == QStringLiteral("es")) {
+        const auto options = settings_.engineOptions(id);
         const auto prefix = options.find("composePrefix");
         if (prefix != options.end() && prefix->second == "~")
             return QStringLiteral("~");
@@ -692,14 +700,72 @@ void AppController::setAccentOption(const char* key, const std::string& value)
 
 QString AppController::previewTyping(const QString& raw)
 {
+    return previewTypingFor(languageId_, raw);
+}
+
+int AppController::previewLimit() const
+{
+    return static_cast<int>(MaxTypingPreviewLength);
+}
+
+QString AppController::previewTypingFor(const QString& id, const QString& raw)
+{
     try {
-        return st::previewTyping(raw, createConfiguredEngine(languageId_));
-    } catch (const std::exception& error) {
-        qWarning("typing preview failed: %s", error.what());
+        return st::previewTyping(raw, createConfiguredEngine(id));
     } catch (...) {
-        qWarning("typing preview failed with an unknown error");
+        qWarning("Typing preview could not apply the selected mode.");
     }
-    return raw.left(MaxTypingPreviewLength);
+    return st::previewTyping(raw, nullptr);
+}
+
+QString AppController::practiceSample(const QString& id) const
+{
+    if (id == QStringLiteral("fr"))
+        return tr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(accentPrefixFor(id));
+    if (id == QStringLiteral("es"))
+        return tr("%1?Manana? Buenos dias. Hablo espanol.").arg(accentPrefixFor(id));
+    if (id == QStringLiteral("de"))
+        return tr("Ich moechte Kaffee. Die Strasse ist offen.");
+    if (id == QStringLiteral("auto-de-en"))
+        return tr("Ich moechte coffee. Die Strasse ist offen.");
+    if (id == QStringLiteral("auto-fr-en"))
+        return tr("Bonjour, comment ca va? I met l'etudiant yesterday.");
+    if (id == QStringLiteral("auto-es-en"))
+        return tr("Buenos dias! I will send the report manana.");
+    if (id == QStringLiteral("auto-european"))
+        return tr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.");
+    if (id == QStringLiteral("auto-multilingual"))
+        return vnOptions_.method == QStringLiteral("vni")
+            ? tr("He6n1 coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
+            : tr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.");
+    if (id == QStringLiteral("vi") || id == QStringLiteral("auto") || id == QStringLiteral("auto-vi-en"))
+        return vnOptions_.method == QStringLiteral("vni")
+            ? QStringLiteral("Ho6m nay to6i 9e6n1 New York")
+            : QStringLiteral("hoom nay tooi ddeens New York");
+    return {};
+}
+
+QString AppController::describeMode(const QString& id) const
+{
+    if (id == QStringLiteral("vi"))
+        return tr("Vietnamese with Telex or VNI.");
+    if (id == QStringLiteral("de"))
+        return tr("Compose German umlauts and sharp S from ae, oe, ue and ss.");
+    if (id == QStringLiteral("fr"))
+        return tr("Restore French accents and enter explicit compose sequences.");
+    if (id == QStringLiteral("es"))
+        return tr("Restore Spanish accents and enter explicit compose sequences.");
+    if (id == QStringLiteral("auto"))
+        return tr("Vietnamese first, with English and German context.");
+    if (id == QStringLiteral("auto-vi-en"))
+        return tr("Vietnamese first, with English context.");
+    if (id == QStringLiteral("auto-european"))
+        return tr("Mix English, German, French and Spanish.");
+    if (id == QStringLiteral("auto-multilingual"))
+        return tr("Experimental five-language mode.");
+    if (automaticProfile(id.toStdString()))
+        return tr("Mix both languages in the same text.");
+    return tr("Use locally loaded rules for this mode.");
 }
 
 } // namespace st

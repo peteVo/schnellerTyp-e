@@ -48,6 +48,17 @@ void press(QQuickWindow& window, Qt::Key key, Qt::KeyboardModifiers modifiers = 
     QCoreApplication::sendEvent(&window, &down);
     QCoreApplication::sendEvent(&window, &up);
 }
+
+QQuickItem* visualChild(QQuickItem& item, QStringView name)
+{
+    for (auto* child : item.childItems()) {
+        if (child->objectName() == name)
+            return child;
+        if (auto* match = visualChild(*child, name))
+            return match;
+    }
+    return nullptr;
+}
 } // namespace
 
 void setPalette(bool dark)
@@ -170,6 +181,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("compose option affects real preview", controller.previewTyping(QStringLiteral("~'e ")) == QStringLiteral("é "));
             controller.setLanguageId(QStringLiteral("auto"));
             check("QML preview binding", window && window->property("previewOutput").toString() == QStringLiteral("hôm nay tôi đến New York"));
+            const auto limitedText = QString(controller.previewLimit() - 1, QLatin1Char('0')) + QStringLiteral("😀extra");
+            check("preview limit preserves UTF-16 boundaries",
+                  controller.previewTypingFor(QStringLiteral("missing"), limitedText).size() == controller.previewLimit() - 1);
             const auto* footer = window ? window->findChild<QObject*>(QStringLiteral("statusFooter")) : nullptr;
             check("no-tray footer reports stopped capture", footer && footer->property("text").toString().contains(
                 QStringLiteral("Close quits · Capture stopped")));
@@ -201,6 +215,69 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     press(*window, Qt::Key_Tab);
                     check("Tab leaves the editor without entering text", !input->hasActiveFocus()
                           && input->property("text") == window->property("defaultPracticeExample"));
+                }
+                auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
+                auto* languages = window->findChild<QQuickItem*>(QStringLiteral("languagesPage"));
+                auto* filter = window->findChild<QQuickItem*>(QStringLiteral("languageFilter"));
+                auto* tryMode = window->findChild<QQuickItem*>(QStringLiteral("tryLanguageMode"));
+                check("language finder controls are loaded", typing && languages && filter && tryMode);
+                if (typing && languages && filter && tryMode && input) {
+                    window->setProperty("page", QStringLiteral("languages"));
+                    filter->setProperty("text", QStringLiteral("nonexistent synthetic language"));
+                    check("language finder reports no results", languages->property("matchCount").toInt() == 0);
+                    filter->setProperty("text", QStringLiteral("french"));
+                    check("language finder matches standalone, Automatic and shipped custom example",
+                          languages->property("matchCount").toInt() == 3);
+                    auto* choice = visualChild(*window->contentItem(), u"languageChoice-fr");
+                    check("French search result is keyboard reachable", choice != nullptr);
+                    if (choice) {
+                        choice->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                    }
+                    tryMode->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                    check("try mode opens the laboratory without switching capture",
+                          window->property("page") == QStringLiteral("typing")
+                          && typing->property("effectiveModeId") == QStringLiteral("fr")
+                          && controller.languageId() == QStringLiteral("auto"));
+                    input->setProperty("text", QStringLiteral("etudiant "));
+                    check("practice uses the preview mode and real engine",
+                          window->property("previewOutput") == QStringLiteral("étudiant "));
+                    typing->setProperty("previewModeId", QStringLiteral("es"));
+                    check("changing mode keeps edited practice text", input->property("text") == QStringLiteral("etudiant "));
+                    auto* sample = window->findChild<QQuickItem*>(QStringLiteral("loadPracticeSample"));
+                    auto* dialog = window->findChild<QObject*>(QStringLiteral("replacePracticeSample"));
+                    check("practice sample replacement controls exist", sample && dialog);
+                    if (sample && dialog) {
+                        sample->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                        check("loading a sample confirms before replacing edits",
+                              dialog->property("visible").toBool() && input->property("text") == QStringLiteral("etudiant "));
+                        QMetaObject::invokeMethod(dialog, "reject");
+                    }
+                    auto* clear = window->findChild<QQuickItem*>(QStringLiteral("clearPractice"));
+                    check("practice clear control exists", clear != nullptr);
+                    if (clear) {
+                        clear->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                        check("practice clear resets raw and composed text",
+                              input->property("text").toString().isEmpty()
+                              && window->property("previewOutput").toString().isEmpty());
+                    }
+                    typing->setProperty("previewModeId", QString());
+                    input->setProperty("text", window->property("defaultPracticeExample"));
+                    filter->setProperty("text", QString());
+                    window->setProperty("page", QStringLiteral("languages"));
+                    auto* useMode = window->findChild<QQuickItem*>(QStringLiteral("useLanguageMode"));
+                    check("apply language control exists", useMode != nullptr);
+                    if (useMode) {
+                        useMode->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                        check("use mode updates the actual and saved typing profile",
+                              controller.languageId() == QStringLiteral("fr")
+                              && Settings{}.languageId() == controller.languageId());
+                    }
+                    controller.setLanguageId(QStringLiteral("auto"));
                 }
             }
             check("screenshot directory", QDir().mkpath(output));
@@ -237,23 +314,33 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             QCoreApplication::exit(1);
             return;
         }
-        const QStringList pages = {QStringLiteral("typing"), QStringLiteral("preferences"), QStringLiteral("setup")};
+        const QStringList pages = {QStringLiteral("typing"), QStringLiteral("languages"),
+                                   QStringLiteral("preferences"), QStringLiteral("setup")};
+        const QList<QSize> sizes = {QSize(820, 740), QSize(640, 560), QSize(920, 720)};
+        const QStringList labels = {QStringLiteral("normal"), QStringLiteral("minimum"), QStringLiteral("wide")};
+        const auto frames = 2 * pages.size() * sizes.size();
         // Let actual bindings/layout/render settle between changing and grabbing.
-        if (run->frame % 2 == 0 && run->frame < 12) {
+        if (run->frame % 2 == 0 && run->frame < frames) {
             const int shot = run->frame / 2;
-            window->resize(shot < 3 ? QSize(820, 740) : QSize(640, 560));
-            window->setProperty("page", pages[shot % 3]);
+            window->resize(sizes[shot / pages.size()]);
+            window->setProperty("page", pages[shot % pages.size()]);
             window->show();
-        } else if (run->frame < 12) {
+        } else if (run->frame < frames) {
             const int shot = run->frame / 2;
-            check("navigation adapts to window width", window->property("wideNavigation").toBool() == (shot < 3));
+            const auto size = sizes[shot / pages.size()];
+            check("navigation adapts to window width", window->property("wideNavigation").toBool() == (size.width() >= 820));
+            if (shot % pages.size() == 0) {
+                const auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
+                check("practice panes adapt to the workbench width",
+                      typing && typing->property("practiceColumns").toInt() == (size.width() >= 920 ? 2 : 1));
+            }
             const auto image = window->grabWindow();
             const auto scale = window->devicePixelRatio();
             check("window snapshot follows effective display scaling",
                   std::abs(image.width() - qRound(window->width() * scale)) <= 1
                   && std::abs(image.height() - qRound(window->height() * scale)) <= 1);
             check("window-only runtime screenshot", !image.isNull() && image.save(
-                QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % 3]).arg(shot < 3 ? "normal" : "minimum"))));
+                QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % pages.size()], labels[shot / pages.size()]))));
         } else {
             check("second isolated launch revealed the primary window",
                   run->revealRequests == run->revealsBeforeSecondLaunch + 1);
