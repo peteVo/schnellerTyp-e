@@ -301,7 +301,7 @@ void SettingsWindow::updateAppearance()
         QPushButton:pressed { background: %8; }
         QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
         QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %10; }
-        QPlainTextEdit { padding: 8px; placeholder-text-color: %5; }
+        QPlainTextEdit { padding: 8px; }
         QPlainTextEdit[typingResult="true"] { background: %9; }
         QHeaderView::section { border: none; border-bottom: 1px solid %4; padding: 6px; background: %3; }
         QTreeWidget::item:selected, QTableWidget::item:selected { background: %6; color: %7; }

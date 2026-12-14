@@ -59,17 +59,22 @@ int main(int argc, char **argv)
         const auto text = [](GtkWidget *widget) {
             return QString::fromUtf8(gtk_entry_get_text(GTK_ENTRY(widget)));
         };
+        const char* focus = gtk_widget_has_focus(s.normal) ? "normal"
+            : gtk_widget_has_focus(s.second) ? "second"
+            : gtk_widget_has_focus(s.password) ? "password" : "none";
         QJsonObject json{{"normal", text(s.normal)}, {"second", text(s.second)},
                          {"normalPreedit", s.normalPreedit},
                          {"password", text(s.password)},
-                         {"focus", gtk_widget_has_focus(s.normal) ? "normal"
-                             : gtk_widget_has_focus(s.second) ? "second" : "password"}};
+                         {"focus", focus}};
         int x = 0, y = 0;
         gtk_widget_translate_coordinates(s.normal, s.window, 0, 0, &x, &y);
         json.insert(QStringLiteral("normalRect"), QJsonObject{{"x", x}, {"y", y},
                     {"width", gtk_widget_get_allocated_width(s.normal)},
                     {"height", gtk_widget_get_allocated_height(s.normal)}});
         json.insert(QStringLiteral("cursor"), gtk_editable_get_position(GTK_EDITABLE(s.normal)));
+        int selectionStart = 0, selectionEnd = 0;
+        const bool selected = gtk_editable_get_selection_bounds(GTK_EDITABLE(s.normal), &selectionStart, &selectionEnd);
+        json.insert(QStringLiteral("normalSelection"), selected ? selectionEnd - selectionStart : 0);
         QFile file(QString::fromLocal8Bit(s.path));
         if (file.open(QIODevice::WriteOnly))
             file.write(QJsonDocument(json).toJson(QJsonDocument::Compact));

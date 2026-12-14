@@ -54,7 +54,7 @@ def wait_for_browser_debugger(process, profile, log):
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False, trace_input=False, verify_settings=False):
+            automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -75,6 +75,8 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
                  "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME"):
         env.pop(name, None)
+    if gtk_sync:
+        env["FCITX_ENABLE_SYNC_MODE"] = "1"
     env.update(XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=str(output / "config"),
                XDG_CACHE_HOME=str(output / "cache"), XDG_DATA_HOME=str(output / "data"),
                XDG_DATA_DIRS=data_dirs,
@@ -153,10 +155,16 @@ Layout=
         time.sleep(0.2)
 
     def clear():
-        trace("clear_start")
+        focused = None
+        if client == "gtk-wayland":
+            focused = wait_for(state, lambda value: value.get("focus") in ("normal", "second", "password"))["focus"]
+        trace("clear_start", focus=focused)
         send({"key": "a", "ctrl": True})
         key("BackSpace")
-        trace("clear_end")
+        if focused:
+            wait_for(state, lambda value: value.get("focus") == focused and value.get(focused) == ""
+                     and (focused != "normal" or value.get("normalPreedit") == ""), timeout=3)
+        trace("clear_end", focus=focused)
 
     try:
         sway = start(["sway", "-c", str(config)], "sway")
@@ -556,8 +564,12 @@ Layout=
                 type_text("hoom ")
                 check("return from password field", "normal", "hôm ", "hoom ")
                 clear()
-                type_text("replace this ")
+                placeholder = "replace this "
+                type_text(placeholder)
                 send({"key": "a", "ctrl": True})
+                if name == "gtk-wayland":
+                    wait_for(state, lambda value: value.get("focus") == "normal"
+                             and value.get("normalSelection") == len(placeholder), timeout=3)
                 type_text("hoom ")
                 check("selection replacement", "normal", "hôm ", "hoom ")
                 if name != "gtk-wayland":  # GTK 3 Entry provides no built-in undo stack.
@@ -702,6 +714,8 @@ def main():
                         help="Record command timing and GTK delivery on the private scratch desktop")
     parser.add_argument("--verify-settings", action="store_true",
                         help="Exercise native settings widgets against the private Fcitx addon")
+    parser.add_argument("--gtk-sync", action="store_true",
+                        help="Compare the GTK toolkit module under synchronous key processing in a private session")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -715,6 +729,8 @@ def main():
     if args.verify_settings and (args.engine != "addon" or args.password_repeats or args.standalone
                                  or args.automatic_profiles or args.clients != ["gtk-wayland"]):
         parser.error("settings verification requires only the GTK Wayland addon client and no typing scenarios")
+    if args.gtk_sync and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol):
+        parser.error("GTK sync comparison requires only the GTK Wayland client with its toolkit module")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -723,7 +739,7 @@ def main():
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
-                trace_input=args.trace_input, verify_settings=args.verify_settings)
+                trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -747,6 +763,7 @@ def main():
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
                              *(["--trace-input"] if args.trace_input else []),
                              *(["--verify-settings"] if args.verify_settings else []),
+                             *(["--gtk-sync"] if args.gtk_sync else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
