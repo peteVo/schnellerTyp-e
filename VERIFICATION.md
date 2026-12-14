@@ -91,6 +91,36 @@ typed. The five-language experiment altered ordinary English and remains an
 explicit opt-in. Standalone compose is available for exact accent entry.
 [Typing guide](docs/TYPING.md)
 
+### 0.7.0 expanded automatic quality
+
+The frozen pre-change corpora are recorded in [tests/quality/README.md](tests/quality/README.md).
+The table gives the initial and final exact positive counts after three bounded
+scoring rounds. The run used Qt-independent MinGW 13.1 Release with warnings as errors.
+
+| Profile | Baseline positive | Final positive | Literal | Ambiguous | Disabled | Recovery |
+|---|---:|---:|---:|---:|---:|---:|
+| German + English | 145/151 | 147/151 | 162/162 | 50/50 | 32/32 | 32/32 |
+| French + English | 117/152 | 129/152 | 162/162 | 50/50 | 32/32 | 32/32 |
+| Spanish + English | 130/157 | 135/157 | 162/162 | 50/50 | 32/32 | 32/32 |
+| European | 91/105 | 91/105 | 162/162 | 54/54 | 20/20 | 8/8 |
+
+German meets the 95% positive target. French, Spanish and European remain
+below it. The strict replay exits nonzero for those three profiles. Historical
+CTest passed 16/16. The replay still misses cognates, words where a grammatical
+reading determines the accent and some otherwise unambiguous rare spellings.
+An identical typed prefix can require different French and Spanish accents.
+The stable engine leaves `reunion` literal. The user can type the accented
+spelling or use the corresponding explicit compose mode. Escape restores a
+current automatically edited word before commit.
+
+For each pairwise profile, run the following command with `de`, `fr` or `es`.
+Use `auto-european` and `tests/quality/retro-european.tsv` for the mixed corpus.
+The working directory is the source root.
+
+```powershell
+build-retro-core/schnellertype_automatic_quality_tests.exe auto-fr-en tests/quality/retro-fr.tsv
+```
+
 ### ThinkPad Release benchmark
 
 Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad

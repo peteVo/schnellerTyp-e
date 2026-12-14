@@ -433,6 +433,21 @@ void testCombinedProfiles()
               && std::none_of(listed.begin(), listed.end(), [](const auto& profile) {
                   return profile.id == "auto-multilingual";
               }));
+    auto spanish = registry.create("auto-es-en");
+    check("auto-es-en/option argument and following prose",
+          U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
+    check("auto-es-en/attached option value has no spillover",
+          U"grep --pattern=manana manana ", U"grep --pattern=manana mañana ", *spanish);
+    typeKeys(*spanish, U"grep -n ");
+    spanish->reset();
+    checkTrue("auto-es-en/focus reset drops option context", typeKeys(*spanish, U"manana ") == U"mañana ");
+    auto french = registry.create("auto-fr-en");
+    check("auto-fr-en/keeps context across opening guillemet",
+          U"Le texte contient « DEPART ». ", U"Le texte contient « DÉPART ». ", *french);
+    check("auto-fr-en/ambiguous cross-language spelling",
+          U"La reunion es el jueves. ", U"La reunion es el jueves. ", *french);
+    check("auto-es-en/ambiguous cross-language spelling",
+          U"La reunion a lieu jeudi. ", U"La reunion a lieu jeudi. ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)

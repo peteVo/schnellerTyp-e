@@ -95,6 +95,17 @@ bool europeanWordCharacter(char32_t c)
     return wordCharacter(c) || accent::isAccentLetter(c);
 }
 
+bool commandOption(std::u32string_view word)
+{
+    if (!word.starts_with(U'-'))
+        return false;
+    word.remove_prefix(word.starts_with(U"--") ? 2 : 1);
+    return !word.empty() && unicode::isAsciiAlpha(word.front())
+        && std::all_of(word.begin(), word.end(), [](char32_t c) {
+            return unicode::isAsciiAlpha(c) || unicode::isAsciiDigit(c) || c == U'-';
+        });
+}
+
 char32_t codeDelimiter(char32_t key)
 {
     switch (key) {
@@ -194,6 +205,7 @@ void AutoRuleEngine::reset() noexcept
 {
     clearWord();
     context_ = AutoLanguage::Literal;
+    literalArgument_ = false;
     literalClosing_ = 0;
     literalDepth_ = 0;
     vietnamese_.reset();
@@ -400,6 +412,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         // from the unrelated word or orthographic variant with accents.
         if ((entry.language == AutoLanguage::German && spelling == U"busse")
             || (entry.language == AutoLanguage::French && spelling == U"aout")
+            // English reunion, French réunion and Spanish reunión are all
+            // plausible after the same typed prefix. Keep explicit accents.
+            || (accentLanguage && profile_.policy == AutoPolicy::European && spelling == U"reunion")
             || (entry.language == AutoLanguage::Spanish && (spelling == U"campana" || spelling == U"deposito")))
             continue;
         if (entry.language == AutoLanguage::French && context_ == AutoLanguage::English
@@ -589,12 +604,20 @@ EngineResult AutoRuleEngine::replace(std::u32string text, char32_t natural)
 EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
 {
     auto candidate = choose(true);
+    const bool space = event.kind == KeyKind::Space;
+    const bool empty = raw_.empty();
+    const bool stableEuropean = profile_.policy == AutoPolicy::European;
+    // Whitespace after an option may be repeated before its argument starts.
+    if (!space || !empty)
+        literalArgument_ = stableEuropean && space && commandOption(raw_);
+    const bool openingQuote = stableEuropean && empty && event.kind == KeyKind::Character
+        && std::u32string_view(U"«“„").find(event.character) != std::u32string_view::npos;
     const bool sentenceBoundary = event.character == U'.' || event.character == U'!'
         || event.character == U'?' || (profile_.usesEuropeanTokens() && raw_.ends_with(U'.'));
-    if (sentenceBoundary || !profile_.usesEuropeanTokens() || !raw_.empty() || event.kind != KeyKind::Space)
+    if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote))
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
-    if (event.kind == KeyKind::Space || event.kind == KeyKind::Character) {
-        const auto delimiter = event.kind == KeyKind::Space ? U' ' : event.character;
+    if (space || event.kind == KeyKind::Character) {
+        const auto delimiter = space ? U' ' : event.character;
         candidate.text.push_back(delimiter);
         auto result = replace(std::move(candidate.text), delimiter);
         clearWord();
@@ -612,6 +635,7 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
         raw_.push_back(c);
         auto result = replace(raw_, c);
         clearWord();
+        literalArgument_ = false;
         literalClosing_ = closing;
         literalDepth_ = 1;
         context_ = AutoLanguage::Literal;
@@ -628,7 +652,7 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
     const bool digit = unicode::isAsciiDigit(c);
     const bool vniDigit = digit && !raw_.empty() && profile_.includes(AutoLanguage::Vietnamese)
         && vietnamese_.vnOptions().method == VnInputMethod::Vni;
-    const bool technical = attachedDelimiter || (apostrophe && !elision) || (digit && !vniDigit)
+    const bool technical = literalArgument_ || attachedDelimiter || (apostrophe && !elision) || (digit && !vniDigit)
         || std::u32string_view(U"@/\\_=#$%&+-`|").find(c) != std::u32string_view::npos;
     const bool opaque = c > 127 && !letter && !apostrophe
         && std::u32string_view(U"–—«»“”„¿¡\u00a0\u202f").find(c) == std::u32string_view::npos;
@@ -647,6 +671,7 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
         // the pending token before a subsequent Backspace can edit it twice.
         auto result = replace(raw_, c);
         clearWord();
+        literalArgument_ = false;
         overflow_ = true;
         context_ = AutoLanguage::Literal;
         result.preedit = PreeditAction::Commit;

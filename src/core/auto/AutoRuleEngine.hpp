@@ -66,6 +66,7 @@ private:
     std::u32string raw_;
     std::u32string emitted_;
     AutoLanguage context_ = AutoLanguage::Literal;
+    bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;
     bool forcedVietnamese_ = false;

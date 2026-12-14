@@ -17,8 +17,8 @@
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
 | R09 | Windows hook safety and real delivery | R01,R06 | In progress; synthetic delivery and native control guard pass |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | In progress; native palette and 19 private widget checks verified |
-| R11 | Language correctness and technical literals | R01,R05 | In progress; historical baseline reproduced |
-| R12 | Experimental arbitration, opt-in evaluation | R11 | Pending |
+| R11 | Language correctness and technical literals | R01,R05 | Expanded gate measured; French, Spanish and European positives below target |
+| R12 | Experimental arbitration, opt-in evaluation | R11 | In progress; existing experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Pending |
 | R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Pending |

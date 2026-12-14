@@ -564,8 +564,9 @@ Layout=
                 type_text("hoom ")
                 check("return from password field", "normal", "hôm ", "hoom ")
                 clear()
-                placeholder = "replace this "
+                placeholder = "replace 12345 "
                 type_text(placeholder)
+                check("selection fixture text is committed", "normal", placeholder)
                 send({"key": "a", "ctrl": True})
                 if name == "gtk-wayland":
                     wait_for(state, lambda value: value.get("focus") == "normal"
