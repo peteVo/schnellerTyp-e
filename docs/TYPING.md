@@ -13,7 +13,7 @@ composed result on request. The app does not save practice history.
 Use Escape or Ctrl+Alt+Z while typing with the engine in a supported external
 text field. The laboratory replays the contents of its raw editor.
 
-Choose the language in **Typing** or the tray menu. In Fcitx, select
+Choose the active language in **Languages** or the tray menu. In Fcitx, select
 **schnellerTyp-e**, open its configuration and choose the language under
 **Typing mode**. Each language has independent compose and restoration
 settings.
@@ -92,6 +92,11 @@ It uses recent word context for cognates and retains ambiguous spellings such
 as `meme` when the intended word could be `même` or `mème`. The standalone
 French mode provides explicit compose. Escape keeps the current Automatic
 word literal.
+
+The stable French, Spanish and European Automatic profiles retain `reunion`
+as typed because French, Spanish and English spell it differently. For an
+immediate command-line argument after a flag such as `-n` or `--pattern`,
+the stable European-token profiles preserve the typed spelling.
 
 ## Automatic English + Spanish
 

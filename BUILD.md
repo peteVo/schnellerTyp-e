@@ -37,10 +37,10 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure     # runs the engine tests
 ```
 
-`ctest` exercises the German and Vietnamese engines with about a hundred
-keystroke sequences. It needs no display server and no keyboard hook, because
-the rule engines are deliberately free of Qt and of OS calls — which makes them
-the part of the program you can actually test.
+The core suites replay deterministic synthetic typing and need no display
+server or hook. A desktop build also enables native settings tests and
+isolated Qt smoke. Set `SCHNELLERTYPE_BUILD_APP=OFF` for the Qt-independent
+core build.
 
 Useful options:
 
@@ -54,6 +54,10 @@ Useful options:
 
 ## Windows
 
+Use matching x64 Qt, compiler and libuiohook ABIs. The portable 0.7.0 candidate
+uses the MinGW kit. MSVC instructions follow for the separate build and CI
+lane. [MinGW build and package verification](RELEASE.md#local-windows-070-candidate)
+
 ### 1. Prerequisites
 
 Install **Visual Studio 2022 or newer** with the "Desktop development with C++"
@@ -66,14 +70,17 @@ source once. It needs nothing but the compiler on Windows (it links only
 `Advapi32`):
 
 ```powershell
-git clone https://github.com/kwhat/libuiohook.git C:\src\libuiohook
-cmake -S C:\src\libuiohook -B C:\src\libuiohook\build-x64 -A x64 ^
+git clone --branch 1.2.2 https://github.com/kwhat/libuiohook.git C:\src\libuiohook
+git -C C:\src\libuiohook rev-parse HEAD
+cmake -S C:\src\libuiohook -B C:\src\libuiohook\build-x64 -A x64 `
       -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=C:\libs\uiohook
 cmake --build C:\src\libuiohook\build-x64 --config Release
 cmake --install C:\src\libuiohook\build-x64 --config Release
 ```
 
-That leaves `C:\libs\uiohook\include\uiohook.h`, `lib\uiohook.lib` and
+The campaign checks for source commit
+`23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`. That leaves
+`C:\libs\uiohook\include\uiohook.h`, `lib\uiohook.lib` and
 `bin\uiohook.dll`.
 
 **Pass `-A x64` explicitly.** Otherwise the architecture depends on which
@@ -87,11 +94,12 @@ need to redo it.
 ### 2. Configure and build
 
 ```powershell
-cmake -B build -G Ninja ^
-      -DCMAKE_BUILD_TYPE=Release ^
-      -DCMAKE_PREFIX_PATH=C:/Qt/6.8.2/msvc2022_64 ^
+cmake -S . -B build-msvc -G Ninja `
+      -DCMAKE_BUILD_TYPE=Release `
+      -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64 `
       -DUIOHOOK_ROOT=C:/libs/uiohook
-cmake --build build --parallel
+cmake --build build-msvc --parallel
+ctest --test-dir build-msvc --output-on-failure
 ```
 
 Run this from a **Developer PowerShell for VS** so the MSVC toolchain is on the
@@ -103,10 +111,11 @@ The build copies `uiohook.dll` next to the executable automatically.
 ### 3. Make it runnable outside the build tree
 
 ```powershell
-C:\Qt\6.8.2\msvc2022_64\bin\windeployqt.exe --qmldir qml build\schnellerTyp-e.exe
+& 'C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe' --release --qmldir qml build-msvc\schnellerTyp-e.exe
 ```
 
-`build\schnellerTyp-e.exe` is now self-contained.
+Keep the executable and deployed DLLs, Qt plugins and QML modules together.
+Test the extracted folder with no developer Qt on PATH before sharing it.
 
 ### 4. Permissions and platform notes
 
@@ -119,17 +128,12 @@ C:\Qt\6.8.2\msvc2022_64\bin\windeployqt.exe --qmldir qml build\schnellerTyp-e.ex
   marked with the password style. Custom browser and toolkit password fields can
   share the same native window as ordinary fields. Pause assistance before
   entering sensitive text in those apps.
-- **Games and remote desktop clients** that read raw input (`WM_INPUT`,
-  DirectInput) ignore synthesised keystrokes by design. Nothing can be done
-  about that from user space.
-- **Toolset mixing is fine.** MSVC v140 through v145 (VS 2015 → VS 2026) are
-  binary compatible, so a Qt built for `msvc2022_64` links happily against a
-  VS 2026 build — the linker just has to be the newer of the two, which it is.
-- **Antivirus.** A program that installs a global keyboard hook looks exactly
-  like a keylogger to heuristic scanners. Expect to whitelist the binary, and
-  sign it if you distribute it.
-- **Start with Windows:** put a shortcut in
-  `shell:startup` (`Win+R` → `shell:startup`).
+- **Raw input and remote clients.** These clients can handle simulated input
+  differently. Use dedicated scratch fields to verify any supported path.
+- **Portable startup.** The ZIP is unsigned. Verify its checksum from your
+  trusted copy and leave Windows protection enabled. Launch with
+  `--no-hook --no-tray` to open the settings and practice without capture.
+  Packaging does not add a startup entry.
 
 ---
 

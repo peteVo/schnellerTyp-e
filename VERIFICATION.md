@@ -1,5 +1,40 @@
 # Verification
 
+## 0.7.0 Windows portable candidate
+
+Source `e6a9d34d73352dcf56868409b491aee6a068eece` is based on the published
+Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
+Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
+build passed **24/24 CTest suites** with the Windows interactive probe compiled.
+
+The local ZIP is `build/rc-e6a9d34/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
+(44,942,196 bytes). SHA-256 is
+`e2cd45e4c514a40d6298a9041a23a246d4511dfbb99fb870f4d38db197dfa6ba`.
+The verifier checked the archive and file hashes, x64 executable and DLL
+headers, release layout and licenses. It then extracted into a space and
+Unicode path and passed **226/226 application checks** with a Windows-only
+PATH and capture disabled. About and the redacted diagnostic report matched
+the source SHA. The six build smoke profiles covered five light/dark and DPI
+combinations plus a 14-point dark font. The normal profiles passed 226 checks
+each and the large-text profile passed 250.
+
+A PE import scan covered 78 executables and DLLs. It resolved 338 imports from
+the package, 221 from Windows system modules and three from Windows API sets.
+The portable executable is unsigned. The Qt deployment tool reported unavailable
+optional D3D12 compiler DLLs. The offscreen check completed without them.
+
+Reproduce the build and smoke with the [local packaging instructions](RELEASE.md#local-windows-070-candidate).
+A clean Windows machine, actual hook operation and physical accessibility
+checks remain pending. [Physical acceptance](PLATFORMS.md#physical-acceptance-and-approval)
+
+The expanded French, Spanish and European replay misses the 95% positive
+gate. The paired and European suites preserve all literal, disabled-language,
+ambiguity and Escape fixtures on this source. An earlier private GTK Wayland
+trace replayed AltGr + @ after later characters. The numeric selection fixture
+and atomic scratch snapshots correct two separate harness problems.
+The asynchronous transport ordering issue remains open. See
+[the development log](docs/DEVELOPMENT-LOG.md) for the traces and CI links.
+
 ## 0.6.0 multilingual candidate — 29 November 2026
 
 Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
@@ -16,7 +51,7 @@ Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
   capture and tray disabled. Its isolated UI smoke passed 66/66 checks.
 - All 47 standalone and new Automatic Windows scratch samples passed
   shared-engine replay on Linux. The physical hook and delivery checks are
-  part of Windows acceptance. [Platform handoff](PLATFORMS.md#060-physical-acceptance-and-approval)
+  part of Windows acceptance. [Platform handoff](PLATFORMS.md#physical-acceptance-and-approval)
 - The Python 3.12 generator fixture suite passed 3/3 and all verification
   scripts compiled. The pinned wordfreq input reproduced both checked-in
   dictionary includes byte for byte.
@@ -91,7 +126,9 @@ typed. The five-language experiment altered ordinary English and remains an
 explicit opt-in. Standalone compose is available for exact accent entry.
 [Typing guide](docs/TYPING.md)
 
-### 0.7.0 expanded automatic quality
+## 0.7.0 language and performance evidence
+
+### Expanded automatic quality
 
 The frozen pre-change corpora are recorded in [tests/quality/README.md](tests/quality/README.md).
 The table gives the initial and final exact positive counts after three bounded
@@ -197,7 +234,7 @@ c++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc `
 build/benchmark-typing.exe auto-european 160
 ```
 
-### ThinkPad Release benchmark
+## 0.6.0 ThinkPad Release benchmark
 
 Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad
 X13 Gen 1 with a Ryzen 5 PRO 4650U. Each process ran on CPU 10. Each of

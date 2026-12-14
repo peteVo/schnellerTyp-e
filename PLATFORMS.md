@@ -100,8 +100,8 @@ The output is `schnellerTyp-e-input-method.app`. Follow
 [the local installation guide](packaging/macos/input-method/README.md) to add it
 to Input Sources. Distributing it to another Mac also requires bundling Qt Core
 (for example with `macdeployqt`), Developer ID signing and notarization.
-This is an experimental native host until compiled and exercised on a Mac;
-its secure-input bypass is not a guarantee of universal password-field support.
+The native host builds in Actions. Registration and typing on an actual Mac
+remain experimental. Its secure-input bypass relies on the system signal.
 
 ## Verification
 
@@ -130,7 +130,7 @@ Automatic probe flags are `--auto-de-en`, `--auto-fr-en`, `--auto-es-en` and
 `--auto-european`. The `--auto-multilingual` flag checks the explicit
 experimental profile.
 
-### 0.6.0 physical acceptance and approval
+### Physical acceptance and approval
 
 - **ThinkPad Omarchy.** Review the candidate package and checksum before
   authorizing installation. In the live Hyprland session, use a blank Qt
@@ -152,25 +152,30 @@ experimental profile.
     -DSCHNELLERTYPE_WERROR=ON -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build-native --parallel 2
   ctest --test-dir build-native --output-on-failure
-  python tools/verify-linux-desktop.py --build-dir build-native --browser chromium \
+  python3 tools/verify-linux-desktop.py --build-dir build-native --browser chromium \
     --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland \
-    --standalone --automatic-profiles
+    --standalone --automatic-profiles --trace-input
+  python3 tools/verify-linux-desktop.py --build-dir build-native --browser chromium \
+    --clients gtk-wayland --standalone --automatic-profiles --trace-input --gtk-sync
   ```
 
-- **Windows.** Run a native Qt/MinGW Release build with
-  `SCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON`, then run the full CTest suite.
-  Execute `schnellertype_hook_probe.exe` once without arguments and once
-  for each of `--vni`, `--vi-en`, `--vi-en-vni`, `--fr`, `--es`,
-  `--auto-de-en`, `--auto-fr-en`, `--auto-es-en` and `--auto-european`.
-  Inspect the 820×740 and 640×560 windows. Use the MSVC kit for the portable
-  packaging script and start the archive on a system without Qt tools on PATH.
-  [Windows build and dependencies](BUILD.md#windows),
-  [portable packaging](RELEASE.md#cutting-a-windows-release)
+- **Windows.** A native Qt/MinGW Release build compiled the scratch probe.
+  Run it only in an owner-approved unlocked scratch session with the dedicated
+  editor focused. Stop immediately if focus leaves the editor. Run it once
+  without arguments and once for each of `--vi`, `--vni`, `--vi-en`,
+  `--vi-en-vni`, `--fr`, `--es`, `--auto-de-en`, `--auto-fr-en`,
+  `--auto-es-en` and `--auto-european`. Use the separate
+  `--auto-multilingual` probe for the explicit experiment.
+  Verify the 820×740 and 640×560 windows, native tray close vs Quit and
+  actual accessibility settings. Repeat the extracted no-hook portable
+  smoke from a clean standard-user machine or VM without Qt tools.
+  [Windows build and dependencies](BUILD.md#windows)
+  [Portable verification](RELEASE.md#local-windows-070-candidate)
 - **macOS.** Build and register the InputMethodKit bundle with owner approval.
   In blank text clients, select the saved French, Spanish and stable
   Automatic modes. Check marked text, caret editing, focus commits, current
   word Escape/undo and system secure-input bypass with a synthetic value.
   [InputMethodKit setup](packaging/macos/input-method/README.md)
-- **Approval.** Review the separate consolidation and feature draft PRs.
+- **Approval.** Review the stacked campaign PR and its verification.
   Authorize merge and any per-platform tag, signing or publication
   separately after the physical gates. [Release process](RELEASE.md)
