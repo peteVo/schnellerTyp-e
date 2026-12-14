@@ -1,3 +1,7 @@
+# Historical setup — OpenCode + RWTHgpt Astra
+
+**Superseded on December 14, 2026.** The current campaign uses native local Codex, see [CODEX-WINDOWS.md](CODEX-WINDOWS.md), AGENTS.md and GOAL.md. The following is retained only as historical reference; do not use its provider/model/launch policy for current development.
+
 # Windows OpenCode + RWTHgpt Astra — single-agent campaign
 
 The owner already configured RWTHgpt Astra and reports ten messages daily. Use that exact existing provider/model; no subagents, no other AI model, no test API calls, no Codex goal plugin. The whole 18-milestone roadmap still applies. OpenCode is a local client calling the RWTH service, not an offline Astra model.
