@@ -11,6 +11,7 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QPalette>
+#include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -59,11 +60,15 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         int checks = 0;
         int failures = 0;
         int frame = 0;
+        int revealRequests = 0;
+        int revealsBeforeSecondLaunch = 0;
         bool ready = false;
     };
     const auto run = std::make_shared<Run>();
     auto* timer = new QTimer(&controller);
     timer->setInterval(150);
+    QObject::connect(&controller, &AppController::settingsWindowRequested, timer,
+                     [run] { ++run->revealRequests; });
     QObject::connect(timer, &QTimer::timeout, &controller, [&, run, timer, output] {
         const auto check = [&](const char* name, bool ok) {
             ++run->checks;
@@ -184,6 +189,18 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 }
             }
             check("screenshot directory", QDir().mkpath(output));
+            run->revealsBeforeSecondLaunch = run->revealRequests;
+            QProcess duplicate;
+            duplicate.start(QCoreApplication::applicationFilePath(),
+                            {QStringLiteral("--no-hook"), QStringLiteral("--no-tray"),
+                             QStringLiteral("--smoke-test"), output});
+            check("second isolated launch hands off and exits",
+                  duplicate.waitForFinished(2500) && duplicate.exitStatus() == QProcess::NormalExit
+                  && duplicate.exitCode() == 0);
+            if (duplicate.state() != QProcess::NotRunning) {
+                duplicate.kill();
+                duplicate.waitForFinished(1000);
+            }
         }
         if (!window) {
             QCoreApplication::exit(1);
@@ -202,6 +219,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("window-only runtime screenshot", !image.isNull() && image.save(
                 QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % 3]).arg(shot < 3 ? "normal" : "minimum"))));
         } else {
+            check("second isolated launch revealed the primary window",
+                  run->revealRequests == run->revealsBeforeSecondLaunch + 1);
             check("capture remains stopped", !controller.hookRunning());
             const QJsonObject report{{QStringLiteral("checks"), run->checks},
                                      {QStringLiteral("failures"), run->failures},
@@ -212,7 +231,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 ++run->failures;
             qInfo("UI smoke: %d checks, %d failures", run->checks, run->failures);
             timer->stop();
-            QCoreApplication::exit(run->failures ? 1 : 0);
+            if (run->failures)
+                QCoreApplication::exit(1);
+            else
+                window->close();  // A no-tray close must exit before the watchdog.
         }
         ++run->frame;
     });

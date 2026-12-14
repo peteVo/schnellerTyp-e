@@ -22,15 +22,19 @@
 #include <QApplication>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QIcon>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QLockFile>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QThread>
 
 #include <memory>
 
@@ -38,23 +42,45 @@ namespace {
 
 constexpr auto kSingleInstanceKey = "schnellerTyp-e.instance";
 
-/// Returns false when another instance is already running; in that case it is
-/// asked to show its settings window and this process should exit.
-bool claimSingleInstance(QLocalServer& server, const QString& key)
+bool revealExistingInstance(const QString& key)
 {
     QLocalSocket probe;
     probe.connectToServer(key);
-    if (probe.waitForConnected(200)) {
-        probe.write("show");
-        probe.waitForBytesWritten(200);
-        probe.disconnectFromServer();
-        return false;
+    return probe.state() == QLocalSocket::ConnectedState || probe.waitForConnected(200);
+}
+
+enum class InstanceClaim { Primary, Existing, Failed };
+
+InstanceClaim claimSingleInstance(QLockFile& lock, QLocalServer& server, const QString& key)
+{
+    if (!lock.tryLock(0)) {
+        if (lock.error() != QLockFile::LockFailedError)
+            return InstanceClaim::Failed;
+        // A primary launched at the same time may still be opening its socket.
+        for (int attempt = 0; attempt < 5; ++attempt) {
+            if (revealExistingInstance(key))
+                return InstanceClaim::Existing;
+            QThread::msleep(100);
+        }
+        return InstanceClaim::Failed;
     }
 
-    // A stale socket file is left behind by an unclean exit on Unix.
-    QLocalServer::removeServer(key);
-    server.listen(key);
-    return true;
+    // An older version of the app can own the endpoint without holding the lock.
+    if (revealExistingInstance(key))
+        return InstanceClaim::Existing;
+    server.setSocketOptions(QLocalServer::UserAccessOption);
+    if (server.listen(key))
+        return InstanceClaim::Primary;
+#ifndef Q_OS_WIN
+    // Recover a stale filesystem socket while holding the primary's lock.
+    if (server.serverError() == QAbstractSocket::AddressInUseError) {
+        if (revealExistingInstance(key))
+            return InstanceClaim::Existing;
+        if (QLocalServer::removeServer(key) && server.listen(key))
+            return InstanceClaim::Primary;
+    }
+#endif
+    return InstanceClaim::Failed;
 }
 
 } // namespace
@@ -92,6 +118,8 @@ int main(int argc, char* argv[])
     const bool startHook = !parser.isSet(noHookOption);
     const bool useTray   = !parser.isSet(noTrayOption);
     QString instanceKey = QString::fromLatin1(kSingleInstanceKey);
+    const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    QString instanceLockPath;
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
     std::unique_ptr<QTemporaryDir> smokeProfile;
     const bool smoke = parser.isSet(QStringLiteral("smoke-test"));
@@ -106,11 +134,22 @@ int main(int argc, char* argv[])
             QDir(parser.value(QStringLiteral("smoke-test"))).absolutePath() + QStringLiteral("-profile-XXXXXX"));
         if (!smokeProfile->isValid() || !st::Settings::useIsolatedDirectory(smokeProfile->path()))
             return 2;
-        // Never contact or activate the owner's normal instance.
-        instanceKey += QStringLiteral(".smoke.%1").arg(QCoreApplication::applicationPid());
+        // The same scratch output identifies a test instance across launches.
+        // Its key can never resolve to the owner's normal instance.
+        const QString output = QDir::cleanPath(QDir(parser.value(QStringLiteral("smoke-test"))).absolutePath());
+        const auto key = QCryptographicHash::hash(output.toUtf8(), QCryptographicHash::Sha256).toHex().left(24);
+        instanceKey += QStringLiteral(".smoke.") + QString::fromLatin1(key);
+        instanceLockPath = output + QStringLiteral(".instance.lock");
         st::smoke::setPalette(parser.isSet(QStringLiteral("smoke-dark")));
     }
 #endif
+    if (instanceLockPath.isEmpty()) {
+        if (appData.isEmpty() || !QDir().mkpath(appData)) {
+            qCritical("Cannot create the app data directory for the instance lock");
+            return 1;
+        }
+        instanceLockPath = QDir(appData).filePath(QStringLiteral("instance.lock"));
+    }
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
     // Keep smoke logging on stderr: open crash-log handles prevent temporary
     // profile cleanup on Windows. CTest retains this synthetic output.
@@ -127,10 +166,18 @@ int main(int argc, char* argv[])
     QQuickStyle::setStyle(QStringLiteral("Basic"));  // we style everything ourselves
 
     st::diagnostics::milestone(QStringLiteral("claiming single instance"));
+    QLockFile instanceLock(instanceLockPath);
+    instanceLock.setStaleLockTime(0);
     QLocalServer instanceServer;
-    if (!claimSingleInstance(instanceServer, instanceKey)) {
+    const auto claim = claimSingleInstance(instanceLock, instanceServer, instanceKey);
+    if (claim == InstanceClaim::Existing) {
         qInfo("another instance is already running; asked it to show its window");
         return 0;
+    }
+    if (claim == InstanceClaim::Failed) {
+        qCritical("Cannot establish a single instance: lock status %d, local server: %s",
+                  static_cast<int>(instanceLock.error()), qPrintable(instanceServer.errorString()));
+        return 1;
     }
 
     st::diagnostics::milestone(QStringLiteral("constructing AppController"));
