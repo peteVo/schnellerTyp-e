@@ -148,6 +148,55 @@ on fresh examples before changing the opt-in policy.
 Reproduce the existing experimental policy with
 `build-retro-core/schnellertype_automatic_quality_tests.exe auto-multilingual tests/quality/retro-five.tsv --report-only`.
 
+### Matched Windows Release benchmark
+
+The baseline is `b93af629d2b09bfaed7f3206fe8881e0a208c092`. The current
+engine behavior is from `de3e41c` and the desktop shell is from `1465e74`.
+Both used the same Windows x64 machine, MinGW 13.1.0, Qt 6.11.2, Release and
+warnings as errors. Each core run replayed 871 synthetic keys 160 times.
+The table gives the median of three paired runs with alternating build order.
+The units are microseconds per key for engine processing only.
+
+| Profile | Baseline p50 / p95 / p99 | Current p50 / p95 / p99 |
+|---|---:|---:|
+| vi | 0.1 / 0.2 / 0.3 | 0.1 / 0.2 / 0.3 |
+| de | 0.2 / 0.3 / 0.4 | 0.2 / 0.3 / 0.4 |
+| fr | 0.1 / 0.3 / 0.5 | 0.1 / 0.3 / 0.5 |
+| es | 0.1 / 0.3 / 0.4 | 0.1 / 0.4 / 0.6 |
+| auto | 1.5 / 5.0 / 7.3 | 1.4 / 4.8 / 6.9 |
+| auto-vi-en | 0.7 / 1.9 / 2.7 | 0.8 / 2.1 / 3.1 |
+| auto-de-en | 1.1 / 3.6 / 5.5 | 1.1 / 3.9 / 6.1 |
+| auto-fr-en | 0.4 / 0.7 / 1.0 | 0.4 / 0.8 / 1.1 |
+| auto-es-en | 0.3 / 0.7 / 1.0 | 0.3 / 0.7 / 0.9 |
+| auto-european | 1.4 / 4.0 / 6.2 | 1.4 / 3.9 / 5.6 |
+| auto-multilingual | 2.4 / 8.9 / 14.1 | 2.3 / 8.3 / 12.0 |
+
+All eleven replay checksums match the baseline. The largest observed legacy
+median increase was 14.3% in `auto-vi-en` at a 0.1 µs timing increment.
+Median engine construction took 11.0–58.7 µs across current modes. Peak
+working sets were 5,668–10,484 KiB. These timings exclude the OS hook and
+delivery adapter.
+
+The no-hook desktop test exported each snapshot and used the same temporary
+probe in the isolated smoke entry point. The probe waited 100 ms after event
+loop startup, grabbed the actual offscreen window once, signaled readiness
+with a file and quit after an idle interval. The paired median launch-to-marker
+was 260 ms at baseline and 287 ms at the workbench head, including the 100 ms
+delay and readiness polling. Median app peak working set increased from
+47,004 KiB to 55,408 KiB (17.9%). Windows charged 0 ms of CPU during each
+2.5-second idle sample, at the resolution of the process counter. The
+uninstrumented executables were 12,609,286 and 14,603,018 bytes. Hardware GPU,
+tray-only and OS delivery latency remain separate measurements.
+
+For either source revision, link the same benchmark source against the matching
+Release static library. Repeat each profile three times with order alternated.
+
+```powershell
+c++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc `
+  tools/benchmark-typing.cpp build-retro-core/libschnellertype_core.a -pthread -lpsapi -o build/benchmark-typing.exe
+build/benchmark-typing.exe auto-european 160
+```
+
 ### ThinkPad Release benchmark
 
 Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad

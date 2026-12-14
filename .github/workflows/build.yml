@@ -1,6 +1,9 @@
 name: Build and test
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   core:
     strategy:
@@ -12,6 +15,20 @@ jobs:
       - run: cmake -S . -B build -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_WERROR=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
+
+  core-sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AddressSanitizer and UndefinedBehaviorSanitizer
+        run: >-
+          cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_WERROR=ON
+          "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+      - run: cmake --build build-sanitized --parallel 2
+      - run: ctest --test-dir build-sanitized --output-on-failure
 
   windows-desktop:
     runs-on: windows-2022
@@ -114,6 +131,45 @@ jobs:
             build/settings-previews/*.png
           if-no-files-found: ignore
 
+  arch-native-package:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    steps:
+      - name: Install native build dependencies in the Arch container
+        run: pacman -Syu --noconfirm --needed git cmake ninja fcitx5 qt6-base dbus
+      - uses: actions/checkout@v4
+      - name: Build and verify the native x86_64 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home pkgbuild
+          install -d -o pkgbuild /home/pkgbuild/source
+          git archive HEAD | runuser -u pkgbuild -- tar -x -C /home/pkgbuild/source
+          cd /home/pkgbuild/source/packaging/linux/fcitx5
+          runuser -u pkgbuild -- makepkg --noconfirm
+          pkg=$(find . -maxdepth 1 -name 'schnellertype-e-fcitx5-*-x86_64.pkg.tar.zst' ! -name '*-debug-*')
+          test -f "$pkg"
+          pacman -Qip "$pkg"
+          mkdir -p "$GITHUB_WORKSPACE/build/arch-evidence"
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          bsdtar -tf "$pkg" > "$evidence/contents.txt"
+          grep -Fx 'usr/lib/fcitx5/schnellerTyp-e-fcitx5.so' "$evidence/contents.txt"
+          grep -Fx 'usr/bin/schnellertype-setup' "$evidence/contents.txt"
+          grep -Fx 'usr/share/applications/schnellertype-setup.desktop' "$evidence/contents.txt"
+          grep -Fx 'usr/share/fcitx5/addon/schnellerTyp-e-fcitx5.conf' "$evidence/contents.txt"
+          sha256sum "$(basename "$pkg")" > "$evidence/SHA256SUMS"
+          (
+            git -C "$GITHUB_WORKSPACE" rev-parse HEAD
+            pacman -Q cmake gcc ninja fcitx5 qt6-base
+            stat --format='%n %s bytes' "$(basename "$pkg")"
+          ) > "$evidence/build.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-native-package-evidence
+          path: build/arch-evidence/
+          if-no-files-found: error
+
   macos-input-method:
     runs-on: macos-latest
     steps:
@@ -122,3 +178,13 @@ jobs:
       - run: cmake -S . -B build -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_MACOS_INPUT_METHOD=ON -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DSCHNELLERTYPE_WERROR=ON
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure
+      - name: Inspect the native bundle and linked targets
+        run: |
+          set -eu
+          bundle=build/schnellerTyp-e-input-method.app/Contents
+          plutil -lint "$bundle/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod
+          /usr/libexec/PlistBuddy -c 'Print :InputMethodConnectionName' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod.Connection
+          /usr/libexec/PlistBuddy -c 'Print :ComponentInputModeDict:tsInputModeListKey:org.schnellertype.inputmethod.Auto:TISInputSourceID' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod.Auto
+          otool -L "$bundle/MacOS/schnellerTyp-e-input-method"
+          xcrun vtool -show-build "$bundle/MacOS/schnellerTyp-e-input-method"

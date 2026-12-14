@@ -17,6 +17,14 @@
 #include <string_view>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <psapi.h>
+#endif
+
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -93,14 +101,21 @@ std::vector<std::vector<st::KeyEvent>> makeEvents()
     return checksum;
 }
 
-std::optional<unsigned long> peakRssKiB()
+std::optional<std::size_t> peakRssKiB()
 {
+#ifdef _WIN32
+    PROCESS_MEMORY_COUNTERS counters{};
+    counters.cb = sizeof(counters);
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &counters, counters.cb))
+        return counters.PeakWorkingSetSize / 1024;
+#else
     std::ifstream status("/proc/self/status");
     for (std::string label; status >> label; status.ignore(1024, '\n')) {
-        unsigned long size = 0;
+        std::size_t size = 0;
         if (label == "VmHWM:" && status >> size)
             return size;
     }
+#endif
     return std::nullopt;
 }
 

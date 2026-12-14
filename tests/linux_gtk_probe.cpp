@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // GTK scratch editor; Qt Core is used only to serialize observed text as JSON.
 #include <gtk/gtk.h>
-#include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <cstdio>
 
 struct State {
@@ -13,6 +13,7 @@ struct State {
     const char *path;
     GtkWidget *window;
     QString normalPreedit;
+    QByteArray lastSnapshot;
 };
 
 int main(int argc, char **argv)
@@ -26,7 +27,7 @@ int main(int argc, char **argv)
     gtk_window_set_default_size(GTK_WINDOW(window), 600, 220);
     auto *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_container_add(GTK_CONTAINER(window), box);
-    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}};
+    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}, {}};
     if (g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS")) {
         // This probe runs on the private compositor. Observe delivery before
         // GTK or the toolkit input method filters the event.
@@ -75,9 +76,12 @@ int main(int argc, char **argv)
         int selectionStart = 0, selectionEnd = 0;
         const bool selected = gtk_editable_get_selection_bounds(GTK_EDITABLE(s.normal), &selectionStart, &selectionEnd);
         json.insert(QStringLiteral("normalSelection"), selected ? selectionEnd - selectionStart : 0);
-        QFile file(QString::fromLocal8Bit(s.path));
-        if (file.open(QIODevice::WriteOnly))
-            file.write(QJsonDocument(json).toJson(QJsonDocument::Compact));
+        const auto snapshot = QJsonDocument(json).toJson(QJsonDocument::Compact);
+        if (snapshot != s.lastSnapshot) {
+            QSaveFile file(QString::fromLocal8Bit(s.path));
+            if (file.open(QIODevice::WriteOnly) && file.write(snapshot) == snapshot.size() && file.commit())
+                s.lastSnapshot = snapshot;
+        }
         return G_SOURCE_CONTINUE;
     }, &state);
     gtk_widget_show_all(window);
