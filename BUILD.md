@@ -363,6 +363,14 @@ lexical restoration. The [typing guide](docs/TYPING.md) lists the keys.
 Closing settings hides the window if the tray is available. The tray menu
 and the Quit button exit the app. Without the tray, closing settings exits.
 
+On Windows, **Applications** accepts exact executable names such as
+`editor.exe`. Matching ignores case. A rule chooses a mode or passes input
+through for that executable. An identified application without a rule uses
+the default profile. With rules configured, capture leaves input unchanged
+when the focused executable cannot be identified. Names are entered manually
+and stored locally. Rules use basenames, so executables with the same basename
+share a rule. Linux settings use Fcitx application IDs.
+
 ### The keyboard shortcut
 
 **Tap Ctrl and Shift together and let go** — without pressing anything else —

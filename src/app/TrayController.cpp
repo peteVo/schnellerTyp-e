@@ -191,7 +191,7 @@ void TrayController::refresh()
 
     const auto capture = controller_.captureStatus();
     statusAction_->setText(capture);
-    tray_->setToolTip(tr("schnellerTyp-e — %1\n%2").arg(controller_.languageName(), capture));
+    tray_->setToolTip(tr("schnellerTyp-e — Default: %1\n%2").arg(controller_.languageName(), capture));
     enabledAction_->setText(controller_.enabled() ? tr("Pause assistance") : tr("Resume assistance"));
 
     diagnostics::milestone(QStringLiteral("      tray: syncing check states"));

@@ -192,7 +192,23 @@ void AppController::applyEngine()
     if (!engine)
         return;
 
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    const auto configured = settings_.windowsApplicationRules();
+    std::vector<HookService::WindowsRule> rules;
+    if (configured.size() > 128) {
+        hook_->setWindowsEngines(nullptr, {});
+        return;
+    }
+    rules.reserve(static_cast<std::size_t>(configured.size()));
+    for (auto it = configured.cbegin(); it != configured.cend(); ++it) {
+        const auto mode = it.value().toString();
+        auto override = mode == QStringLiteral("literal") ? nullptr : createConfiguredEngine(mode);
+        rules.push_back({it.key().toStdWString(), std::move(override)});
+    }
+    hook_->setWindowsEngines(std::move(engine), std::move(rules));
+#else
     hook_->setEngine(std::move(engine));
+#endif
 }
 
 EnginePtr AppController::createConfiguredEngine(const QString& id) const
@@ -535,6 +551,64 @@ QString AppController::platformName() const
 QString AppController::buildRevision() const
 {
     return QStringLiteral(SCHNELLERTYPE_SOURCE_REVISION);
+}
+
+bool AppController::applicationRulesSupported() const
+{
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    return true;
+#else
+    return false;
+#endif
+}
+
+QVariantList AppController::applicationRules() const
+{
+    QVariantList rows;
+    if (applicationRulesSupported()) {
+        const auto rules = settings_.windowsApplicationRules();
+        for (auto it = rules.cbegin(); it != rules.cend(); ++it)
+            rows.append(QVariantMap{{QStringLiteral("image"), it.key()}, {QStringLiteral("mode"), it.value()}});
+    }
+    return rows;
+}
+
+QString AppController::saveApplicationRules(const QVariantList& rows)
+{
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    if (rows.size() > 128)
+        return tr("The rule list is limited to 128 applications.");
+    QVariantMap accepted;
+    QList<std::wstring> images;
+    const auto previous = settings_.windowsApplicationRules();
+    static const QRegularExpression invalid(QStringLiteral(R"([\\/:*?"<>|\x00-\x1f])"));
+    for (const auto& value : rows) {
+        const auto row = value.toMap();
+        const auto image = row.value(QStringLiteral("image")).toString().trimmed();
+        const auto mode = row.value(QStringLiteral("mode")).toString();
+        if (image.size() < 5 || image.size() > 256 || !image.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)
+            || image.contains(invalid))
+            return tr("Enter an executable name ending in .exe, without a folder.");
+        const auto wide = image.toStdWString();
+        if (std::any_of(images.begin(), images.end(), [&](const auto& existing) {
+                return windows::sameImageName(existing, wide);
+            }))
+            return tr("Each executable can have only one rule.");
+        if (mode != QStringLiteral("literal")
+            && !RuleEngineRegistry::instance().contains(mode.toStdString())
+            && (!previous.contains(image) || previous.value(image).toString() != mode))
+            return tr("Choose an available typing mode or pass-through.");
+        images.append(wide);
+        accepted.insert(image, mode);
+    }
+    if (!settings_.saveWindowsApplicationRules(accepted))
+        return tr("Could not save application rules.");
+    applyEngine();
+    return {};
+#else
+    (void)rows;
+    return tr("This desktop adapter does not support application rules.");
+#endif
 }
 
 bool AppController::exportDiagnostics(const QUrl& path) const

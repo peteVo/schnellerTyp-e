@@ -180,6 +180,14 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     trackChordPress(modifier, mask);
     if (!enabled_.load())
         return false;
+    if (usesWindowsRules_.load() && target != imageTarget_) {
+        imageTarget_ = target;
+        try {
+            targetImage_ = windows::processImageName(target.process);
+        } catch (...) {
+            targetImage_.clear();
+        }
+    }
     if (vk == VK_CAPITAL)
         mapper_.setCapsLock(!mapper_.capsLock());
     KeyEvent key;
@@ -241,9 +249,11 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     EngineResult result;
     try {
         std::scoped_lock lock(engineMutex_);
-        if (!engine_)
+        const auto image = target == imageTarget_ ? std::wstring_view(targetImage_) : std::wstring_view{};
+        auto* engine = engineForWindowsImage(windowsRules_, image, engine_.get());
+        if (!engine)
             return false;
-        result = engine_->processKey(key);
+        result = engine->processKey(key);
     } catch (...) {
         enabled_.store(false);
         discardQueuedEdits();
@@ -327,11 +337,45 @@ void HookService::setEngine(EnginePtr engine)
         engine_->reset();
 }
 
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+LanguageRuleEngine* HookService::engineForWindowsImage(const std::vector<WindowsRule>& rules,
+                                                        std::wstring_view image, LanguageRuleEngine* fallback)
+{
+    if (rules.empty())
+        return fallback;
+    if (image.empty())
+        return nullptr;
+    const WindowsRule* match = nullptr;
+    for (const auto& rule : rules) {
+        if (!windows::sameImageName(rule.image, image))
+            continue;
+        if (match)
+            return nullptr; // A malformed duplicate cannot choose a policy.
+        match = &rule;
+    }
+    return match ? match->engine.get() : fallback;
+}
+
+void HookService::setWindowsEngines(EnginePtr defaultEngine, std::vector<WindowsRule> rules)
+{
+    discardQueuedEdits();
+    std::scoped_lock lock(engineMutex_);
+    engine_ = std::move(defaultEngine);
+    windowsRules_ = std::move(rules);
+    usesWindowsRules_.store(!windowsRules_.empty());
+}
+#endif
+
 void HookService::resetEngineState()
 {
     std::scoped_lock lock(engineMutex_);
     if (engine_)
         engine_->reset();
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    for (const auto& rule : windowsRules_)
+        if (rule.engine)
+            rule.engine->reset();
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -361,6 +405,8 @@ bool HookService::start()
 
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     captureTarget_ = {};
+    imageTarget_ = {};
+    targetImage_.clear();
     previousControlAllowed_ = false;
     mayCaptureProcess_ = false;
 #endif

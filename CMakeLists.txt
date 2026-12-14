@@ -251,7 +251,7 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords DiagnosticsPage AboutPage)
+foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords ApplicationsPage DiagnosticsPage AboutPage)
     set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
 endforeach()
 
@@ -262,7 +262,7 @@ qt_add_qml_module(schnellerTyp-e
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
     QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml
-              qml/PersonalWords.qml qml/DiagnosticsPage.qml qml/AboutPage.qml
+              qml/PersonalWords.qml qml/ApplicationsPage.qml qml/DiagnosticsPage.qml qml/AboutPage.qml
 )
 
 find_package(Git QUIET)

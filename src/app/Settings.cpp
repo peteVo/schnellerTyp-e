@@ -86,17 +86,20 @@ QString Settings::appearance() const
 
 bool Settings::setAppearance(const QString& value)
 {
-    if (!validAppearance(value))
-        return false;
-    const auto previous = settings_.value(kAppearanceKey);
-    settings_.setValue(kAppearanceKey, value);
+    return validAppearance(value) && saveValue(kAppearanceKey, value);
+}
+
+bool Settings::saveValue(const QString& key, const QVariant& value)
+{
+    const auto previous = settings_.value(key);
+    settings_.setValue(key, value);
     settings_.sync();
-    if (settings_.status() == QSettings::NoError && appearance() == value)
+    if (settings_.status() == QSettings::NoError && settings_.value(key) == value)
         return true;
     if (previous.isValid())
-        settings_.setValue(kAppearanceKey, previous);
+        settings_.setValue(key, previous);
     else
-        settings_.remove(kAppearanceKey);
+        settings_.remove(key);
     settings_.sync();
     return false;
 }
@@ -202,6 +205,16 @@ bool Settings::setApplicationModes(const EngineOptions& modes)
         values.insert(QString::fromStdString(name), QString::fromStdString(mode));
     settings_.setValue(QStringLiteral("applications/modes"), values);
     return true;
+}
+
+QVariantMap Settings::windowsApplicationRules() const
+{
+    return settings_.value(QStringLiteral("applications/windowsRules")).toMap();
+}
+
+bool Settings::saveWindowsApplicationRules(const QVariantMap& rules)
+{
+    return saveValue(QStringLiteral("applications/windowsRules"), rules);
 }
 
 QString Settings::nativeLanguageId(const std::string& program) const

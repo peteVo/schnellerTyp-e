@@ -22,7 +22,7 @@ ApplicationWindow {
     font.pixelSize: 13
 
     property string page: "typing"
-    readonly property var pageOrder: ["typing", "languages", "preferences", "setup", "about"]
+    readonly property var pageOrder: ["typing", "languages", "preferences", "applications", "setup", "about"]
     readonly property bool wideNavigation: width >= 820
     readonly property string previewOutput: typingScroll.previewOutput
     readonly property string defaultPracticeExample: typingScroll.defaultPracticeExample
@@ -108,7 +108,7 @@ ApplicationWindow {
                 }
                 RetroLabel {
                     Layout.fillWidth: true
-                    text: qsTr("%1 · %2 selected").arg(App.captureStatus).arg(App.languageName)
+                    text: qsTr("%1 · Default: %2").arg(App.captureStatus).arg(App.languageName)
                     color: App.enabled && App.hookRunning ? Theme.success
                            : App.enabled && App.hookState === "failed" ? Theme.danger : Theme.textSecondary
                     font.pixelSize: 12
@@ -174,6 +174,16 @@ ApplicationWindow {
                     onClicked: window.page = "preferences"
                 }
                 RetroButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Applications")
+                    checkable: true
+                    ButtonGroup.group: pageButtons
+                    checked: window.page === "applications"
+                    Accessible.name: qsTr("Applications page")
+                    onClicked: window.page = "applications"
+                }
+                RetroButton {
                     id: setupNav
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
@@ -217,6 +227,7 @@ ApplicationWindow {
                     }
                 }
                 PreferencesPage { id: preferencesScroll }
+                ApplicationsPage {}
                 DiagnosticsPage { id: setupScroll }
                 AboutPage {}
             }

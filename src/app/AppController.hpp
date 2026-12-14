@@ -51,6 +51,7 @@ class AppController : public QObject {
     Q_PROPERTY(QString captureStatus READ captureStatus NOTIFY statusChanged)
     Q_PROPERTY(bool captureAllowed READ captureAllowed CONSTANT)
     Q_PROPERTY(QString buildRevision READ buildRevision CONSTANT)
+    Q_PROPERTY(bool applicationRulesSupported READ applicationRulesSupported CONSTANT)
     Q_PROPERTY(QString hookMessage READ hookMessage NOTIFY statusChanged)
     Q_PROPERTY(bool hookRunning READ hookRunning NOTIFY statusChanged)
     Q_PROPERTY(QString permissionState READ permissionState NOTIFY statusChanged)
@@ -130,6 +131,7 @@ public:
     [[nodiscard]] QString captureStatus() const;
     [[nodiscard]] bool captureAllowed() const { return autoStartHook_; }
     [[nodiscard]] QString buildRevision() const;
+    [[nodiscard]] bool applicationRulesSupported() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
     [[nodiscard]] bool    hookRunning() const;
     [[nodiscard]] QString permissionState() const;
@@ -200,6 +202,8 @@ public slots:
     Q_INVOKABLE QString saveLiteralWordList(const QString& words);
     Q_INVOKABLE bool exportDiagnostics(const QUrl& path) const;
     Q_INVOKABLE QVariantMap windowLayout() const;
+    Q_INVOKABLE QVariantList applicationRules() const;
+    Q_INVOKABLE QString saveApplicationRules(const QVariantList& rows);
     void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:

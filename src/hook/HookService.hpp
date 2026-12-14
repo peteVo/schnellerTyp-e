@@ -46,6 +46,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <vector>
 #include <string_view>
 #include <thread>
 
@@ -108,6 +109,15 @@ public:
     /// Swap the active rule engine. Safe to call at any time; the previous
     /// engine's word state is dropped.
     void setEngine(EnginePtr engine);
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    struct WindowsRule {
+        std::wstring image;
+        EnginePtr engine;
+    };
+    void setWindowsEngines(EnginePtr defaultEngine, std::vector<WindowsRule> rules);
+    static LanguageRuleEngine* engineForWindowsImage(const std::vector<WindowsRule>& rules,
+                                                      std::wstring_view image, LanguageRuleEngine* fallback);
+#endif
 
     /// The engine's word state is only valid while the caret stays put. Called
     /// internally on mouse clicks, and by the Qt layer on focus changes.
@@ -202,6 +212,10 @@ private:
     std::atomic_uint64_t editGeneration_{0};
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     windows::FocusTarget captureTarget_;
+    windows::FocusTarget imageTarget_;
+    std::wstring targetImage_;
+    std::vector<WindowsRule> windowsRules_;  // guarded by engineMutex_
+    std::atomic_bool usesWindowsRules_{false};
     bool mayCaptureProcess_ = false;
     bool previousControlAllowed_ = false;
     std::atomic_uint32_t hookThreadId_{0};

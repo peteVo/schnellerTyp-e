@@ -89,4 +89,27 @@ bool mayDeliverAtIntegrity(std::uint32_t sender, std::uint32_t target)
     return sender < SECURITY_MANDATORY_HIGH_RID && target <= sender;
 }
 
+std::wstring processImageName(std::uint32_t process)
+{
+    std::wstring path(32768, L'\0');
+    const HANDLE target = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process);
+    if (!target)
+        return {};
+    DWORD length = static_cast<DWORD>(path.size());
+    const bool found = QueryFullProcessImageNameW(target, 0, path.data(), &length) != 0;
+    CloseHandle(target);
+    if (!found)
+        return {};
+    path.resize(length);
+    const auto separator = path.find_last_of(L"\\/");
+    return separator == std::wstring::npos ? path : path.substr(separator + 1);
+}
+
+bool sameImageName(std::wstring_view left, std::wstring_view right)
+{
+    return !left.empty() && left.size() == right.size()
+        && CompareStringOrdinal(left.data(), static_cast<int>(left.size()),
+                                right.data(), static_cast<int>(right.size()), TRUE) == CSTR_EQUAL;
+}
+
 } // namespace st::windows

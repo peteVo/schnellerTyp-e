@@ -49,6 +49,8 @@ public:
     static bool isNativeMode(std::string_view mode);
     static bool validateApplicationModes(const EngineOptions& modes);
     bool setApplicationModes(const EngineOptions& modes);
+    [[nodiscard]] QVariantMap windowsApplicationRules() const;
+    bool saveWindowsApplicationRules(const QVariantMap& rules);
     [[nodiscard]] QString nativeLanguageId(const std::string& program = {}) const;
     bool addLiteralWord(const QString& word);
 
@@ -63,6 +65,7 @@ public:
     void sync();
 
 private:
+    bool saveValue(const QString& key, const QVariant& value);
     QSettings settings_;
 };
 

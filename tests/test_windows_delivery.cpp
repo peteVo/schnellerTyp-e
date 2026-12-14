@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 #include "hook/platform/WindowsFocus.hpp"
 #include "hook/platform/WindowsInputBatch.hpp"
+#include "hook/HookService.hpp"
 #include "hook/WindowsInputTag.hpp"
+#include "core/RuleEngineRegistry.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -68,6 +70,26 @@ int main()
           && !st::windows::FocusTarget{1, 0, 3, 4});
     if (parent)
         DestroyWindow(parent);
+
+    check("Windows image comparisons are case-insensitive but exact",
+          st::windows::sameImageName(L"Éditeur.exe", L"éditeur.EXE")
+          && !st::windows::sameImageName(L"éditeur.exe", L"éditeur-copy.exe"));
+    auto& registry = st::RuleEngineRegistry::instance();
+    registry.registerBuiltins();
+    auto fallback = registry.create("auto");
+    std::vector<st::HookService::WindowsRule> rules;
+    rules.push_back({L"editor.exe", registry.create("es")});
+    rules.push_back({L"private.exe", nullptr});
+    check("matched app mode overrides the default",
+          st::HookService::engineForWindowsImage(rules, L"EDITOR.EXE", fallback.get()) == rules.front().engine.get());
+    check("literal rule and inaccessible image bypass edits",
+          !st::HookService::engineForWindowsImage(rules, L"private.exe", fallback.get())
+          && !st::HookService::engineForWindowsImage(rules, L"", fallback.get()));
+    check("known unmatched executable uses the default",
+          st::HookService::engineForWindowsImage(rules, L"editor-copy.exe", fallback.get()) == fallback.get());
+    rules.push_back({L"Editor.exe", registry.create("fr")});
+    check("malformed duplicate rules bypass edits",
+          !st::HookService::engineForWindowsImage(rules, L"editor.exe", fallback.get()));
 
     st::windows::sendReplacement(1, U"😀é", scratchSender);
     check("backspace and complete replacement use one batch", calls == 1 && events.size() == 8);

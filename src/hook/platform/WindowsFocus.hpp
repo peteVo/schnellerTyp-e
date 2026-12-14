@@ -2,6 +2,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 namespace st::windows {
 
@@ -20,5 +22,7 @@ struct FocusTarget {
 [[nodiscard]] bool mayEditControl(std::uintptr_t control);
 [[nodiscard]] bool mayDeliverToProcess(std::uint32_t process);
 [[nodiscard]] bool mayDeliverAtIntegrity(std::uint32_t sender, std::uint32_t target);
+[[nodiscard]] std::wstring processImageName(std::uint32_t process);
+[[nodiscard]] bool sameImageName(std::wstring_view left, std::wstring_view right);
 
 } // namespace st::windows

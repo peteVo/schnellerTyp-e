@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: MIT
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import SchnellerTypE.Backend
+import SchnellerTypE.Components
+
+ScrollView {
+    id: apps
+    objectName: "applicationsPage"
+    property var saved: App.applicationRules()
+    property var draft: saved
+    property string editing: ""
+    property string message: ""
+    property bool error: false
+    readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(saved)
+    readonly property var matches: draft.filter(rule => rule.image.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
+    readonly property var modes: [{id: "literal", name: qsTr("Pass through")}].concat(App.languages)
+
+    function modeName(id) {
+        const mode = modes.find(item => item.id === id)
+        return mode ? mode.name : qsTr("Pass through · mode missing")
+    }
+
+    function edit(rule) {
+        editing = rule.image
+        image.text = rule.image
+        modePicker.currentIndex = modePicker.indexOfValue(rule.mode)
+    }
+
+    function clearEditor() {
+        editing = ""
+        image.clear()
+        modePicker.currentIndex = 0
+    }
+
+    function stage() {
+        const row = {image: image.text.trim(), mode: modePicker.currentValue}
+        const next = draft.filter(rule => rule.image !== editing)
+        if (next.some(rule => rule.image.toLocaleLowerCase() === row.image.toLocaleLowerCase())) {
+            error = true
+            message = qsTr("That executable already has a rule.")
+            return
+        }
+        draft = next.concat([row])
+        clearEditor()
+        message = ""
+    }
+
+    function save() {
+        const failure = App.saveApplicationRules(draft)
+        error = failure.length > 0
+        if (error) {
+            message = failure
+        } else {
+            saved = App.applicationRules()
+            draft = saved
+            clearEditor()
+            message = qsTr("Saved application rules.")
+        }
+    }
+
+    clip: true
+    contentWidth: availableWidth
+    ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+    RetroConfirmDialog {
+        id: confirmRemoval
+        title: qsTr("Remove saved application rules?")
+        message: qsTr("Applications with removed rules return to the default typing mode.")
+        onAccepted: apps.save()
+    }
+
+    ColumnLayout {
+        width: Math.min(780, apps.availableWidth - 24)
+        x: (apps.availableWidth - width) / 2
+        spacing: 12
+
+        RetroLabel {
+            text: qsTr("Applications")
+            font.pixelSize: 18
+            font.weight: Font.DemiBold
+        }
+        RetroLabel {
+            Layout.fillWidth: true
+            text: App.applicationRulesSupported
+                ? qsTr("Choose an override for an exact executable name, such as editor.exe. Other apps use the default mode. If the hook cannot identify the focused application, it leaves input unchanged.")
+                : qsTr("Application overrides are unavailable in this desktop adapter. Configure native Fcitx application rules in its settings window.")
+            color: Theme.textSecondary
+            wrapMode: Text.WordWrap
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: App.applicationRulesSupported
+            spacing: 10
+
+            TextField {
+                id: search
+                Layout.fillWidth: true
+                placeholderText: qsTr("Filter executable names")
+                Accessible.name: placeholderText
+                padding: 8
+                background: RetroFrame { color: Theme.fieldSurface; focused: search.activeFocus; inset: true }
+            }
+            RetroLabel {
+                Layout.fillWidth: true
+                visible: apps.matches.length === 0
+                text: apps.draft.length ? qsTr("No rules match the filter.") : qsTr("No application overrides yet.")
+                color: Theme.textSecondary
+            }
+            ListView {
+                id: rows
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(132, count * 44)
+                visible: count > 0
+                model: apps.matches
+                clip: true
+                activeFocusOnTab: true
+                keyNavigationEnabled: true
+                Accessible.name: qsTr("Application overrides")
+                ScrollBar.vertical: ScrollBar {}
+                delegate: ItemDelegate {
+                    id: row
+                    required property var modelData
+                    width: ListView.view.width
+                    highlighted: apps.editing === modelData.image
+                    text: qsTr("%1 · %2").arg(modelData.image).arg(apps.modeName(modelData.mode))
+                    onClicked: apps.edit(modelData)
+                    background: RetroFrame {
+                        focused: row.visualFocus
+                        color: row.highlighted ? Theme.accent : Theme.fieldSurface
+                        beveled: false
+                    }
+                    contentItem: RetroLabel {
+                        text: row.text
+                        color: row.highlighted ? Theme.accentText : Theme.textPrimary
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 12
+                RetroLabel { text: qsTr("Executable") }
+                TextField {
+                    id: image
+                    objectName: "applicationImage"
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("editor.exe")
+                    Accessible.name: qsTr("Executable name")
+                    maximumLength: 256
+                    padding: 8
+                    background: RetroFrame { color: Theme.fieldSurface; focused: image.activeFocus; inset: true }
+                }
+                RetroLabel { text: qsTr("Override") }
+                RetroCombo {
+                    id: modePicker
+                    objectName: "applicationMode"
+                    Layout.fillWidth: true
+                    model: apps.modes
+                    textRole: "name"
+                    valueRole: "id"
+                    Accessible.name: qsTr("Application typing mode")
+                }
+            }
+
+            RowLayout {
+                RetroButton {
+                    objectName: "stageApplicationRule"
+                    text: apps.editing.length ? qsTr("Update rule") : qsTr("Add rule")
+                    enabled: image.text.trim().length > 0 && modePicker.currentIndex >= 0
+                    onClicked: apps.stage()
+                }
+                RetroButton {
+                    text: qsTr("Remove rule")
+                    enabled: apps.editing.length > 0
+                    onClicked: {
+                        apps.draft = apps.draft.filter(rule => rule.image !== apps.editing)
+                        apps.clearEditor()
+                        apps.message = ""
+                    }
+                }
+                RetroButton {
+                    text: qsTr("Cancel edit")
+                    enabled: apps.editing.length > 0
+                    onClicked: apps.clearEditor()
+                }
+            }
+
+            RowLayout {
+                RetroButton {
+                    objectName: "saveApplicationRules"
+                    text: qsTr("Apply rules")
+                    enabled: apps.dirty
+                    primary: true
+                    onClicked: {
+                        if (apps.saved.some(rule => !apps.draft.some(next => next.image === rule.image)))
+                            confirmRemoval.open()
+                        else
+                            apps.save()
+                    }
+                }
+                RetroButton {
+                    objectName: "discardApplicationRules"
+                    text: qsTr("Discard changes")
+                    enabled: apps.dirty
+                    onClicked: {
+                        apps.draft = apps.saved
+                        apps.clearEditor()
+                        apps.message = ""
+                    }
+                }
+            }
+
+            RetroLabel {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: apps.message.length ? apps.message : apps.dirty ? qsTr("Unsaved rule changes") : ""
+                color: apps.error ? Theme.danger : Theme.textSecondary
+                wrapMode: Text.WordWrap
+            }
+        }
+    }
+}

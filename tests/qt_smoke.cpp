@@ -335,6 +335,36 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("reset the isolated word list", controller.saveLiteralWordList(QString()).isEmpty());
                     preferences->setProperty("section", QStringLiteral("languages"));
                 }
+                if (controller.applicationRulesSupported()) {
+                    window->setProperty("page", QStringLiteral("applications"));
+                    auto* image = window->findChild<QQuickItem*>(QStringLiteral("applicationImage"));
+                    auto* stage = window->findChild<QQuickItem*>(QStringLiteral("stageApplicationRule"));
+                    auto* apply = window->findChild<QQuickItem*>(QStringLiteral("saveApplicationRules"));
+                    check("application rule fields loaded", image && stage && apply);
+                    if (image && stage && apply) {
+                        image->setProperty("text", QStringLiteral("diagnostic-app-canary.exe"));
+                        stage->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                        check("application changes stay staged before Apply", controller.applicationRules().isEmpty());
+                        apply->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_Space);
+                        const auto savedRules = Settings{}.windowsApplicationRules();
+                        check("application rules roundtrip without changing the default or native config",
+                              savedRules.value(QStringLiteral("diagnostic-app-canary.exe")) == QStringLiteral("literal")
+                              && controller.languageId() == QStringLiteral("auto")
+                              && Settings{}.applicationModes().empty());
+                        const QVariantList duplicates{
+                            QVariantMap{{"image", "first.exe"}, {"mode", "literal"}},
+                            QVariantMap{{"image", "FIRST.EXE"}, {"mode", "fr"}}};
+                        const QVariantList path{QVariantMap{{"image", "folder/private.exe"}, {"mode", "de"}}};
+                        const QVariantList missing{QVariantMap{{"image", "file.exe"}, {"mode", "missing"}}};
+                        check("application rule validation leaves the saved list intact",
+                              !controller.saveApplicationRules(duplicates).isEmpty()
+                              && !controller.saveApplicationRules(path).isEmpty()
+                              && !controller.saveApplicationRules(missing).isEmpty()
+                              && Settings{}.windowsApplicationRules() == savedRules);
+                    }
+                }
             }
             check("screenshot directory", QDir().mkpath(output));
             check("seed private synthetic diagnostic canaries",
@@ -352,6 +382,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                   && diagnostic.value(QStringLiteral("source")) == controller.buildRevision());
             check("report excludes literal words and local paths",
                   !diagnosticBytes.contains("diagnostic-personal-canary")
+                  && !diagnosticBytes.contains("diagnostic-app-canary.exe")
                   && !diagnosticBytes.contains(QDir(output).absolutePath().toUtf8())
                   && !diagnostic.contains(QStringLiteral("settings")));
             check("diagnostics reject non-local destinations",
@@ -391,7 +422,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             return;
         }
         const QStringList pages = {QStringLiteral("typing"), QStringLiteral("languages"),
-                                   QStringLiteral("preferences"), QStringLiteral("setup"), QStringLiteral("about")};
+                                   QStringLiteral("preferences"), QStringLiteral("applications"),
+                                   QStringLiteral("setup"), QStringLiteral("about")};
         const QList<QSize> sizes = {QSize(820, 740), QSize(640, 560), QSize(920, 720)};
         const QStringList labels = {QStringLiteral("normal"), QStringLiteral("minimum"), QStringLiteral("wide")};
         const auto frames = 2 * pages.size() * sizes.size();
