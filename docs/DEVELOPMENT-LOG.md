@@ -365,3 +365,7 @@
 
 - On parent `834e3ff`, queried the real Qt accessibility interfaces from the no-hook application. The original Preferences route exposed check-box semantics through the checkable Quick button. The six routes now expose page tabs in a named tab list, with selection bound to the active page. Existing native Quick actions and keyboard bindings remain in use.
 - MinGW Release Werror passed 24/24 CTest suites. The accessibility probe verifies the Preferences tab role, name and selection transitions, the preview selector, the raw and read-only composed editors, the language filter and the application executable field. All five standard render profiles passed 234 checks each and the large-text profile passed 258. These checks cover Qt's accessibility tree in offscreen Windows runs. Physical screen-reader and tray tests remain open.
+
+## 2026-12-15 — R13 Qt 6.8 editor accessibility metadata
+
+- The [d446b5f PR run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49550514313) passed the tab checks on Windows Qt 6.8.3. All six smoke profiles failed the composed editor's read-only accessibility check. The shared editor now binds the accessibility interface's editable and read-only flags to the existing control property. Local MinGW Release Werror and all 24 CTest suites passed on Qt 6.11.2. The next hosted run verifies the checked-in metadata on Qt 6.8.3.

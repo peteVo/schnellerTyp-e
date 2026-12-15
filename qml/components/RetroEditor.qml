@@ -5,6 +5,8 @@ import QtQuick.Controls.Basic
 
 TextArea {
     id: control
+    Accessible.readOnly: control.readOnly
+    Accessible.editable: !control.readOnly
     background: RetroFrame {
         color: control.readOnly ? Theme.outputSurface : Theme.fieldSurface
         focused: control.activeFocus
