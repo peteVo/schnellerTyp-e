@@ -309,10 +309,17 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("practice clear control exists", clear != nullptr);
                     if (clear) {
                         clear->forceActiveFocus(Qt::TabFocusReason);
-                        press(*window, Qt::Key_Space);
+                        QKeyEvent down(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier);
+                        QCoreApplication::sendEvent(window, &down);
+                        check("practice clear shows its pressed state before release", clear->property("down").toBool());
+                        QKeyEvent up(QEvent::KeyRelease, Qt::Key_Space, Qt::NoModifier);
+                        QCoreApplication::sendEvent(window, &up);
                         check("practice clear resets raw and composed text",
                               input->property("text").toString().isEmpty()
                               && window->property("previewOutput").toString().isEmpty());
+                        const auto* clearInterface = QAccessible::queryAccessibleInterface(clear);
+                        check("empty practice disables its clear action",
+                              !clear->isEnabled() && clearInterface && clearInterface->state().disabled);
                     }
                     typing->setProperty("previewModeId", QString());
                     input->setProperty("text", window->property("defaultPracticeExample"));
@@ -440,6 +447,28 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 }
             }
             check("tray badge preview sheet", badges.save(QDir(output).filePath(QStringLiteral("tray-badges.png"))));
+            if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_SYSTEM_COLORS") == 1) {
+                QPalette palette;
+                palette.setColor(QPalette::Window, Qt::black);
+                palette.setColor(QPalette::WindowText, Qt::white);
+                palette.setColor(QPalette::Base, Qt::black);
+                palette.setColor(QPalette::Button, Qt::black);
+                palette.setColor(QPalette::Highlight, Qt::yellow);
+                palette.setColor(QPalette::HighlightedText, Qt::black);
+                palette.setColor(QPalette::Light, Qt::white);
+                palette.setColor(QPalette::Dark, Qt::black);
+                QApplication::setPalette(palette);
+                controller.setAppearance(QStringLiteral("system-colors"));
+                const auto actual = controller.presentationPalette();
+                check("system contrast palette reaches the workbench",
+                      window && window->color() == QColor(Qt::black)
+                      && actual.value(QStringLiteral("ink")).value<QColor>() == QColor(Qt::white)
+                      && actual.value(QStringLiteral("focus")).value<QColor>() == QColor(Qt::yellow));
+                check("system contrast palette distinguishes text, selection and focus",
+                      contrast(actual, "ink", "canvas") >= 4.5
+                      && contrast(actual, "onSelect", "select") >= 4.5
+                      && contrast(actual, "focus", "field") >= 3);
+            }
             run->revealsBeforeSecondLaunch = run->revealRequests;
             QProcess duplicate;
             duplicate.start(QCoreApplication::applicationFilePath(),

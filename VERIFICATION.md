@@ -2,22 +2,22 @@
 
 ## 0.7.0 Windows portable candidate
 
-Source `013f6317eb9f8a6c026f33219446e2a62b191496` is based on the published
+Source `96aea6c69462112e5b7ba728e82e256ec79e1434` is based on the published
 Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
 Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
 build passed **24/24 CTest suites** with the Windows interactive probe compiled.
 
-The local ZIP is `build/rc-013f631/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
-(44,965,308 bytes). SHA-256 is
-`4038920a47410f22989650cbce24122f6f36b333bb29a1b879a7a446821b3abb`.
+The local ZIP is `build/rc-96aea6c/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
+(44,963,170 bytes). SHA-256 is
+`5b7fa7194882ff776a7cdabe8aa406c24aada85b38cc1f22c0a4a6bcc4cb9c25`.
 The verifier checked the archive and file hashes, x64 executable and DLL
 headers, release layout and licenses. It then extracted into a space and
-Unicode path and passed **234/234 application checks** with a Windows-only
+Unicode path and passed **243/243 application checks** with a Windows-only
 PATH and capture disabled. About and the redacted diagnostic report matched
 the source SHA. The six build smoke profiles covered five light/dark and DPI
-combinations plus a 14-point dark font. The normal profiles passed 234 checks
-each and the large-text profile passed 258. The hosted MSVC 2022 and Qt 6.8.3
-desktop job passed the same six profiles at `3bb8c6b`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49552901622/job/152571652595)
+combinations plus a 14-point dark font. The normal profiles passed 243 checks
+each and the large-text profile passed 267. The hosted MSVC 2022 and Qt 6.8.3
+desktop job passed the earlier six profiles at `3bb8c6b`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49552901622/job/152571652595)
 
 A PE import scan of the extracted candidate covered 78 executables and DLLs.
 It resolved 338 imports from
@@ -53,6 +53,13 @@ change some valid raw spellings. Spanish also changes one item in a
 disabled-language passage. Every independent technical/literal and Escape
 case passes. The Linux compound-commit changes address reproduced AltGr
 reordering. General shortcut delivery remains under investigation. [Traces and CI links](docs/DEVELOPMENT-LOG.md)
+
+At `aca9f04`, both hosted runs passed all eight jobs. The PR artifact
+records 424/424 across four desktop clients, both independent GTK passes at
+103/103, 19/19 settings widget checks and both rapid password comparisons
+at 15/15. All three 5 ms GTK comparisons passed 24/24 and all three queued
+runs passed 8/8. The earlier async Ctrl+A failure remains a release blocker.
+[PR run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49554172325) · [Branch run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49554161403)
 
 The [e6a9d34 private Linux run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49380220320)
 passed 424/424 across GTK Wayland, Qt Wayland, Qt XWayland and Chromium

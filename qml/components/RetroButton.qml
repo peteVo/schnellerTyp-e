@@ -7,6 +7,7 @@ Button {
     id: control
     property bool primary: false
     readonly property bool emphasized: primary || checked
+    Accessible.name: control.text
     implicitHeight: Math.max(34, contentItem.implicitHeight + topPadding + bottomPadding)
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSizeControl
