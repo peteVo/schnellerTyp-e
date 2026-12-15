@@ -38,11 +38,13 @@ public:
     std::string preedit;
     int cursor = 0;
     bool commitHadPreedit = false;
+    std::string lastCommit;
 
 private:
     void commitStringImpl(const std::string &text) override
     {
         commitHadPreedit = !preedit.empty();
+        lastCommit = text;
         committed += text;
     }
     void deleteSurroundingTextImpl(int, unsigned int) override {}
@@ -109,6 +111,7 @@ int main(int argc, char **argv)
         fcitx::InputContextEvent event(&target, fcitx::EventType::InputContextReset);
         engine.reset(entry, event);
         target.committed.clear();
+        target.lastCommit.clear();
     };
     const auto key = [&](Client &target, const fcitx::Key &value, bool release = false) {
         fcitx::KeyEvent event(&target, value, release);
@@ -379,9 +382,13 @@ int main(int argc, char **argv)
     reset(client);
     type(client, "hoom");
     check("AltGr modifier does not finish composition", !key(client, fcitx::Key(FcitxKey_ISO_Level3_Shift)) && client.preedit == "hôm");
-    key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5));
+    check("AltGr does not clear pending preedit on release", !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5), true)
+          && client.preedit == "hôm");
+    check("AltGr printable symbol commits together with pending text",
+          key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+          && client.lastCommit == "hôm€" && client.preedit.empty());
     key(client, fcitx::Key(FcitxKey_space));
-    check("AltGr printable symbol survives", client.committed.find("€") != std::string::npos);
+    check("AltGr printable symbol survives in typing order", client.committed == "hôm€ ");
     reset(client);
     key(client, fcitx::Key(FcitxKey_udiaeresis));
     key(client, fcitx::Key(FcitxKey_space));
@@ -447,17 +454,26 @@ int main(int argc, char **argv)
 
         reset(client);
         type(client, "`");
-        check("standalone AltGr is passed through after committing the prefix",
+        check("standalone AltGr and compose prefix commit together",
+              key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+              && client.lastCommit == "`€" && client.preedit.empty());
+
+        reset(client);
+        check("AltGr without pending text is passed through",
               !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
-              && client.committed == "`" && client.preedit.empty());
+              && client.committed.empty());
+        type(client, sample.raw);
+        check("Ctrl+AltGr shortcut is passed through after committing preedit",
+              !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyStates(fcitx::KeyState::Mod5) | fcitx::KeyState::Ctrl))
+              && client.lastCommit == sample.restored && client.preedit.empty());
 
         reset(client);
         type(client, sample.raw);
-        check("AltGr address separator makes prior native preedit literal before forwarding",
-              !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
-              && client.committed == sample.raw && client.preedit.empty());
+        check("AltGr address separator commits with the original literal prefix",
+              key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
+              && client.lastCommit == std::string(sample.raw) + '@' && client.preedit.empty());
         type(client, std::string(sample.raw) + " ");
-        check("standalone address suffix stays literal", client.committed == std::string(sample.raw) + sample.raw + " ");
+        check("standalone address suffix stays literal", client.committed == std::string(sample.raw) + '@' + sample.raw + " ");
 
         reset(client);
         type(client, sample.raw);
@@ -467,6 +483,7 @@ int main(int argc, char **argv)
             check("standalone sensitive capability bypasses compose",
                   !key(client, fcitx::Key(FcitxKey_grave))
                   && !key(client, fcitx::Key(FcitxKey_z, controlAlt))
+                  && !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
                   && client.preedit.empty() && client.committed.empty());
             client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
         }
