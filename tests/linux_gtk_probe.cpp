@@ -55,7 +55,8 @@ int main(int argc, char **argv)
                          gtk_editable_get_position(GTK_EDITABLE(entry)));
         }), nullptr);
         g_signal_connect(state.normal, "notify::selection-bound", G_CALLBACK(+[](GtkEntry* entry, GParamSpec*, gpointer) {
-            int start = 0, end = 0;
+            int start = 0;
+            int end = 0;
             gtk_editable_get_selection_bounds(GTK_EDITABLE(entry), &start, &end);
             std::fprintf(stderr, "scratch-selection %lld normal start=%d end=%d\n",
                          static_cast<long long>(g_get_monotonic_time()), start, end);

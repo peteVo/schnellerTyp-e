@@ -199,6 +199,12 @@ French pair and the corresponding file for the other three profiles.
 | Spanish + English | 117/158 | 176/176 | 52/55 | 31/32 | 32/32 | 117/121 |
 | European | 67/108 | 176/176 | 86/91 | 32/32 | 33/33 | 67/104 |
 
+Against the same frozen inputs, the saved R00 baseline `b93af62` had the
+same positive, ambiguity, disabled and recovery counts. It preserved
+175/176 literals in French, 175/176 in Spanish and 174/176 in European.
+The campaign preserves `etude` and `quiza` after command options in those
+scenarios. No other held-out outputs differed between those two revisions.
+
 The runner's recall is the exact positive fraction. The precision denominator
 counts scenarios with any change. Among failed positives, 25 German, 36
 French, 41 Spanish and nine European scenarios remained literal. One French
