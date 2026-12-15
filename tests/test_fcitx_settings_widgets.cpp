@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "app/RetroPalette.hpp"
 #include "app/Settings.hpp"
+#include "app/TypingPreview.hpp"
 #include "platform/fcitx5/SettingsClient.hpp"
 #include "platform/fcitx5/SetupWindow.hpp"
 
@@ -12,11 +13,13 @@
 #include <QDir>
 #include <QImage>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QTimer>
 #include <QTreeWidget>
 
 #include <cstdio>
@@ -31,6 +34,27 @@ bool choose(QComboBox& combo, const QString& value)
         return false;
     combo.setCurrentIndex(index);
     return QMetaObject::invokeMethod(&combo, "activated", Qt::DirectConnection, Q_ARG(int, index));
+}
+
+bool answerSamplePrompt(QPushButton& load, QMessageBox::StandardButton answer)
+{
+    bool prompted = false;
+    QTimer timer;
+    timer.setSingleShot(true);
+    QObject::connect(&timer, &QTimer::timeout, &load, [&] {
+        auto* prompt = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!prompt)
+            return;
+        prompted = prompt->defaultButton() == prompt->button(QMessageBox::Cancel)
+            && prompt->button(answer);
+        if (prompted)
+            prompt->button(answer)->click();
+        else
+            prompt->reject();
+    });
+    timer.start(0);
+    load.click();
+    return prompted;
 }
 
 } // namespace
@@ -84,6 +108,8 @@ int main(int argc, char** argv)
     auto* mode = window->findChild<QComboBox*>("typingMode");
     auto* raw = window->findChild<QPlainTextEdit*>("practiceInput");
     auto* result = window->findChild<QPlainTextEdit*>("practiceResult");
+    auto* load = window->findChild<QPushButton*>("loadPracticeSample");
+    auto* limit = window->findChild<QLabel*>("practiceLimit");
     auto* method = window->findChild<QComboBox*>("Method");
     auto* apply = window->findChild<QPushButton*>("applyPreferences");
     auto* reset = window->findChild<QPushButton*>("resetPreferencesDraft");
@@ -94,7 +120,7 @@ int main(int argc, char** argv)
     auto* status = window->findChild<QLabel*>("settingsMessage");
     auto* service = window->findChild<QLabel*>("inputSourceStatus");
     auto* setupChecks = window->findChild<QTreeWidget*>("setupChecks");
-    if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method
+    if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method || !load || !limit
         || !apply || !reset || !appearance || !applications || !add || !save || !status || !service || !setupChecks) {
         std::puts("Expected controls are missing.");
         return 2;
@@ -133,6 +159,19 @@ int main(int argc, char** argv)
 
     check("select French via the real mode control",
           choose(*mode, QStringLiteral("French")) && read("Mode") == QStringLiteral("French"));
+    const auto frenchSample = raw->toPlainText();
+    const auto prefix = QString(st::MaxTypingPreviewLength - 1, QLatin1Char('0'));
+    const auto draft = prefix + QStringLiteral("😀\nétudiant");
+    raw->setPlainText(draft);
+    check("long Unicode draft stays intact with a bounded preview",
+          raw->toPlainText() == draft && result->toPlainText() == prefix && limit->isVisible());
+    check("cancelling example replacement keeps the draft",
+          answerSamplePrompt(*load, QMessageBox::Cancel) && raw->toPlainText() == draft);
+    check("confirming replacement restores the selected example",
+          answerSamplePrompt(*load, QMessageBox::Yes) && !frenchSample.isEmpty()
+          && raw->toPlainText() == frenchSample && !limit->isVisible());
+    check("practice editors allow Tab traversal without capturing input",
+          raw->tabChangesFocus() && result->tabChangesFocus() && !raw->testAttribute(Qt::WA_InputMethodEnabled));
     raw->setPlainText(QStringLiteral("Je suis etudiant "));
     check("native practice shows actual accented output",
           result->isReadOnly() && result->toPlainText() == QStringLiteral("Je suis étudiant "));

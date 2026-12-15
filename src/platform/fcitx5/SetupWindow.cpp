@@ -160,6 +160,7 @@ private:
     QLabel* modeHelp_ = nullptr;
     QPlainTextEdit* raw_ = nullptr;
     QPlainTextEdit* preview_ = nullptr;
+    QLabel* previewLimit_ = nullptr;
     QPushButton* savePreferences_ = nullptr;
     QPushButton* reloadPreferences_ = nullptr;
     QTableWidget* applications_ = nullptr;
@@ -258,7 +259,6 @@ SettingsWindow::SettingsWindow()
     updateAppearance();
     previousApp_ = lastApplicationId();
     refresh();
-    loadSample();
 }
 
 void SettingsWindow::changeEvent(QEvent* event)
@@ -383,6 +383,7 @@ void SettingsWindow::buildTyping()
     previewRow->addWidget(heading(tr("Practice")));
     previewRow->addStretch();
     auto* example = new QPushButton(tr("Load example"));
+    example->setObjectName(QStringLiteral("loadPracticeSample"));
     connect(example, &QPushButton::clicked, this, &SettingsWindow::loadSample);
     previewRow->addWidget(example);
     layout->addLayout(previewRow);
@@ -390,6 +391,7 @@ void SettingsWindow::buildTyping()
     raw_ = new QPlainTextEdit;
     raw_->setObjectName(QStringLiteral("practiceInput"));
     raw_->setAttribute(Qt::WA_InputMethodEnabled, false);
+    raw_->setTabChangesFocus(true);
     raw_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     raw_->setAccessibleName(tr("Raw keys"));
     raw_->setPlaceholderText(tr("Type raw keys to try this mode"));
@@ -399,6 +401,7 @@ void SettingsWindow::buildTyping()
     preview_ = new QPlainTextEdit;
     preview_->setObjectName(QStringLiteral("practiceResult"));
     preview_->setReadOnly(true);
+    preview_->setTabChangesFocus(true);
     preview_->setFont(raw_->font());
     preview_->setAccessibleName(tr("Typing preview result"));
     preview_->setProperty("typingResult", true);
@@ -418,6 +421,9 @@ void SettingsWindow::buildTyping()
     practice->addWidget(raw_, 1, 0);
     practice->addWidget(preview_, 1, 1);
     layout->addLayout(practice);
+    previewLimit_ = paragraph(tr("Preview is limited to the beginning of this text."));
+    previewLimit_->setObjectName(QStringLiteral("practiceLimit"));
+    layout->addWidget(previewLimit_);
     layout->addStretch();
     footer->addWidget(paragraph(tr("When typing in another app, Escape keeps a word literal. Ctrl+Alt+Z undoes its last edit.")));
     raw_->setToolTip(tr("Practice replays raw keys. In an Automatic profile, use Ctrl+Alt+L to remember a literal word or Ctrl+Alt+V to force Vietnamese when available."));
@@ -749,25 +755,27 @@ void SettingsWindow::updateCurrent()
 
 void SettingsWindow::updatePreview()
 {
-    if (raw_->document()->characterCount() > MaxTypingPreviewLength + 1) {
-        const auto cursor = raw_->textCursor().position();
-        const QSignalBlocker blocker(raw_);
-        raw_->setPlainText(raw_->toPlainText().left(MaxTypingPreviewLength));
-        auto textCursor = raw_->textCursor();
-        textCursor.setPosition(std::min(cursor, static_cast<int>(MaxTypingPreviewLength)));
-        raw_->setTextCursor(textCursor);
-    }
+    // The shared replay bounds engine work without changing the draft,
+    // splitting a surrogate pair or moving the editor's selection.
     const auto raw = raw_->toPlainText();
+    previewLimit_->setVisible(raw.size() > MaxTypingPreviewLength);
     try {
         preview_->setPlainText(previewTyping(raw, loadNativeEngine()));
     } catch (const std::exception&) {
-        preview_->setPlainText(raw);
+        preview_->setPlainText(previewTyping(raw, nullptr));
         setMessage(tr("Could not load the saved typing engine for practice."));
     }
 }
 
 void SettingsWindow::loadSample()
 {
+    const auto draft = raw_->toPlainText();
+    if (draft == loadedSample_)
+        return;
+    if (!draft.isEmpty() && QMessageBox::question(this, tr("Replace practice text?"),
+            tr("Loading the example replaces the text you entered."),
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+        return;
     raw_->setPlainText(loadedSample_);
 }
 
