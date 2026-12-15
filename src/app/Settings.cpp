@@ -7,8 +7,6 @@
 #include <QRegularExpression>
 #include <QVariantMap>
 
-#include <algorithm>
-
 namespace st {
 namespace {
 
@@ -86,21 +84,43 @@ QString Settings::appearance() const
 
 bool Settings::setAppearance(const QString& value)
 {
-    return validAppearance(value) && saveValue(kAppearanceKey, value);
+    return validAppearance(value) && saveValues({{kAppearanceKey, value}});
 }
 
-bool Settings::saveValue(const QString& key, const QVariant& value)
+bool Settings::saveValues(const QVariantMap& values)
 {
-    const auto previous = settings_.value(key);
-    settings_.setValue(key, value);
-    settings_.sync();
-    if (settings_.status() == QSettings::NoError && settings_.value(key) == value)
+    if (values.isEmpty())
         return true;
-    if (previous.isValid())
-        settings_.setValue(key, previous);
-    else
-        settings_.remove(key);
-    settings_.sync();
+
+    // QSettings retains its first error. Use a fresh writer for each attempt
+    // against the same primary store so a failed save can be retried.
+    QSettings writer(settings_.format(), settings_.scope(), settings_.organizationName(), settings_.applicationName());
+    writer.setFallbacksEnabled(false);
+    writer.sync();
+    QVariantMap previous;
+    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
+        previous.insert(entry.key(), writer.value(entry.key()));
+    if (writer.status() != QSettings::NoError)
+        return false;
+
+    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
+        writer.setValue(entry.key(), entry.value());
+    writer.sync();
+    bool confirmed = writer.status() == QSettings::NoError;
+    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
+        confirmed = confirmed && writer.value(entry.key()) == entry.value();
+    if (confirmed)
+        return true;
+
+    for (auto entry = previous.cbegin(); entry != previous.cend(); ++entry) {
+        if (writer.value(entry.key()) != values.value(entry.key()))
+            continue;
+        if (entry.value().isValid())
+            writer.setValue(entry.key(), entry.value());
+        else
+            writer.remove(entry.key());
+    }
+    writer.sync();
     return false;
 }
 
@@ -143,29 +163,11 @@ void Settings::setEngineOptions(const QString& engineId, const EngineOptions& op
 
 bool Settings::saveEngineOptions(const QString& engineId, const EngineOptions& options)
 {
-    const auto previous = engineOptions(engineId);
-    setEngineOptions(engineId, options);
-    settings_.sync();
-    if (settings_.status() == QSettings::NoError) {
-        const auto saved = engineOptions(engineId);
-        if (std::all_of(options.begin(), options.end(), [&](const auto& option) {
-                const auto it = saved.find(option.first);
-                return it != saved.end() && it->second == option.second;
-            }))
-            return true;
-    }
-
-    settings_.beginGroup(QStringLiteral("engines/") + engineId);
-    for (const auto& option : options) {
-        const auto name = QString::fromStdString(option.first);
-        if (const auto it = previous.find(option.first); it != previous.end())
-            settings_.setValue(name, QString::fromStdString(it->second));
-        else
-            settings_.remove(name);
-    }
-    settings_.endGroup();
-    settings_.sync();
-    return false;
+    const auto prefix = QStringLiteral("engines/") + engineId + QLatin1Char('/');
+    QVariantMap values;
+    for (const auto& [key, value] : options)
+        values.insert(prefix + QString::fromStdString(key), QString::fromStdString(value));
+    return saveValues(values);
 }
 
 EngineOptions Settings::applicationModes() const
@@ -214,7 +216,7 @@ QVariantMap Settings::windowsApplicationRules() const
 
 bool Settings::saveWindowsApplicationRules(const QVariantMap& rules)
 {
-    return saveValue(QStringLiteral("applications/windowsRules"), rules);
+    return saveValues({{QStringLiteral("applications/windowsRules"), rules}});
 }
 
 QString Settings::nativeLanguageId(const std::string& program) const

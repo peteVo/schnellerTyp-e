@@ -65,7 +65,7 @@ public:
     void sync();
 
 private:
-    bool saveValue(const QString& key, const QVariant& value);
+    bool saveValues(const QVariantMap& values);
     QSettings settings_;
 };
 

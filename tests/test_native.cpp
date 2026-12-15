@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -213,6 +214,38 @@ int main(int argc, char** argv)
         check("appearance reports a blocked write and retains System",
               !unavailable.setAppearance(QStringLiteral("retro-dark"))
               && unavailable.appearance() == QStringLiteral("system"));
+        const QVariantMap rules{{QStringLiteral("scratch-editor.exe"), QStringLiteral("literal")}};
+        check("application rules reject a blocked write without exposing the draft",
+              !unavailable.saveWindowsApplicationRules(rules) && unavailable.windowsApplicationRules().isEmpty());
+        check("remove the private settings obstruction", obstruction.remove());
+        check("appearance can be retried on the same settings object",
+              unavailable.setAppearance(QStringLiteral("retro-dark"))
+              && st::Settings{}.appearance() == QStringLiteral("retro-dark"));
+        check("engine preferences can be retried on the same settings object",
+              unavailable.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "false"}, {"composePrefix", "~"}})
+              && st::Settings{}.engineOptions(QStringLiteral("fr")) == st::EngineOptions{
+                  {"restoreAccents", "false"}, {"composePrefix", "~"}});
+        check("application rules can be retried on the same settings object",
+              unavailable.saveWindowsApplicationRules(rules) && st::Settings{}.windowsApplicationRules() == rules);
+    }
+
+    QTemporaryDir malformed(temporary.path() + QStringLiteral("/malformed-XXXXXX"));
+    if (malformed.isValid()) {
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, malformed.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, malformed.path());
+        QSettings profile(QSettings::IniFormat, QSettings::UserScope,
+                          QStringLiteral("schnellerTyp-e"), QStringLiteral("schnellerTyp-e"));
+        QFile file(profile.fileName());
+        const QByteArray broken = "[presentation]\nappearance=retro-light\nbad entry\n";
+        const bool prepared = QDir().mkpath(QFileInfo(file).absolutePath()) && file.open(QIODevice::WriteOnly)
+            && file.write(broken) == broken.size() && file.flush();
+        file.close();
+        check("prepare isolated malformed settings", prepared);
+        check("checked save preserves a malformed settings file",
+              prepared && !st::Settings{}.setAppearance(QStringLiteral("retro-dark"))
+              && file.open(QIODevice::ReadOnly) && file.readAll() == broken);
+    } else {
+        check("prepare isolated malformed settings", false);
     }
 
     std::printf("%d native settings checks, %d failures\n", checks, failures);
