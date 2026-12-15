@@ -29,6 +29,7 @@ class AppController : public QObject {
 
     // --- master state -------------------------------------------------------
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(bool unsavedPreferences READ unsavedPreferences NOTIFY unsavedPreferencesChanged)
     Q_PROPERTY(QString languageId READ languageId WRITE setLanguageId NOTIFY languageChanged)
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
@@ -105,6 +106,8 @@ public:
 
     // --- properties ---------------------------------------------------------
     [[nodiscard]] bool         enabled() const { return enabled_; }
+    [[nodiscard]] bool         unsavedPreferences() const { return unsavedPreferences_; }
+    Q_INVOKABLE void saveSessionChanges();
     void                       setEnabled(bool enabled);
     [[nodiscard]] QString      languageId() const { return languageId_; }
     void                       setLanguageId(const QString& id);
@@ -207,6 +210,7 @@ public slots:
     void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:
+    void unsavedPreferencesChanged();
     void enabledChanged();
     void languageChanged();
     void languagesChanged();
@@ -228,7 +232,6 @@ private:
     void setAccentOption(const char* key, const std::string& value);
     [[nodiscard]] EnginePtr createConfiguredEngine(const QString& id) const;
     [[nodiscard]] QString describeMode(const QString& id) const;
-    void persist();
     void onStatus(HookService::Status status);
 
     Settings                         settings_;
@@ -239,6 +242,7 @@ private:
     QString                          customRulesSummary_;
     QString                          literalWords_;
     bool                             enabled_ = true;
+    bool                             unsavedPreferences_ = false;
     bool                             autoStartHook_ = true;
     bool                             trayAvailable_ = false;
 

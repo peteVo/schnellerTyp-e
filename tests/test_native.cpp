@@ -208,6 +208,15 @@ int main(int argc, char** argv)
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, blocked.path());
         QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, blocked.path());
         st::Settings unavailable;
+        unavailable.stageEnabled(false);
+        unavailable.stageLanguageId(QStringLiteral("fr"));
+        unavailable.stageCycleChord(QStringLiteral("none"));
+        unavailable.stageEngineOption(QStringLiteral("vi"), QStringLiteral("method"), QStringLiteral("vni"));
+        check("blocked immediate preferences stay out of the saved profile",
+              !unavailable.saveSessionChanges() && unavailable.enabled()
+              && unavailable.languageId() == QStringLiteral("auto")
+              && unavailable.cycleChord() == QStringLiteral("ctrl+shift")
+              && unavailable.engineOptions(QStringLiteral("vi")).empty());
         check("engine preferences report a blocked write and retain old values",
               !unavailable.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "false"}})
               && unavailable.engineOptions(QStringLiteral("fr")).empty());
@@ -218,6 +227,17 @@ int main(int argc, char** argv)
         check("application rules reject a blocked write without exposing the draft",
               !unavailable.saveWindowsApplicationRules(rules) && unavailable.windowsApplicationRules().isEmpty());
         check("remove the private settings obstruction", obstruction.remove());
+        unavailable.stageLanguageId(QStringLiteral("es"));
+        check("retry saves only the latest changes after repair",
+              unavailable.saveSessionChanges() && !st::Settings{}.enabled()
+              && st::Settings{}.languageId() == QStringLiteral("es")
+              && st::Settings{}.cycleChord() == QStringLiteral("none")
+              && st::Settings{}.engineOptions(QStringLiteral("vi")) == st::EngineOptions{{"method", "vni"}});
+        st::Settings other;
+        other.setLanguageId(QStringLiteral("de"));
+        other.sync();
+        check("successful retry clears previously pending values",
+              unavailable.saveSessionChanges() && st::Settings{}.languageId() == QStringLiteral("de"));
         check("appearance can be retried on the same settings object",
               unavailable.setAppearance(QStringLiteral("retro-dark"))
               && st::Settings{}.appearance() == QStringLiteral("retro-dark"));

@@ -60,7 +60,7 @@ void AppController::initialise()
     RuleEngineRegistry::instance().registerBuiltins();
 
     // Restore the persisted state *before* loading the custom rule files: the
-    // reload falls back to German when the selected language is missing, and
+    // reload falls back to Automatic when the selected language is missing, and
     // doing that against an empty languageId_ would overwrite the user's
     // stored choice on every launch.
     enabled_    = settings_.enabled();
@@ -69,13 +69,17 @@ void AppController::initialise()
 
     // Restore engine options.
     const EngineOptions vn = settings_.engineOptions(QStringLiteral("vi"));
-    if (const auto it = vn.find("method"); it != vn.end())
-        vnOptions_.method = QString::fromStdString(it->second);
+    if (const auto it = vn.find("method"); it != vn.end() && it->second == "vni")
+        vnOptions_.method = QStringLiteral("vni");
     auto boolOpt = [](const EngineOptions& map, const char* key, bool fallback) {
         const auto it = map.find(key);
         if (it == map.end())
             return fallback;
-        return it->second == "true" || it->second == "1";
+        if (it->second == "true" || it->second == "1")
+            return true;
+        if (it->second == "false" || it->second == "0")
+            return false;
+        return fallback;
     };
     vnOptions_.modernTone  = boolOpt(vn, "modernTone", vnOptions_.modernTone);
     vnOptions_.spellCheck  = boolOpt(vn, "spellCheck", vnOptions_.spellCheck);
@@ -254,31 +258,13 @@ EnginePtr AppController::createConfiguredEngine(const QString& id) const
     return engine;
 }
 
-void AppController::persist()
+void AppController::saveSessionChanges()
 {
-    settings_.setEnabled(enabled_);
-    settings_.setLanguageId(languageId_);
-
-    EngineOptions vn;
-    vn["method"]      = vnOptions_.method.toStdString();
-    vn["modernTone"]  = vnOptions_.modernTone ? "true" : "false";
-    vn["spellCheck"]  = vnOptions_.spellCheck ? "true" : "false";
-    vn["autoRestore"] = vnOptions_.autoRestore ? "true" : "false";
-    settings_.setEngineOptions(QStringLiteral("vi"), vn);
-
-    EngineOptions de;
-    de["umlauts"]         = deOptions_.umlauts ? "true" : "false";
-    de["sharpS"]          = deOptions_.sharpS ? "true" : "false";
-    de["capitalSharpS"]   = deOptions_.capitalSharpS ? "true" : "false";
-    de["doubleKeyRevert"] = deOptions_.doubleKeyRevert ? "true" : "false";
-    de["useExceptions"]   = deOptions_.useExceptions ? "true" : "false";
-    settings_.setEngineOptions(QStringLiteral("de"), de);
-
-    EngineOptions automatic;
-    automatic["literalWords"] = literalWords_.toStdString();
-    settings_.setEngineOptions(QStringLiteral("auto"), automatic);
-
-    settings_.sync();
+    const bool unsaved = !settings_.saveSessionChanges();
+    if (unsavedPreferences_ != unsaved) {
+        unsavedPreferences_ = unsaved;
+        emit unsavedPreferencesChanged();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -289,7 +275,8 @@ void AppController::setEnabled(bool enabled)
         return;
     enabled_ = enabled;
     hook_->setEnabled(enabled_);
-    persist();
+    settings_.stageEnabled(enabled_);
+    saveSessionChanges();
     emit enabledChanged();
     emit statusChanged();
     emit trayBadgeChanged();
@@ -303,7 +290,8 @@ void AppController::setLanguageId(const QString& id)
         return;
     languageId_ = id;
     applyEngine();
-    persist();
+    settings_.stageLanguageId(id);
+    saveSessionChanges();
     emit languageChanged();
     emit accentOptionsChanged();
     emit trayBadgeChanged();
@@ -368,8 +356,8 @@ void AppController::setCycleChord(const QString& chord)
     if (chord != QString::fromLatin1(HookService::chordToString(parsed)) || parsed == hook_->chord())
         return;
     hook_->setChord(parsed);
-    settings_.setCycleChord(QString::fromLatin1(HookService::chordToString(parsed)));
-    settings_.sync();
+    settings_.stageCycleChord(chord);
+    saveSessionChanges();
     emit cycleChordChanged();
 }
 
@@ -724,7 +712,6 @@ void AppController::showSettings() { emit settingsWindowRequested(); }
 
 void AppController::quit()
 {
-    persist();
     QCoreApplication::quit();
 }
 
@@ -741,7 +728,8 @@ void AppController::setVnMethod(const QString& method)
         return;
     vnOptions_.method = normalised;
     applyEngine();
-    persist();
+    settings_.stageEngineOption(QStringLiteral("vi"), QStringLiteral("method"), normalised);
+    saveSessionChanges();
     emit vnOptionsChanged();
     emit autoOptionsChanged();
 }
@@ -781,26 +769,28 @@ QString AppController::saveLiteralWordList(const QString& words)
     return {};
 }
 
-#define ST_SIMPLE_SETTER(setter, field, signalName)                                               \
+#define ST_SIMPLE_SETTER(setter, id, options, field, signalName)                                  \
     void AppController::setter(bool value)                                                        \
     {                                                                                             \
-        if (field == value)                                                                       \
+        if (options.field == value)                                                               \
             return;                                                                               \
-        field = value;                                                                            \
+        options.field = value;                                                                    \
         applyEngine();                                                                            \
-        persist();                                                                                \
+        settings_.stageEngineOption(QStringLiteral(id), QStringLiteral(#field),                   \
+                                    value ? QStringLiteral("true") : QStringLiteral("false"));    \
+        saveSessionChanges();                                                                     \
         emit signalName();                                                                        \
         emit autoOptionsChanged();                                                                \
     }
 
-ST_SIMPLE_SETTER(setVnModernTone, vnOptions_.modernTone, vnOptionsChanged)
-ST_SIMPLE_SETTER(setVnSpellCheck, vnOptions_.spellCheck, vnOptionsChanged)
-ST_SIMPLE_SETTER(setVnAutoRestore, vnOptions_.autoRestore, vnOptionsChanged)
-ST_SIMPLE_SETTER(setDeUmlauts, deOptions_.umlauts, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeSharpS, deOptions_.sharpS, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeCapitalSharpS, deOptions_.capitalSharpS, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeDoubleKeyRevert, deOptions_.doubleKeyRevert, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeUseExceptions, deOptions_.useExceptions, deOptionsChanged)
+ST_SIMPLE_SETTER(setVnModernTone, "vi", vnOptions_, modernTone, vnOptionsChanged)
+ST_SIMPLE_SETTER(setVnSpellCheck, "vi", vnOptions_, spellCheck, vnOptionsChanged)
+ST_SIMPLE_SETTER(setVnAutoRestore, "vi", vnOptions_, autoRestore, vnOptionsChanged)
+ST_SIMPLE_SETTER(setDeUmlauts, "de", deOptions_, umlauts, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeSharpS, "de", deOptions_, sharpS, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeCapitalSharpS, "de", deOptions_, capitalSharpS, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeDoubleKeyRevert, "de", deOptions_, doubleKeyRevert, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeUseExceptions, "de", deOptions_, useExceptions, deOptionsChanged)
 
 #undef ST_SIMPLE_SETTER
 

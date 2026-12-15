@@ -19,6 +19,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <algorithm>
 #include <cmath>
@@ -112,6 +113,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("invalid saved profile recovers to the stable default",
                   controller.languageId() == QStringLiteral("auto")
                   && startupSettings.languageId() == controller.languageId());
+            check("invalid language options use the established defaults",
+                  controller.vnMethod() == QStringLiteral("telex") && controller.vnSpellCheck()
+                  && controller.deSharpS());
             check("capture stopped", controller.hookState() == QStringLiteral("stopped"));
             controller.requestPermissions();
             check("retry cannot start capture in no-hook run", controller.hookState() == QStringLiteral("stopped"));
@@ -211,7 +215,13 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             const auto* footer = window ? window->findChild<QObject*>(QStringLiteral("statusFooter")) : nullptr;
             check("no-tray footer reports stopped capture", footer && footer->property("text").toString().contains(
                 QStringLiteral("Close quits · Capture stopped")));
+            check("seed a newer literal preference outside the controller",
+                  saved.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", "external"}}));
             controller.setEnabled(false);
+            check("pausing preserves unrelated preferences",
+                  !saved.enabled() && saved.engineOptions(QStringLiteral("auto"))["literalWords"] == "external");
+            check("clear the isolated literal preference",
+                  saved.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", ""}}));
             check("paused footer follows assistance state", footer && footer->property("text").toString().contains(
                 QStringLiteral("Close quits · Paused")));
             controller.setEnabled(true);
@@ -581,6 +591,42 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                       !dialog->property("visible").toBool()
                       && input->property("text") == typing->property("sample"));
             }
+        } else if (run->frame == frames + 6) {
+            window->setProperty("page", QStringLiteral("preferences"));
+            const auto profile = Settings::configDirectory();
+            QTemporaryDir blocked(profile + QStringLiteral("/blocked-XXXXXX"));
+            QFile obstruction(blocked.filePath(QStringLiteral("schnellerTyp-e")));
+            const bool ready = blocked.isValid() && obstruction.open(QIODevice::WriteOnly);
+            check("prepare a blocked private settings directory", ready);
+            if (ready) {
+                obstruction.close();
+                QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, blocked.path());
+                controller.setEnabled(false);
+                controller.setCycleChord(QStringLiteral("none"));
+                controller.setVnMethod(QStringLiteral("vni"));
+                controller.setDeSharpS(false);
+                QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, profile);
+                check("pause takes effect even if saving fails", controller.unsavedPreferences()
+                      && !controller.enabled() && Settings{}.enabled() && !controller.hookRunning());
+            }
+        } else if (run->frame == frames + 7) {
+            auto* warning = window->findChild<QQuickItem*>(QStringLiteral("sessionSaveWarning"));
+            auto* retry = window->findChild<QQuickItem*>(QStringLiteral("retrySessionSave"));
+            check("session save error has a keyboard-accessible retry", warning && warning->isVisible()
+                  && retry && retry->isVisible() && retry->property("activeFocusOnTab").toBool());
+            check("minimum-window save failure screenshot",
+                  window->grabWindow().save(QDir(output).filePath(QStringLiteral("save-error-minimum.png"))));
+            if (retry) {
+                retry->forceActiveFocus(Qt::TabFocusReason);
+                press(*window, Qt::Key_Space);
+            }
+            Settings saved;
+            check("keyboard retry confirms only the edited settings and clears the warning",
+                  !controller.unsavedPreferences() && warning && !warning->isVisible()
+                  && !saved.enabled() && saved.cycleChord() == QStringLiteral("none")
+                  && saved.engineOptions(QStringLiteral("vi"))["method"] == "vni"
+                  && saved.engineOptions(QStringLiteral("vi"))["spellCheck"] == "invalid"
+                  && saved.engineOptions(QStringLiteral("de"))["sharpS"] == "false");
         } else {
             check("second isolated launch revealed the primary window",
                   run->revealRequests == run->revealsBeforeSecondLaunch + 1);

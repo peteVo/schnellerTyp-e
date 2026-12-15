@@ -193,6 +193,8 @@ int main(int argc, char* argv[])
     if (smoke) {
         st::Settings saved;
         saved.setLanguageId(QStringLiteral("unsupported-smoke-profile"));
+        saved.setEngineOptions(QStringLiteral("vi"), {{"method", "invalid"}, {"spellCheck", "invalid"}});
+        saved.setEngineOptions(QStringLiteral("de"), {{"sharpS", "invalid"}});
         saved.setWindowLayout(QRect(100000, 100000, 820, 740), QStringLiteral("unavailable-smoke-page"));
         saved.sync();
     }

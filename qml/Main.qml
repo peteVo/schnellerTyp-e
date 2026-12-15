@@ -138,6 +138,25 @@ ApplicationWindow {
 
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
 
+        RowLayout {
+            objectName: "sessionSaveWarning"
+            visible: App.unsavedPreferences
+            Layout.fillWidth: true
+            RetroLabel {
+                Layout.fillWidth: true
+                text: qsTr("Could not save preferences. Changes apply to this session only.")
+                color: Theme.danger
+                wrapMode: Text.WordWrap
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: text
+            }
+            RetroButton {
+                objectName: "retrySessionSave"
+                text: qsTr("Retry save")
+                onClicked: App.saveSessionChanges()
+            }
+        }
+
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true

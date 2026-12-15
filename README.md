@@ -81,15 +81,19 @@ The Qt workbench uses the system appearance, Retro Light, Retro Dark or
 System Colors. **Typing** replays raw keys with the real engine and can use
 a preview profile independent of the active capture mode. **Languages**
 finds and selects profiles. **Preferences** holds language settings, personal
-literal words, shortcuts and appearance.
+literal words, shortcuts and appearance. If an immediate change such as
+pausing assistance cannot be saved, it still applies to the current session.
+Use **Retry save** before quitting to keep those changes.
 
 **Applications** sets optional pass-through and language rules for exact
 Windows executable basenames. **Diagnostics** shows capture status and rule
 files and can save a local redacted report. **About** shows the version,
 source revision and license links.
 
-The app stays in the tray when its settings window closes. Left-click the tray
-to pause/resume, double-click for settings, and right-click for its menu.
+When the tray is available, closing Settings leaves the app running.
+Click the icon to reopen Settings, middle-click to cycle profiles, or
+right-click for the language, pause, resume and quit actions. Without a tray,
+closing the window quits the app.
 Ctrl+Shift cycles the available built-in and custom profiles, then Off.
 Preferences can change or disable that shortcut. Select Automatic to mix all
 three languages within one mode.

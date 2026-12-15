@@ -30,7 +30,14 @@ public:
     /// The modifier-only shortcut that cycles language, as one of the strings
     /// HookService::chordToString() produces.
     [[nodiscard]] QString cycleChord() const;
-    void                  setCycleChord(const QString& chord);
+
+    /// Only preferences applied immediately to the running desktop session.
+    /// Keep failed edits for explicit retry without rewriting other settings.
+    void stageEnabled(bool enabled);
+    void stageLanguageId(const QString& id);
+    void stageCycleChord(const QString& chord);
+    void stageEngineOption(const QString& engineId, const QString& key, const QString& value);
+    [[nodiscard]] bool saveSessionChanges();
 
     /// Presentation only; never stored in an engine's settings group.
     [[nodiscard]] QString appearance() const;
@@ -67,6 +74,7 @@ public:
 private:
     bool saveValues(const QVariantMap& values);
     QSettings settings_;
+    QVariantMap sessionChanges_;
 };
 
 } // namespace st

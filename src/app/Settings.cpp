@@ -71,9 +71,32 @@ QString Settings::cycleChord() const
     return settings_.value(kCycleChordKey, QStringLiteral("ctrl+shift")).toString();
 }
 
-void Settings::setCycleChord(const QString& chord)
+void Settings::stageEnabled(bool enabled)
 {
-    settings_.setValue(kCycleChordKey, chord);
+    sessionChanges_.insert(kEnabledKey, enabled);
+}
+
+void Settings::stageLanguageId(const QString& id)
+{
+    sessionChanges_.insert(kLanguageKey, id);
+}
+
+void Settings::stageCycleChord(const QString& chord)
+{
+    sessionChanges_.insert(kCycleChordKey, chord);
+}
+
+void Settings::stageEngineOption(const QString& engineId, const QString& key, const QString& value)
+{
+    sessionChanges_.insert(QStringLiteral("engines/") + engineId + QLatin1Char('/') + key, value);
+}
+
+bool Settings::saveSessionChanges()
+{
+    if (!saveValues(sessionChanges_))
+        return false;
+    sessionChanges_.clear();
+    return true;
 }
 
 QString Settings::appearance() const

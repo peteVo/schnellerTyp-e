@@ -77,6 +77,7 @@ TrayController::TrayController(AppController& controller, QObject* parent)
 
     connect(&controller_, &AppController::languageChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::statusChanged, this, &TrayController::refresh);
+    connect(&controller_, &AppController::unsavedPreferencesChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::languagesChanged, this,
             &TrayController::rebuildLanguageMenu);
     // The submenu title carries the shortcut, so it has to follow it.
@@ -189,7 +190,9 @@ void TrayController::refresh()
         icon.addPixmap(renderBadge(badge, active, size).pixmap(size, size));
     tray_->setIcon(icon);
 
-    const auto capture = controller_.captureStatus();
+    const auto capture = controller_.unsavedPreferences()
+        ? tr("%1 · Preferences not saved").arg(controller_.captureStatus())
+        : controller_.captureStatus();
     statusAction_->setText(capture);
     tray_->setToolTip(tr("schnellerTyp-e — Default: %1\n%2").arg(controller_.languageName(), capture));
     enabledAction_->setText(controller_.enabled() ? tr("Pause assistance") : tr("Resume assistance"));
