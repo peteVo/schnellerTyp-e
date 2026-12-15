@@ -2,24 +2,25 @@
 
 ## 0.7.0 Windows portable candidate
 
-Source `91551a01adf9606797654f50dc227e3d62b15925` is based on the published
+Source `013f6317eb9f8a6c026f33219446e2a62b191496` is based on the published
 Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
 Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
 build passed **24/24 CTest suites** with the Windows interactive probe compiled.
 
-The local ZIP is `build/rc-91551a0/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
-(44,959,888 bytes). SHA-256 is
-`4deb04658d4c851667b5a80959412d91f55f329b096d34f9c720ea3a9809b1be`.
+The local ZIP is `build/rc-013f631/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
+(44,965,308 bytes). SHA-256 is
+`4038920a47410f22989650cbce24122f6f36b333bb29a1b879a7a446821b3abb`.
 The verifier checked the archive and file hashes, x64 executable and DLL
 headers, release layout and licenses. It then extracted into a space and
-Unicode path and passed **226/226 application checks** with a Windows-only
+Unicode path and passed **234/234 application checks** with a Windows-only
 PATH and capture disabled. About and the redacted diagnostic report matched
 the source SHA. The six build smoke profiles covered five light/dark and DPI
-combinations plus a 14-point dark font. The normal profiles passed 226 checks
-each and the large-text profile passed 250.
+combinations plus a 14-point dark font. The normal profiles passed 234 checks
+each and the large-text profile passed 258. The hosted MSVC 2022 and Qt 6.8.3
+desktop job passed the same six profiles at `3bb8c6b`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49552901622/job/152571652595)
 
-A PE import scan of the preceding portable build `e6a9d34` covered 78
-executables and DLLs. It resolved 338 imports from
+A PE import scan of the extracted candidate covered 78 executables and DLLs.
+It resolved 338 imports from
 the package, 221 from Windows system modules and three from Windows API sets.
 The final ZIP also verifies the GCC and winpthreads license text. The portable
 executable is unsigned. The Qt deployment tool reported unavailable
@@ -47,13 +48,11 @@ Reproduce the build and smoke with the [local packaging instructions](RELEASE.md
 A clean Windows machine, actual hook operation and physical accessibility
 checks remain pending. [Physical acceptance](PLATFORMS.md#physical-acceptance-and-approval)
 
-The expanded French, Spanish and European replay misses the 95% positive
-gate. The paired and European suites preserve all literal, disabled-language,
-ambiguity and Escape fixtures on this source. An earlier private GTK Wayland
-trace replayed AltGr + @ after later characters. The numeric selection fixture
-and atomic scratch snapshots correct two separate harness problems.
-The asynchronous transport ordering issue remains open. See
-[the development log](docs/DEVELOPMENT-LOG.md) for the traces and CI links.
+All four independent held-out profiles miss the 95% positive gate and
+change some valid raw spellings. Spanish also changes one item in a
+disabled-language passage. Every independent technical/literal and Escape
+case passes. The Linux compound-commit changes address reproduced AltGr
+reordering. General shortcut delivery remains under investigation. [Traces and CI links](docs/DEVELOPMENT-LOG.md)
 
 The [e6a9d34 private Linux run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49380220320)
 passed 424/424 across GTK Wayland, Qt Wayland, Qt XWayland and Chromium
@@ -184,6 +183,32 @@ The working directory is the source root.
 ```powershell
 build-retro-core/schnellertype_automatic_quality_tests.exe auto-fr-en tests/quality/retro-fr.tsv
 ```
+
+### Independent held-out replay
+
+The `holdout-070-*.tsv` inputs and SHA-256 values were frozen at
+`013f6317eb9f8a6c026f33219446e2a62b191496` before scoring. The independently
+built Win64 candidate and Qt-independent core produced identical output.
+Use the strict runner above with `tests/quality/holdout-070-fr.tsv` for the
+French pair and the corresponding file for the other three profiles.
+
+| Profile | Exact positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| German + English | 135/160 | 176/176 | 53/55 | 32/32 | 32/32 | 135/137 |
+| French + English | 123/160 | 176/176 | 54/55 | 32/32 | 32/32 | 123/125 |
+| Spanish + English | 117/158 | 176/176 | 52/55 | 31/32 | 32/32 | 117/121 |
+| European | 67/108 | 176/176 | 86/91 | 32/32 | 33/33 | 67/104 |
+
+The runner's recall is the exact positive fraction. The precision denominator
+counts scenarios with any change. Among failed positives, 25 German, 36
+French, 41 Spanish and nine European scenarios remained literal. One French
+and 32 European scenarios changed without matching the full expectation.
+The separate ambiguity misses include modern German `schoss`, French `foret`
+in the sense of a drill bit and Spanish `catalogo` used as a verb.
+Spanish also changed `jardin` in a French sentence. Current-word Escape,
+explicit composition and per-app literal mode are available. All four
+independent commands exit `1`. The previously bounded scoring changes remain
+in place while the quality threshold stays open. [Corpus method and hashes](tests/quality/README.md#independent-070-evaluation)
 
 ### Hidden five-language experiment
 

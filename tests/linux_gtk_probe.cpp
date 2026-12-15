@@ -14,6 +14,7 @@ struct State {
     GtkWidget *window;
     QString normalPreedit;
     QByteArray lastSnapshot;
+    bool traceInput;
 };
 
 int main(int argc, char **argv)
@@ -27,8 +28,9 @@ int main(int argc, char **argv)
     gtk_window_set_default_size(GTK_WINDOW(window), 600, 220);
     auto *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_container_add(GTK_CONTAINER(window), box);
-    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}, {}};
-    if (g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS")) {
+    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}, {},
+                g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS") != nullptr};
+    if (state.traceInput) {
         // This probe runs on the private compositor. Observe delivery before
         // GTK or the toolkit input method filters the event.
         gdk_event_handler_set(+[](GdkEvent* event, gpointer data) {
@@ -46,9 +48,27 @@ int main(int argc, char **argv)
             }
             gtk_main_do_event(event);
         }, &state, nullptr);
+        g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer) {
+            std::fprintf(stderr, "scratch-edit %lld normal length=%u cursor=%d\n",
+                         static_cast<long long>(g_get_monotonic_time()),
+                         static_cast<unsigned>(gtk_entry_get_text_length(entry)),
+                         gtk_editable_get_position(GTK_EDITABLE(entry)));
+        }), nullptr);
+        g_signal_connect(state.normal, "notify::selection-bound", G_CALLBACK(+[](GtkEntry* entry, GParamSpec*, gpointer) {
+            int start = 0, end = 0;
+            gtk_editable_get_selection_bounds(GTK_EDITABLE(entry), &start, &end);
+            std::fprintf(stderr, "scratch-selection %lld normal start=%d end=%d\n",
+                         static_cast<long long>(g_get_monotonic_time()), start, end);
+        }), nullptr);
     }
     g_signal_connect(state.normal, "preedit-changed", G_CALLBACK(+[](GtkEntry*, const gchar* text, gpointer data) {
-        static_cast<State*>(data)->normalPreedit = QString::fromUtf8(text);
+        auto& current = *static_cast<State*>(data);
+        current.normalPreedit = QString::fromUtf8(text);
+        if (current.traceInput) {
+            std::fprintf(stderr, "scratch-preedit %lld normal length=%lld\n",
+                         static_cast<long long>(g_get_monotonic_time()),
+                         static_cast<long long>(current.normalPreedit.size()));
+        }
     }), &state);
     gtk_entry_set_visibility(GTK_ENTRY(state.password), FALSE);
     gtk_entry_set_input_purpose(GTK_ENTRY(state.password), GTK_INPUT_PURPOSE_PASSWORD);
