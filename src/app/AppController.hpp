@@ -34,7 +34,7 @@ class AppController : public QObject {
     Q_PROPERTY(QString languageId READ languageId WRITE setLanguageId NOTIFY languageChanged)
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
-    Q_PROPERTY(bool trayAvailable READ trayAvailable CONSTANT)
+    Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
     Q_PROPERTY(QString languageName READ languageName NOTIFY languageChanged)
     Q_PROPERTY(bool automaticMode READ automaticMode NOTIFY languageChanged)
     Q_PROPERTY(bool usesVietnamese READ usesVietnamese NOTIFY languageChanged)
@@ -102,7 +102,13 @@ public:
     /// only, without writing it back. This is what --no-hook drives: it splits
     /// the program in half for diagnosis without changing the user's config.
     void setAutoStartHook(bool value) { autoStartHook_ = value; }
-    void setTrayAvailable(bool value) { trayAvailable_ = value; }
+    void setTrayAvailable(bool value)
+    {
+        if (trayAvailable_ == value)
+            return;
+        trayAvailable_ = value;
+        emit trayAvailableChanged();
+    }
     bool eventFilter(QObject* watched, QEvent* event) override;
 
     // --- properties ---------------------------------------------------------
@@ -214,6 +220,7 @@ public slots:
     void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:
+    void trayAvailableChanged();
     void unsavedPreferencesChanged();
     void enabledChanged();
     void languageChanged();

@@ -29,6 +29,7 @@ public:
     ~TrayController() override;
 
     [[nodiscard]] bool isAvailable() const;
+    [[nodiscard]] QMenu& menu() const { return *menu_; }
     void               show();
 
     /// Renders the "DE" / "VN" / "OFF" badge. Public because the settings

@@ -5,6 +5,7 @@
 #include "app/TrayController.hpp"
 
 #include <QAccessible>
+#include <QActionGroup>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -13,6 +14,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QMenu>
 #include <QPainter>
 #include <QPalette>
 #include <QProcess>
@@ -67,6 +69,68 @@ bool accessibleControl(QQuickItem* item, QAccessible::Role role, QStringView nam
     const auto* control = item ? QAccessible::queryAccessibleInterface(item) : nullptr;
     return control && control->isValid() && control->role() == role
         && control->text(QAccessible::Name) == name && control->state().focusable;
+}
+
+void checkTrayMenu(AppController& controller, QQuickWindow& window, const QObject* footer, const auto& check)
+{
+    // Build the production menu without calling show() or registering
+    // a system tray icon. Exercise its actions against this profile.
+    const auto shortcut = controller.cycleChord();
+    TrayController tray(controller);
+    auto& menu = tray.menu();
+    const auto* status = menu.findChild<QAction*>(QStringLiteral("trayStatus"));
+    auto* assistance = menu.findChild<QAction*>(QStringLiteral("trayAssistance"));
+    auto* settings = menu.findChild<QAction*>(QStringLiteral("traySettings"));
+    const auto* languages = menu.findChild<QMenu*>(QStringLiteral("trayLanguages"));
+    const auto* group = tray.findChild<QActionGroup*>();
+    check("detached tray menu is complete without registering an icon",
+          status && assistance && settings && languages && group
+          && !tray.findChild<QSystemTrayIcon*>() && menu.findChild<QAction*>(QStringLiteral("trayQuit")));
+    if (status && assistance && settings && languages && group) {
+        QStringList listed;
+        const auto* automaticAction = languages->actions().value(1);
+        const auto* automatic = automaticAction ? automaticAction->menu() : nullptr;
+        bool grouped = automatic != nullptr;
+        for (auto* action : group->actions()) {
+            if (!action->isVisible())
+                continue;
+            const auto id = action->data().toString();
+            listed.append(id);
+            grouped = grouped && (automatic->actions().contains(action) == id.startsWith(QStringLiteral("auto")));
+            action->trigger();
+            check("tray selection sets the default without starting capture",
+                  controller.languageId() == id && group->checkedAction() == action
+                  && action->isChecked() && !controller.hookRunning());
+        }
+        QStringList expected;
+        for (const auto& row : controller.languages())
+            expected.append(row.toMap().value(QStringLiteral("id")).toString());
+        listed.sort();
+        expected.sort();
+        check("tray groups listed profiles and custom rules only", grouped && listed == expected);
+        controller.setLanguageId(QStringLiteral("auto"));
+        const auto actions = group->actions();
+        check("settings selection updates the exclusive tray checkmark",
+              group->checkedAction() && group->checkedAction()->data() == QStringLiteral("auto")
+              && std::count_if(actions.cbegin(), actions.cend(),
+                               [](const QAction* action) { return action->isChecked(); }) == 1);
+        controller.setCycleChord(QStringLiteral("none"));
+        check("tray removes disabled cycle shortcut", languages->title() == QStringLiteral("Language"));
+        controller.setCycleChord(shortcut);
+        check("tray reflects restored cycle shortcut", languages->title().contains(controller.cycleChordName()));
+        assistance->trigger();
+        check("tray pause reflects actual assistance state", !controller.enabled()
+              && status->text() == QStringLiteral("Paused") && assistance->text() == QStringLiteral("Resume assistance"));
+        assistance->trigger();
+        check("tray resume keeps no-hook capture stopped", controller.enabled() && !controller.hookRunning()
+              && status->text() == QStringLiteral("Capture stopped"));
+        controller.setTrayAvailable(true);
+        check("close hides window with tray availability", footer && footer->property("text").toString()
+              .contains(QStringLiteral("Close hides this window")) && window.close() && !window.isVisible());
+        settings->trigger();
+        check("tray settings action restores the window", window.isVisible() && !controller.hookRunning());
+        controller.setTrayAvailable(false);
+    }
 }
 } // namespace
 
@@ -228,6 +292,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("resuming assistance preserves the no-hook state", !controller.hookRunning()
                   && controller.captureStatus() == QStringLiteral("Capture stopped"));
             if (window) {
+                checkTrayMenu(controller, *window, footer, check);
                 auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
                 check("preferences navigation is focusable", nav && nav->property("activeFocusOnTab").toBool());
                 check("preferences navigation exposes its accessible tab name",
@@ -673,7 +738,13 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             timer->stop();
             if (run->failures)
                 QCoreApplication::exit(1);
-            else
+            else if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_SYSTEM_COLORS") == 1) {
+                TrayController tray(controller);
+                if (auto* quit = tray.menu().findChild<QAction*>(QStringLiteral("trayQuit")))
+                    quit->trigger();  // The real Quit action must exit before the watchdog.
+                else
+                    QCoreApplication::exit(1);
+            } else
                 window->close();  // A no-tray close must exit before the watchdog.
         }
         ++run->frame;

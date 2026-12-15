@@ -13,7 +13,6 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
-#include <QSignalBlocker>
 #include <QVariantMap>
 
 #include <algorithm>
@@ -33,23 +32,23 @@ const QColor kInactiveText(retro::dark.ink);
 TrayController::TrayController(AppController& controller, QObject* parent)
     : QObject(parent), controller_(controller)
 {
-    if (!QSystemTrayIcon::isSystemTrayAvailable())
-        return;
-
-    tray_ = new QSystemTrayIcon(this);
     menu_ = new QMenu();
 
     statusAction_ = menu_->addAction(QString());
+    statusAction_->setObjectName(QStringLiteral("trayStatus"));
     statusAction_->setEnabled(false);
     auto* settingsAction = menu_->addAction(tr("Open Settings…"));
+    settingsAction->setObjectName(QStringLiteral("traySettings"));
     connect(settingsAction, &QAction::triggered, &controller_, &AppController::showSettings);
 
     menu_->addSeparator();
 
     enabledAction_ = menu_->addAction(QString());
+    enabledAction_->setObjectName(QStringLiteral("trayAssistance"));
     connect(enabledAction_, &QAction::triggered, &controller_, &AppController::toggleEnabled);
 
     languageMenu_  = menu_->addMenu(tr("Language"));
+    languageMenu_->setObjectName(QStringLiteral("trayLanguages"));
     languageGroup_ = new QActionGroup(this);
     languageGroup_->setExclusive(true);
     // Populate both groups before giving the menu a native counterpart.
@@ -70,10 +69,8 @@ TrayController::TrayController(AppController& controller, QObject* parent)
     menu_->addSeparator();
 
     auto* quitAction = menu_->addAction(tr("Quit schnellerTyp-e"));
+    quitAction->setObjectName(QStringLiteral("trayQuit"));
     connect(quitAction, &QAction::triggered, &controller_, &AppController::quit);
-
-    tray_->setContextMenu(menu_);
-    connect(tray_, &QSystemTrayIcon::activated, this, &TrayController::onActivated);
 
     connect(&controller_, &AppController::languageChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::statusChanged, this, &TrayController::refresh);
@@ -85,20 +82,25 @@ TrayController::TrayController(AppController& controller, QObject* parent)
             &TrayController::rebuildLanguageMenu);
 
     rebuildLanguageMenu();
-    refresh();
 }
 
 TrayController::~TrayController()
 {
-    delete menu_;  // not parented, so that it outlives no one unexpectedly
+    delete tray_;
+    delete menu_;
 }
 
-bool TrayController::isAvailable() const { return tray_ != nullptr; }
+bool TrayController::isAvailable() const { return QSystemTrayIcon::isSystemTrayAvailable(); }
 
 void TrayController::show()
 {
-    if (tray_ != nullptr)
-        tray_->show();
+    if (!tray_) {
+        tray_ = new QSystemTrayIcon(this);
+        tray_->setContextMenu(menu_);
+        connect(tray_, &QSystemTrayIcon::activated, this, &TrayController::onActivated);
+        refresh();
+    }
+    tray_->show();
 }
 
 // ---------------------------------------------------------------------------
@@ -137,9 +139,6 @@ QList<QAction*> TrayController::createLanguageActions(QMenu& menu, qsizetype cou
 
 void TrayController::rebuildLanguageMenu()
 {
-    if (languageMenu_ == nullptr)
-        return;
-
     qsizetype individual = 0;
     qsizetype automatic = 0;
     bool overflow = false;
@@ -150,7 +149,7 @@ void TrayController::rebuildLanguageMenu()
     for (const auto& language : controller_.languages()) {
         const auto mode = language.toMap();
         const auto id = mode.value(QStringLiteral("id")).toString();
-        const bool isAutomatic = id == QStringLiteral("auto") || id.startsWith(QStringLiteral("auto-"));
+        const bool isAutomatic = mode.value(QStringLiteral("automatic")).toBool();
         const auto& group = isAutomatic ? automaticActions_ : individualActions_;
         auto& next = isAutomatic ? automatic : individual;
         if (next >= group.size()) {
@@ -159,7 +158,7 @@ void TrayController::rebuildLanguageMenu()
         }
         auto* action = group.at(next++);
         action->setData(id);
-        action->setText(mode.value(QStringLiteral("name")).toString());
+        action->setText(mode.value(QStringLiteral("name")).toString().replace(u'&', QStringLiteral("&&")));
         action->setVisible(true);
     }
     extraLanguages_->setVisible(overflow);
@@ -178,31 +177,27 @@ void TrayController::rebuildLanguageMenu()
 
 void TrayController::refresh()
 {
-    if (tray_ == nullptr)
-        return;
-
-    const QString badge  = controller_.trayBadge();
-    const bool    active = controller_.enabled() && controller_.hookRunning();
-
-    diagnostics::milestone(QStringLiteral("      tray: setting icon"));
-    QIcon icon;
-    for (const int size : {16, 20, 24, 32, 64})
-        icon.addPixmap(renderBadge(badge, active, size).pixmap(size, size));
-    tray_->setIcon(icon);
-
     const auto capture = controller_.unsavedPreferences()
         ? tr("%1 · Preferences not saved").arg(controller_.captureStatus())
         : controller_.captureStatus();
     statusAction_->setText(capture);
-    tray_->setToolTip(tr("schnellerTyp-e — Default: %1\n%2").arg(controller_.languageName(), capture));
+    if (tray_) {
+        const auto badge = controller_.trayBadge();
+        const bool active = controller_.enabled() && controller_.hookRunning();
+        QIcon icon;
+        for (const int size : {16, 20, 24, 32, 64})
+            icon.addPixmap(renderBadge(badge, active, size).pixmap(size, size));
+        tray_->setIcon(icon);
+        tray_->setToolTip(tr("schnellerTyp-e — Default: %1\n%2").arg(controller_.languageName(), capture));
+    }
     enabledAction_->setText(controller_.enabled() ? tr("Pause assistance") : tr("Resume assistance"));
 
     diagnostics::milestone(QStringLiteral("      tray: syncing check states"));
     const auto actions = languageGroup_->actions();
-    for (QAction* action : actions) {
-        QSignalBlocker blocker(action);
+    // QActionGroup and the native menu both need the change notification.
+    // Only triggered() applies a user choice, so setChecked() cannot reapply it.
+    for (QAction* action : actions)
         action->setChecked(action->data().toString() == controller_.languageId());
-    }
     diagnostics::milestone(QStringLiteral("      tray: refreshed"));
 }
 
