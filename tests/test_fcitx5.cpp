@@ -459,9 +459,15 @@ int main(int argc, char **argv)
               && client.lastCommit == "`€" && client.preedit.empty());
 
         reset(client);
-        check("AltGr without pending text is passed through",
-              !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
-              && client.committed.empty());
+        type(client, std::string(sample.raw) + " ");
+        check("AltGr between two spaces commits before the second space",
+              key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+              && client.lastCommit == "€" && client.preedit.empty());
+        key(client, fcitx::Key(FcitxKey_space));
+        check("standalone AltGr keeps the spacing in typing order",
+              client.committed == std::string(sample.restored) + " € ");
+
+        reset(client);
         type(client, sample.raw);
         check("Ctrl+AltGr shortcut is passed through after committing preedit",
               !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyStates(fcitx::KeyState::Mod5) | fcitx::KeyState::Ctrl))

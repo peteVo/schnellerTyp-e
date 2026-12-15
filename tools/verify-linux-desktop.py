@@ -404,6 +404,10 @@ Layout=
                     address = "manana@manana "
                     deliver({"text": address})
                     check(f"AltGr address {attempt}", "normal", address)
+                    clear()
+                    spaced_symbol = "für € "
+                    deliver({"text": spaced_symbol})
+                    check(f"AltGr symbol between spaces {attempt}", "normal", spaced_symbol)
                     send({"layout": "us"})
 
                     if engine == "addon":

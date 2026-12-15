@@ -378,3 +378,7 @@
 ## 2026-12-15 — R11 independent held-out freeze
 
 - On `3bb8c6b`, froze 1,803 synthetic cases in four `holdout-070-*.tsv` files before any scoring. Independent pairwise prose contributes 160 German, 160 French and 158 Spanish positive cases. The European profile has 108 combined passages. Each pairwise set has 176 literals, 55 ambiguous forms and 32 each for disabled-language and Escape recovery. Checked UTF-8, unique inputs within each profile, column consistency and normalized SHA-256. The corpus README records sample sharing and exact hashes. The historical evaluation files and stable language policy are unchanged.
+
+## 2026-12-15 — R01 Fcitx AltGr between spaces
+
+- The Qt Wayland failure types `für € `, so the first Space has already finished the word when the layout resolves `€`. The native commit path now handles resolved AltGr text when the composition requests a commit, including an empty preedit. Application chords, non-text keys, releases, off/literal modes and sensitive fields keep their existing handling. The full desktop matrix already asserts this string. The focused GTK comparison now sends it without waiting between characters and the native test verifies the exact separate `€` commit and trailing Space. Python syntax checked locally. Native CTest and the private matrix must verify the revision on Ubuntu and Arch.

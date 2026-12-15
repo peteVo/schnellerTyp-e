@@ -458,8 +458,8 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         const bool wasForced = contextState->session->vietnameseOverride();
         auto result = contextState->session->processKey(key);
         // A frontend can replay a forwarded key after later input. Deliver
-        // resolved AltGr text with the pending word in a single native commit.
-        if (result.commit && !result.handled && !result.text.empty()
+        // resolved AltGr text in the same commit as any pending word.
+        if (result.commit && !result.handled
             && key.kind == KeyKind::Character && key.altGr && !key.isChord()) {
             result.text.push_back(key.character);
             result.handled = true;
