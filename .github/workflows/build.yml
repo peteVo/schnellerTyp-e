@@ -196,8 +196,15 @@ jobs:
           set -euo pipefail
           source_dir=/home/pkgbuild/source
           probe_build=/home/pkgbuild/desktop-probes
+          probe_tools=/home/pkgbuild/desktop-tools
           evidence="$GITHUB_WORKSPACE/build/arch-evidence"
           pacman -Q fcitx5 fcitx5-gtk gtk3 sway > "$evidence/gtk-versions.txt"
+          # The packaged compositor requests realtime priority. The private
+          # headless probe can run without that file capability.
+          install -d -m 0755 "$probe_tools"
+          install -m 0755 /usr/bin/sway "$probe_tools/sway"
+          getcap /usr/bin/sway "$probe_tools/sway" >> "$evidence/gtk-versions.txt"
+          test -z "$(getcap "$probe_tools/sway")"
           runuser -u pkgbuild -- cmake -S "$source_dir" -B "$probe_build" -G Ninja \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
             -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON \
@@ -210,7 +217,7 @@ jobs:
               keyboard-async) options+=(--engine keyboard) ;;
               addon-sync) options+=(--gtk-sync) ;;
             esac
-            runuser -u pkgbuild -- python3 "$source_dir/tools/verify-linux-desktop.py" \
+            runuser -u pkgbuild -- env "PATH=$probe_tools:$PATH" python3 "$source_dir/tools/verify-linux-desktop.py" \
               --build-dir "$probe_build" --clients gtk-wayland --gtk-delivery-repeats 2 \
               --gtk-delivery-backlog --key-delay-ms 5 --trace-input "${options[@]}" 2>&1 \
               | tee "$evidence/$comparison.log" || status=1

@@ -2,26 +2,27 @@
 
 ## 0.7.0 Windows portable candidate
 
-Source `96aea6c69462112e5b7ba728e82e256ec79e1434` is based on the published
+Source `55ffaadad2918e9f2394ce6b47dea84f4ae13278` is based on the published
 Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
 Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
-build passed **24/24 CTest suites** with the Windows interactive probe compiled.
+build passed **25/25 CTest suites** with the Windows interactive probe compiled.
 
-The local ZIP is `build/rc-96aea6c/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
-(44,963,170 bytes). SHA-256 is
-`5b7fa7194882ff776a7cdabe8aa406c24aada85b38cc1f22c0a4a6bcc4cb9c25`.
+The local ZIP is `build/rc-55ffaad/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
+(44,966,762 bytes). SHA-256 is
+`e769deecdeec26924b91c184cd5f244f1ccfb0c316da956e72dd65c478a17a7f`.
 The verifier checked the archive and file hashes, x64 executable and DLL
 headers, release layout and licenses. It then extracted into a space and
-Unicode path and passed **243/243 application checks** with a Windows-only
+Unicode path and passed **245/245 application checks** with a Windows-only
 PATH and capture disabled. About and the redacted diagnostic report matched
-the source SHA. The six build smoke profiles covered five light/dark and DPI
-combinations plus a 14-point dark font. The normal profiles passed 243 checks
-each and the large-text profile passed 267. The hosted MSVC 2022 and Qt 6.8.3
-desktop job passed the earlier six profiles at `3bb8c6b`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49552901622/job/152571652595)
+the source SHA. The seven build smoke profiles cover five light/dark and DPI
+combinations, a 14-point dark font and an isolated System colors palette.
+The normal profiles passed 245 checks each, large text passed 269 and System
+colors passed 247. The hosted MSVC 2022 and Qt 6.8.3 desktop job also passed
+at `55ffaad`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49558117334)
 
 A PE import scan of the extracted candidate covered 78 executables and DLLs.
-It resolved 338 imports from
-the package, 221 from Windows system modules and three from Windows API sets.
+It resolved 338 imports from the package, 221 from Windows system modules
+and three from Windows API sets.
 The final ZIP also verifies the GCC and winpthreads license text. The portable
 executable is unsigned. The Qt deployment tool reported unavailable
 optional D3D12 compiler DLLs. The offscreen check completed without them.
@@ -302,6 +303,12 @@ c++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc `
   tools/benchmark-typing.cpp build-retro-core/libschnellertype_core.a -pthread -lpsapi -o build/benchmark-typing.exe
 build/benchmark-typing.exe auto-european 160
 ```
+
+A repeated comparison using the exact `55ffaad` candidate static library
+matched all eleven R00 checksums. The highest candidate p95 and p99 medians
+were 8.7 µs and 13.1 µs in the hidden experiment. The four legacy modes did
+not increase their median. The launch, idle and runtime-only ZIP measurements
+above remain the measurements from the earlier workbench source.
 
 ## 0.6.0 ThinkPad Release benchmark
 
