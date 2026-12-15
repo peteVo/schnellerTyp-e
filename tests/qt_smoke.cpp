@@ -486,6 +486,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 auto* list = window->findChild<QQuickItem*>(QStringLiteral("literalWordList"));
                 auto* applyWords = window->findChild<QQuickItem*>(QStringLiteral("applyLiteralWords"));
                 auto* discardWords = window->findChild<QQuickItem*>(QStringLiteral("discardLiteralWords"));
+                const auto activate = [window](QQuickItem* button) {
+                    button->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                };
                 check("literal draft controls loaded", preferences && words && entry && list && applyWords && discardWords);
                 if (preferences && words && entry && list && applyWords && discardWords) {
                     window->setProperty("page", QStringLiteral("preferences"));
@@ -517,6 +521,40 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("invalid literal data leaves prior values intact",
                           !controller.saveLiteralWordList(QString(QChar(0x0001))).isEmpty()
                           && controller.literalWords() == QStringLiteral("heens\nÜber"));
+                    auto* filterWords = window->findChild<QQuickItem*>(QStringLiteral("literalWordFilter"));
+                    auto* remove = window->findChild<QQuickItem*>(QStringLiteral("removeLiteralWord"));
+                    auto* undoChange = window->findChild<QQuickItem*>(QStringLiteral("undoLiteralWord"));
+                    auto* confirm = window->findChild<QObject*>(QStringLiteral("confirmWordRemoval"));
+                    check("personal word editing controls exist", filterWords && remove && undoChange && confirm);
+                    if (filterWords && remove && undoChange && confirm) {
+                        filterWords->setProperty("text", QStringLiteral("über"));
+                        check("Unicode filter matches the second entry", list->property("count").toInt() == 1);
+                        list->setProperty("currentIndex", 0);
+                        activate(remove);
+                        activate(applyWords);
+                        check("removing a filtered word requires confirmation", confirm->property("visible").toBool()
+                              && list->property("count").toInt() == 0 && controller.literalWords() == QStringLiteral("heens\nÜber"));
+                        QMetaObject::invokeMethod(confirm, "reject");
+                        activate(undoChange);
+                        check("undo restores the removed word after cancellation", !words->property("dirty").toBool()
+                              && list->property("count").toInt() == 1 && !confirm->property("visible").toBool());
+                    }
+                    entry->setProperty("text", QStringLiteral("unsaved"));
+                    entry->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Return);
+                    window->setProperty("page", QStringLiteral("typing"));
+                    window->setProperty("page", QStringLiteral("preferences"));
+                    check("literal draft survives navigation", words->property("dirty").toBool()
+                          && list->property("count").toInt() == 3 && controller.literalWords() == QStringLiteral("heens\nÜber"));
+                    check("second writer changes the personal list",
+                          saved.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", "newer"}}));
+                    activate(applyWords);
+                    check("Apply protects a newer list and keeps the draft", words->property("error").toBool()
+                          && list->property("count").toInt() == 3
+                          && saved.engineOptions(QStringLiteral("auto"))["literalWords"] == "newer");
+                    activate(discardWords);
+                    check("discard reloads the newer list", !words->property("dirty").toBool()
+                          && list->property("count").toInt() == 1 && controller.literalWords() == QStringLiteral("newer"));
                     check("reset the isolated word list", controller.saveLiteralWordList(QString()).isEmpty());
                     preferences->setProperty("section", QStringLiteral("languages"));
                 }
@@ -550,6 +588,52 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                               && !controller.saveApplicationRules(path).isEmpty()
                               && !controller.saveApplicationRules(missing).isEmpty()
                               && Settings{}.windowsApplicationRules() == savedRules);
+                        auto* apps = window->findChild<QQuickItem*>(QStringLiteral("applicationsPage"));
+                        auto* discard = window->findChild<QQuickItem*>(QStringLiteral("discardApplicationRules"));
+                        image->setProperty("text", QStringLiteral("draft.exe"));
+                        activate(stage);
+                        window->setProperty("page", QStringLiteral("about"));
+                        window->setProperty("page", QStringLiteral("applications"));
+                        check("application draft survives navigation", apps && discard && apps->property("dirty").toBool()
+                              && controller.applicationRules().size() == 1);
+                        const QVariantMap newer{{QStringLiteral("newer.exe"), QStringLiteral("fr")}};
+                        check("second writer changes application rules", saved.saveWindowsApplicationRules(newer));
+                        activate(apply);
+                        check("Apply protects newer rules and keeps the draft", apps && apps->property("error").toBool()
+                              && apps->property("dirty").toBool() && saved.windowsApplicationRules() == newer);
+                        if (apps && discard) {
+                            activate(discard);
+                            check("discard reloads newer rules", !apps->property("dirty").toBool()
+                                  && apps->property("saved").toList() == controller.applicationRules()
+                                  && saved.windowsApplicationRules() == newer);
+                        }
+                        auto* search = window->findChild<QQuickItem*>(QStringLiteral("applicationFilter"));
+                        auto* rows = window->findChild<QQuickItem*>(QStringLiteral("applicationList"));
+                        auto* remove = window->findChild<QQuickItem*>(QStringLiteral("removeApplicationRule"));
+                        auto* confirm = window->findChild<QObject*>(QStringLiteral("confirmRuleRemoval"));
+                        check("application editing controls exist", search && rows && remove && confirm);
+                        if (search && rows && remove && confirm) {
+                            search->setProperty("text", QStringLiteral("NEWER"));
+                            rows->setProperty("currentIndex", 0);
+                            rows->forceActiveFocus(Qt::TabFocusReason);
+                            press(*window, Qt::Key_Return);
+                            check("Enter edits the filtered application", image->property("text") == QStringLiteral("newer.exe"));
+                            activate(remove);
+                            activate(apply);
+                            check("removing a rule requires confirmation", confirm->property("visible").toBool()
+                                  && saved.windowsApplicationRules() == newer);
+                            QMetaObject::invokeMethod(confirm, "reject");
+                            check("cancelling preserves the saved rule and draft", saved.windowsApplicationRules() == newer
+                                  && apply->isEnabled() && rows->property("count").toInt() == 0);
+                            activate(apply);
+                            QMetaObject::invokeMethod(confirm, "accept");
+                            check("confirming removes the saved rule", saved.windowsApplicationRules().isEmpty());
+                            search->setProperty("text", QString());
+                            image->setProperty("text", QStringLiteral("diagnostic-app-canary.exe"));
+                            activate(stage);
+                            activate(apply);
+                            check("restore synthetic application canary", saved.windowsApplicationRules() == savedRules);
+                        }
                     }
                 }
             }

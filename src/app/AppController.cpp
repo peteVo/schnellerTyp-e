@@ -560,11 +560,16 @@ QVariantList AppController::applicationRules() const
     return rows;
 }
 
-QString AppController::saveApplicationRules(const QVariantList& rows)
+QString AppController::saveApplicationRules(const QVariantList& rows, const QVariantList& expected)
 {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     if (rows.size() > 128)
         return tr("The rule list is limited to 128 applications.");
+    settings_.sync();
+    if (applicationRules() != expected) {
+        applyEngine();
+        return tr("Saved rules changed while you were editing. Discard changes to reload them.");
+    }
     QVariantMap accepted;
     QList<std::wstring> images;
     const auto previous = settings_.windowsApplicationRules();
@@ -594,6 +599,7 @@ QString AppController::saveApplicationRules(const QVariantList& rows)
     return {};
 #else
     (void)rows;
+    (void)expected;
     return tr("This desktop adapter does not support application rules.");
 #endif
 }
@@ -738,7 +744,18 @@ void AppController::setLiteralWords(const QString& words)
     saveLiteralWordList(words);
 }
 
-QString AppController::saveLiteralWordList(const QString& words)
+void AppController::reloadLiteralWords()
+{
+    settings_.sync();
+    const auto latest = QString::fromStdString(settings_.engineOptions(QStringLiteral("auto"))["literalWords"]);
+    if (latest != literalWords_) {
+        literalWords_ = latest;
+        applyEngine();
+        emit autoOptionsChanged();
+    }
+}
+
+QString AppController::saveLiteralWordList(const QString& words, QString expected)
 {
     constexpr int maxListSize = 32768;
     if (words.size() > maxListSize)
@@ -758,6 +775,9 @@ QString AppController::saveLiteralWordList(const QString& words)
         }
     }
     const auto normal = checked.join(QLatin1Char('\n'));
+    reloadLiteralWords();
+    if (expected != literalWords_)
+        return tr("Saved words changed while you were editing. Discard changes to reload them.");
     if (normal == literalWords_)
         return {};
     if (!settings_.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", normal.toStdString()}}))

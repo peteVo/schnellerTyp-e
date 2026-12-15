@@ -54,7 +54,7 @@ ColumnLayout {
     }
 
     function save() {
-        const failure = App.saveLiteralWordList(draft.join("\n"))
+        const failure = App.saveLiteralWordList(draft.join("\n"), savedText)
         if (failure.length) {
             error = true
             message = failure
@@ -75,6 +75,7 @@ ColumnLayout {
 
     RetroConfirmDialog {
         id: confirmRemoval
+        objectName: "confirmWordRemoval"
         title: qsTr("Save word removals?")
         message: qsTr("The removed words will no longer be on your personal list.")
         onAccepted: words.save()
@@ -111,6 +112,7 @@ ColumnLayout {
 
     TextField {
         id: filter
+        objectName: "literalWordFilter"
         Layout.fillWidth: true
         placeholderText: qsTr("Filter literal words")
         Accessible.name: placeholderText
@@ -161,11 +163,13 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         RetroButton {
+            objectName: "removeLiteralWord"
             text: qsTr("Remove")
             enabled: rows.currentIndex >= 0 && rows.currentIndex < rows.count
             onClicked: words.removeCurrent()
         }
         RetroButton {
+            objectName: "undoLiteralWord"
             text: qsTr("Undo change")
             enabled: words.previous !== null
             onClicked: { words.draft = words.previous; words.previous = null; words.message = "" }
@@ -190,7 +194,12 @@ ColumnLayout {
             objectName: "discardLiteralWords"
             text: qsTr("Discard changes")
             enabled: words.dirty
-            onClicked: words.resetDraft()
+            onClicked: {
+                App.reloadLiteralWords()
+                words.resetDraft()
+                entry.clear()
+                filter.clear()
+            }
         }
     }
 

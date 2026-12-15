@@ -90,6 +90,11 @@ Windows executable basenames. **Diagnostics** shows capture status and rule
 files and can save a local redacted report. **About** shows the version,
 source revision and license links.
 
+Personal words and application rules stay in a draft while you switch
+pages. Apply saves the list and asks before removing saved entries.
+If the saved list has changed elsewhere, Apply keeps your draft open.
+Use **Discard changes** to load the updated list before editing again.
+
 When the tray is available, closing Settings leaves the app running.
 Click the icon to reopen Settings, middle-click to cycle profiles, or
 right-click for the language, pause, resume and quit actions. Without a tray,

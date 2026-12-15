@@ -212,11 +212,14 @@ public slots:
     Q_INVOKABLE QVariantMap accentOptionsFor(const QString& id) const;
     Q_INVOKABLE bool saveAccentOptions(const QString& id, bool restore, const QString& prefix);
     Q_INVOKABLE bool saveAppearance(const QString& choice);
-    Q_INVOKABLE QString saveLiteralWordList(const QString& words);
+    Q_INVOKABLE void reloadLiteralWords();
+    Q_INVOKABLE QString saveLiteralWordList(const QString& words, QString expected);
+    QString saveLiteralWordList(const QString& words) { return saveLiteralWordList(words, literalWords_); }
     Q_INVOKABLE bool exportDiagnostics(const QUrl& path) const;
     Q_INVOKABLE QVariantMap windowLayout() const;
     Q_INVOKABLE QVariantList applicationRules() const;
-    Q_INVOKABLE QString saveApplicationRules(const QVariantList& rows);
+    Q_INVOKABLE QString saveApplicationRules(const QVariantList& rows, const QVariantList& expected);
+    QString saveApplicationRules(const QVariantList& rows) { return saveApplicationRules(rows, applicationRules()); }
     void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:

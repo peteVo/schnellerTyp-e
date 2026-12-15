@@ -49,7 +49,7 @@ RetroScrollView {
     }
 
     function save() {
-        const failure = App.saveApplicationRules(draft)
+        const failure = App.saveApplicationRules(draft, saved)
         error = failure.length > 0
         if (error) {
             message = failure
@@ -63,6 +63,7 @@ RetroScrollView {
 
     RetroConfirmDialog {
         id: confirmRemoval
+        objectName: "confirmRuleRemoval"
         title: qsTr("Remove saved application rules?")
         message: qsTr("Applications with removed rules return to the default typing mode.")
         onAccepted: apps.save()
@@ -94,6 +95,7 @@ RetroScrollView {
 
             TextField {
                 id: search
+                objectName: "applicationFilter"
                 Layout.fillWidth: true
                 placeholderText: qsTr("Filter executable names")
                 Accessible.name: placeholderText
@@ -108,6 +110,7 @@ RetroScrollView {
             }
             ListView {
                 id: rows
+                objectName: "applicationList"
                 readonly property int rowHeight: Math.max(44, Math.ceil(1.35 * Theme.fontSizeControl) + 22)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(3, count) * rowHeight
@@ -116,6 +119,10 @@ RetroScrollView {
                 clip: true
                 activeFocusOnTab: true
                 keyNavigationEnabled: true
+                Keys.onReturnPressed: {
+                    if (currentIndex >= 0 && currentIndex < count)
+                        apps.edit(apps.matches[currentIndex])
+                }
                 Accessible.name: qsTr("Application overrides")
                 ScrollBar.vertical: ScrollBar {}
                 delegate: ItemDelegate {
@@ -127,7 +134,7 @@ RetroScrollView {
                     text: qsTr("%1 · %2").arg(modelData.image).arg(apps.modeName(modelData.mode))
                     onClicked: apps.edit(modelData)
                     background: RetroFrame {
-                        focused: row.visualFocus
+                        focused: row.visualFocus || (rows.activeFocus && row.ListView.isCurrentItem)
                         color: row.highlighted ? Theme.accent : Theme.fieldSurface
                         beveled: false
                     }
@@ -174,6 +181,7 @@ RetroScrollView {
                     onClicked: apps.stage()
                 }
                 RetroButton {
+                    objectName: "removeApplicationRule"
                     text: qsTr("Remove rule")
                     enabled: apps.editing.length > 0
                     onClicked: {
@@ -207,8 +215,11 @@ RetroScrollView {
                     text: qsTr("Discard changes")
                     enabled: apps.dirty
                     onClicked: {
+                        apps.saved = App.applicationRules()
                         apps.draft = apps.saved
                         apps.clearEditor()
+                        search.clear()
+                        apps.error = false
                         apps.message = ""
                     }
                 }
