@@ -110,6 +110,8 @@ Use system UI sans (Segoe UI on Windows where installed), native font fallback f
 
 The System colors option follows the current Qt application palette for high contrast and custom accessibility colors. On the Widgets surface it also restores the platform style. This preference is independent of Apply preferences and does not change the Fcitx configuration.
 
+The Workbench page buttons expose a named tab list. Arrow keys move among the tabs using the current rail or grid layout. Home and End focus and select the first or last page. Overflowing pages show a scrollbar before scrolling starts. The Qt scrollbar retains its normal pointer interaction and the page continues to reveal focused controls during keyboard navigation.
+
 | Surface inventory | Placement and implementation |
 | --- | --- |
 | Qt Quick mode, practice example and raw/result editors | Typing keeps the real C++ replay. Languages will provide discovery and use the same validated profile IDs. |

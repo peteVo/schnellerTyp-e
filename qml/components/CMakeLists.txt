@@ -27,6 +27,7 @@ qt_add_qml_module(schnellertype_components
         RetroFrame.qml
         RetroKeycap.qml
         RetroLabel.qml
+        RetroScrollView.qml
         RetroSwitch.qml
         AccentButton.qml
         BadgeTile.qml

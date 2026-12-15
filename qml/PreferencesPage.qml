@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: preferencesScroll
 
     objectName: "preferencesPage"
@@ -22,10 +22,6 @@ ScrollView {
     }
 
     onSectionChanged: { if (contentItem) contentItem.contentY = 0 }
-
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
     ColumnLayout {
         width: Math.min(640, preferencesScroll.availableWidth - 24)

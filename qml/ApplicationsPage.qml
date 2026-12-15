@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: apps
     objectName: "applicationsPage"
     property var saved: App.applicationRules()
@@ -60,10 +60,6 @@ ScrollView {
             message = qsTr("Saved application rules.")
         }
     }
-
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
     RetroConfirmDialog {
         id: confirmRemoval

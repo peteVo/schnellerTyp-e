@@ -7,14 +7,10 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: setupScroll
     property string exportMessage: ""
     property bool exportFailed: false
-
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
     FileDialog {
         id: exportFile

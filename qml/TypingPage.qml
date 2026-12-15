@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: typing
     objectName: "typingPage"
 
@@ -56,9 +56,6 @@ ScrollView {
         function onCustomRulesChanged() { typing.refreshPractice() }
     }
 
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
     RetroConfirmDialog {
         id: replaceSample

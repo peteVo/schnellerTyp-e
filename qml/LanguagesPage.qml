@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: languages
     objectName: "languagesPage"
     property string selectedId: App.languageId
@@ -19,9 +19,6 @@ ScrollView {
     signal previewRequested(string id)
     signal preferencesRequested(string id)
 
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
     ButtonGroup { id: modeChoices }
 
     ColumnLayout {

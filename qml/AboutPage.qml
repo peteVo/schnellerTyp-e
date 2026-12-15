@@ -6,13 +6,9 @@ import QtQuick.Layouts
 import SchnellerTypE.Backend
 import SchnellerTypE.Components
 
-ScrollView {
+RetroScrollView {
     id: about
     objectName: "aboutPage"
-    clip: true
-    contentWidth: availableWidth
-    ScrollBar.vertical.policy: ScrollBar.AsNeeded
-
     ColumnLayout {
         width: Math.min(780, about.availableWidth - 24)
         x: (about.availableWidth - width) / 2

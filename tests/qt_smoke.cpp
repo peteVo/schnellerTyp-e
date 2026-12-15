@@ -232,6 +232,14 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     const auto* tab = QAccessible::queryAccessibleInterface(nav);
                     check("active preferences tab exposes selection",
                           tab && tab->state().selectable && tab->state().selected);
+                    press(*window, window->property("wideNavigation").toBool() ? Qt::Key_Down : Qt::Key_Right);
+                    check("arrow key selects the next navigation tab and moves focus",
+                          window->property("page") == QStringLiteral("applications")
+                          && window->activeFocusItem() && window->activeFocusItem()->property("route") == QStringLiteral("applications"));
+                    press(*window, Qt::Key_End);
+                    check("End selects the last navigation tab", window->property("page") == QStringLiteral("about"));
+                    press(*window, Qt::Key_Home);
+                    check("Home selects the first navigation tab", window->property("page") == QStringLiteral("typing"));
                 }
                 window->setProperty("page", QStringLiteral("typing"));
                 const auto* tab = nav ? QAccessible::queryAccessibleInterface(nav) : nullptr;
@@ -476,6 +484,21 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 check("practice panes adapt to the workbench width",
                       typing && typing->property("practiceColumns").toInt() == (size.width() >= 920 && !largeText ? 2 : 1));
             }
+            if (pages[shot % pages.size()] == QStringLiteral("preferences")) {
+                auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
+                const auto* picker = window->findChild<QQuickItem*>(QStringLiteral("preferencesSection"));
+                const auto* indicator = picker ? picker->property("indicator").value<QQuickItem*>() : nullptr;
+                const auto* label = picker ? picker->property("contentItem").value<QQuickItem*>() : nullptr;
+                check("preferences selector keeps its label clear of the indicator",
+                      indicator && label && label->x() + label->width() + 6 <= indicator->x());
+                if (size.width() == 640) {
+                    const auto* scrollBar = preferences ? visualChild(*preferences, u"workbenchScrollBar") : nullptr;
+                    check("minimum preferences exposes a scrollbar before scrolling",
+                          scrollBar && scrollBar->isVisible() && scrollBar->property("size").toDouble() < 1
+                          && scrollBar->height() >= preferences->height() - 1
+                          && scrollBar->x() + scrollBar->width() >= preferences->width() - 1);
+                }
+            }
             const auto image = window->grabWindow();
             const auto scale = window->devicePixelRatio();
             check("window snapshot follows effective display scaling",
@@ -495,6 +518,15 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             if (!typing || !input || !sample || !dialog) {
                 check("minimum-window typing and dialog controls exist", false);
             } else if (run->frame == frames + 1) {
+                auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
+                if (nav) {
+                    nav->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Right);
+                }
+                check("minimum-window navigation selects the neighboring tab",
+                      nav && window->property("page") == QStringLiteral("applications"));
+                press(*window, Qt::Key_Home);
+                window->setProperty("page", QStringLiteral("typing"));
                 input->setProperty("text", draft);
                 sample->forceActiveFocus(Qt::TabFocusReason);
             } else if (run->frame == frames + 2) {

@@ -402,3 +402,8 @@
 | P2 | Wrong accent or malformed rendering | The independent quality scores are open. Windows light/dark and text-scale checks verify the available glyphs and selection contrast. |
 
 - GitHub issue search returned no open repository issues and PR #9 had no submitted reviews. PR #8 remains open on the published Linux source. Live owner gates remain listed in `PLATFORMS.md`.
+
+## 2026-12-15 — R03 and R13 scroll affordance and page navigation
+
+- Reviewed the actual 14-point Windows Preferences and light Languages screenshots. Selectors now reserve the Qt indicator width and label spacing. The Workbench pages share a Qt ScrollView that shows its vertical scrollbar as soon as the content overflows. Keyboard focus still scrolls relevant controls into view. The page tab list now uses directional keys for the current layout, with Home and End at the endpoints. Space, Tab and the confirmation dialog's Escape keep their existing behavior.
+- MinGW Release Werror passed 24/24 suites. Five standard profiles passed 243/243 checks each and the large-text profile passed 267/267. The real-window harness covers selector label spacing, scrollbar position and height at minimum size, tab selection and focus in the rail and grid, and dismissal and confirmation using the keyboard. Reviewed the corrected dark minimum Preferences and light normal Languages renders. Physical accessibility and native tray checks remain open.

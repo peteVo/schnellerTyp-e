@@ -87,10 +87,15 @@ ApplicationWindow {
     ButtonGroup { id: pageButtons }
 
     component NavigationTab: RetroButton {
+        id: tab
+        required property string route
+        checked: window.page === route
         Accessible.role: Accessible.PageTab
         Accessible.selectable: true
         Accessible.selected: checked
         Accessible.checkable: false
+        onClicked: window.page = route
+        Keys.onPressed: event => navigation.moveFocus(tab, event)
     }
 
     ColumnLayout {
@@ -141,6 +146,7 @@ ApplicationWindow {
             rowSpacing: 10
 
             GridLayout {
+                id: navigation
                 Accessible.role: Accessible.PageTabList
                 Accessible.name: qsTr("Workbench pages")
                 Layout.row: 0
@@ -151,26 +157,48 @@ ApplicationWindow {
                 columns: window.wideNavigation ? 1 : width >= 3 * window.navigationWidth + 12 ? 3 : 2
                 columnSpacing: 6
                 rowSpacing: 6
+
+                function moveFocus(tab, event) {
+                    const index = window.pageOrder.indexOf(tab.route)
+                    let target = index
+                    switch (event.key) {
+                    case Qt.Key_Home: target = 0; break
+                    case Qt.Key_End: target = window.pageOrder.length - 1; break
+                    case Qt.Key_Up: target -= columns; break
+                    case Qt.Key_Down: target += columns; break
+                    case Qt.Key_Left: if (!window.wideNavigation) target -= 1; break
+                    case Qt.Key_Right: if (!window.wideNavigation) target += 1; break
+                    default: return
+                    }
+                    if (target < 0 || target >= window.pageOrder.length || target === index)
+                        return
+                    const route = window.pageOrder[target]
+                    const next = children.find(button => button.route === route)
+                    if (next) {
+                        window.page = route
+                        next.forceActiveFocus(Qt.TabFocusReason)
+                        event.accepted = true
+                    }
+                }
+
                 NavigationTab {
                     id: typingNav
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Typing")
+                    route: "typing"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "typing"
                     Accessible.name: qsTr("Typing page")
-                    onClicked: window.page = "typing"
                 }
                 NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Languages")
+                    route: "languages"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "languages"
                     Accessible.name: qsTr("Languages page")
-                    onClicked: window.page = "languages"
                 }
                 NavigationTab {
                     id: preferencesNav
@@ -178,42 +206,38 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Preferences")
+                    route: "preferences"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "preferences"
                     Accessible.name: qsTr("Preferences page")
-                    onClicked: window.page = "preferences"
                 }
                 NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Applications")
+                    route: "applications"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "applications"
                     Accessible.name: qsTr("Applications page")
-                    onClicked: window.page = "applications"
                 }
                 NavigationTab {
                     id: setupNav
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Diagnostics")
+                    route: "setup"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "setup"
                     Accessible.name: qsTr("Diagnostics page")
-                    onClicked: window.page = "setup"
                 }
                 NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("About")
+                    route: "about"
                     checkable: true
                     ButtonGroup.group: pageButtons
-                    checked: window.page === "about"
                     Accessible.name: qsTr("About page")
-                    onClicked: window.page = "about"
                 }
             }
 
