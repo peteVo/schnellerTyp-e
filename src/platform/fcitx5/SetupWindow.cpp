@@ -292,6 +292,7 @@ void SettingsWindow::updateAppearance()
         QTabBar::tab:!selected:hover { background: %2; }
         QPushButton, QComboBox { background: %3; }
         QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget { background: %8; }
+        QTableWidget, QTreeWidget { alternate-background-color: %9; }
         QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget {
             border: 1px solid %4; border-radius: 0;
         }
@@ -609,6 +610,7 @@ void SettingsWindow::buildSetup()
     setupStatus_ = paragraph();
     layout->addWidget(setupStatus_);
     checks_ = new QTreeWidget;
+    checks_->setObjectName(QStringLiteral("setupChecks"));
     checks_->setAccessibleName(tr("Setup checks"));
     checks_->setHeaderLabels({tr("Check"), tr("Result")});
     checks_->setRootIsDecorated(false);

@@ -9,12 +9,14 @@
 #include <QComboBox>
 #include <QDBusConnection>
 #include <QDir>
+#include <QImage>
 #include <QLabel>
 #include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QTreeWidget>
 
 #include <cstdio>
 #include <string_view>
@@ -90,8 +92,9 @@ int main(int argc, char** argv)
     auto* save = window->findChild<QPushButton*>("saveApplicationRules");
     auto* status = window->findChild<QLabel*>("settingsMessage");
     auto* service = window->findChild<QLabel*>("inputSourceStatus");
+    auto* setupChecks = window->findChild<QTreeWidget*>("setupChecks");
     if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method
-        || !apply || !reset || !appearance || !applications || !add || !save || !status || !service) {
+        || !apply || !reset || !appearance || !applications || !add || !save || !status || !service || !setupChecks) {
         std::puts("Expected controls are missing.");
         return 2;
     }
@@ -168,6 +171,15 @@ int main(int argc, char** argv)
     const auto snapshot = window->grab();
     check("compact settings window renders with the private addon",
           !snapshot.isNull() && snapshot.save(QDir(output).filePath(QStringLiteral("settings-confirmed.png"))));
+    const auto alternateRow = setupChecks->visualItemRect(setupChecks->topLevelItem(1));
+    const auto viewport = setupChecks->viewport()->grab();
+    const auto pixels = viewport.toImage();
+    const auto scale = viewport.devicePixelRatio();
+    const QPoint sample(qRound((setupChecks->viewport()->width() - 8) * scale),
+                        qRound(alternateRow.center().y() * scale));
+    check("dark setup alternates rows with the theme surface",
+          alternateRow.isValid() && pixels.rect().contains(sample)
+          && pixels.pixelColor(sample) == window->palette().color(QPalette::AlternateBase));
 
     QVariantMap restore;
     for (const auto* key : {"Mode", "Enabled", "Method", "ApplicationModes"}) {
