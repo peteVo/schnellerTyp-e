@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#include "app/RetroPalette.hpp"
 #include "app/Settings.hpp"
 #include "platform/fcitx5/SettingsClient.hpp"
 #include "platform/fcitx5/SetupWindow.hpp"
@@ -146,6 +147,9 @@ int main(int argc, char** argv)
     method->setCurrentText(alternate);
     apply->click();
     check("applying method verifies addon write", read("Method") == alternate && !apply->isEnabled());
+    check("native light appearance sets the alternate surface",
+          choose(*appearance, QStringLiteral("retro-light"))
+          && window->palette().color(QPalette::AlternateBase) == QColor(st::retro::light.output));
     check("native dark appearance persists independently",
           choose(*appearance, QStringLiteral("retro-dark"))
           && st::Settings{}.appearance() == QStringLiteral("retro-dark")
@@ -179,6 +183,7 @@ int main(int argc, char** argv)
                         qRound(alternateRow.center().y() * scale));
     check("dark setup alternates rows with the theme surface",
           alternateRow.isValid() && pixels.rect().contains(sample)
+          && window->palette().color(QPalette::AlternateBase) == QColor(st::retro::dark.output)
           && pixels.pixelColor(sample) == window->palette().color(QPalette::AlternateBase));
 
     QVariantMap restore;

@@ -55,6 +55,35 @@ disabled-language passage. Every independent technical/literal and Escape
 case passes. The Linux compound-commit changes address reproduced AltGr
 reordering. General shortcut delivery remains under investigation. [Traces and CI links](docs/DEVELOPMENT-LOG.md)
 
+### Queued GTK shortcut reproduction
+
+In an isolated native Linux build with the desktop probes and headless Sway
+dependencies available, run this from the repository root.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland \
+  --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input
+```
+
+Run the same command separately with `--engine keyboard` and with `--gtk-sync`.
+The harness creates a private session and suspends only its synthetic GTK editor
+while queuing Ctrl+A followed by `hoom ` over the marker `replace 12345 `.
+The expected result is `hôm ` with the addon or `hoom ` with plain Fcitx.
+Keep the trace even if a subsequent run passes.
+
+On [Arch at dd39e30](https://github.com/peteVo/schnellerTyp-e/actions/runs/49630666356/job/152850557038),
+the second async addon trial produced `replace 12345 hôm `. The trace records
+the document growing from 14 to 18 characters **before** GTK replayed Ctrl+A.
+Both controls passed 8/8. The [GTK 3 frontend at 5.1.8](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L556-L595)
+queues unhandled events in the asynchronous callback. The addon cannot assume
+that the application has acted on a forwarded shortcut before its next commit.
+This affects the tested Arch stack as well as Ubuntu. A passing comparison
+with synchronous processing does not establish a general fix. Keep this
+release gate open pending a frontend ordering fix or verified mitigation.
+The owner can forward the synthetic reproduction to fcitx5-gtk with the
+version list, trace and plain/synchronous controls from the Arch artifact.
+Retest the original asynchronous path before clearing the gate.
+
 At `aca9f04`, both hosted runs passed all eight jobs. The PR artifact
 records 424/424 across four desktop clients, both independent GTK passes at
 103/103, 19/19 settings widget checks and both rapid password comparisons

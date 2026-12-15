@@ -272,8 +272,10 @@ void SettingsWindow::updateAppearance()
 {
     const auto choice = presentation_.appearance();
     const auto system = QApplication::palette();
+    // Replacing an active Qt stylesheet restores the palette it saved on
+    // installation. Remove it before installing the new theme's palette.
+    setStyleSheet({});
     if (choice == QStringLiteral("system-colors")) {
-        setStyleSheet({});
         setPalette(QPalette{});
         return;
     }
