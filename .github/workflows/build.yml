@@ -150,6 +150,7 @@ jobs:
             build/desktop-verification-*/context.json
             build/desktop-verification-*/input-trace.json
             build/desktop-verification-*/settings-confirmed.png
+            build/desktop-verification-*/settings-unavailable.png
             build/desktop-verification-*/*.log
             build/settings-previews/*.png
           if-no-files-found: ignore

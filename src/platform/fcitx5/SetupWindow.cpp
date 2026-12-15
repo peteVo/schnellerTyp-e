@@ -220,6 +220,7 @@ SettingsWindow::SettingsWindow()
     sourceRow->addWidget(addSource_);
     root->addLayout(sourceRow);
     status_ = paragraph();
+    status_->setObjectName(QStringLiteral("inputSourceStatus"));
     status_->setAccessibleName(tr("Fcitx status"));
     root->addWidget(status_);
 

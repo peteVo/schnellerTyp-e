@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QColor>
 #include <QComboBox>
+#include <QDBusConnection>
 #include <QDir>
 #include <QLabel>
 #include <QPalette>
@@ -16,6 +17,7 @@
 #include <QTableWidget>
 
 #include <cstdio>
+#include <string_view>
 
 namespace {
 
@@ -32,6 +34,9 @@ bool choose(QComboBox& combo, const QString& value)
 
 int main(int argc, char** argv)
 {
+    const bool expectUnavailable = argc == 2 && std::string_view(argv[1]) == "--unavailable";
+    if (argc != 1 && !expectUnavailable)
+        return 2;
     const auto output = QString::fromUtf8(qgetenv("SCHNELLERTYPE_TEST_OUTPUT"));
     const auto config = QString::fromUtf8(qgetenv("XDG_CONFIG_HOME"));
     const auto bus = qgetenv("DBUS_SESSION_BUS_ADDRESS");
@@ -45,7 +50,11 @@ int main(int argc, char** argv)
 
     QApplication app(argc, argv);
     const auto original = st::fcitx5::readTypingSettings();
-    if (!original.error.isEmpty() || original.currentSource != QStringLiteral("schnellerTyp-e")) {
+    if (expectUnavailable && (QDBusConnection::sessionBus().isConnected() || original.error.isEmpty())) {
+        std::puts("Expected an unavailable private D-Bus connection.");
+        return 2;
+    }
+    if (!expectUnavailable && (!original.error.isEmpty() || original.currentSource != QStringLiteral("schnellerTyp-e"))) {
         std::puts("The private Fcitx addon is not selected.");
         return 2;
     }
@@ -80,10 +89,27 @@ int main(int argc, char** argv)
     auto* add = window->findChild<QPushButton*>("addApplicationRule");
     auto* save = window->findChild<QPushButton*>("saveApplicationRules");
     auto* status = window->findChild<QLabel*>("settingsMessage");
+    auto* service = window->findChild<QLabel*>("inputSourceStatus");
     if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method
-        || !apply || !reset || !appearance || !applications || !add || !save || !status) {
+        || !apply || !reset || !appearance || !applications || !add || !save || !status || !service) {
         std::puts("Expected controls are missing.");
         return 2;
+    }
+
+    if (expectUnavailable) {
+        check("unavailable controller reports the connection error", service->text() == original.error);
+        check("unavailable controller leaves source and assistance unconfirmed",
+              source->count() == 0 && !switchSource->isEnabled() && !assistance->isEnabled() && !assistance->isChecked());
+        check("unavailable controller prevents native settings writes",
+              !mode->isEnabled() && !method->isEnabled() && !apply->isEnabled() && !add->isEnabled() && !save->isEnabled());
+        raw->setPlainText(QStringLiteral("12345 "));
+        check("private practice still runs when Fcitx is unavailable",
+              result->isReadOnly() && result->toPlainText() == QStringLiteral("12345 "));
+        const auto snapshot = window->grab();
+        check("unavailable settings screenshot",
+              !snapshot.isNull() && snapshot.save(QDir(output).filePath(QStringLiteral("settings-unavailable.png"))));
+        std::printf("%d unavailable settings widget checks, %d failures\n", total, failures);
+        return failures ? 1 : 0;
     }
 
     check("all native settings routes exist", tabs->count() == 4);

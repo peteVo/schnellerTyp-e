@@ -259,15 +259,23 @@ Layout=
             wait_for(lambda: run("fcitx5-remote").strip(), lambda value: value == "2")
 
             if verify_settings and name == "gtk-wayland":
-                probe = subprocess.run(
-                    [str(build / "schnellertype_settings_probe")],
-                    env={**env, "QT_QPA_PLATFORM": "offscreen", "QT_IM_MODULE": ""},
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
-                (output / "settings-widgets.log").write_text(probe.stdout)
-                print(probe.stdout, end="", flush=True)
-                if probe.returncode:
-                    raise RuntimeError(f"Native settings widget probe failed with status {probe.returncode}")
-                results.append({"client": "settings-widgets", "check": "real addon settings UI", "passed": True})
+                probe_env = {**env, "QT_QPA_PLATFORM": "offscreen", "QT_IM_MODULE": ""}
+                for check_name, arguments, overrides in (
+                    ("real addon settings UI", [], {}),
+                    ("unavailable Fcitx settings UI", ["--unavailable"],
+                     {"DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime / 'unavailable-settings-bus'}"}),
+                ):
+                    probe = subprocess.run(
+                        [str(build / "schnellertype_settings_probe"), *arguments],
+                        env={**probe_env, **overrides}, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT, text=True, timeout=30)
+                    with (output / "settings-widgets.log").open("a", encoding="utf-8") as log:
+                        log.write(probe.stdout)
+                    print(probe.stdout, end="", flush=True)
+                    results.append({"client": "settings-widgets", "check": check_name,
+                                    "passed": probe.returncode == 0})
+                    if probe.returncode:
+                        raise RuntimeError(f"{check_name} failed with status {probe.returncode}")
                 break
 
             def check(label, field, expected, literal=None):
