@@ -8,6 +8,7 @@ from pathlib import Path
 import shlex
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -55,7 +56,7 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False):
     import websocket  # Development-only dependency, never part of the addon.
 
     processes = []
@@ -378,6 +379,20 @@ Layout=
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
             if gtk_delivery_repeats:
+                def deliver(*commands):
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_delivery_backlog:
+                        # The compositor acknowledges these synthetic events
+                        # while only the private GTK editor is suspended.
+                        application.send_signal(signal.SIGSTOP)
+                    try:
+                        for command in commands:
+                            send(command)
+                    finally:
+                        if gtk_delivery_backlog:
+                            application.send_signal(signal.SIGCONT)
+                    time.sleep(0.2)
+
                 # Exercise the reported sequences without the selection wait
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
@@ -387,7 +402,7 @@ Layout=
                     send({"layout": "de"})
                     clear()
                     address = "manana@manana "
-                    type_text(address)
+                    deliver({"text": address})
                     check(f"AltGr address {attempt}", "normal", address)
                     send({"layout": "us"})
 
@@ -397,8 +412,7 @@ Layout=
                     marker = "replace 12345 "
                     type_text(marker)
                     check(f"Selection marker {attempt}", "normal", marker)
-                    send({"key": "a", "ctrl": True})
-                    type_text("hoom ")
+                    deliver({"key": "a", "ctrl": True}, {"text": "hoom "})
                     check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
                 break
 
@@ -704,7 +718,8 @@ Layout=
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
-                "gtk_delivery_repeats": gtk_delivery_repeats}, indent=2))
+                "gtk_delivery_repeats": gtk_delivery_repeats,
+                "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
             (output / "input-trace.json").write_text(json.dumps(traces, indent=2))
@@ -747,6 +762,8 @@ def main():
                         help="Compare the GTK toolkit module under synchronous key processing in a private session")
     parser.add_argument("--gtk-delivery-repeats", type=int, default=0, choices=range(31), metavar="0..30",
                         help="Repeat the GTK AltGr and immediate Ctrl+A replacement scenarios")
+    parser.add_argument("--gtk-delivery-backlog", action="store_true",
+                        help="Queue the scenario input while the private GTK editor is suspended")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -766,6 +783,8 @@ def main():
                                       or args.standalone or args.automatic_profiles or args.password_repeats
                                       or args.verify_settings):
         parser.error("GTK delivery comparison requires only the GTK Wayland toolkit client")
+    if args.gtk_delivery_backlog and not args.gtk_delivery_repeats:
+        parser.error("GTK delivery backlog requires the focused delivery comparison")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -775,7 +794,7 @@ def main():
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
-                gtk_delivery_repeats=args.gtk_delivery_repeats)
+                gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog)
         return
     for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
         if not shutil.which(command):
@@ -801,6 +820,7 @@ def main():
                              *(["--verify-settings"] if args.verify_settings else []),
                              *(["--gtk-sync"] if args.gtk_sync else []),
                              "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
+                             *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),

@@ -74,7 +74,7 @@ jobs:
 
   linux-input-method:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install native build dependencies
@@ -132,6 +132,15 @@ jobs:
       - name: Check rapid GTK delivery with synchronous processing
         if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input --gtk-sync
+      - name: Replay queued GTK delivery with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input
+      - name: Replay queued GTK delivery with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input --engine keyboard
+      - name: Replay queued GTK delivery with synchronous processing
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input --gtk-sync
       - uses: actions/upload-artifact@v4
         if: always()
         with:
