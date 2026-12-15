@@ -57,8 +57,6 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
             gtk_delivery_repeats=0, gtk_delivery_backlog=False):
-    import websocket  # Development-only dependency, never part of the addon.
-
     processes = []
     logs = []
     results = []
@@ -212,6 +210,8 @@ Layout=
             browser = name.startswith("chromium")
             connection = None
             if browser:
+                import websocket  # Development-only Chromium probe dependency.
+
                 profile = output / name
                 command = [browser_command, f"--user-data-dir={profile}", "--no-first-run",
                            "--no-default-browser-check", "--disable-background-networking",
@@ -808,7 +808,10 @@ def main():
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog)
         return
-    for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
+    commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
+    if not args.clients or any(client.startswith("chromium") for client in args.clients):
+        commands.append(args.browser)
+    for command in commands:
         if not shutil.which(command):
             parser.error(f"Missing development tool: {command}")
     for probe in ("schnellertype_qt_probe", "schnellertype_gtk_probe", "schnellertype_wayland_keyboard"):

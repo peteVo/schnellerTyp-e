@@ -188,7 +188,44 @@ jobs:
             pacman -Q cmake gcc ninja fcitx5 qt6-base
             stat --format='%n %s bytes' "$(basename "$pkg")"
           ) > "$evidence/build.txt"
+      - name: Install Arch GTK comparison dependencies
+        run: pacman -S --noconfirm --needed fcitx5-gtk gtk3 python sway wayland wl-clipboard xorg-xwayland
+      - name: Compare queued delivery on the current Arch GTK module
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir=/home/pkgbuild/source
+          probe_build=/home/pkgbuild/desktop-probes
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          pacman -Q fcitx5 fcitx5-gtk gtk3 sway > "$evidence/gtk-versions.txt"
+          runuser -u pkgbuild -- cmake -S "$source_dir" -B "$probe_build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON \
+            -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON
+          runuser -u pkgbuild -- cmake --build "$probe_build" --parallel 2
+          status=0
+          for comparison in addon-async keyboard-async addon-sync; do
+            options=()
+            case "$comparison" in
+              keyboard-async) options+=(--engine keyboard) ;;
+              addon-sync) options+=(--gtk-sync) ;;
+            esac
+            runuser -u pkgbuild -- python3 "$source_dir/tools/verify-linux-desktop.py" \
+              --build-dir "$probe_build" --clients gtk-wayland --gtk-delivery-repeats 2 \
+              --gtk-delivery-backlog --key-delay-ms 5 --trace-input "${options[@]}" 2>&1 \
+              | tee "$evidence/$comparison.log" || status=1
+          done
+          for result in "$probe_build"/desktop-verification-*; do
+            test -d "$result" || continue
+            destination="$evidence/$(basename "$result")"
+            mkdir -p "$destination"
+            for name in context.json results.json input-trace.json gtk-wayland.log fcitx5.log sway.log; do
+              if test -f "$result/$name"; then cp "$result/$name" "$destination/$name"; fi
+            done
+          done
+          exit "$status"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: arch-native-package-evidence
           path: build/arch-evidence/
