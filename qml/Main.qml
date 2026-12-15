@@ -86,6 +86,13 @@ ApplicationWindow {
 
     ButtonGroup { id: pageButtons }
 
+    component NavigationTab: RetroButton {
+        Accessible.role: Accessible.PageTab
+        Accessible.selectable: true
+        Accessible.selected: checked
+        Accessible.checkable: false
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 20
@@ -134,6 +141,8 @@ ApplicationWindow {
             rowSpacing: 10
 
             GridLayout {
+                Accessible.role: Accessible.PageTabList
+                Accessible.name: qsTr("Workbench pages")
                 Layout.row: 0
                 Layout.column: 0
                 Layout.alignment: Qt.AlignTop
@@ -142,7 +151,7 @@ ApplicationWindow {
                 columns: window.wideNavigation ? 1 : width >= 3 * window.navigationWidth + 12 ? 3 : 2
                 columnSpacing: 6
                 rowSpacing: 6
-                RetroButton {
+                NavigationTab {
                     id: typingNav
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
@@ -153,7 +162,7 @@ ApplicationWindow {
                     Accessible.name: qsTr("Typing page")
                     onClicked: window.page = "typing"
                 }
-                RetroButton {
+                NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Languages")
@@ -163,7 +172,7 @@ ApplicationWindow {
                     Accessible.name: qsTr("Languages page")
                     onClicked: window.page = "languages"
                 }
-                RetroButton {
+                NavigationTab {
                     id: preferencesNav
                     objectName: "preferencesNavigation"
                     Layout.fillWidth: true
@@ -175,7 +184,7 @@ ApplicationWindow {
                     Accessible.name: qsTr("Preferences page")
                     onClicked: window.page = "preferences"
                 }
-                RetroButton {
+                NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Applications")
@@ -185,7 +194,7 @@ ApplicationWindow {
                     Accessible.name: qsTr("Applications page")
                     onClicked: window.page = "applications"
                 }
-                RetroButton {
+                NavigationTab {
                     id: setupNav
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
@@ -196,7 +205,7 @@ ApplicationWindow {
                     Accessible.name: qsTr("Diagnostics page")
                     onClicked: window.page = "setup"
                 }
-                RetroButton {
+                NavigationTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("About")

@@ -4,6 +4,7 @@
 #include "app/AppController.hpp"
 #include "app/TrayController.hpp"
 
+#include <QAccessible>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -58,6 +59,13 @@ QQuickItem* visualChild(QQuickItem& item, QStringView name)
             return match;
     }
     return nullptr;
+}
+
+bool accessibleControl(QQuickItem* item, QAccessible::Role role, QStringView name)
+{
+    const auto* control = item ? QAccessible::queryAccessibleInterface(item) : nullptr;
+    return control && control->isValid() && control->role() == role
+        && control->text(QAccessible::Name) == name && control->state().focusable;
 }
 } // namespace
 
@@ -212,6 +220,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             if (window) {
                 auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
                 check("preferences navigation is focusable", nav && nav->property("activeFocusOnTab").toBool());
+                check("preferences navigation exposes its accessible tab name",
+                      accessibleControl(nav, QAccessible::PageTab, u"Preferences page"));
                 if (nav) {
                     nav->forceActiveFocus(Qt::TabFocusReason);
                     check("keyboard focus reaches navigation", nav->hasActiveFocus());
@@ -219,12 +229,26 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("Space opens Preferences", window->property("page") == QStringLiteral("preferences"));
                     press(*window, Qt::Key_Space);
                     check("selected page stays checked when activated again", nav->property("checked").toBool());
+                    const auto* tab = QAccessible::queryAccessibleInterface(nav);
+                    check("active preferences tab exposes selection",
+                          tab && tab->state().selectable && tab->state().selected);
                 }
                 window->setProperty("page", QStringLiteral("typing"));
+                const auto* tab = nav ? QAccessible::queryAccessibleInterface(nav) : nullptr;
+                check("preferences tab loses accessibility selection when another page opens",
+                      tab && !tab->state().selected);
                 auto* input = window->findChild<QQuickItem*>(QStringLiteral("practiceInput"));
                 auto* result = window->findChild<QQuickItem*>(QStringLiteral("practiceResult"));
+                auto* mode = window->findChild<QQuickItem*>(QStringLiteral("typingMode"));
                 check("practice input exists", input != nullptr);
                 check("practice result is read-only", result && result->property("readOnly").toBool());
+                check("practice profile exposes its accessible combo name",
+                      accessibleControl(mode, QAccessible::ComboBox, u"Preview mode"));
+                check("raw practice field exposes its accessible name",
+                      accessibleControl(input, QAccessible::EditableText, u"Raw practice keys"));
+                check("composed practice field exposes its accessible name and read-only state",
+                      accessibleControl(result, QAccessible::EditableText, u"Composed practice result")
+                          && QAccessible::queryAccessibleInterface(result)->state().readOnly);
                 if (input) {
                     input->forceActiveFocus(Qt::TabFocusReason);
                     check("practice input receives keyboard focus", input->hasActiveFocus());
@@ -239,6 +263,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 check("language finder controls are loaded", typing && languages && filter && tryMode);
                 if (typing && languages && filter && tryMode && input) {
                     window->setProperty("page", QStringLiteral("languages"));
+                    check("language filter exposes its accessible field name",
+                          accessibleControl(filter, QAccessible::EditableText, u"Search by language or code"));
                     filter->setProperty("text", QStringLiteral("nonexistent synthetic language"));
                     check("language finder reports no results", languages->property("matchCount").toInt() == 0);
                     filter->setProperty("text", QStringLiteral("french"));
@@ -341,6 +367,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     auto* stage = window->findChild<QQuickItem*>(QStringLiteral("stageApplicationRule"));
                     auto* apply = window->findChild<QQuickItem*>(QStringLiteral("saveApplicationRules"));
                     check("application rule fields loaded", image && stage && apply);
+                    check("executable field exposes its accessible name",
+                          accessibleControl(image, QAccessible::EditableText, u"Executable name"));
                     if (image && stage && apply) {
                         image->setProperty("text", QStringLiteral("diagnostic-app-canary.exe"));
                         stage->forceActiveFocus(Qt::TabFocusReason);
