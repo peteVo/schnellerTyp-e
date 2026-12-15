@@ -9,14 +9,14 @@
 | R00 | Source/toolchain inventory and clean baseline | none | Complete |
 | R01 | Reliability triage and reproducible baseline | R00 | Release blocked by asynchronous GTK shortcut ordering on Ubuntu and Arch |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
-| R03 | Shared theme primitives and assets | R02 | Shared palette and controls verified in Windows Quick and hosted native Widgets |
+| R03 | Shared theme primitives and assets | R02 | Shared controls and icon paths verified locally, native tab artwork in CI |
 | R04 | Windows shell, navigation, status and tray | R03 | Responsive shell and detached tray menu verified, physical taskbar pending |
-| R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo commands verified locally, native integration pending |
+| R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo verified in supported surfaces |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, literal drafts and keyboard retry after storage failure verified in isolated settings |
 | R07 | Application profiles and configuration integrity | R06 | In progress; guarded Windows rules and staged editing pass synthetic checks |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
 | R09 | Windows hook safety and real delivery | R01,R06 | Synthetic delivery, native control guard, layout reload and chord replay pass. Interactive scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Light-to-dark switch verified against the real private addon, practice extensions under test |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Windows offscreen DPI, text scale, keyboard and contrast verified; physical assistive tools pending |
@@ -46,7 +46,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## R03 — real reusable components and cohesive visual tokens
 - [x] Implement semantic Theme.qml tokens and Qt Widgets palette/helper derived from same palette contract; prefer a small checked-in shared token manifest or tests asserting matching values over duplicating dozens of magic constants. Keep Qt 6.4 compatible. Support System/Retro Light/Retro Dark, store presentation setting independently and migrate legacy default to System. Do not change global OS theme. Respect high contrast/reduced motion or provide an accessible override; use native font scaling.
-- [ ] Create/refactor controls (beveled action, inset text field, focus outline, status strip, mode badge, table/list row, section group, toolbar button, keycap, banner). Use actual Qt control semantics, Accessible.name/description where needed, stable object names, correct disabled/pressed/hover/focus/checked states. No fake drawn controls replacing text editing, avoid nested mouse areas stealing clicks. Use palette-aware vector line icons created in repo; license and attribution for any external assets. No font files downloaded without license and owner review.
+- [x] Create/refactor controls (beveled action, inset text field, focus outline, status strip, mode badge, table/list row, section group, toolbar button, keycap, banner). Use actual Qt control semantics, Accessible.name/description where needed, stable object names, correct disabled/pressed/hover/focus/checked states. No fake drawn controls replacing text editing, avoid nested mouse areas stealing clicks. Use palette-aware vector line icons created in repo; license and attribution for any external assets. No font files downloaded without license and owner review.
 - [x] Provide component gallery/test harness for states; check light/dark contrast, scaling and keyboard navigation. Limit effects (no blur, texture animation, CRT simulation) and ensure no per-keystroke UI allocations/network. Preserve existing behavior with targeted Qt smoke. Commit/push.
 
 ## R04 — Windows main window, navigation and tray

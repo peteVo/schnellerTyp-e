@@ -4,6 +4,7 @@
 #include "app/AppController.hpp"
 #include "app/RuleSetLoader.hpp"
 #include "app/TrayController.hpp"
+#include "app/WorkbenchIcon.hpp"
 
 #include <QAccessible>
 #include <QActionGroup>
@@ -314,6 +315,23 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                   && controller.captureStatus() == QStringLiteral("Capture stopped"));
             if (window) {
                 checkTrayMenu(controller, *window, footer, check);
+                for (const auto* route : {u"typing", u"languages", u"preferences", u"applications", u"setup", u"about"}) {
+                    const auto name = QString::fromUtf16(route);
+                    auto* glyph = window->findChild<QQuickItem*>(name + QStringLiteral("Glyph"));
+                    check("navigation icon loaded at display scale", glyph && glyph->isVisible()
+                          && glyph->property("status").toInt() == 1 // Image.Ready
+                          && glyph->property("sourceSize").toSize().width() >= qRound(glyph->width() * window->devicePixelRatio()));
+                    const QColor ink("#24528a");
+                    for (int size : {16, 20, 24, 32}) {
+                        const auto image = retro::workbenchIcon(name, ink, size);
+                        bool painted = false;
+                        for (int y = 0; y < image.height(); ++y)
+                            for (int x = 0; x < image.width(); ++x)
+                                painted |= image.pixelColor(x, y) == ink;
+                        check("line icon has solid ink and clear corners", painted && image.size() == QSize(size, size)
+                              && !image.pixelColor(0, 0).alpha() && !image.pixelColor(size - 1, size - 1).alpha());
+                    }
+                }
                 auto* nav = window->findChild<QQuickItem*>(QStringLiteral("preferencesNavigation"));
                 check("preferences navigation is focusable", nav && nav->property("activeFocusOnTab").toBool());
                 check("preferences navigation exposes its accessible tab name",

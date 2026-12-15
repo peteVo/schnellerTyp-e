@@ -94,6 +94,34 @@ ApplicationWindow {
         Accessible.selectable: true
         Accessible.selected: checked
         Accessible.checkable: false
+        contentItem: Item {
+            implicitWidth: caption.implicitWidth + glyph.width + 10
+            implicitHeight: Math.max(caption.implicitHeight, glyph.height)
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                x: window.wideNavigation ? 2 : Math.round((parent.width - width) / 2)
+                spacing: 10
+                Image {
+                    id: glyph
+                    objectName: tab.route + "Glyph"
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.textSize(16)
+                    height: width
+                    readonly property int pixels: Math.round(width * Screen.devicePixelRatio)
+                    sourceSize: Qt.size(pixels, pixels)
+                    source: "image://workbench/" + tab.route + "/" + caption.color.toString().substring(1)
+                    Accessible.ignored: true
+                }
+                RetroLabel {
+                    id: caption
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: tab.text
+                    font: tab.font
+                    color: tab.checked ? Theme.accentText : Theme.textPrimary
+                    Accessible.ignored: true
+                }
+            }
+        }
         onClicked: window.page = route
         Keys.onPressed: event => navigation.moveFocus(tab, event)
     }

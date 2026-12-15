@@ -11,6 +11,7 @@
 #include <QComboBox>
 #include <QDBusConnection>
 #include <QDir>
+#include <QIcon>
 #include <QImage>
 #include <QLabel>
 #include <QMessageBox>
@@ -146,6 +147,9 @@ int main(int argc, char** argv)
     }
 
     check("all native settings routes exist", tabs->count() == 4);
+    for (int i = 0; i < tabs->count(); ++i)
+        check("native tabs pair text with scalable line icons", !tabs->tabText(i).isEmpty()
+              && tabs->tabIcon(i).availableSizes().contains(QSize(32, 32)));
     check("source and assistance are confirmed at startup",
           source->currentData().toString() == original.currentSource && assistance->isChecked());
     assistance->click();
@@ -201,11 +205,16 @@ int main(int argc, char** argv)
     check("native light appearance sets the alternate surface",
           choose(*appearance, QStringLiteral("retro-light"))
           && window->palette().color(QPalette::AlternateBase) == QColor(st::retro::light.output));
+    const auto lightIcon = tabs->tabIcon(1).pixmap(16, 16).toImage();
     check("native dark appearance persists independently",
           choose(*appearance, QStringLiteral("retro-dark"))
           && st::Settings{}.appearance() == QStringLiteral("retro-dark")
           && window->palette().color(QPalette::Window) == QColor("#242923")
           && read("Mode") == QStringLiteral("French"));
+    const auto icon = tabs->tabIcon(1);
+    check("native tab ink follows theme and selection", !lightIcon.isNull()
+          && icon.pixmap(16, 16).toImage() != lightIcon
+          && icon.pixmap(16, 16, QIcon::Normal, QIcon::On).toImage() != icon.pixmap(16, 16).toImage());
 
     tabs->setCurrentIndex(2);
     const int row = applications->rowCount();

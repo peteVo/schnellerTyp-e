@@ -15,6 +15,7 @@
 #include "app/AppController.hpp"
 #include "app/Diagnostics.hpp"
 #include "app/TrayController.hpp"
+#include "app/WorkbenchIcon.hpp"
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
 #include "qt_smoke.hpp"
 #endif
@@ -31,6 +32,7 @@
 #include <QLockFile>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickImageProvider>
 #include <QQuickStyle>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -43,6 +45,20 @@
 namespace {
 
 constexpr auto kSingleInstanceKey = "schnellerTyp-e.instance";
+
+class WorkbenchIcons final : public QQuickImageProvider {
+public:
+    WorkbenchIcons() : QQuickImageProvider(Image) {}
+
+    QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize) override
+    {
+        const QColor ink(QStringLiteral("#") + id.section('/', 1));
+        const auto image = st::retro::workbenchIcon(id.section('/', 0, 0), ink, requestedSize.width());
+        if (size)
+            *size = image.size();
+        return image;
+    }
+};
 
 bool revealExistingInstance(const QString& key)
 {
@@ -215,6 +231,7 @@ int main(int argc, char* argv[])
 
     st::diagnostics::milestone(QStringLiteral("loading QML"));
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("workbench"), new WorkbenchIcons);
     qmlRegisterSingletonInstance("SchnellerTypE.Backend", 1, 0, "App", &controller);
     // The URL form rather than loadFromModule() so the project also builds
     // against Qt 6.4, which is what Debian 12 and Ubuntu 24.04 ship.

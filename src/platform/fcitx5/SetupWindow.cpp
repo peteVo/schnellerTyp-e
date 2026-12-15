@@ -8,6 +8,7 @@
 #include "app/RetroQtPalette.hpp"
 #include "app/Settings.hpp"
 #include "app/TypingPreview.hpp"
+#include "app/WorkbenchIcon.hpp"
 #include "core/RuleEngineRegistry.hpp"
 
 #include <QApplication>
@@ -19,6 +20,7 @@
 #include <QFontDatabase>
 #include <QFormLayout>
 #include <QHeaderView>
+#include <QIcon>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
@@ -119,6 +121,7 @@ private:
     struct PageLayout { QVBoxLayout* content; QVBoxLayout* footer; };
     PageLayout page(const QString& label);
     void updateAppearance();
+    void updateIcons(QColor ink, QColor selected);
     void buildTyping();
     void buildPreferences();
     void buildApplications();
@@ -273,6 +276,25 @@ void SettingsWindow::changeEvent(QEvent* event)
         updateAppearance();
 }
 
+void SettingsWindow::updateIcons(QColor ink, QColor selected)
+{
+    const auto setIcon = [&](Page page, QStringView route) {
+        QIcon icon;
+        for (int size : {16, 20, 24, 32}) {
+            const auto normal = QPixmap::fromImage(retro::workbenchIcon(route, ink, size));
+            const auto active = QPixmap::fromImage(retro::workbenchIcon(route, selected, size));
+            icon.addPixmap(normal, QIcon::Normal, QIcon::Off);
+            icon.addPixmap(active, QIcon::Normal, QIcon::On);
+            icon.addPixmap(active, QIcon::Selected, QIcon::On);
+        }
+        tabs_->setTabIcon(page, icon);
+    };
+    setIcon(Typing, u"typing");
+    setIcon(Preferences, u"preferences");
+    setIcon(Applications, u"applications");
+    setIcon(Setup, u"setup");
+}
+
 void SettingsWindow::updateAppearance()
 {
     const auto choice = presentation_.appearance();
@@ -282,10 +304,12 @@ void SettingsWindow::updateAppearance()
     setStyleSheet({});
     if (choice == QStringLiteral("system-colors")) {
         setPalette(QPalette{});
+        updateIcons(system.color(QPalette::WindowText), system.color(QPalette::WindowText));
         return;
     }
     const auto& theme = retro::resolve(choice, system);
     setPalette(retro::widgetPalette(system, theme));
+    updateIcons(QColor(theme.ink), QColor(theme.onSelect));
     setStyleSheet(QStringLiteral(R"STYLE(
         QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
         QWidget[settingsFooter="true"] { border-top: 1px solid %4; }
@@ -294,7 +318,7 @@ void SettingsWindow::updateAppearance()
         QLabel[muted="true"], QCheckBox:disabled, QPushButton:disabled, QComboBox:disabled,
         QLineEdit:disabled, QPlainTextEdit:disabled { color: %5; }
         QTabWidget::pane { border: 1px solid %4; }
-        QTabBar::tab { background: %3; border: 1px solid %4; padding: 8px 17px; margin-right: 4px; }
+        QTabBar::tab { background: %3; border: 1px solid %4; padding: 8px 8px; margin-right: 4px; }
         QTabBar::tab:selected { background: %6; color: %7; }
         QTabBar::tab:!selected:hover { background: %2; }
         QPushButton, QComboBox { background: %3; }
