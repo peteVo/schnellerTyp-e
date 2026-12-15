@@ -139,24 +139,24 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     };
     const bool shift = down(VK_LSHIFT) || down(VK_RSHIFT);
     const bool control = down(VK_LCONTROL) || down(VK_RCONTROL);
-    const bool alt = down(VK_LMENU) || down(VK_RMENU);
+    const bool rightAlt = down(VK_RMENU);
+    const bool alt = down(VK_LMENU) || rightAlt;
     const bool meta = down(VK_LWIN) || down(VK_RWIN);
     std::uint16_t mask = 0;
     if (shift) mask |= MASK_SHIFT_L;
     if (control) mask |= MASK_CTRL_L;
-    if (alt) mask |= MASK_ALT_L;
+    if (alt) mask |= (rightAlt ? MASK_ALT_R : MASK_ALT_L);
     if (meta) mask |= MASK_META_L;
     std::uint16_t modifier = 0;
     switch (vk) {
     case VK_LSHIFT: case VK_RSHIFT: modifier = VC_SHIFT_L; break;
     case VK_LCONTROL: case VK_RCONTROL: modifier = VC_CONTROL_L; break;
-    case VK_LMENU: case VK_RMENU: modifier = VC_ALT_L; break;
+    case VK_LMENU: modifier = VC_ALT_L; break;
+    case VK_RMENU: modifier = VC_ALT_R; break;
     case VK_LWIN: case VK_RWIN: modifier = VC_META_L; break;
     }
-    if (released) {
-        trackChordRelease(modifier);
+    if (released && !modifier)
         return false;
-    }
 
     const auto target = windows::foregroundFocus();
     if (target != captureTarget_) {
@@ -177,7 +177,12 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         return false;
     }
     previousControlAllowed_ = true;
-    trackChordPress(modifier, mask);
+    // A release must still belong to the same eligible focused control.
+    if (released) {
+        trackChordRelease(modifier);
+        return false;
+    }
+    shortcut_.press(chord_.load(), modifier, mask);
     if (!enabled_.load())
         return false;
     if (usesWindowsRules_.load() && target != imageTarget_) {
@@ -195,7 +200,7 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     key.alt = alt;
     key.shift = shift;
     key.meta = meta;
-    key.altGr = down(VK_RMENU);
+    key.altGr = rightAlt;
     key.rawCode = static_cast<std::uint16_t>(vk);
     if (modifier || vk == VK_CAPITAL || vk == VK_NUMLOCK || vk == VK_SCROLL) {
         key.kind = KeyKind::Modifier;
@@ -436,6 +441,7 @@ void HookService::stop()
         hook_stop();
 #endif
         hookThread_.join();
+        cancelChord();
     }
     if (injectorThread_.joinable())
         injectorThread_.join();
@@ -558,7 +564,7 @@ void HookService::handleKeyPressed(void* rawEvent)
     // Before the master switch, not after: switching the IME back on is one of
     // the things the chord exists to do, and it cannot do that from a branch
     // that only runs while it is already on.
-    trackChordPress(static_cast<std::uint16_t>(event->data.keyboard.keycode),
+    shortcut_.press(chord_.load(), static_cast<std::uint16_t>(event->data.keyboard.keycode),
                     static_cast<std::uint16_t>(event->mask));
 
     if (!enabled_.load())
@@ -601,13 +607,8 @@ void HookService::handleKeyPressed(void* rawEvent)
 
 // --- modifier-only shortcut ------------------------------------------------
 //
-// Deliberately driven by libuiohook's modifier mask rather than by tracking
-// which physical keys are held. libuiohook updates the mask before dispatching
-// a modifier event — set on press, cleared on release — so the mask on the
-// event is already the state *after* that key changed. That makes left and
-// right Ctrl interchangeable for free, and it self-heals: if a release is
-// missed because the window lost focus mid-chord, the next event carries the
-// truth instead of a counter that has drifted.
+// Only count presses observed since the last cancellation. Reconcile them
+// with the post-press mask so an unobserved release cannot leave a bit set.
 
 namespace {
 
@@ -662,39 +663,32 @@ enum ModifierBit : unsigned {
 
 } // namespace
 
-void HookService::trackChordPress(std::uint16_t keycode, std::uint16_t mask)
+void HookService::ShortcutTracker::press(Chord chord, std::uint16_t keycode, std::uint16_t mask)
 {
-    const unsigned wanted = modifiersFor(chord_.load());
-    if (wanted == 0)
-        return;
-
-    if (modifierForKeycode(keycode) == 0) {
-        // An ordinary key went down while the modifiers were held, so this is
-        // a normal shortcut or normal typing. Stand down until every modifier
-        // has been released and pressed again.
-        chordArmed_ = false;
+    const unsigned wanted = modifiersFor(chord);
+    const unsigned key = modifierForKeycode(keycode);
+    const unsigned active = modifiersFromMask(mask);
+    // Right Alt may arrive with a synthetic Ctrl on AltGr layouts. Never
+    // interpret that pair, extra modifiers or ordinary typing as a shortcut.
+    if (!(wanted & key) || (active & ~wanted) || (mask & (MASK_META_L | MASK_META_R | MASK_ALT_R))) {
+        cancel();
         return;
     }
+    held_ = (held_ | key) & active;
+}
 
-    // Arm only on the press that completes the set, so Ctrl alone never arms.
-    if ((modifiersFromMask(mask) & wanted) == wanted)
-        chordArmed_ = true;
+bool HookService::ShortcutTracker::release(Chord chord, std::uint16_t keycode)
+{
+    if (!(held_ & modifierForKeycode(keycode)))
+        return false;
+    const bool fire = held_ == modifiersFor(chord);
+    cancel();
+    return fire;
 }
 
 void HookService::trackChordRelease(std::uint16_t keycode)
 {
-    const unsigned wanted = modifiersFor(chord_.load());
-    if (wanted == 0 || !chordArmed_)
-        return;
-
-    const unsigned released = modifierForKeycode(keycode);
-    if ((released & wanted) == 0)
-        return;
-
-    // Fire on the first of the chord's modifiers to come back up, then stand
-    // down so letting go of the second one does not fire again.
-    chordArmed_ = false;
-    if (shortcutCallback_)
+    if (shortcut_.release(chord_.load(), keycode) && shortcutCallback_)
         shortcutCallback_();
 }
 

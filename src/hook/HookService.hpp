@@ -2,8 +2,8 @@
 //
 // The background half of the application.
 //
-// Threading model — three threads, no locks on the hot path except one short
-// engine mutex:
+// Threading model — three threads with short locks for layout lookup, engine
+// state and the delivery queue:
 //
 //   GUI thread       Qt event loop. Owns AppController. Never blocks on the
 //                    hook: every call below is either atomic or takes a mutex
@@ -80,6 +80,17 @@ public:
         CtrlShift,
         CtrlAlt,
         AltShift,
+    };
+
+    /// Hook-thread state, replayable without registering a keyboard hook.
+    class ShortcutTracker {
+    public:
+        void press(Chord chord, std::uint16_t keycode, std::uint16_t mask);
+        [[nodiscard]] bool release(Chord chord, std::uint16_t keycode);
+        void cancel() noexcept { held_ = 0; }
+
+    private:
+        unsigned held_ = 0;
     };
 
     /// Called from the hook thread when the chord fires. Marshal it onto the
@@ -163,10 +174,9 @@ private:
     void handleEvent(void* event);
     void handleKeyPressed(void* event);
 
-    /// Chord tracking. Both are touched only from the hook thread.
-    void trackChordPress(std::uint16_t keycode, std::uint16_t mask);
+    /// Chord tracking is owned by the hook thread while it runs.
     void trackChordRelease(std::uint16_t keycode);
-    void cancelChord() noexcept { chordArmed_ = false; }
+    void cancelChord() noexcept { shortcut_.cancel(); }
 
     bool enqueue(Edit edit, std::uint64_t generation);
     bool discardQueuedEdits(std::optional<std::uint64_t> expectedGeneration = std::nullopt);
@@ -187,9 +197,7 @@ private:
     // --- modifier-only shortcut ---------------------------------------------
     std::atomic<Chord> chord_{Chord::None};
     ShortcutCallback   shortcutCallback_;
-    /// True once every modifier the chord wants has been seen down with nothing
-    /// else pressed since. Hook thread only.
-    bool               chordArmed_ = false;
+    ShortcutTracker    shortcut_;
 
     // --- "is this event one of mine?" ---------------------------------------
     //

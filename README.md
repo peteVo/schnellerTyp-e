@@ -95,8 +95,9 @@ Click the icon to reopen Settings, middle-click to cycle profiles, or
 right-click for the language, pause, resume and quit actions. Without a tray,
 closing the window quits the app.
 Ctrl+Shift cycles the available built-in and custom profiles, then Off.
-Preferences can change or disable that shortcut. Select Automatic to mix all
-three languages within one mode.
+Preferences can change or disable that shortcut. For shortcuts with Alt,
+use left Alt. Right Alt is reserved for AltGr. Select Automatic to mix
+Vietnamese, English and German within one mode.
 
 ## Windows
 

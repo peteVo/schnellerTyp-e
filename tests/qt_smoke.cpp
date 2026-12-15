@@ -2,6 +2,7 @@
 // Tests the real executable and QML without OS input, clipboard reads or a tray.
 #include "qt_smoke.hpp"
 #include "app/AppController.hpp"
+#include "app/RuleSetLoader.hpp"
 #include "app/TrayController.hpp"
 
 #include <QAccessible>
@@ -180,6 +181,26 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             check("invalid language options use the established defaults",
                   controller.vnMethod() == QStringLiteral("telex") && controller.vnSpellCheck()
                   && controller.deSharpS());
+            QTemporaryDir layoutRoot(Settings::configDirectory() + QStringLiteral("/layout-test-XXXXXX"));
+            const bool layoutReady = layoutRoot.isValid() && QDir(layoutRoot.path()).mkdir(QStringLiteral("layouts"));
+            check("prepare a private layout directory", layoutReady);
+            if (layoutReady) {
+                KeyMapper mapper;
+                mapper.setCapsLock(true);
+                LoadReport report;
+                const auto y = KeyMapper::keycodeFromName("VC_Y");
+                QFile file(layoutRoot.filePath(QStringLiteral("layouts/test.json")));
+                const QByteArray json = R"({"keys":{"VC_Y":{"plain":"z","shift":"Z"}}})";
+                check("write a synthetic layout", file.open(QIODevice::WriteOnly) && file.write(json) == json.size());
+                file.close();
+                RuleSetLoader::loadLayouts(layoutRoot.path(), mapper, report);
+                check("layout reload preserves caps lock", report.errors.isEmpty()
+                      && mapper.overrideFor(y) && mapper.fromPressed(y, 0).character == U'Z');
+                check("remove the temporary override", file.remove());
+                RuleSetLoader::loadLayouts(layoutRoot.path(), mapper, report);
+                check("layout reload drops removed overrides", !mapper.overrideFor(y)
+                      && mapper.fromPressed(y, 0).character == U'Y');
+            }
             check("capture stopped", controller.hookState() == QStringLiteral("stopped"));
             controller.requestPermissions();
             check("retry cannot start capture in no-hook run", controller.hookState() == QStringLiteral("stopped"));

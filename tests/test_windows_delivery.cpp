@@ -5,9 +5,12 @@
 #include "hook/WindowsInputTag.hpp"
 #include "core/RuleEngineRegistry.hpp"
 
+#include <uiohook.h>
+
 #include <algorithm>
 #include <cstdio>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -36,6 +39,59 @@ int main()
             ++failures;
         }
     };
+
+    using Chord = st::HookService::Chord;
+    st::HookService::ShortcutTracker shortcut;
+    shortcut.press(Chord::CtrlShift, VC_CONTROL_R, MASK_CTRL_R);
+    shortcut.press(Chord::CtrlShift, VC_SHIFT_L, MASK_CTRL_R | MASK_SHIFT_L);
+    check("bare Ctrl+Shift fires once on first release",
+          shortcut.release(Chord::CtrlShift, VC_SHIFT_L) && !shortcut.release(Chord::CtrlShift, VC_CONTROL_R));
+    shortcut.press(Chord::CtrlAlt, VC_ALT_L, MASK_ALT_L);
+    shortcut.press(Chord::CtrlAlt, VC_CONTROL_L, MASK_ALT_L | MASK_CTRL_L);
+    check("left Alt and Ctrl work in reverse order", shortcut.release(Chord::CtrlAlt, VC_ALT_L));
+    shortcut.press(Chord::CtrlAlt, VC_CONTROL_L, MASK_CTRL_L);
+    shortcut.press(Chord::CtrlAlt, VC_ALT_R, MASK_CTRL_L | MASK_ALT_R);
+    check("AltGr with synthetic Ctrl never cycles profiles",
+          !shortcut.release(Chord::CtrlAlt, VC_ALT_R) && !shortcut.release(Chord::CtrlAlt, VC_CONTROL_L));
+    shortcut.press(Chord::AltShift, VC_ALT_L, MASK_ALT_L);
+    shortcut.press(Chord::AltShift, VC_SHIFT_R, MASK_ALT_L | MASK_SHIFT_R);
+    shortcut.press(Chord::AltShift, VC_CONTROL_R, MASK_ALT_L | MASK_SHIFT_R | MASK_CTRL_R);
+    check("extra modifiers cancel an armed chord", !shortcut.release(Chord::AltShift, VC_SHIFT_R));
+    shortcut.press(Chord::CtrlShift, VC_CONTROL_L, MASK_CTRL_L);
+    shortcut.press(Chord::CtrlShift, VC_SHIFT_L, MASK_CTRL_L | MASK_SHIFT_L);
+    shortcut.press(Chord::CtrlShift, VC_T, MASK_CTRL_L | MASK_SHIFT_L);
+    check("application shortcuts do not change the language", !shortcut.release(Chord::CtrlShift, VC_CONTROL_L));
+    shortcut.press(Chord::CtrlShift, VC_CONTROL_L, MASK_CTRL_L);
+    shortcut.cancel();
+    shortcut.press(Chord::CtrlShift, VC_SHIFT_L, MASK_CTRL_L | MASK_SHIFT_L);
+    check("presses cannot span a focus change", !shortcut.release(Chord::CtrlShift, VC_SHIFT_L));
+    shortcut.press(Chord::CtrlAlt, VC_CONTROL_L, MASK_CTRL_L);
+    shortcut.press(Chord::CtrlAlt, VC_ALT_L, MASK_CTRL_L | MASK_ALT_L);
+    shortcut.cancel();
+    check("changing target before release cancels the shortcut", !shortcut.release(Chord::CtrlAlt, VC_CONTROL_L));
+    shortcut.press(Chord::AltShift, VC_SHIFT_L, MASK_SHIFT_L);
+    shortcut.press(Chord::AltShift, VC_ALT_L, MASK_SHIFT_L | MASK_ALT_L);
+    check("Alt+Shift can be armed after cancellation", shortcut.release(Chord::AltShift, VC_ALT_L));
+
+    st::KeyMapper mapper;
+    const auto y = st::KeyMapper::keycodeFromName("VC_Y");
+    const auto readLayout = [&] {
+        for (int i = 0; i < 10000; ++i) {
+            const auto value = mapper.fromPressed(y, 0).character;
+            if (value != U'y' && value != U'z')
+                return false;
+        }
+        return true;
+    };
+    std::thread reload([&] {
+        for (int i = 0; i < 1000; ++i) {
+            mapper.replaceOverrides({{y, {U'z', U'Z'}}});
+            mapper.replaceOverrides({});
+        }
+    });
+    const bool validLayout = readLayout();
+    reload.join();
+    check("concurrent layout swaps return complete mappings", validLayout && !mapper.overrideFor(y));
 
     // Hidden controls only. This test never acquires focus, starts a hook
     // or calls the real SendInput.

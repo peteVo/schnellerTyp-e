@@ -15,7 +15,7 @@
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, literal drafts and keyboard retry after storage failure verified in isolated settings |
 | R07 | Application profiles and configuration integrity | R06 | In progress; guarded Windows rules and staged editing pass synthetic checks |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
-| R09 | Windows hook safety and real delivery | R01,R06 | In progress; synthetic delivery and native control guard pass |
+| R09 | Windows hook safety and real delivery | R01,R06 | Synthetic delivery, native control guard, layout reload and chord replay pass. Interactive scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Light-to-dark switch verified against the real private addon, practice extensions under test |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |

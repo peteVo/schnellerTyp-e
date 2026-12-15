@@ -243,7 +243,7 @@ RetroScrollView {
             }
             RetroLabel {
                 Layout.fillWidth: true
-                text: qsTr("Hold the selected modifiers, then release them without pressing another key to cycle modes and pause.")
+                text: qsTr("Press and release the selected modifiers together to cycle modes and pause. Use left Alt for shortcuts. Right Alt is reserved for AltGr.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap

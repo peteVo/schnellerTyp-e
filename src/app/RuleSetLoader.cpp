@@ -13,6 +13,8 @@
 #include <QJsonParseError>
 #include <QTextStream>
 
+#include <utility>
+
 namespace st {
 namespace {
 
@@ -193,9 +195,7 @@ void RuleSetLoader::loadRuleSets(const QString& configDir, LoadReport& report)
 void RuleSetLoader::loadLayouts(const QString& configDir, KeyMapper& mapper, LoadReport& report)
 {
     QDir dir(configDir + QStringLiteral("/layouts"));
-    if (!dir.exists())
-        return;
-
+    KeyMapper::Overrides overrides;
     const QStringList files = dir.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
     for (const QString& name : files) {
         // ".example.json" files are documentation, not configuration.
@@ -226,12 +226,11 @@ void RuleSetLoader::loadLayouts(const QString& configDir, KeyMapper& mapper, Loa
             const std::u32string shift = toU32(entry.value(QStringLiteral("shift")).toString());
             if (plain.empty())
                 continue;
-            mapper.setOverride(keycode,
-                               KeyMapper::KeyChars{plain.front(),
-                                                   shift.empty() ? plain.front() : shift.front()});
+            overrides[keycode] = {plain.front(), shift.empty() ? plain.front() : shift.front()};
         }
         ++report.layouts;
     }
+    mapper.replaceOverrides(std::move(overrides));
 }
 
 GermanRuleEngine::ExceptionTable RuleSetLoader::loadGermanExceptions(const QString& configDir,
