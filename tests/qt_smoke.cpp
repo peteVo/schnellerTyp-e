@@ -275,6 +275,36 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                           && input->property("text") == window->property("defaultPracticeExample"));
                 }
                 auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
+                auto* literal = window->findChild<QQuickItem*>(QStringLiteral("literalPracticeWord"));
+                auto* undo = window->findChild<QQuickItem*>(QStringLiteral("undoPracticeEdit"));
+                check("practice command controls are present", typing && input && literal && undo);
+                if (typing && input && literal && undo) {
+                    const auto draft = QStringLiteral("😀\nhoom");
+                    input->setProperty("text", draft);
+                    check("Automatic composes the word after a Unicode line",
+                          window->property("previewOutput") == QStringLiteral("😀\nhôm"));
+                    literal->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                    check("literal command recovers the active word without editing raw keys",
+                          window->property("previewOutput") == draft && input->property("text") == draft);
+                    undo->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                    check("undo uses the Automatic engine history after Escape",
+                          window->property("previewOutput") == QStringLiteral("😀\nhôm")
+                          && input->property("text") == draft && !controller.hookRunning());
+                    input->setProperty("text", draft + QLatin1Char(' '));
+                    press(*window, Qt::Key_Space);
+                    check("practice undo cannot reach a committed word",
+                          window->property("previewOutput") == QStringLiteral("😀\nhôm ")
+                          && !typing->property("editMessage").toString().isEmpty());
+                    input->setProperty("text", limitedText);
+                    check("truncated practice blocks both composition actions",
+                          !literal->isEnabled() && !undo->isEnabled() && input->property("text") == limitedText);
+                    typing->setProperty("previewModeId", QStringLiteral("de"));
+                    check("standalone German hides unsupported commands", !literal->isVisible() && !undo->isVisible());
+                    typing->setProperty("previewModeId", QString());
+                    input->setProperty("text", window->property("defaultPracticeExample"));
+                }
                 auto* languages = window->findChild<QQuickItem*>(QStringLiteral("languagesPage"));
                 auto* filter = window->findChild<QQuickItem*>(QStringLiteral("languageFilter"));
                 auto* tryMode = window->findChild<QQuickItem*>(QStringLiteral("tryLanguageMode"));

@@ -4,7 +4,6 @@
 #include "app/Diagnostics.hpp"
 #include "app/RuleSetLoader.hpp"
 #include "app/RetroQtPalette.hpp"
-#include "app/TypingPreview.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
 #include "core/auto/AutomaticProfile.hpp"
@@ -878,12 +877,29 @@ int AppController::previewLimit() const
 
 QString AppController::previewTypingFor(const QString& id, const QString& raw)
 {
+    TypingPreview preview;
+    return replay(preview, id, raw);
+}
+
+QString AppController::replayPractice(const QString& id, const QString& raw)
+{
+    return replay(practice_, id, raw);
+}
+
+QString AppController::replay(TypingPreview& preview, const QString& id, const QString& raw)
+{
     try {
-        return st::previewTyping(raw, createConfiguredEngine(id));
+        return preview.replay(raw, createConfiguredEngine(id));
     } catch (...) {
         qWarning("Typing preview could not apply the selected mode.");
     }
-    return st::previewTyping(raw, nullptr);
+    return preview.replay(raw, nullptr);
+}
+
+QVariant AppController::editPractice(bool literal)
+{
+    const auto edited = practice_.edit(literal ? KeyKind::Escape : KeyKind::UndoComposition);
+    return edited ? QVariant(*edited) : QVariant();
 }
 
 QString AppController::practiceSample(const QString& id) const

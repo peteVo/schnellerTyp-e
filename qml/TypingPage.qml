@@ -19,10 +19,24 @@ RetroScrollView {
     property string sample: ""
     property string composePrefix: ""
     property string previewOutput: ""
+    property bool supportsEdits: false
+    property string editMessage: ""
     readonly property int practiceColumns: practice.columns
 
     function updatePreview() {
-        previewOutput = App.previewTypingFor(effectiveModeId, rawInput.text)
+        previewOutput = App.replayPractice(effectiveModeId, rawInput.text)
+        supportsEdits = App.practiceSupportsEdits()
+        editMessage = ""
+    }
+
+    function editResult(literal) {
+        const result = App.editPractice(literal)
+        if (typeof result === "string") {
+            previewOutput = result
+            editMessage = literal ? qsTr("Kept the last word literal.") : qsTr("Undid the last composition edit.")
+        } else {
+            editMessage = qsTr("No active edit at the end of the text.")
+        }
     }
 
     function focusInput() {
@@ -162,8 +176,9 @@ RetroScrollView {
             }
         }
 
-        RowLayout {
+        Flow {
             Layout.fillWidth: true
+            spacing: 8
             RetroButton {
                 objectName: "loadPracticeSample"
                 text: qsTr("Load sample")
@@ -181,6 +196,22 @@ RetroScrollView {
                 text: qsTr("Clear")
                 enabled: rawInput.length > 0
                 onClicked: { rawInput.remove(0, rawInput.length); rawInput.forceActiveFocus() }
+            }
+            RetroButton {
+                objectName: "literalPracticeWord"
+                text: qsTr("Keep literal")
+                visible: typing.supportsEdits
+                enabled: rawInput.length > 0 && rawInput.length <= App.previewLimit
+                Accessible.description: qsTr("Apply Escape to the last word in the result.")
+                onClicked: typing.editResult(true)
+            }
+            RetroButton {
+                objectName: "undoPracticeEdit"
+                text: qsTr("Undo edit")
+                visible: typing.supportsEdits
+                enabled: rawInput.length > 0 && rawInput.length <= App.previewLimit
+                Accessible.description: qsTr("Undo a composition edit at the end of the result.")
+                onClicked: typing.editResult(false)
             }
             RetroButton {
                 text: qsTr("Copy result")
@@ -205,7 +236,10 @@ RetroScrollView {
 
         RetroLabel {
             Layout.fillWidth: true
-            text: qsTr("In other apps, press Escape to keep the current word literal. Ctrl+Alt+Z undoes its last composition edit.")
+            text: typing.editMessage.length ? typing.editMessage
+                  : typing.supportsEdits
+                  ? qsTr("Keep literal (Escape) and Undo edit (Ctrl+Alt+Z) affect the last word in the result. Editing the raw keys starts a fresh replay.")
+                  : qsTr("This mode has no literal or undo command. Edit the raw keys to change the result.")
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
         }

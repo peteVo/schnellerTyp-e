@@ -11,7 +11,7 @@
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | Shared palette and controls verified in Windows Quick and hosted native Widgets |
 | R04 | Windows shell, navigation, status and tray | R03 | Responsive shell verified; live tray behavior pending |
-| R05 | Typing laboratory and mode discovery | R04 | Independent preview and language finder verified, native draft retention under test |
+| R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo commands verified locally, native integration pending |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, literal drafts and keyboard retry after storage failure verified in isolated settings |
 | R07 | Application profiles and configuration integrity | R06 | In progress; guarded Windows rules and staged editing pass synthetic checks |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |

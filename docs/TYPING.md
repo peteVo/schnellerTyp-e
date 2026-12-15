@@ -10,8 +10,18 @@ by name or code, then choose **Try in Typing** or **Use for typing**.
 **Load sample** uses the mode's practice text and asks before replacing an
 edited draft. **Clear** empties the editor and **Copy result** copies the
 composed result on request. The app does not save practice history.
-Use Escape or Ctrl+Alt+Z while typing with the engine in a supported external
-text field. The laboratory replays the contents of its raw editor.
+In Automatic profiles and standalone French or Spanish, **Keep literal**
+and **Undo edit** send the engine's Escape and Ctrl+Alt+Z commands to the
+end of the practice result. The raw editor stays unchanged. For example,
+in Automatic with Telex, type `hoom` without a trailing space. The result
+is `hôm`. Keep literal restores `hoom`, then Undo edit restores `hôm`.
+In standalone French and Spanish, both commands restore the original keys.
+Editing the draft starts a fresh replay. Commands are unavailable when the
+preview is truncated. The raw draft remains intact.
+
+In the native Linux settings window, **Load example** asks before replacing
+edited text. Use Tab to move between the editor and result. In a supported
+external text field, use the keyboard shortcuts directly.
 
 Choose the active language in **Languages** or the tray menu. In Fcitx, select
 **schnellerTyp-e**, open its configuration and choose the language under

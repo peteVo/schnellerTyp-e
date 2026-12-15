@@ -110,6 +110,8 @@ int main(int argc, char** argv)
     auto* result = window->findChild<QPlainTextEdit*>("practiceResult");
     auto* load = window->findChild<QPushButton*>("loadPracticeSample");
     auto* limit = window->findChild<QLabel*>("practiceLimit");
+    auto* literal = window->findChild<QPushButton*>("literalPracticeWord");
+    auto* undo = window->findChild<QPushButton*>("undoPracticeEdit");
     auto* method = window->findChild<QComboBox*>("Method");
     auto* apply = window->findChild<QPushButton*>("applyPreferences");
     auto* reset = window->findChild<QPushButton*>("resetPreferencesDraft");
@@ -121,7 +123,8 @@ int main(int argc, char** argv)
     auto* service = window->findChild<QLabel*>("inputSourceStatus");
     auto* setupChecks = window->findChild<QTreeWidget*>("setupChecks");
     if (!tabs || !source || !switchSource || !assistance || !mode || !raw || !result || !method || !load || !limit
-        || !apply || !reset || !appearance || !applications || !add || !save || !status || !service || !setupChecks) {
+        || !literal || !undo || !apply || !reset || !appearance || !applications || !add || !save || !status
+        || !service || !setupChecks) {
         std::puts("Expected controls are missing.");
         return 2;
     }
@@ -160,11 +163,20 @@ int main(int argc, char** argv)
     check("select French via the real mode control",
           choose(*mode, QStringLiteral("French")) && read("Mode") == QStringLiteral("French"));
     const auto frenchSample = raw->toPlainText();
+    const auto french = QStringLiteral("Je suis etudiant");
+    for (auto* action : {literal, undo}) {
+        raw->setPlainText(french);
+        const bool composed = result->toPlainText() == QStringLiteral("Je suis étudiant");
+        action->click();
+        check(action == literal ? "French Escape replays the raw word" : "French undo replays the raw word",
+              composed && action->isVisible() && raw->toPlainText() == french && result->toPlainText() == french);
+    }
     const auto prefix = QString(st::MaxTypingPreviewLength - 1, QLatin1Char('0'));
     const auto draft = prefix + QStringLiteral("😀\nétudiant");
     raw->setPlainText(draft);
     check("long Unicode draft stays intact with a bounded preview",
-          raw->toPlainText() == draft && result->toPlainText() == prefix && limit->isVisible());
+          raw->toPlainText() == draft && result->toPlainText() == prefix && limit->isVisible()
+          && !literal->isEnabled() && !undo->isEnabled());
     check("cancelling example replacement keeps the draft",
           answerSamplePrompt(*load, QMessageBox::Cancel) && raw->toPlainText() == draft);
     check("confirming replacement restores the selected example",

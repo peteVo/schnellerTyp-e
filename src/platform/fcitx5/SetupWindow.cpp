@@ -127,6 +127,7 @@ private:
     bool apply(const QVariantMap& patch);
     void updateCurrent();
     void updatePreview();
+    void editPractice(KeyKind command);
     void loadSample();
     void renderSetup();
     void setMessage(const QString& text);
@@ -160,6 +161,10 @@ private:
     QLabel* modeHelp_ = nullptr;
     QPlainTextEdit* raw_ = nullptr;
     QPlainTextEdit* preview_ = nullptr;
+    TypingPreview practice_;
+    QPushButton* literal_ = nullptr;
+    QPushButton* undo_ = nullptr;
+    QLabel* practiceHelp_ = nullptr;
     QLabel* previewLimit_ = nullptr;
     QPushButton* savePreferences_ = nullptr;
     QPushButton* reloadPreferences_ = nullptr;
@@ -382,6 +387,14 @@ void SettingsWindow::buildTyping()
     auto* previewRow = new QHBoxLayout;
     previewRow->addWidget(heading(tr("Practice")));
     previewRow->addStretch();
+    literal_ = new QPushButton(tr("Keep literal"));
+    literal_->setObjectName(QStringLiteral("literalPracticeWord"));
+    connect(literal_, &QPushButton::clicked, this, [this] { editPractice(KeyKind::Escape); });
+    previewRow->addWidget(literal_);
+    undo_ = new QPushButton(tr("Undo edit"));
+    undo_->setObjectName(QStringLiteral("undoPracticeEdit"));
+    connect(undo_, &QPushButton::clicked, this, [this] { editPractice(KeyKind::UndoComposition); });
+    previewRow->addWidget(undo_);
     auto* example = new QPushButton(tr("Load example"));
     example->setObjectName(QStringLiteral("loadPracticeSample"));
     connect(example, &QPushButton::clicked, this, &SettingsWindow::loadSample);
@@ -425,7 +438,8 @@ void SettingsWindow::buildTyping()
     previewLimit_->setObjectName(QStringLiteral("practiceLimit"));
     layout->addWidget(previewLimit_);
     layout->addStretch();
-    footer->addWidget(paragraph(tr("When typing in another app, Escape keeps a word literal. Ctrl+Alt+Z undoes its last edit.")));
+    practiceHelp_ = paragraph();
+    footer->addWidget(practiceHelp_);
     raw_->setToolTip(tr("Practice replays raw keys. In an Automatic profile, use Ctrl+Alt+L to remember a literal word or Ctrl+Alt+V to force Vietnamese when available."));
     connect(raw_, &QPlainTextEdit::textChanged, this, &SettingsWindow::updatePreview);
     connect(mode_, &QComboBox::activated, this, [this] {
@@ -760,11 +774,31 @@ void SettingsWindow::updatePreview()
     const auto raw = raw_->toPlainText();
     previewLimit_->setVisible(raw.size() > MaxTypingPreviewLength);
     try {
-        preview_->setPlainText(previewTyping(raw, loadNativeEngine()));
+        preview_->setPlainText(practice_.replay(raw, loadNativeEngine()));
     } catch (const std::exception&) {
-        preview_->setPlainText(previewTyping(raw, nullptr));
+        preview_->setPlainText(practice_.replay(raw, nullptr));
         setMessage(tr("Could not load the saved typing engine for practice."));
     }
+    const auto supportsEdits = practice_.supportsEdits();
+    for (auto* button : {literal_, undo_}) {
+        button->setVisible(supportsEdits);
+        button->setEnabled(!raw.isEmpty() && raw.size() <= MaxTypingPreviewLength);
+    }
+    practiceHelp_->setText(supportsEdits
+        ? tr("Keep literal (Escape) and Undo edit (Ctrl+Alt+Z) affect the last word in the result. Editing the raw keys starts a fresh replay.")
+        : tr("Literal and undo commands are unavailable in this preview. Edit the raw keys to change the result."));
+}
+
+void SettingsWindow::editPractice(KeyKind command)
+{
+    const auto result = practice_.edit(command);
+    if (!result) {
+        practiceHelp_->setText(tr("No active edit at the end of the text."));
+        return;
+    }
+    preview_->setPlainText(*result);
+    practiceHelp_->setText(command == KeyKind::Escape
+        ? tr("Kept the last word literal.") : tr("Undid the last composition edit."));
 }
 
 void SettingsWindow::loadSample()

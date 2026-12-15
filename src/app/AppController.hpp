@@ -11,6 +11,7 @@
 #pragma once
 
 #include "app/Settings.hpp"
+#include "app/TypingPreview.hpp"
 #include "core/LanguageRuleEngine.hpp"
 #include "core/german/GermanRuleEngine.hpp"
 #include "hook/HookService.hpp"
@@ -197,6 +198,9 @@ public slots:
     Q_INVOKABLE QString previewTyping(const QString& raw);
     [[nodiscard]] int previewLimit() const;
     Q_INVOKABLE QString previewTypingFor(const QString& id, const QString& raw);
+    Q_INVOKABLE QString replayPractice(const QString& id, const QString& raw);
+    Q_INVOKABLE bool practiceSupportsEdits() const { return practice_.supportsEdits(); }
+    Q_INVOKABLE QVariant editPractice(bool literal);
     Q_INVOKABLE QString practiceSample(const QString& id) const;
     Q_INVOKABLE QString accentPrefixFor(const QString& id) const;
     Q_INVOKABLE QVariantMap accentOptionsFor(const QString& id) const;
@@ -227,6 +231,7 @@ signals:
     void settingsWindowRequested();
 
 private:
+    QString replay(TypingPreview& preview, const QString& id, const QString& raw);
     void rebuildLanguageList();
     void applyEngine();
     void setAccentOption(const char* key, const std::string& value);
@@ -235,6 +240,7 @@ private:
     void onStatus(HookService::Status status);
 
     Settings                         settings_;
+    TypingPreview                    practice_;
     std::unique_ptr<HookService>     hook_;
     HookService::Status              status_;
     QVariantList                     languages_;
