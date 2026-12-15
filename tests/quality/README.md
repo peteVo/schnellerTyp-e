@@ -37,3 +37,27 @@ files with LF newlines.
 | `retro-fr.tsv` | 152 | 162 | 50 | 32 | 32 | `213276f5e6e40ed26b28af67c2722df04e1b93943568505faa2ffb35f1d8fe95` |
 | `retro-es.tsv` | 157 | 162 | 50 | 32 | 32 | `a6acd2342481b16f0bbfa372e2d1b88080bb92c891eb9c875ca11639dcded1cc` |
 | `retro-european.tsv` | 105 | 162 | 54 | 20 | 8 | `4dfa207007841beef7582e5aa146d28dc412e90c1a1c37aae9a21f8aa58d28b3` |
+
+## Independent 0.7.0 evaluation
+
+`holdout-070-*.tsv` adds newly authored synthetic prose and technical
+literals. The input of a positive case omits selected diacritics or uses
+German digraphs. Other accents in the same sentence can remain as typed.
+The pairwise sets include English lead-ins, proper names and punctuation.
+The European set places two non-English passages in the same field with
+English in between. It reuses pairwise passages and is scored separately.
+The literal scenario set is shared, with 12 decomposed variants of NFC
+samples. Disabled-language cases use text from the other new pairwise sets
+or raw Vietnamese Telex sequences. Recovery tests use individual words
+drawn from the new passages. No complete input duplicates the historical
+TSV inputs. Counts are scenario counts.
+
+The UTF-8 files use LF newlines for the following pre-evaluation SHA-256
+values. Their expected outputs were frozen before running the engine.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `holdout-070-de.tsv` | 160 | 176 | 55 | 32 | 32 | `182e2784adbacbcacb2f085fa23bd5dc57ace4c7bf8b71e5d10a00b8340504d1` |
+| `holdout-070-fr.tsv` | 160 | 176 | 55 | 32 | 32 | `8e02e113ec2107ea010f817c735831d9a6e7ad4b2b7ba3df6ecb66337c290a77` |
+| `holdout-070-es.tsv` | 158 | 176 | 55 | 32 | 32 | `ac32a1dc5e8873666a9ed97d46a1974efd1a74dee6cbd4d96f1723a49e0a93df` |
+| `holdout-070-european.tsv` | 108 | 176 | 91 | 32 | 33 | `06990f97a06ef9245860b15910885576359674871918425700179b6d7f665ffa` |
