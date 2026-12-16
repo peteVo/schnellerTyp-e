@@ -2,30 +2,29 @@
 
 ## 0.7.0 Windows portable candidate
 
-Source `55ffaadad2918e9f2394ce6b47dea84f4ae13278` is based on the published
-Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`. The
-Windows x64 MinGW 13.1.0, Qt 6.11.2, libuiohook 1.2.2 Release Werror
-build passed **25/25 CTest suites** with the Windows interactive probe compiled.
+Both Windows x64 candidates at `6c679c51ba7b8beaa9f5216f0d2714eaf28bbe73`
+include the published Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
+Each fresh Release build used Qt 6.11.2, matching libuiohook 1.2.2, warnings
+as errors and the interactive probe. Both passed **27/27 CTest suites**.
+The probe compiled and remained inactive.
 
-The local ZIP is `build/rc-55ffaad/schnellerTyp-e-0.7.0-windows-x64-mingw.zip`
-(44,966,762 bytes). SHA-256 is
-`e769deecdeec26924b91c184cd5f244f1ccfb0c316da956e72dd65c478a17a7f`.
-The verifier checked the archive and file hashes, x64 executable and DLL
-headers, release layout and licenses. It then extracted into a space and
-Unicode path and passed **245/245 application checks** with a Windows-only
-PATH and capture disabled. About and the redacted diagnostic report matched
-the source SHA. The seven build smoke profiles cover five light/dark and DPI
-combinations, a 14-point dark font and an isolated System colors palette.
-The normal profiles passed 245 checks each, large text passed 269 and System
-colors passed 247. The hosted MSVC 2022 and Qt 6.8.3 desktop job also passed
-at `55ffaad`. [Hosted Windows check](https://github.com/peteVo/schnellerTyp-e/actions/runs/49558117334)
+| Kit and local archive | Bytes | SHA-256 |
+| --- | ---: | --- |
+| MinGW 13.1.0, `build/rc-6c679c5/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,041,761 | `83d008ccfb2845976037b651eeea93af86b92d50ef20ae6fd96bf264a0d38c22` |
+| MSVC 19.52, `build/rc-msvc-6c679c5/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,220,073 | `2315399e0f92d68ff987a88afc11151ad4597d0f15aee638335a67f330a09158` |
 
-A PE import scan of the extracted candidate covered 78 executables and DLLs.
-It resolved 338 imports from the package, 221 from Windows system modules
-and three from Windows API sets.
-The final ZIP also verifies the GCC and winpthreads license text. The portable
-executable is unsigned. The Qt deployment tool reported unavailable
-optional D3D12 compiler DLLs. The offscreen check completed without them.
+The verifier checked SHA-256, x64 headers, release layout and licenses.
+Each extracted app passed **368/368 checks** in a path containing spaces and
+Unicode, with a Windows-only PATH and capture stopped. The large text profile
+passed 392 checks and System colors passed 370 on each kit. The PE import
+scan found no unresolved static imports on this host across 78 MinGW and
+82 MSVC images. Both archives are unsigned. The MinGW deployment tool
+reported missing optional D3D12 compiler DLLs. Software rendering passed.
+
+The original PowerShell compression step failed on a sharing violation after
+MinGW staging. The recorded MinGW archive used .NET ZipFile with a second
+reader holding the executable open, on the same staged files. MSVC used
+the original compression step. The shared packager now uses ZipFile.
 
 An isolated upgrade check wrote the profile through the published 0.4.0
 Settings implementation. 0.7.0 read the legacy mode, capture preferences,
@@ -84,12 +83,12 @@ The owner can forward the synthetic reproduction to fcitx5-gtk with the
 version list, trace and plain/synchronous controls from the Arch artifact.
 Retest the original asynchronous path before clearing the gate.
 
-At `aca9f04`, both hosted runs passed all eight jobs. The PR artifact
-records 424/424 across four desktop clients, both independent GTK passes at
-103/103, 19/19 settings widget checks and both rapid password comparisons
-at 15/15. All three 5 ms GTK comparisons passed 24/24 and all three queued
-runs passed 8/8. The earlier async Ctrl+A failure remains a release blocker.
-[PR run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49554172325) · [Branch run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49554161403)
+At `5cdcee1`, both hosted runs passed all eight jobs. Ubuntu recorded
+424/424 across four desktop clients, both independent GTK passes at 103/103,
+37 live and five disconnected settings checks and both rapid password
+comparisons at 15/15. All three 5 ms GTK comparisons passed 24/24 and all
+three queued runs passed 8/8. The earlier async failure remains a release blocker.
+[PR run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49871284617) · [Branch run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49871263131)
 
 The [e6a9d34 private Linux run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49380220320)
 passed 424/424 across GTK Wayland, Qt Wayland, Qt XWayland and Chromium

@@ -263,7 +263,10 @@ licenses\german-spelling. libuiohook license texts are in licenses\libuiohook.
         $result = & (Join-Path $PSScriptRoot 'test-windows-stage.ps1') -App $stageDir -OutputDirectory (Join-Path $OutRoot "$packageName-smoke")
         Write-Host "Staged runtime passed $($result.checks) isolated checks with capture stopped."
     }
-    Compress-Archive -LiteralPath $stageDir -DestinationPath $zipPath -CompressionLevel Optimal
+    # Windows PowerShell Compress-Archive requires exclusive access even to
+    # read the executable. Allow other readers while still excluding writers.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $zipPath, [IO.Compression.CompressionLevel]::Optimal, $true)
 } finally {
     $env:PATH = $originalPath
 }

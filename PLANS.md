@@ -21,7 +21,7 @@
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Windows offscreen DPI, text scale, keyboard and contrast verified; physical assistive tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, portable size and Clang sanitizer checks verified |
-| R15 | Windows portable candidate and upgrade path | R09,R13,R14 | MinGW ZIP verified. Local MSVC development package passes. Clean machine pending |
+| R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Both local x64 ZIPs extracted and verified with static import scans. Clean machine pending |
 | R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Hosted Arch package and macOS bundle verified; physical runtime pending |
 | R17 | Final audit, docs, remote sync and handoff | all above | Candidate audited; hosted and open release gates tracked |
 
