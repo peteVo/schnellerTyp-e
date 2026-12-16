@@ -259,7 +259,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             for (const auto& row : controller.languages()) {
                 const auto id = row.toMap().value(QStringLiteral("id")).toString();
                 controller.setLanguageId(id);
+                check("requested mode selected in session", controller.languageId() == id);
+                check("mode save acknowledged", !controller.unsavedPreferences());
                 check("mode persistence", saved.languageId() == id);
+                check("mode visible to a new settings reader", Settings{}.languageId() == id);
             }
             const struct { const char* mode; const char* raw; const char* expected; } fixtures[] = {
                 {"auto", "heens Strasse ", "hến Straße "},

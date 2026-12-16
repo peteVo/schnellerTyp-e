@@ -146,9 +146,18 @@ by the native adapter: input stays literal until a built-in mode is selected
 Open **Setup** in the **schnellerTyp-e** app. Select a check to see its recovery instructions.
 **Repair setup files** sets the Qt/GTK input modules and Chromium's supported
 XWayland flags in your user configuration, preserving unrelated lines and
-creating `.bak.<unique-id>` copies first. Managed symlinks and oversized files
-are refused. Log in again and reopen applications to apply environment
-changes. The repair does not create a startup service or restart your desktop.
+creating `.bak.<unique-id>` copies first. Review the two changes before
+confirming. The tool checks the backup and reads each saved file back. It
+refuses managed symlinks and files larger than 1 MiB. If the second write
+fails, it attempts to restore the first file and reports any rollback failure.
+
+**Undo repair** can restore the last changed files until you close Settings.
+Undo verifies the current files and backups before replacing anything. It
+removes files that the repair created. If you edit a file afterwards, compare
+it with the adjacent backup before restoring anything manually. The matching
+backup suffix identifies files from the same repair. Sign in again and reopen
+applications to apply environment changes. Neither action creates a startup
+service or restarts your desktop.
 
 **Export diagnostic report** includes app/Qt/OS versions and classified setup
 results. It excludes typed text, personal words, app IDs, file paths, raw

@@ -9,12 +9,12 @@
 | R00 | Source/toolchain inventory and clean baseline | none | Complete |
 | R01 | Reliability triage and reproducible baseline | R00 | Release blocked by asynchronous GTK shortcut ordering on Ubuntu and Arch |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
-| R03 | Shared theme primitives and assets | R02 | Shared controls and icon paths verified locally, native tab artwork in CI |
+| R03 | Shared theme primitives and assets | R02 | Complete. Shared controls and line icons verified in Quick and hosted Widgets |
 | R04 | Windows shell, navigation, status and tray | R03 | Responsive shell and detached tray menu verified, physical taskbar pending |
 | R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo verified in supported surfaces |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, retry, filtered Undo and stale draft protection verified |
 | R07 | Application profiles and configuration integrity | R06 | Staged editing, deletion and conflict detection verified. Live focus tests pending |
-| R08 | Diagnostics, onboarding and recovery | R04,R07 | In progress; About, local diagnostics and window restoration tested |
+| R08 | Diagnostics, onboarding and recovery | R04,R07 | About, redaction, window restoration and setup rollback verified. Native repair controls in CI |
 | R09 | Windows hook safety and real delivery | R01,R06 | Synthetic delivery, native control guard, layout reload and chord replay pass. Interactive scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |

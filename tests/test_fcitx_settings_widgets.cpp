@@ -11,6 +11,7 @@
 #include <QComboBox>
 #include <QDBusConnection>
 #include <QDir>
+#include <QFileInfo>
 #include <QIcon>
 #include <QImage>
 #include <QLabel>
@@ -18,6 +19,7 @@
 #include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QStandardPaths>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTimer>
@@ -37,7 +39,7 @@ bool choose(QComboBox& combo, const QString& value)
     return QMetaObject::invokeMethod(&combo, "activated", Qt::DirectConnection, Q_ARG(int, index));
 }
 
-bool answerSamplePrompt(QPushButton& load, QMessageBox::StandardButton answer)
+bool answerPrompt(QPushButton& load, QMessageBox::StandardButton answer)
 {
     bool prompted = false;
     QTimer timer;
@@ -77,6 +79,8 @@ int main(int argc, char** argv)
     }
 
     QApplication app(argc, argv);
+    if (QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) != config)
+        return 2;
     const auto original = st::fcitx5::readTypingSettings();
     if (expectUnavailable && (QDBusConnection::sessionBus().isConnected() || original.error.isEmpty())) {
         std::puts("Expected an unavailable private D-Bus connection.");
@@ -182,9 +186,9 @@ int main(int argc, char** argv)
           raw->toPlainText() == draft && result->toPlainText() == prefix && limit->isVisible()
           && !literal->isEnabled() && !undo->isEnabled());
     check("cancelling example replacement keeps the draft",
-          answerSamplePrompt(*load, QMessageBox::Cancel) && raw->toPlainText() == draft);
+          answerPrompt(*load, QMessageBox::Cancel) && raw->toPlainText() == draft);
     check("confirming replacement restores the selected example",
-          answerSamplePrompt(*load, QMessageBox::Yes) && !frenchSample.isEmpty()
+          answerPrompt(*load, QMessageBox::Yes) && !frenchSample.isEmpty()
           && raw->toPlainText() == frenchSample && !limit->isVisible());
     check("practice editors allow Tab traversal without capturing input",
           raw->tabChangesFocus() && result->tabChangesFocus() && !raw->testAttribute(Qt::WA_InputMethodEnabled));
@@ -245,6 +249,22 @@ int main(int argc, char** argv)
           alternateRow.isValid() && pixels.rect().contains(sample)
           && window->palette().color(QPalette::AlternateBase) == QColor(st::retro::dark.output)
           && pixels.pixelColor(sample) == window->palette().color(QPalette::AlternateBase));
+
+    auto* repair = window->findChild<QPushButton*>("repairSetup");
+    auto* undoRepair = window->findChild<QPushButton*>("undoSetupRepair");
+    const auto envFile = QDir(config).filePath(QStringLiteral("environment.d/20-schnellertype.conf"));
+    const auto flags = QDir(config).filePath(QStringLiteral("chromium-flags.conf"));
+    const auto absent = [&] { return !QFileInfo::exists(envFile) && !QFileInfo::exists(flags); };
+    check("repair actions start in an empty private config", repair && undoRepair && !undoRepair->isEnabled() && absent());
+    if (repair && undoRepair && absent()) {
+        check("repair defaults to Cancel", answerPrompt(*repair, QMessageBox::Cancel) && absent());
+        check("repair creates both private files", answerPrompt(*repair, QMessageBox::Yes)
+              && QFileInfo::exists(envFile) && QFileInfo::exists(flags) && undoRepair->isEnabled());
+        check("undo defaults to Cancel", answerPrompt(*undoRepair, QMessageBox::Cancel)
+              && QFileInfo::exists(envFile) && QFileInfo::exists(flags));
+        check("undo restores the empty private setup", answerPrompt(*undoRepair, QMessageBox::Yes)
+              && absent() && !undoRepair->isEnabled() && read("Mode") == QStringLiteral("French"));
+    }
 
     QVariantMap restore;
     for (const auto* key : {"Mode", "Enabled", "Method", "ApplicationModes"}) {

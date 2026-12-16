@@ -126,6 +126,11 @@ between English (US) and the native input source, choose a typing mode and
 try it in the practice editor. **Preferences** holds language options and
 literal words. **Applications** lets you set rules for individual apps.
 **Setup** checks the session and exports privacy-preserving diagnostics.
+**Repair setup files** previews the Fcitx toolkit and Chromium changes.
+It backs up existing files beside the originals and verifies the saved
+content. **Undo repair** restores the last repair while the window is
+open, provided the files and backups are unchanged. Neither action
+restarts Fcitx.
 In Automatic mode, **Ctrl+Alt+L** keeps the current word literal and remembers
 its raw spelling. App preferences can choose a mode or literal input for an
 exact client ID. Unsupported saved JSON profiles pass through literally;

@@ -4,6 +4,7 @@
 #include "Fcitx5Config.hpp"
 #include "SettingsClient.hpp"
 #include "SetupChecks.hpp"
+#include "SetupRepair.hpp"
 #include "app/NativeEngine.hpp"
 #include "app/RetroQtPalette.hpp"
 #include "app/Settings.hpp"
@@ -147,6 +148,7 @@ private:
     QVariantMap preferenceBase_;
     QVariant applicationBase_;
     SetupReport setupReport_;
+    SetupRepair repair_;
     QString previousApp_;
     QString loadedSample_;
     QMap<QString, QWidget*> preferences_;
@@ -678,12 +680,20 @@ void SettingsWindow::buildSetup()
     auto* check = new QPushButton(tr("Check again"));
     auto* fcitx = new QPushButton(tr("Fcitx settings"));
     auto* repair = new QPushButton(tr("Repair setup files"));
+    repair->setObjectName(QStringLiteral("repairSetup"));
+    auto* undoRepair = new QPushButton(tr("Undo repair"));
+    undoRepair->setObjectName(QStringLiteral("undoSetupRepair"));
+    undoRepair->setEnabled(false);
     for (auto* button : {check, fcitx, repair})
         actions->addWidget(button);
     actions->addStretch();
     footer->addLayout(actions);
     auto* exportButton = new QPushButton(tr("Export diagnostic report…"));
-    footer->addWidget(exportButton, 0, Qt::AlignLeft);
+    auto* reportRow = new QHBoxLayout;
+    reportRow->addWidget(exportButton);
+    reportRow->addWidget(undoRepair);
+    reportRow->addStretch();
+    footer->addLayout(reportRow);
     exportButton->setAccessibleDescription(tr("Exports versions and check results. Personal words, app IDs and typed text stay private."));
 
     connect(check, &QPushButton::clicked, this, [this] { refresh(); renderSetup(); });
@@ -691,13 +701,30 @@ void SettingsWindow::buildSetup()
         if (!QProcess::startDetached(QStringLiteral("fcitx5-configtool"), {}))
             setMessage(tr("Could not open Fcitx settings. Install the Fcitx configuration tool."));
     });
-    connect(repair, &QPushButton::clicked, this, [this] {
+    connect(repair, &QPushButton::clicked, this, [this, undoRepair] {
         if (QMessageBox::question(this, tr("Repair setup files"),
-                tr("Set the Fcitx toolkit modules and supported Chromium flags? Existing files will be backed up."))
+                tr("Set GTK_IM_MODULE and QT_IM_MODULE to fcitx in environment.d/20-schnellertype.conf?\n\n"
+                   "In chromium-flags.conf, replace conflicting Wayland and toolkit flags with "
+                   "--ozone-platform=x11 and --gtk-version=4.\n\n"
+                   "Changed files get .bak copies. You can undo the last repair until this window closes. "
+                   "No services will restart."), QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
             != QMessageBox::Yes)
             return;
         QString message;
-        repairSetupFiles(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation), message);
+        repair_.apply(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation), message);
+        undoRepair->setEnabled(repair_.canUndo());
+        renderSetup();
+        setMessage(message);
+    });
+    connect(undoRepair, &QPushButton::clicked, this, [this, undoRepair] {
+        if (QMessageBox::question(this, tr("Undo repair"),
+                tr("Restore the previous setup files and remove files created by the last repair? "
+                   "Undo stops if a file or backup has changed."),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+            return;
+        QString message;
+        repair_.undo(message);
+        undoRepair->setEnabled(repair_.canUndo());
         renderSetup();
         setMessage(message);
     });
