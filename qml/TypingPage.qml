@@ -22,6 +22,8 @@ RetroScrollView {
     property bool supportsEdits: false
     property string editMessage: ""
     readonly property int practiceColumns: practice.columns
+    signal shortcutsRequested()
+    signal diagnosticsRequested()
 
     function updatePreview() {
         previewOutput = App.replayPractice(effectiveModeId, rawInput.text)
@@ -84,10 +86,22 @@ RetroScrollView {
         x: (typing.availableWidth - width) / 2
         spacing: 14
 
-        RetroLabel {
-            text: qsTr("Typing laboratory")
-            font.pixelSize: Theme.fontSizeHeading
-            font.weight: Font.DemiBold
+        RowLayout {
+            Layout.fillWidth: true
+            RetroLabel {
+                Layout.fillWidth: true
+                text: qsTr("Typing laboratory")
+                font.pixelSize: Theme.fontSizeHeading
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            RetroButton {
+                id: guide
+                objectName: "quickStart"
+                checkable: true
+                checked: App.firstLaunch
+                text: checked ? qsTr("Hide guide") : qsTr("Quick start")
+            }
         }
 
         RetroLabel {
@@ -95,6 +109,46 @@ RetroScrollView {
             text: qsTr("Try a mode with your own text. Practice stays on this device and is cleared when you quit.")
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: guide.checked
+            spacing: 8
+            RetroLabel {
+                Layout.fillWidth: true
+                text: qsTr("Choose a preview mode and type in Raw keys. To change the default for other apps, open Languages and select Use for typing.")
+                wrapMode: Text.WordWrap
+            }
+            RetroLabel {
+                objectName: "quickStartCapture"
+                Layout.fillWidth: true
+                text: !App.captureAllowed ? qsTr("Practice only. Capture is disabled for this launch.")
+                    : !App.hookRunning ? qsTr("Check Diagnostics for keyboard access and capture options.")
+                    : !App.enabled ? qsTr("Select Resume assistance to use the default mode in other apps.")
+                    : App.cycleChord === "none" ? qsTr("Open Languages to switch modes.")
+                    : qsTr("Press and release %1 to cycle through modes and pause assistance.").arg(App.cycleChordName)
+                wrapMode: Text.WordWrap
+            }
+            RetroLabel {
+                visible: Qt.platform.os === "windows" && App.captureAllowed
+                Layout.fillWidth: true
+                text: qsTr("Pause assistance before typing sensitive text. The Windows hook cannot recognize every password field.")
+                color: Theme.warning
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                RetroButton {
+                    objectName: "guideShortcuts"
+                    text: qsTr("Keyboard shortcuts")
+                    onClicked: typing.shortcutsRequested()
+                }
+                RetroButton {
+                    objectName: "guideDiagnostics"
+                    text: qsTr("Diagnostics")
+                    onClicked: typing.diagnosticsRequested()
+                }
+            }
         }
 
         RowLayout {

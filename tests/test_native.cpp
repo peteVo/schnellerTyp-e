@@ -40,11 +40,13 @@ int main(int argc, char** argv)
         }
     };
     st::Settings settings;
+    check("empty settings qualify for the first-launch guide", settings.isNewProfile());
     auto engine = st::loadNativeEngine();
     check("new-install defaults to Automatic", engine && engine->id() == "auto");
 
     settings.setEnabled(false);
     settings.sync();
+    check("existing profiles retain tray startup", !st::Settings{}.isNewProfile());
     check("disabled native input passes through", !st::loadNativeEngine());
 
     settings.setEnabled(true);

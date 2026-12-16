@@ -95,6 +95,12 @@ pages. Apply saves the list and asks before removing saved entries.
 If the saved list has changed elsewhere, Apply keeps your draft open.
 Use **Discard changes** to load the updated list before editing again.
 
+On the first launch with an empty profile, the workbench opens in
+**Typing**. **Quick start** explains how to try a mode, change the
+default and reach the shortcuts and capture settings. You can hide
+or reopen the guide without changing a preference.
+
+On later launches the app starts in the tray when available.
 When the tray is available, closing Settings leaves the app running.
 Click the icon to reopen Settings, middle-click to cycle profiles, or
 right-click for the language, pause, resume and quit actions. Without a tray,

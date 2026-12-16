@@ -112,7 +112,7 @@ int main(int argc, char* argv[])
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
-        QStringLiteral("Input method editor: German umlauts and Vietnamese Telex/VNI."));
+        QStringLiteral("Offline typing assistance for Vietnamese, German, French, Spanish and mixed English text."));
     const QCommandLineOption noHookOption(
         QStringLiteral("no-hook"),
         QStringLiteral("Start without installing the keyboard hook. Use this to tell a fault in "
@@ -206,7 +206,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
-    if (smoke) {
+    if (smoke && qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_FIRST_LAUNCH") != 1) {
         st::Settings saved;
         saved.setLanguageId(QStringLiteral("unsupported-smoke-profile"));
         saved.setEngineOptions(QStringLiteral("vi"), {{"method", "invalid"}, {"spellCheck", "invalid"}});
@@ -269,8 +269,8 @@ int main(int argc, char* argv[])
         controller.initialise();
         st::diagnostics::milestone(QStringLiteral("initialised"));
 
-        if (!controller.trayAvailable())
-            controller.showSettings();  // no tray: keep the window as the only UI
+        if (!controller.trayAvailable() || controller.firstLaunch())
+            controller.showSettings();
     });
 
     st::diagnostics::milestone(QStringLiteral("entering event loop"));

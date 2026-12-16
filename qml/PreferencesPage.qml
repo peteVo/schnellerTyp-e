@@ -23,6 +23,10 @@ RetroScrollView {
 
     onSectionChanged: { if (contentItem) contentItem.contentY = 0 }
 
+    function focusShortcuts() {
+        shortcutPicker.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     ColumnLayout {
         width: Math.min(640, preferencesScroll.availableWidth - 24)
         x: (preferencesScroll.availableWidth - width) / 2

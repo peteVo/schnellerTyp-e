@@ -45,6 +45,12 @@ ApplicationWindow {
         window.requestActivate()
     }
 
+    function showDiagnostics() {
+        window.page = "setup"
+        setupNav.forceActiveFocus(Qt.TabFocusReason)
+        setupScroll.contentItem.contentY = 0
+    }
+
     function revealFocusedControl() {
         const item = window.activeFocusItem
         const view = pages.children[pages.currentIndex]
@@ -158,9 +164,17 @@ ApplicationWindow {
                 }
             }
             RetroButton {
+                objectName: "toggleAssistance"
+                visible: App.hookRunning
                 text: App.enabled ? qsTr("Pause assistance") : qsTr("Resume assistance")
                 Accessible.description: qsTr("Changes typing assistance for the current capture session.")
                 onClicked: App.enabled = !App.enabled
+            }
+            RetroButton {
+                objectName: "reviewCapture"
+                visible: App.captureAllowed && !App.hookRunning && App.hookState !== "starting" && window.page !== "setup"
+                text: qsTr("Check capture")
+                onClicked: window.showDiagnostics()
             }
         }
 
@@ -296,7 +310,15 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 currentIndex: Math.max(0, window.pageOrder.indexOf(window.page))
 
-                TypingPage { id: typingScroll }
+                TypingPage {
+                    id: typingScroll
+                    onShortcutsRequested: {
+                        preferencesScroll.section = "shortcuts"
+                        window.page = "preferences"
+                        Qt.callLater(preferencesScroll.focusShortcuts)
+                    }
+                    onDiagnosticsRequested: window.showDiagnostics()
+                }
                 LanguagesPage {
                     onPreviewRequested: id => {
                         typingScroll.previewModeId = id

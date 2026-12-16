@@ -18,6 +18,7 @@ class Settings {
 public:
     Settings();
 
+    [[nodiscard]] bool isNewProfile() const { return settings_.allKeys().isEmpty(); }
     [[nodiscard]] bool enabled() const;
     void               setEnabled(bool enabled);
 

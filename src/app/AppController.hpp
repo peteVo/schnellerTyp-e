@@ -35,6 +35,7 @@ class AppController : public QObject {
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
+    Q_PROPERTY(bool firstLaunch READ firstLaunch CONSTANT)
     Q_PROPERTY(QString languageName READ languageName NOTIFY languageChanged)
     Q_PROPERTY(bool automaticMode READ automaticMode NOTIFY languageChanged)
     Q_PROPERTY(bool usesVietnamese READ usesVietnamese NOTIFY languageChanged)
@@ -122,6 +123,7 @@ public:
     [[nodiscard]] QVariantList languages() const { return languages_; }
     [[nodiscard]] QString      trayBadge() const;
     [[nodiscard]] bool         trayAvailable() const { return trayAvailable_; }
+    [[nodiscard]] bool         firstLaunch() const { return firstLaunch_; }
     [[nodiscard]] bool         automaticMode() const;
     [[nodiscard]] bool         usesVietnamese() const;
     [[nodiscard]] bool         usesGerman() const;
@@ -250,6 +252,7 @@ private:
     void onStatus(HookService::Status status);
 
     Settings                         settings_;
+    const bool                       firstLaunch_ = settings_.isNewProfile();
     TypingPreview                    practice_;
     std::unique_ptr<HookService>     hook_;
     HookService::Status              status_;

@@ -39,10 +39,11 @@ RetroScrollView {
         }
         RetroLabel {
             Layout.fillWidth: true
-            text: qsTr("Review capture, keyboard access and local rule files.")
+            objectName: "diagnosticBuild"
+            text: qsTr("Version %1 · Source %2").arg(Qt.application.version).arg(App.buildRevision)
             color: Theme.textSecondary
-            font.pixelSize: Theme.fontSizeBody
-            wrapMode: Text.WordWrap
+            font.family: Theme.monoFamily
+            wrapMode: Text.Wrap
         }
 
         ColumnLayout {
@@ -53,6 +54,16 @@ RetroScrollView {
                 color: Theme.accent
                 font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                RetroLabel { Layout.preferredWidth: 132; text: qsTr("Default mode"); color: Theme.textSecondary }
+                RetroLabel {
+                    objectName: "diagnosticMode"
+                    Layout.fillWidth: true
+                    text: App.languageName
+                    wrapMode: Text.Wrap
+                }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -102,6 +113,13 @@ RetroScrollView {
                 Layout.fillWidth: true
                 visible: !App.captureAllowed
                 text: qsTr("Capture is disabled for this launch. You can still use the Typing laboratory.")
+                color: Theme.textSecondary
+                wrapMode: Text.WordWrap
+            }
+            RetroLabel {
+                visible: Qt.platform.os === "windows"
+                Layout.fillWidth: true
+                text: qsTr("Run as a standard user. Windows privilege isolation (UIPI) limits editing in elevated apps. Raw-input apps may ignore edits. Pause before entering sensitive text, especially in browser or custom password fields.")
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
             }

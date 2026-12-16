@@ -169,9 +169,63 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             }
         };
         auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().value(0));
+        if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_FIRST_LAUNCH") == 1) {
+            timer->stop();
+            if (!window || !QDir().mkpath(output)) {
+                QCoreApplication::exit(1);
+                return;
+            }
+            auto* guide = window->findChild<QQuickItem*>(QStringLiteral("quickStart"));
+            auto* status = window->findChild<QQuickItem*>(QStringLiteral("quickStartCapture"));
+            auto* shortcuts = window->findChild<QQuickItem*>(QStringLiteral("guideShortcuts"));
+            auto* diagnostics = window->findChild<QQuickItem*>(QStringLiteral("guideDiagnostics"));
+            auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
+            auto* build = window->findChild<QQuickItem*>(QStringLiteral("diagnosticBuild"));
+            auto* mode = window->findChild<QQuickItem*>(QStringLiteral("diagnosticMode"));
+            check("new profile opens the workbench with its guide", window->isVisible() && controller.firstLaunch()
+                  && guide && guide->property("checked").toBool() && status && status->isVisible());
+            check("guide accurately describes disabled capture", status && !controller.captureAllowed()
+                  && status->property("text").toString().contains(QStringLiteral("Practice only")));
+            const auto* toggle = window->findChild<QQuickItem*>(QStringLiteral("toggleAssistance"));
+            const auto* review = window->findChild<QQuickItem*>(QStringLiteral("reviewCapture"));
+            check("no-hook launch hides the capture toolbar actions",
+                  toggle && review && !toggle->isVisible() && !review->isVisible());
+            check("new profile starts in Automatic with a working sample", controller.languageId() == QStringLiteral("auto")
+                  && window->property("previewOutput") == QStringLiteral("hôm nay tôi đến New York"));
+            check("first launch screenshot", window->grabWindow().save(QDir(output).filePath(QStringLiteral("first-launch.png"))));
+            check("guide actions present", guide && status && shortcuts && preferences && diagnostics && build && mode);
+            if (guide && status && shortcuts && preferences && diagnostics && build && mode) {
+                const auto activate = [window](QQuickItem* button) {
+                    button->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Space);
+                };
+                activate(guide);
+                check("guide collapses", !status->isVisible());
+                activate(guide);
+                check("guide reopens", status->isVisible());
+                activate(shortcuts);
+                check("guide opens keyboard shortcuts", window->property("page") == QStringLiteral("preferences")
+                      && preferences->property("section") == QStringLiteral("shortcuts"));
+                window->setProperty("page", QStringLiteral("typing"));
+                activate(diagnostics);
+                check("guide opens diagnostics with the actual build and mode",
+                      window->property("page") == QStringLiteral("setup") && mode->isVisible()
+                      && mode->property("text") == controller.languageName()
+                      && build->property("text").toString().contains(controller.buildRevision())
+                      && build->property("text").toString().contains(QCoreApplication::applicationVersion()));
+                check("opening help leaves capture stopped and settings unchanged",
+                      !controller.hookRunning() && Settings{}.isNewProfile());
+            }
+            qInfo("First launch: %d checks, %d failures", run->checks, run->failures);
+            QCoreApplication::exit(run->failures ? 1 : 0);
+            return;
+        }
         if (!run->ready) {
             run->ready = true;
             check("window loaded", window != nullptr);
+            auto* guide = window ? window->findChild<QQuickItem*>(QStringLiteral("quickStart")) : nullptr;
+            check("existing profiles can reopen the guide", guide && !controller.firstLaunch()
+                  && !guide->property("checked").toBool());
             check("out-of-bounds geometry and unavailable page are ignored",
                   window && window->property("page") == QStringLiteral("typing")
                   && !controller.windowLayout().contains(QStringLiteral("width")));
