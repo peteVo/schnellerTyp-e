@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Tests the real executable and QML without OS input, clipboard reads or a tray.
+// Tests the real executable and QML without OS input, system clipboard or a tray.
 #include "qt_smoke.hpp"
 #include "app/AppController.hpp"
 #include "app/RuleSetLoader.hpp"
@@ -9,6 +9,7 @@
 #include <QAccessible>
 #include <QActionGroup>
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QFontMetrics>
@@ -17,6 +18,7 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPalette>
 #include <QProcess>
@@ -53,6 +55,23 @@ void press(QQuickWindow& window, Qt::Key key, Qt::KeyboardModifiers modifiers = 
     QKeyEvent up(QEvent::KeyRelease, key, modifiers);
     QCoreApplication::sendEvent(&window, &down);
     QCoreApplication::sendEvent(&window, &up);
+}
+
+// Route pointer events through this window's real hit testing, never the OS.
+bool clickButton(QQuickWindow& window, QQuickItem* button)
+{
+    if (!button || !button->isVisible() || !button->isEnabled() || button->window() != &window)
+        return false;
+    const auto point = button->mapToScene(button->boundingRect().center());
+    if (!window.contentItem()->contains(point))
+        return false;
+    const auto global = window.mapToGlobal(point.toPoint());
+    QMouseEvent down(QEvent::MouseButtonPress, point, global, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QMouseEvent up(QEvent::MouseButtonRelease, point, global, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&window, &down);
+    const bool pressed = button->property("down").toBool();
+    QCoreApplication::sendEvent(&window, &up);
+    return pressed && !button->property("down").toBool();
 }
 
 QQuickItem* visualChild(QQuickItem& item, QStringView name)
@@ -441,6 +460,31 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 check("practice command controls are present", typing && input && literal && undo);
                 if (typing && input && literal && undo) {
                     const auto draft = QStringLiteral("😀\nhoom");
+                    // Qt offscreen uses the in-process QPlatformClipboard.
+                    // Never exercise paste or copy on a desktop platform plugin.
+                    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+                        auto* copy = window->findChild<QQuickItem*>(QStringLiteral("copyPracticeResult"));
+                        QGuiApplication::clipboard()->setText(draft);
+                        input->forceActiveFocus(Qt::TabFocusReason);
+                        press(*window, Qt::Key_A, Qt::ControlModifier);
+                        press(*window, Qt::Key_V, Qt::ControlModifier);
+                        check("paste replaces selected raw keys and composes once",
+                              input->property("text") == draft
+                              && window->property("previewOutput") == QStringLiteral("😀\nhôm"));
+                        check("paste keeps the editor focused with the cursor after the text",
+                              input->hasActiveFocus() && input->property("cursorPosition").toInt() == draft.size());
+                        check("copy result has an accessible button", accessibleControl(copy, QAccessible::Button, u"Copy result"));
+                        if (copy) {
+                            copy->forceActiveFocus(Qt::TabFocusReason);
+                            press(*window, Qt::Key_Space);
+                            input->forceActiveFocus(Qt::TabFocusReason);
+                            press(*window, Qt::Key_A, Qt::ControlModifier);
+                            press(*window, Qt::Key_V, Qt::ControlModifier);
+                            check("explicit copy returns composed Unicode without changing accents on paste",
+                                  input->property("text") == QStringLiteral("😀\nhôm")
+                                  && window->property("previewOutput") == input->property("text"));
+                        }
+                    }
                     input->setProperty("text", draft);
                     check("Automatic composes the word after a Unicode line",
                           window->property("previewOutput") == QStringLiteral("😀\nhôm"));
@@ -485,6 +529,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                         choice->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
                     }
+                    const auto example = controller.practiceSample(QStringLiteral("fr"));
+                    check("language details show the configured keys and real French composition",
+                          example.contains(QStringLiteral("~gu")) && languages->property("exampleKeys") == example
+                          && languages->property("exampleResult") == controller.previewTypingFor(QStringLiteral("fr"), example));
                     tryMode->forceActiveFocus(Qt::TabFocusReason);
                     press(*window, Qt::Key_Space);
                     check("try mode opens the laboratory without switching capture",
@@ -547,6 +595,67 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     button->forceActiveFocus(Qt::TabFocusReason);
                     press(*window, Qt::Key_Space);
                 };
+                auto* details = window->findChild<QQuickItem*>(QStringLiteral("languagePreferences"));
+                check("language details have a settings action", details && preferences && languages);
+                if (details && preferences && languages) {
+                    window->setProperty("page", QStringLiteral("languages"));
+                    languages->setProperty("selectedId", QStringLiteral("auto-european"));
+                    activate(details);
+                    check("Automatic links to literal words instead of unrelated standalone settings",
+                          window->property("page") == QStringLiteral("preferences")
+                          && preferences->property("section") == QStringLiteral("literal"));
+                    window->setProperty("page", QStringLiteral("languages"));
+                    languages->setProperty("selectedId", QStringLiteral("fr"));
+                    activate(details);
+                    check("French links to standalone French options",
+                          window->property("page") == QStringLiteral("preferences")
+                          && preferences->property("section") == QStringLiteral("languages")
+                          && preferences->property("language") == QStringLiteral("fr"));
+                }
+                auto* reset = window->findChild<QQuickItem*>(QStringLiteral("resetAccentOptions"));
+                auto* dialog = window->findChild<QObject*>(QStringLiteral("confirmAccentReset"));
+                auto* restore = window->findChild<QQuickItem*>(QStringLiteral("restoreStandaloneAccents"));
+                auto* prefix = window->findChild<QQuickItem*>(QStringLiteral("standaloneComposePrefix"));
+                check("standalone preference controls loaded", preferences && reset && dialog && restore && prefix);
+                if (preferences && reset && dialog && restore && prefix) {
+                    window->setProperty("page", QStringLiteral("preferences"));
+                    preferences->setProperty("section", QStringLiteral("languages"));
+                    preferences->setProperty("language", QStringLiteral("es"));
+                    const auto french = Settings{}.engineOptions(QStringLiteral("fr"));
+                    const auto spanish = Settings{}.engineOptions(QStringLiteral("es"));
+                    check("Spanish controls reflect disabled restoration and tilde",
+                          !restore->property("checked").toBool() && prefix->property("currentIndex").toInt() == 1);
+                    activate(restore);
+                    check("enabling restoration preserves the compose prefix and updates the real preview",
+                          restore->property("checked").toBool()
+                          && controller.previewTypingFor(QStringLiteral("es"), QStringLiteral("manana ~'a ")) == QStringLiteral("mañana á "));
+                    activate(restore);
+                    prefix->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Up);
+                    check("keyboard prefix change preserves disabled restoration",
+                          prefix->property("currentIndex").toInt() == 0
+                          && controller.previewTypingFor(QStringLiteral("es"), QStringLiteral("manana `'a ")) == QStringLiteral("manana á "));
+                    press(*window, Qt::Key_Down);
+                    check("changing both controls back restores the original Spanish settings",
+                          Settings{}.engineOptions(QStringLiteral("es")) == spanish);
+                    activate(reset);
+                    check("reset confirmation identifies Spanish and defaults to Cancel",
+                          dialog->property("visible").toBool() && dialog->property("title").toString().contains(QStringLiteral("Spanish"))
+                          && window->activeFocusItem() && window->activeFocusItem()->property("text") == QStringLiteral("Cancel"));
+                    press(*window, Qt::Key_Escape);
+                    check("cancelling reset preserves Spanish options", !dialog->property("visible").toBool()
+                          && Settings{}.engineOptions(QStringLiteral("es")) == spanish);
+                    activate(reset);
+                    press(*window, Qt::Key_Backtab, Qt::ShiftModifier);
+                    press(*window, Qt::Key_Space);
+                    auto options = Settings{}.engineOptions(QStringLiteral("es"));
+                    check("confirmed reset changes only the selected language",
+                          !dialog->property("visible").toBool() && options["restoreAccents"] == "true"
+                          && options["composePrefix"] == "`" && Settings{}.engineOptions(QStringLiteral("fr")) == french
+                          && restore->property("checked").toBool() && prefix->property("currentIndex").toInt() == 0
+                          && controller.languageId() == QStringLiteral("auto"));
+                    preferences->setProperty("language", QStringLiteral("vi"));
+                }
                 check("literal draft controls loaded", preferences && words && entry && list && applyWords && discardWords);
                 if (preferences && words && entry && list && applyWords && discardWords) {
                     window->setProperty("page", QStringLiteral("preferences"));
@@ -820,6 +929,11 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                   && std::abs(image.height() - qRound(window->height() * scale)) <= 1);
             check("window-only runtime screenshot", !image.isNull() && image.save(
                 QDir(output).filePath(QStringLiteral("%1-%2.png").arg(pages[shot % pages.size()], labels[shot / pages.size()]))));
+            const auto next = pages[(shot + 1) % pages.size()];
+            auto* nextTab = window->findChild<QQuickItem*>(next + QStringLiteral("Navigation"));
+            check("mouse activates the next page through its visible tab",
+                  clickButton(*window, nextTab) && window->property("page") == next
+                  && nextTab->property("checked").toBool());
         } else if (run->frame == frames) {
             window->resize(640, 560);
             window->setProperty("page", QStringLiteral("typing"));

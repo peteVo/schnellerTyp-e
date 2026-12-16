@@ -395,8 +395,8 @@ profile.
 It fires on **release**, and any other key pressed while the modifiers are down
 cancels it. That is what lets it coexist with the shortcuts you already use:
 Ctrl+Shift+T reopens your browser tab exactly as before, because the `T`
-stands the chord down on its way through. Left and right modifiers are
-interchangeable.
+stands the chord down on its way through. On Windows, use left Alt for
+shortcuts. The hook reserves right Alt for AltGr.
 
 Settings → Language offers **Ctrl + Shift**, **Ctrl + Alt**, **Alt + Shift** or
 **No shortcut**. On macOS these read Control, Option and Shift. Pick a different

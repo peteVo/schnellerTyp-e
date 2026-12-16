@@ -95,6 +95,7 @@ ApplicationWindow {
     component NavigationTab: RetroButton {
         id: tab
         required property string route
+        objectName: route + "Navigation"
         checked: window.page === route
         Accessible.role: Accessible.PageTab
         Accessible.selectable: true
@@ -263,7 +264,6 @@ ApplicationWindow {
                 }
                 NavigationTab {
                     id: preferencesNav
-                    objectName: "preferencesNavigation"
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     text: qsTr("Preferences")

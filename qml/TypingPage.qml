@@ -268,6 +268,7 @@ RetroScrollView {
                 onClicked: typing.editResult(false)
             }
             RetroButton {
+                objectName: "copyPracticeResult"
                 text: qsTr("Copy result")
                 enabled: outputArea.length > 0
                 onClicked: {

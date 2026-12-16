@@ -16,8 +16,28 @@ RetroScrollView {
         return [mode.name, mode.id, mode.badge].some(value => value.toLocaleLowerCase().includes(query))
     })
     readonly property int matchCount: matching.length
+    property string exampleKeys: ""
+    property string exampleResult: ""
     signal previewRequested(string id)
     signal preferencesRequested(string id)
+
+    function refreshExample() {
+        if (!visible || !selected)
+            return
+        exampleKeys = App.practiceSample(selectedId)
+        exampleResult = exampleKeys.length ? App.previewTypingFor(selectedId, exampleKeys) : ""
+    }
+
+    onSelectedChanged: refreshExample()
+    onVisibleChanged: refreshExample()
+    Component.onCompleted: refreshExample()
+    Connections {
+        target: App
+        function onVnOptionsChanged() { languages.refreshExample() }
+        function onDeOptionsChanged() { languages.refreshExample() }
+        function onAccentOptionsChanged() { languages.refreshExample() }
+        function onAutoOptionsChanged() { languages.refreshExample() }
+    }
 
     ButtonGroup { id: modeChoices }
 
@@ -60,7 +80,39 @@ RetroScrollView {
             spacing: 6
             RetroLabel {
                 Layout.fillWidth: true
-                text: languages.selected ? languages.selected.description : ""
+                text: languages.selected
+                    ? qsTr("Selected %1 · %2").arg(languages.selected.name).arg(languages.selected.description) : ""
+                wrapMode: Text.Wrap
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                visible: languages.exampleKeys.length > 0
+                columns: 2
+                columnSpacing: 12
+                RetroLabel { text: qsTr("Keys"); color: Theme.textSecondary }
+                RetroLabel {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: languages.exampleKeys
+                    font.family: Theme.monoFamily
+                    font.pixelSize: Theme.fontSizeBody
+                    wrapMode: Text.Wrap
+                }
+                RetroLabel { text: qsTr("Result"); color: Theme.textSecondary }
+                RetroLabel {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: languages.exampleResult
+                    font.family: Theme.monoFamily
+                    font.pixelSize: Theme.fontSizeBody
+                    wrapMode: Text.Wrap
+                }
+            }
+            RetroLabel {
+                Layout.fillWidth: true
+                visible: !!languages.selected && languages.selected.automatic
+                text: qsTr("Automatic can misread ambiguous words. Press Escape to keep the current word literal.")
+                color: Theme.textSecondary
                 wrapMode: Text.WordWrap
             }
             RowLayout {
@@ -77,7 +129,8 @@ RetroScrollView {
                     onClicked: App.languageId = languages.selectedId
                 }
                 RetroButton {
-                    text: qsTr("Preferences")
+                    objectName: "languagePreferences"
+                    text: languages.selected && languages.selected.automatic ? qsTr("Literal words") : qsTr("Preferences")
                     visible: !!languages.selected && !languages.selectedId.startsWith("custom:")
                     onClicked: languages.preferencesRequested(languages.selectedId)
                 }

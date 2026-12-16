@@ -14,11 +14,12 @@ RetroScrollView {
     property string language: App.accentMode ? App.languageId : App.usesVietnamese ? "vi" : App.usesGerman ? "de" : "fr"
 
     function openLanguage(id) {
-        section = "languages"
-        if (["vi", "de", "fr", "es"].includes(id))
+        if (["vi", "de", "fr", "es"].includes(id)) {
+            section = "languages"
             language = id
-        else if (id.startsWith("auto-") && ["vi", "de", "fr", "es"].includes(id.slice(5, 7)))
-            language = id.slice(5, 7)
+        } else {
+            section = "literal"
+        }
     }
 
     onSectionChanged: { if (contentItem) contentItem.contentY = 0 }
@@ -68,8 +69,8 @@ RetroScrollView {
             property var values: App.accentOptionsFor(mode)
             property string message: ""
 
-            function save(restore, prefix) {
-                const saved = App.saveAccentOptions(mode, restore, prefix)
+            function save(restore, prefix, target = mode) {
+                const saved = App.saveAccentOptions(target, restore, prefix)
                 values = App.accentOptionsFor(mode)
                 message = saved ? "" : qsTr("Could not save accent options.")
             }
@@ -82,9 +83,12 @@ RetroScrollView {
 
             RetroConfirmDialog {
                 id: resetAccent
-                title: qsTr("Reset these accent settings?")
-                message: qsTr("This restores lexical accents and the backtick prefix for the selected language.")
-                onAccepted: accentOptions.save(true, "`")
+                objectName: "confirmAccentReset"
+                property string targetMode: ""
+                onAboutToShow: targetMode = accentOptions.mode
+                title: targetMode === "es" ? qsTr("Reset Spanish accents?") : qsTr("Reset French accents?")
+                message: qsTr("Turn on accent restoration and use the backtick as the compose prefix. Other languages keep their settings.")
+                onAccepted: accentOptions.save(true, "`", targetMode)
             }
 
             RetroLabel {
@@ -94,6 +98,7 @@ RetroScrollView {
                 wrapMode: Text.WordWrap
             }
             RetroSwitch {
+                objectName: "restoreStandaloneAccents"
                 Layout.fillWidth: true
                 text: qsTr("Restore accents")
                 checked: accentOptions.values.restore
@@ -105,6 +110,7 @@ RetroScrollView {
                 spacing: 12
                 RetroLabel { text: qsTr("Compose prefix") }
                 RetroCombo {
+                    objectName: "standaloneComposePrefix"
                     Layout.preferredWidth: 180
                     model: [qsTr("Backtick (`)"), qsTr("Tilde (~)")]
                     currentIndex: accentOptions.values.prefix === "~" ? 1 : 0
@@ -112,7 +118,11 @@ RetroScrollView {
                     onActivated: index => accentOptions.save(accentOptions.values.restore, index === 1 ? "~" : "`")
                 }
             }
-            RetroButton { text: qsTr("Reset accent options"); onClicked: resetAccent.open() }
+            RetroButton {
+                objectName: "resetAccentOptions"
+                text: qsTr("Reset accent options")
+                onClicked: resetAccent.open()
+            }
             RetroLabel { visible: text.length > 0; color: Theme.danger; text: accentOptions.message }
         }
 
@@ -264,6 +274,11 @@ RetroScrollView {
                 }
                 Accessible.name: qsTr("Mode cycling shortcut")
                 onActivated: (index) => App.cycleChord = App.cycleChordOptions[index].value
+            }
+            RetroLabel {
+                Layout.fillWidth: true
+                text: qsTr("Fixed shortcuts")
+                font.weight: Font.DemiBold
             }
             Repeater {
                 model: [
