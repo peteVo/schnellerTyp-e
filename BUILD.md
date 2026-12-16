@@ -54,9 +54,11 @@ Useful options:
 
 ## Windows
 
-Use matching x64 Qt, compiler and libuiohook ABIs. The portable 0.7.0 candidate
-uses the MinGW kit. MSVC instructions follow for the separate build and CI
-lane. [MinGW build and package verification](RELEASE.md#local-windows-070-candidate)
+Use matching x64 Qt, compiler and libuiohook ABIs in separate directories.
+See the [MinGW](RELEASE.md#local-windows-070-candidate) and
+[MSVC](RELEASE.md#separate-msvc-candidate) candidate procedures for a local
+build, isolated package verification and rollback. The instructions below
+cover MSVC development builds.
 
 ### 1. Prerequisites
 

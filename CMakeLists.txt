@@ -340,6 +340,13 @@ if(MSVC)
     # Keep the workaround scoped to the desktop target and affected kit.
     if(Qt6_VERSION VERSION_EQUAL "6.8.3")
         target_compile_options(schnellerTyp-e PRIVATE $<$<CONFIG:Release>:/wd4702>)
+    elseif(Qt6_VERSION VERSION_EQUAL "6.11.2" AND MSVC_VERSION EQUAL 1952)
+        # Qt's generated QVariant conversions instantiate unreachable code
+        # in qmetatype.h:502 and qvariant.h:723,728 on this Release kit.
+        foreach(page IN ITEMS PersonalWords DiagnosticsPage)
+            set_property(SOURCE "${CMAKE_CURRENT_BINARY_DIR}/.rcc/qmlcache/schnellerTyp-e_qml_${page}_qml.cpp"
+                APPEND PROPERTY COMPILE_OPTIONS "$<$<CONFIG:Release>:/wd4702>")
+        endforeach()
     endif()
 endif()
 
