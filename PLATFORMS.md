@@ -42,6 +42,13 @@ Custom and browser fields can have no corresponding native password-style
 control. Pause assistance before entering sensitive text in those apps.
 The hook does not log key identities or edit text.
 
+The Windows mapper tracks the Caps Lock toggle and held state in memory
+across pauses. It ignores repeated down events until release. A failed
+edit stops further processing until capture is restarted. Changing the
+enabled preference alone cannot restart failed delivery. Test physical
+lock-key behavior and recovery in an approved scratch session. The hook
+can miss lock state changes while the desktop is inaccessible.
+
 ## Omarchy / Linux (Fcitx 5)
 
 Prerequisites: a C++20 compiler, CMake 3.21+, Fcitx 5 development files and Qt 6.4+

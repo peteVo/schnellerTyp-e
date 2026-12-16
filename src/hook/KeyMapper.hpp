@@ -57,7 +57,17 @@ public:
 
     /// Caps Lock is reported by uiohook only as a lock modifier on some
     /// platforms; the mapper tracks it itself for the rest.
-    void setCapsLock(bool on) noexcept { capsLock_ = on; }
+    void setCapsLock(bool on, bool held = false) noexcept
+    {
+        capsLock_ = on;
+        capsHeld_ = held;
+    }
+    void updateCapsLock(bool pressed) noexcept
+    {
+        if (pressed && !capsHeld_)
+            capsLock_ = !capsLock_;
+        capsHeld_ = pressed;
+    }
     [[nodiscard]] bool capsLock() const noexcept { return capsLock_; }
 
 private:
@@ -66,6 +76,7 @@ private:
     mutable std::mutex overridesMutex_;
     Overrides overrides_;
     bool capsLock_ = false;
+    bool capsHeld_ = false;
 };
 
 } // namespace st

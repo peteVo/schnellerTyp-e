@@ -93,6 +93,31 @@ int main()
     reload.join();
     check("concurrent layout swaps return complete mappings", validLayout && !mapper.overrideFor(y));
 
+    mapper.setCapsLock(false);
+    mapper.updateCapsLock(true);
+    for (int i = 0; i < 21; ++i)
+        mapper.updateCapsLock(true);
+    mapper.updateCapsLock(false);
+    check("Caps Lock repeats toggle once even without an intervening character",
+          mapper.fromPressed(y, 0).character == U'Y' && mapper.fromPressed(y, MASK_SHIFT_L).character == U'y');
+    mapper.replaceOverrides({{y, {U'z', U'Z'}}});
+    check("lock persists when the active keyboard mapping changes", mapper.fromPressed(y, 0).character == U'Z');
+    mapper.setCapsLock(true, true);
+    mapper.updateCapsLock(true);
+    check("starting with a held lock key does not toggle twice", mapper.capsLock());
+    mapper.updateCapsLock(false);
+    mapper.updateCapsLock(true);
+    mapper.updateCapsLock(false);
+    check("the next complete press turns the lock off", mapper.fromPressed(y, 0).character == U'z');
+
+    st::HookService stopped;
+    stopped.setEnabled(true);
+    KBDLLHOOKSTRUCT lockKey{};
+    lockKey.vkCode = VK_CAPITAL;
+    check("changing preferences alone cannot process keyboard input on a stopped service",
+          !stopped.isRunning() && !stopped.dispatchWindowsKey(WM_KEYDOWN, reinterpret_cast<std::uintptr_t>(&lockKey))
+          && !stopped.keyMapper().capsLock());
+
     // Hidden controls only. This test never acquires focus, starts a hook
     // or calls the real SendInput.
     const HWND parent = CreateWindowExW(0, L"STATIC", L"", WS_POPUP,

@@ -125,7 +125,7 @@ void HookService::acknowledgeSyntheticPress()
 bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data)
 {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-    if (stopRequested_.load())
+    if (stopRequested_.load() || !running_.load())
         return false;
     const auto& native = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
     const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
@@ -133,6 +133,10 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     if (!pressed && !released)
         return false;
     const auto vk = native.vkCode;
+    // Lock state belongs to the keyboard, including while paused or outside
+    // an eligible editor. Observe only its edges before the bypass checks.
+    if (vk == VK_CAPITAL)
+        mapper_.updateCapsLock(pressed);
     auto down = [&](int code) {
         return native.vkCode == static_cast<DWORD>(code) ? pressed
                                                        : (GetAsyncKeyState(code) & 0x8000) != 0;
@@ -193,8 +197,6 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             targetImage_.clear();
         }
     }
-    if (vk == VK_CAPITAL)
-        mapper_.setCapsLock(!mapper_.capsLock());
     KeyEvent key;
     key.ctrl = control;
     key.alt = alt;
@@ -260,6 +262,7 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             return false;
         result = engine->processKey(key);
     } catch (...) {
+        running_.store(false);
         enabled_.store(false);
         discardQueuedEdits();
         resetEngineState();
@@ -507,7 +510,7 @@ void HookService::handleEvent(void* rawEvent)
             PostQuitMessage(0);
             return;
         }
-        mapper_.setCapsLock((GetKeyState(VK_CAPITAL) & 1) != 0);
+        mapper_.setCapsLock((GetKeyState(VK_CAPITAL) & 1) != 0, (GetAsyncKeyState(VK_CAPITAL) & 0x8000) != 0);
 #endif
         running_.store(true);
         publish(State::Running, "Keyboard hook active.");
@@ -538,6 +541,8 @@ void HookService::handleEvent(void* rawEvent)
         // presses, and the injectors never synthesise a modifier, so nothing
         // here can be an event of our own.
 #if !defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+        if (event->data.keyboard.keycode == VC_CAPS_LOCK)
+            mapper_.updateCapsLock(false);
         trackChordRelease(static_cast<std::uint16_t>(event->data.keyboard.keycode));
 #endif
         return;
@@ -567,11 +572,11 @@ void HookService::handleKeyPressed(void* rawEvent)
     shortcut_.press(chord_.load(), static_cast<std::uint16_t>(event->data.keyboard.keycode),
                     static_cast<std::uint16_t>(event->mask));
 
-    if (!enabled_.load())
-        return;
-
     if (event->data.keyboard.keycode == VC_CAPS_LOCK)
-        mapper_.setCapsLock(!mapper_.capsLock());
+        mapper_.updateCapsLock(true);
+
+    if (!running_.load() || !enabled_.load())
+        return;
 
     const KeyEvent key = mapper_.fromPressed(event->data.keyboard.keycode,
                                              static_cast<std::uint16_t>(event->mask));
@@ -750,7 +755,7 @@ bool HookService::enqueue(Edit edit, std::uint64_t generation)
 #endif
     {
         std::scoped_lock lock(queueMutex_);
-        if (generation != editGeneration_.load(std::memory_order_acquire) || injectorQuit_.load())
+        if (!running_.load() || generation != editGeneration_.load(std::memory_order_acquire) || injectorQuit_.load())
             return false;
         syntheticPending_.fetch_add(presses, std::memory_order_acq_rel);
         queue_.push_back(std::move(edit));
@@ -854,6 +859,9 @@ void HookService::injectorLoop()
             if (injector_)
                 injector_->applyEdit(edit.backspaces, edit.text);
         } catch (const std::exception& error) {
+            // Changing the enabled preference cannot recover a failed
+            // delivery thread. Only a fresh hook start may resume capture.
+            running_.store(false);
             enabled_.store(false);
             discardQueuedEdits();
             syntheticPending_.store(0);
