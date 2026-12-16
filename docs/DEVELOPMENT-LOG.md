@@ -520,3 +520,9 @@
 
 - Fresh x64 MinGW and MSVC Release builds of `6c679c5` each passed 27/27 CTest and 368 staged checks. MSVC packaging succeeded. MinGW failed in PowerShell ZipArchiveHelper with a sharing violation on the staged executable. Reproduced the exclusive read failure using a separate read-only handle. ZipFile succeeded with that handle held open. Switched shared packaging to the verified operation.
 - Both extracted applications passed 368/368 with capture stopped. All 78 GNU and 82 MSVC PE images resolved their static imports. Paths and SHA-256 values are in VERIFICATION.md. [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/49874562147) logs verify 21/21 Arch, macOS 18/18 and sanitizers 16/16. Next check remaining jobs and restrict startup logs to nonpersonal diagnostic information.
+
+## 2026-12-16 — R01 and R14 private startup diagnostics
+
+- At parent `6a6dcf2` the new isolated child-process test failed with a synthetic private marker in startup output. Only the primary instance now opens the log. Removed custom file and mode names, config paths, shortcut events, exception text and arbitrary Qt messages. Retained stages, severity and crash locations. Smoke still uses Qt's stderr handler and private storage.
+- The MSVC run then returned 8 because the exit marker reached stderr only. The secure CRT open denied sharing with the Qt writer. A Unicode shared append handle fixed both kits. Full MinGW and MSVC Release Werror CTest each passed 28/28, including private path and message canaries, duplicate launch and no-hook app checks.
+- [Arch PR job](https://github.com/peteVo/schnellerTyp-e/actions/runs/49875669274/job/153697490468) reproduced queued GTK replacement `hhôm ` at the parent. Keep this release blocker and both control comparisons. Next check mouse navigation and Unicode editing at all display scales.

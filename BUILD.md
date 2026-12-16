@@ -405,10 +405,11 @@ Windows installations use Ctrl+Shift to switch keyboard layouts, under
 *Settings → Time & language → Typing → Advanced keyboard settings → Input
 language hot keys*.
 
-If the chord seems dead, the log says whether it fired at all: look for
-`shortcut: cycled to …` in `schnellerTyp-e.log` (the settings window shows the
-folder). A line there with nothing happening on screen is a different problem
-from no line at all.
+If the chord seems inactive, check capture status in Diagnostics and observe
+the selected mode in the workbench. The local `schnellerTyp-e.log` records
+startup stages, Qt warning levels and crash locations. It omits shortcut
+activity, custom profile names and Qt message bodies. The diagnostic export
+is a separate, redacted report. Keep local crash logs private.
 
 ### German
 

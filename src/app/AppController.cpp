@@ -96,7 +96,6 @@ void AppController::initialise()
         literalWords_ = QString::fromStdString(it->second);
 
     const QString configDir = Settings::configDirectory();
-    diagnostics::milestone(QStringLiteral("config directory: ") + configDir);
 
     // Everything below reads user-editable files. A malformed one must not be
     // able to take the whole program down, so failures here degrade to the
@@ -107,9 +106,8 @@ void AppController::initialise()
 
         diagnostics::milestone(QStringLiteral("loading custom rules"));
         reloadCustomRules();
-    } catch (const std::exception& e) {
-        qCritical("custom rules failed to load (%s); continuing with the built-in engines only",
-                  e.what());
+    } catch (const std::exception&) {
+        diagnostics::milestone(QStringLiteral("custom rules failed to load, using built-in engines"));
         RuleEngineRegistry::instance().clearRuleSets();
         RuleEngineRegistry::instance().registerBuiltins();
         rebuildLanguageList();
@@ -338,10 +336,6 @@ void AppController::cycleLanguageOrOff()
         else
             setLanguageId(languages_.at(next).toMap().value(QStringLiteral("id")).toString());
     }
-
-    // Logged unconditionally: when someone reports that the chord "does
-    // nothing", the first thing worth knowing is whether it fired at all.
-    qInfo("shortcut: cycled to %s", enabled_ ? qUtf8Printable(languageName()) : "Off");
 }
 
 QString AppController::cycleChord() const

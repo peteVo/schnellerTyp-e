@@ -176,22 +176,10 @@ int main(int argc, char* argv[])
         }
         instanceLockPath = QDir(appData).filePath(QStringLiteral("instance.lock"));
     }
-#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
-    // Keep smoke logging on stderr: open crash-log handles prevent temporary
-    // profile cleanup on Windows. CTest retains this synthetic output.
-    if (!smoke)
-#endif
-        st::diagnostics::install();
-    if (!startHook)
-        qInfo("--no-hook: the keyboard hook will not be installed");
-    if (!useTray)
-        qInfo("--no-tray: the tray icon will not be created");
-
     // Let the settings window decide whether to quit based on tray availability.
     QApplication::setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Basic"));  // we style everything ourselves
 
-    st::diagnostics::milestone(QStringLiteral("claiming single instance"));
     QLockFile instanceLock(instanceLockPath);
     instanceLock.setStaleLockTime(0);
     QLocalServer instanceServer;
@@ -205,6 +193,17 @@ int main(int argc, char* argv[])
                   static_cast<int>(instanceLock.error()), qPrintable(instanceServer.errorString()));
         return 1;
     }
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    // Keep smoke logging on stderr: open crash-log handles prevent temporary
+    // profile cleanup on Windows. CTest retains this synthetic output.
+    if (!smoke)
+#endif
+        st::diagnostics::install();
+    if (!startHook)
+        st::diagnostics::milestone(QStringLiteral("--no-hook: the keyboard hook will not be installed"));
+    if (!useTray)
+        st::diagnostics::milestone(QStringLiteral("--no-tray: the tray icon will not be created"));
+
 #ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
     if (smoke && qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_FIRST_LAUNCH") != 1) {
         st::Settings saved;
@@ -237,7 +236,7 @@ int main(int argc, char* argv[])
     // against Qt 6.4, which is what Debian 12 and Ubuntu 24.04 ship.
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/SchnellerTypE/Main.qml")));
     if (engine.rootObjects().isEmpty()) {
-        qCritical("QML failed to load; see the messages above");
+        st::diagnostics::milestone(QStringLiteral("QML failed to load"));
         return 1;
     }
     if (auto* window = qobject_cast<QWindow*>(engine.rootObjects().first())) {
