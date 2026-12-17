@@ -7,7 +7,7 @@
 | ID | Deliverable | Prerequisite | State |
 | --- | --- | --- | --- |
 | R00 | Source/toolchain inventory and clean baseline | none | Complete |
-| R01 | Reliability triage and reproducible baseline | R00 | Release blocked by asynchronous GTK shortcut ordering on Ubuntu and Arch |
+| R01 | Reliability triage and reproducible baseline | R00 | GTK selection ordering blocks release. Original Spanish clear replay added for hosted comparison |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | Complete. Shared controls and line icons verified in Quick and hosted Widgets |
 | R04 | Windows shell, navigation, status and tray | R03 | Responsive shell and detached tray menu verified, physical taskbar pending |

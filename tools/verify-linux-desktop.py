@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Opt-in scratch tests on an isolated headless Wayland/XWayland desktop."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,9 @@ import sys
 import tempfile
 import time
 import urllib.request
+
+
+SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
 def wait_for(read, predicate=bool, timeout=15):
@@ -56,7 +60,7 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0, gtk_delivery_backlog=False):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False):
     processes = []
     logs = []
     results = []
@@ -305,6 +309,16 @@ Layout=
                     send({"key": "Tab", "shift": True})
                     wait_for(state, lambda value: value["focus"] == field)
 
+            def check_compose_undo(mode, live_field):
+                clear()
+                type_text("`'ex")
+                key("BackSpace")
+                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
+                send({"key": "z", "ctrl": True, "alt": True})
+                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
+                type_text(" ")
+                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
+
             def check_standalone(mode, phrase, inventory, word, incomplete, technical):
                 set_mode(mode)
                 live_field = "normal" if browser else "normalPreedit"
@@ -326,14 +340,7 @@ Layout=
                 type_text(" ")
                 check(f"{mode} standalone Escape restores original keys", "normal", raw + " ")
 
-                clear()
-                type_text("`'ex")
-                key("BackSpace")
-                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
-                send({"key": "z", "ctrl": True, "alt": True})
-                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
-                type_text(" ")
-                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
+                check_compose_undo(mode, live_field)
 
                 clear()
                 type_text(technical + " `` `+ ")
@@ -387,24 +394,51 @@ Layout=
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
             if gtk_delivery_repeats:
-                def deliver(*commands):
+                @contextmanager
+                def delivery_window():
                     wait_for(state, lambda value: value.get("focus") == "normal")
                     if gtk_delivery_backlog:
                         # The compositor acknowledges these synthetic events
                         # while only the private GTK editor is suspended.
                         application.send_signal(signal.SIGSTOP)
                     try:
-                        for command in commands:
-                            send(command)
+                        yield
                     finally:
                         if gtk_delivery_backlog:
                             application.send_signal(signal.SIGCONT)
+
+                def deliver(*commands):
+                    with delivery_window():
+                        for command in commands:
+                            send(command)
                     time.sleep(0.2)
 
                 # Exercise the reported sequences without the selection wait
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_spanish_clear:
+                        if engine == "addon":
+                            set_mode("Spanish")
+                            check_compose_undo("Spanish", "normalPreedit")
+                        else:
+                            # Plain Fcitx has no compose undo. Start from the same committed field.
+                            clear()
+                            type_text("`'e ")
+                            check("Spanish literal marker", "normal", "`'e ")
+                        raw = SPANISH_TECHNICAL + " `` `+ "
+                        split = raw.index("@") if gtk_delivery_backlog else 0
+                        # Replay 5a82ea1's clear without the later empty-field barrier.
+                        # For backlog comparisons only, queue through the first word.
+                        with delivery_window():
+                            send({"key": "a", "ctrl": True})
+                            key("BackSpace")
+                            if split:
+                                send({"text": raw[:split]})
+                        type_text(raw[split:])
+                        check(f"Spanish technical tokens after clear {attempt}", "normal",
+                              SPANISH_TECHNICAL + " ` `+ ", raw)
+                        continue
                     if engine == "addon":
                         set_mode("es")
                     send({"layout": "de"})
@@ -466,7 +500,7 @@ Layout=
                              "Buenos días. ¿Mañana también hablas español? Corazón y pingüino."),
                             ("`'a`'e`'i`'o`'u`:u`~n`?`! `'A`'E`'I`'O`'U`:U`~N", "áéíóúüñ¿¡ ÁÉÍÓÚÜÑ"),
                             ("manana", "mañana"), "`'",
-                            "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo",
+                            SPANISH_TECHNICAL,
                         )
                     if automatic_profiles:
                         check_automatic_profile(
@@ -731,6 +765,7 @@ Layout=
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
+                "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -776,6 +811,8 @@ def main():
                         help="Repeat the GTK AltGr and immediate Ctrl+A replacement scenarios")
     parser.add_argument("--gtk-delivery-backlog", action="store_true",
                         help="Queue the scenario input while the private GTK editor is suspended")
+    parser.add_argument("--gtk-spanish-clear", action="store_true",
+                        help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -797,6 +834,8 @@ def main():
         parser.error("GTK delivery comparison requires only the GTK Wayland toolkit client")
     if args.gtk_delivery_backlog and not args.gtk_delivery_repeats:
         parser.error("GTK delivery backlog requires the focused delivery comparison")
+    if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
+        parser.error("Spanish clear replay requires the focused GTK delivery comparison")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -806,7 +845,8 @@ def main():
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
-                gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog)
+                gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
+                gtk_spanish_clear=args.gtk_spanish_clear)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -836,6 +876,7 @@ def main():
                              *(["--gtk-sync"] if args.gtk_sync else []),
                              "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
                              *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
+                             *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
