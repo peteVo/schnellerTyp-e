@@ -196,6 +196,32 @@ int main()
         rejected = true;
     }
     check("partial delivery is rejected without retry", rejected && calls == 2);
+    partial = false;
+    const auto queuedPair = [](WORD vk, WORD scan, bool extended) {
+        const int before = calls;
+        st::windows::sendQueuedKey(vk, scan, extended, scratchSender);
+        const DWORD flags = extended ? KEYEVENTF_EXTENDEDKEY : 0u;
+        return calls == before + 1 && events.size() == 2
+            && std::all_of(events.begin(), events.end(), [=](const INPUT& event) {
+                return event.type == INPUT_KEYBOARD && event.ki.dwExtraInfo == st::kWindowsInputTag
+                    && event.ki.wVk == vk && event.ki.wScan == scan;
+            })
+            && events[0].ki.dwFlags == flags && events[1].ki.dwFlags == (flags | KEYEVENTF_KEYUP);
+    };
+    check("queued Enter retains the keypad distinction",
+          queuedPair(VK_RETURN, 0x1c, false) && queuedPair(VK_RETURN, 0x1c, true));
+    check("queued navigation retains the dedicated key distinction",
+          queuedPair(VK_END, 0x4f, true) && queuedPair(VK_END, 0x4f, false));
+    check("queued Tab remains unextended", queuedPair(VK_TAB, 0x0f, false));
+    const int beforePartial = calls;
+    partial = true;
+    rejected = false;
+    try {
+        st::windows::sendQueuedKey(VK_LEFT, 0x4b, true, scratchSender);
+    } catch (const std::runtime_error&) {
+        rejected = true;
+    }
+    check("partial navigation delivery fails without retry", rejected && calls == beforePartial + 1);
     std::printf("Windows delivery checks: %d failures\n", failures);
     return failures ? 1 : 0;
 }

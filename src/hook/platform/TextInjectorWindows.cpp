@@ -76,6 +76,16 @@ INPUT makeVirtualKey(WORD vk, WORD scan, bool keyUp)
 
 } // namespace
 
+void windows::sendQueuedKey(WORD vk, WORD scan, bool extended, SendInputFunction send)
+{
+    INPUT inputs[]{makeVirtualKey(vk, scan, false), makeVirtualKey(vk, scan, true)};
+    if (extended)
+        for (auto& input : inputs)
+            input.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+    if (send(2, inputs, sizeof(INPUT)) != 2)
+        throw std::runtime_error("Windows could not deliver a queued key. Capture failed.");
+}
+
 void windows::sendReplacement(int backspaces, std::u32string_view text, SendInputFunction send)
 {
     const auto utf16 = unicode::toUtf16(text);

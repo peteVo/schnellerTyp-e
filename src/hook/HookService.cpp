@@ -15,6 +15,7 @@
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
 #include <windows.h>
 #include "hook/WindowsInputTag.hpp"
+#include "hook/platform/WindowsInputBatch.hpp"
 #endif
 
 namespace st {
@@ -287,6 +288,8 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         if (key.kind == KeyKind::Enter || key.kind == KeyKind::Tab || key.kind == KeyKind::Navigation) {
             Edit edit;
             edit.virtualKey = static_cast<std::uint16_t>(vk);
+            edit.scanCode = static_cast<std::uint16_t>(native.scanCode);
+            edit.extended = (native.flags & LLKHF_EXTENDED) != 0;
             return enqueue(std::move(edit), generation);
         }
     }
@@ -845,15 +848,7 @@ void HookService::injectorLoop()
         try {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
             if (edit.virtualKey) {
-                INPUT inputs[2]{};
-                for (auto& input : inputs) {
-                    input.type = INPUT_KEYBOARD;
-                    input.ki.wVk = edit.virtualKey;
-                    input.ki.dwExtraInfo = kWindowsInputTag;
-                }
-                inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
-                if (SendInput(2, inputs, sizeof(INPUT)) != 2)
-                    throw std::runtime_error("Windows could not deliver a queued key. Typing assistance was paused.");
+                windows::sendQueuedKey(edit.virtualKey, edit.scanCode, edit.extended, SendInput);
             } else
 #endif
             if (injector_)

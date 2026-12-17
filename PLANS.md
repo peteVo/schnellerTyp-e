@@ -15,11 +15,11 @@
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, retry, filtered Undo and stale draft protection verified |
 | R07 | Application profiles and configuration integrity | R06 | Stale draft and failed write guards verified with transient and persistent faults. Live focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, diagnostics, redaction, geometry and rollback verified. Hosted native repair and Undo pass |
-| R09 | Windows hook safety and real delivery | R01,R06 | Synthetic delivery, control guards, chords, Caps Lock and stopped-state checks pass. Live scratch pending |
+| R09 | Windows hook safety and real delivery | R01,R06 | Synthetic guard, chord, lock, tagged text and extended-key tests pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
-| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Local pointer and keyboard tests pass. Qt 6.8 pointer sequencing fix awaiting hosted confirmation. Physical tools pending |
+| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Qt 6.8.3 and 6.11.2 pointer and keyboard tests pass. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
 | R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Both local x64 ZIPs extracted and verified with static import scans. Clean machine pending |
 | R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Hosted Arch package and macOS bundle verified; physical runtime pending |
@@ -87,7 +87,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 ## R10 — preserve and restyle native Omarchy settings
 - [x] Keep PR #8 SettingsClient, native D-Bus switching/addition, real source and assistance state, Fcitx configuration, preferences, per-app rules, setup/diagnostics and practice. Retain launcher/binary names and original package lifecycle. Apply same semantic palette, typography, spacing, navigation hierarchy, status, accessible labels to Qt Widgets SetupWindow; avoid changing native Fcitx service or embedding legacy global hook. Keep OS-specific native menu/Status & Setup affordances. No rewrite to web/QML-only required.
 - [ ] Extract large SetupWindow.cpp into maintainable focused modules only if safe (controller/service model vs view, preferences/application rule model, theme helper); preserve behavior through existing private D-Bus tests and add tests for state errors, dirty apply, theme, Unicode and focus. Reuse shared TypingPreview or adapter rather than duplicate engine.
-- [ ] Run 20+ native CTest and existing 14+ isolated settings interaction checks; add tests for new view interactions and real confirmed state. Use hosted Ubuntu CI for native compile/private matrix and optional WSL only for build (never certify native Hyprland from WSL). Prepare ThinkPad/TryOmarchy physical check and Arch package without installing. Investigate R01 failure with targeted repeated isolated checks. Keep Chromium XWayland/GTK module validated route; native Wayland experimental unless evidence.
+- [x] Run 20+ native CTest and existing 14+ isolated settings interaction checks; add tests for new view interactions and real confirmed state. Use hosted Ubuntu CI for native compile/private matrix and optional WSL only for build (never certify native Hyprland from WSL). Prepare ThinkPad/TryOmarchy physical check and Arch package without installing. Investigate R01 failure with targeted repeated isolated checks. Keep Chromium XWayland/GTK module validated route; native Wayland experimental unless evidence.
 - [ ] If Linux runtime hardware unavailable on Windows, complete code/CI and handoff exact commands to owner. Preserve Linux v0.6.1 functionality and settings migration. No host configuration edits. Commit/push.
 
 ## R11 — quality improvement, not language expansion

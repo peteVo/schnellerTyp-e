@@ -168,6 +168,8 @@ private:
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
         windows::FocusTarget target{};
         bool waitForModifiers = false;
+        std::uint16_t scanCode = 0;
+        bool extended = false;
 #endif
     };
 
