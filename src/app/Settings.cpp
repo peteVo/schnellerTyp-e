@@ -129,11 +129,27 @@ bool Settings::saveValues(const QVariantMap& values)
     for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
         writer.setValue(entry.key(), entry.value());
     writer.sync();
-    bool confirmed = writer.status() == QSettings::NoError;
-    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
-        confirmed = confirmed && writer.value(entry.key()) == entry.value();
-    if (confirmed)
+    const auto matches = [&values](const QSettings& store) {
+        for (auto entry = values.cbegin(); entry != values.cend(); ++entry) {
+            if (store.value(entry.key()) != entry.value())
+                return false;
+        }
         return true;
+    };
+    if (matches(writer)) {
+        if (writer.status() == QSettings::NoError)
+            return true;
+        if (writer.status() == QSettings::AccessError) {
+            // A temporary sharing violation can block atomic replacement.
+            // Sync the pending changes once via a fresh status object. Never
+            // restage values over another writer or bypass atomic saving.
+            QSettings retry(settings_.format(), settings_.scope(), settings_.organizationName(), settings_.applicationName());
+            retry.setFallbacksEnabled(false);
+            retry.sync();
+            if (matches(retry) && retry.status() == QSettings::NoError)
+                return true;
+        }
+    }
 
     for (auto entry = previous.cbegin(); entry != previous.cend(); ++entry) {
         if (writer.value(entry.key()) != values.value(entry.key()))

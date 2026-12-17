@@ -7,11 +7,37 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <cstdio>
+
+namespace {
+int refusedWrites = 0;
+int writeAttempts = 0;
+
+bool readProfile(QIODevice& file, QSettings::SettingsMap& values)
+{
+    const auto data = QJsonDocument::fromJson(file.readAll());
+    if (!data.isObject())
+        return false;
+    values = data.toVariant().toMap();
+    return true;
+}
+
+bool writeProfile(QIODevice& file, const QSettings::SettingsMap& values)
+{
+    ++writeAttempts;
+    if (refusedWrites > 0) {
+        --refusedWrites;
+        return false;
+    }
+    const auto data = QJsonDocument::fromVariant(values).toJson();
+    return file.write(data) == data.size();
+}
+} // namespace
 
 int main(int argc, char** argv)
 {
@@ -270,6 +296,43 @@ int main(int argc, char** argv)
         check("prepare isolated malformed settings", false);
     }
 
+    // Fail an actual atomic QSettings write after a successful preflight.
+    // Read the file directly as a separate check on the process-wide cache.
+    const auto format = QSettings::registerFormat(QStringLiteral("testprefs"), readProfile, writeProfile);
+    if (format == QSettings::InvalidFormat)
+        return 1;
+    QSettings::setPath(format, QSettings::UserScope, temporary.path());
+    QSettings::setPath(format, QSettings::SystemScope, temporary.path());
+    QSettings::setDefaultFormat(format);
+    QSettings profile(format, QSettings::UserScope, QStringLiteral("schnellerTyp-e"), QStringLiteral("schnellerTyp-e"));
+    if (!profile.fileName().startsWith(temporary.path()))
+        return 1;
+    const auto persisted = [&](bool enabled) {
+        QFile file(profile.fileName());
+        QSettings::SettingsMap values;
+        return file.open(QIODevice::ReadOnly) && readProfile(file, values)
+            && values.value(QStringLiteral("app/enabled")) == QVariant(enabled)
+            && values.value(QStringLiteral("app/language")) == QStringLiteral("es");
+    };
+    st::Settings sessionSettings;
+    sessionSettings.setEnabled(false);
+    sessionSettings.setLanguageId(QStringLiteral("es"));
+    sessionSettings.sync();
+    check("prepare isolated preference fixture on disk", persisted(false));
+    writeAttempts = 0;
+    refusedWrites = 1;
+    sessionSettings.stageEnabled(true);
+    check("one transient write error recovers the complete preference change",
+          sessionSettings.saveSessionChanges() && writeAttempts == 2 && sessionSettings.enabled() && persisted(true));
+    writeAttempts = 0;
+    refusedWrites = 100;
+    sessionSettings.stageEnabled(false);
+    check("persistent write errors leave the last confirmed state visible",
+          !sessionSettings.saveSessionChanges() && writeAttempts > 0 && writeAttempts < 10
+          && sessionSettings.enabled() && persisted(true));
+    refusedWrites = 0;
+    check("explicit retry after persistent failure keeps the pending change",
+          sessionSettings.saveSessionChanges() && !sessionSettings.enabled() && persisted(false));
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }
