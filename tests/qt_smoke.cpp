@@ -67,9 +67,11 @@ bool clickButton(QQuickWindow& window, QQuickItem* button)
         return false;
     const auto global = window.mapToGlobal(point.toPoint());
     QMouseEvent down(QEvent::MouseButtonPress, point, global, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-    QMouseEvent up(QEvent::MouseButtonRelease, point, global, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
     QCoreApplication::sendEvent(&window, &down);
     const bool pressed = button->property("down").toBool();
+    // Qt 6.8 updates the device's shared point before detaching it. Constructing
+    // the release any earlier changes the press to a released point.
+    QMouseEvent up(QEvent::MouseButtonRelease, point, global, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
     QCoreApplication::sendEvent(&window, &up);
     return pressed && !button->property("down").toBool();
 }
@@ -143,8 +145,12 @@ void checkTrayMenu(AppController& controller, QQuickWindow& window, const QObjec
         check("tray pause reflects actual assistance state", !controller.enabled()
               && status->text() == QStringLiteral("Paused") && assistance->text() == QStringLiteral("Resume assistance"));
         assistance->trigger();
-        check("tray resume keeps no-hook capture stopped", controller.enabled() && !controller.hookRunning()
-              && status->text() == QStringLiteral("Capture stopped"));
+        check("tray resume enables assistance in the session", controller.enabled());
+        check("tray resume keeps no-hook capture stopped", !controller.hookRunning()
+              && controller.captureStatus() == QStringLiteral("Capture stopped"));
+        check("tray resume save acknowledged", !controller.unsavedPreferences());
+        check("tray resume persisted", Settings{}.enabled());
+        check("tray resume shows stopped capture without a warning", status->text() == QStringLiteral("Capture stopped"));
         controller.setTrayAvailable(true);
         check("close hides window with tray availability", footer && footer->property("text").toString()
               .contains(QStringLiteral("Close hides this window")) && window.close() && !window.isVisible());
