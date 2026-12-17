@@ -19,6 +19,7 @@
 #include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTabWidget>
 #include <QTableWidget>
@@ -272,6 +273,29 @@ int main(int argc, char** argv)
         restore.insert(name, original.values.value(name));
     }
     check("scratch probe restores original private configuration", st::fcitx5::applyTypingSettings(restore).isEmpty());
+    QSettings profile(QSettings::defaultFormat(), QSettings::UserScope,
+                      QStringLiteral("schnellerTyp-e"), QStringLiteral("schnellerTyp-e"));
+    if (!profile.fileName().startsWith(config + QLatin1Char('/')))
+        return 2;
+    const auto key = QStringLiteral("applications/modes");
+    const auto priorRules = profile.value(key);
+    const QVariantMap unsupported{{QStringLiteral("org.example.Legacy"), QStringLiteral("unknown")}};
+    profile.setValue(key, unsupported);
+    profile.sync();
+    auto invalid = st::fcitx5::makeSettingsWindow();
+    const auto* help = invalid->findChild<QLabel*>(QStringLiteral("applicationHelp"));
+    const auto* insert = invalid->findChild<QPushButton*>(QStringLiteral("addApplicationRule"));
+    const auto* applyRules = invalid->findChild<QPushButton*>(QStringLiteral("saveApplicationRules"));
+    check("unreadable application rules remain protected with recovery guidance",
+          help && !help->text().isEmpty() && insert && !insert->isEnabled() && applyRules && !applyRules->isEnabled()
+          && profile.value(key).toMap() == unsupported);
+    if (priorRules.isValid())
+        profile.setValue(key, priorRules);
+    else
+        profile.remove(key);
+    profile.sync();
+    check("restore the private rule map after the malformed fixture",
+          profile.status() == QSettings::NoError && profile.value(key) == priorRules);
     std::printf("%d settings widget checks, %d failures\n", total, failures);
     return failures ? 1 : 0;
 }

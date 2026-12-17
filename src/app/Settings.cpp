@@ -224,22 +224,32 @@ bool Settings::isNativeMode(std::string_view mode)
         || mode == "fr" || mode == "es";
 }
 
-bool Settings::validateApplicationModes(const EngineOptions& modes)
+std::optional<std::string> Settings::serializeApplicationModes(const EngineOptions& modes)
 {
     if (modes.size() > 128)
-        return false;
+        return std::nullopt;
+    std::string serialized;
     for (const auto& [program, mode] : modes) {
+        if (program.empty() || program.size() > MaxApplicationModeBytes || (!isNativeMode(mode) && mode != "literal"))
+            return std::nullopt;
         const auto name = QString::fromStdString(program);
-        if (name.isEmpty() || name.size() > 256 || name.contains(QRegularExpression(QStringLiteral("[\\s=;]")))
-            || (!isNativeMode(mode) && mode != "literal"))
-            return false;
+        if (name.size() > 256 || name.toStdString() != program)
+            return std::nullopt;
+        for (const auto c : name)
+            if (c.isSpace() || c.category() == QChar::Other_Control || c == QLatin1Char('=') || c == QLatin1Char(';'))
+                return std::nullopt;
+        if (!serialized.empty())
+            serialized += "; ";
+        serialized += program + "=" + mode;
+        if (serialized.size() > MaxApplicationModeBytes)
+            return std::nullopt;
     }
-    return true;
+    return serialized;
 }
 
 bool Settings::setApplicationModes(const EngineOptions& modes)
 {
-    if (!validateApplicationModes(modes))
+    if (!serializeApplicationModes(modes))
         return false;
     QVariantMap values;
     for (const auto& [name, mode] : modes)

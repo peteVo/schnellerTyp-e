@@ -153,6 +153,7 @@ private:
     QString loadedSample_;
     QMap<QString, QWidget*> preferences_;
     bool applicationsDirty_ = false;
+    bool rulesReadable_ = false;
     bool loading_ = false;
 
     QTabWidget* tabs_ = nullptr;
@@ -174,6 +175,7 @@ private:
     QPushButton* savePreferences_ = nullptr;
     QPushButton* reloadPreferences_ = nullptr;
     QTableWidget* applications_ = nullptr;
+    QLabel* applicationHelp_ = nullptr;
     QPushButton* addApp_ = nullptr;
     QPushButton* previousAppButton_ = nullptr;
     QPushButton* removeApp_ = nullptr;
@@ -589,7 +591,9 @@ void SettingsWindow::buildApplications()
 {
     const auto [layout, footer] = page(tr("Applications"));
     layout->addWidget(heading(tr("Application overrides")));
-    layout->addWidget(paragraph(tr("Choose a mode for an exact Fcitx application ID. Other apps use your default typing mode.")));
+    applicationHelp_ = paragraph(tr("Connect to Fcitx to view application rules."));
+    applicationHelp_->setObjectName(QStringLiteral("applicationHelp"));
+    layout->addWidget(applicationHelp_);
     applications_ = new QTableWidget(0, 2);
     applications_->setObjectName(QStringLiteral("applicationRules"));
     applications_->setAccessibleName(tr("Per-application typing modes"));
@@ -933,9 +937,17 @@ void SettingsWindow::loadApplications()
     loading_ = true;
     applications_->setRowCount(0);
     applicationBase_ = settings_.values.value(rulesKey);
-    if (const auto rules = parseApplicationModes(applicationBase_.toString().toStdString())) {
+    const auto rules = parseApplicationModes(applicationBase_.toString().toStdString());
+    // A constrained Fcitx option can look empty when the saved map is invalid.
+    // Only the controller supplies the rows. Never replace a hidden map.
+    rulesReadable_ = applicationBase_.isValid() && rules.has_value()
+        && Settings::serializeApplicationModes(Settings{}.applicationModes()).has_value();
+    if (rulesReadable_) {
+        applicationHelp_->setText(tr("Choose a mode for an exact Fcitx application ID. Other apps use your default typing mode."));
         for (const auto& [program, mode] : *rules)
             addApplication(fromView(program), fromView(mode));
+    } else {
+        applicationHelp_->setText(tr("Cannot display the saved rules safely. Back up the settings, check the application IDs and modes, then reload."));
     }
     applicationsDirty_ = false;
     loading_ = false;
@@ -953,8 +965,9 @@ void SettingsWindow::saveApplications()
             return;
         }
     }
-    if (!Settings::validateApplicationModes(rules)) {
-        setMessage(tr("Enter a nonempty application ID without spaces, = or ; on each row."));
+    const auto serialized = Settings::serializeApplicationModes(rules);
+    if (!serialized) {
+        setMessage(tr("Use IDs of 1–256 characters without spaces, controls, = or ;. Keep the rule list within 64 KiB."));
         return;
     }
     const auto latest = readTypingSettings();
@@ -966,10 +979,7 @@ void SettingsWindow::saveApplications()
         setMessage(tr("Application rules changed elsewhere. Reset the draft to load the latest rules."));
         return;
     }
-    QStringList serialized;
-    for (const auto& [program, mode] : rules)
-        serialized.append(fromView(program + "=" + mode));
-    if (apply({{rulesKey, serialized.join(QStringLiteral("; "))}}))
+    if (apply({{rulesKey, fromView(*serialized)}}))
         loadApplications();
 }
 
@@ -983,12 +993,14 @@ void SettingsWindow::updateDraftActions()
         field->setEnabled(available);
     savePreferences_->setEnabled(available && dirty);
     reloadPreferences_->setEnabled(available && dirty);
-    applications_->setEnabled(available);
-    addApp_->setEnabled(available && applications_->rowCount() < 128);
+    const bool editable = available && rulesReadable_;
+    applications_->setEnabled(editable);
+    addApp_->setEnabled(editable && applications_->rowCount() < 128);
     previousAppButton_->setEnabled(addApp_->isEnabled() && !previousApp_.isEmpty());
-    removeApp_->setEnabled(available && applications_->currentRow() >= 0);
-    saveApps_->setEnabled(available && applicationsDirty_);
-    reloadApps_->setEnabled(available && applicationsDirty_);
+    removeApp_->setEnabled(editable && applications_->currentRow() >= 0);
+    saveApps_->setEnabled(editable && applicationsDirty_);
+    reloadApps_->setText(rulesReadable_ ? tr("Reset draft") : tr("Reload rules"));
+    reloadApps_->setEnabled(available && (applicationsDirty_ || !rulesReadable_));
 }
 
 void SettingsWindow::renderSetup()

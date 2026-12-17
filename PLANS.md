@@ -13,7 +13,7 @@
 | R04 | Windows shell, navigation, status and tray | R03 | Responsive shell and detached tray menu verified, physical taskbar pending |
 | R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo verified in supported surfaces |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, retry, filtered Undo and stale draft protection verified |
-| R07 | Application profiles and configuration integrity | R06 | Stale draft and failed write guards verified with transient and persistent faults. Live focus pending |
+| R07 | Application profiles and configuration integrity | R06 | Windows draft and persistence guards verified. Native Unicode limit checked, hosted map protection and physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, diagnostics, redaction, geometry and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Synthetic guard, chord, lock, tagged text and extended-key tests pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |

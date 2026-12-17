@@ -106,6 +106,34 @@ int main(int argc, char** argv)
     check("invalid app mode rejected", !settings.setApplicationModes({{"editor", "custom"}}));
     check("invalid app ID rejected", !settings.setApplicationModes({{"bad name", "auto"}}));
     check("rejected map preserves preferences", settings.applicationModes().at("editor") == "literal");
+    const auto priorRules = settings.applicationModes();
+    bool invalidRejected = true;
+    for (int byte = 0; byte <= 255; ++byte) {
+        // An isolated non-ASCII byte between ASCII characters is invalid UTF-8.
+        if (byte > 32 && byte < 127 && byte != '=' && byte != ';')
+            continue;
+        const auto id = std::string("client") + static_cast<char>(byte) + "suffix";
+        if (settings.setApplicationModes({{id, "de"}}))
+            invalidRejected = false;
+    }
+    check("invalid bytes and delimiters cannot alter saved application IDs",
+          invalidRejected && settings.applicationModes() == priorRules);
+    // With '=de' and '; ' each row occupies 512 bytes. The final row has
+    // no delimiter, so two extra ASCII bytes bring the list to 64 KiB.
+    st::EngineOptions limit;
+    const auto prefix = QString(168, QChar(0x6e2c)).toStdString();
+    for (int i = 100; i < 228; ++i)
+        limit.emplace(prefix + std::to_string(i) + (i == 100 ? "ab" : ""), "de");
+    check("128 Unicode application rules fit exactly at the native byte limit",
+          settings.setApplicationModes(limit));
+    settings.sync();
+    check("Unicode application rule IDs roundtrip byte for byte", st::Settings{}.applicationModes() == limit);
+    auto oversized = limit;
+    oversized.erase(oversized.begin());
+    oversized.emplace(prefix + "100abc", "de");
+    check("an extra byte cannot create a rule set that the native adapter cannot reload",
+          !settings.setApplicationModes(oversized) && settings.applicationModes() == limit);
+    check("restore the private rule fixture", settings.setApplicationModes(priorRules));
     settings.setLanguageId(QStringLiteral("auto"));
     settings.setEngineOptions(QStringLiteral("auto"), {{"literalWords", ""}});
     check("literal word saves", settings.addLiteralWord(QStringLiteral("hoom")));

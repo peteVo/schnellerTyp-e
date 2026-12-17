@@ -11,6 +11,7 @@
 #include <QRect>
 #include <QString>
 #include <QStringList>
+#include <optional>
 
 namespace st {
 
@@ -55,7 +56,8 @@ public:
     /// Exact client program IDs map to built-in modes or literal input.
     [[nodiscard]] EngineOptions applicationModes() const;
     static bool isNativeMode(std::string_view mode);
-    static bool validateApplicationModes(const EngineOptions& modes);
+    static constexpr std::size_t MaxApplicationModeBytes = 65536;
+    [[nodiscard]] static std::optional<std::string> serializeApplicationModes(const EngineOptions& modes);
     bool setApplicationModes(const EngineOptions& modes);
     [[nodiscard]] QVariantMap windowsApplicationRules() const;
     bool saveWindowsApplicationRules(const QVariantMap& rules);

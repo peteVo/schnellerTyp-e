@@ -187,8 +187,12 @@ void Engine::setConfig(const fcitx::RawConfig &config)
 {
     // Configuration::load resets invalid options to defaults. Reject malformed
     // app maps before loading so a typo cannot silently erase saved preferences.
-    if (const auto apps = config.get("ApplicationModes"); apps && !parseApplicationModes(apps->value()))
-        return;
+    std::optional<EngineOptions> updatedApplications;
+    if (const auto apps = config.get("ApplicationModes")) {
+        updatedApplications = parseApplicationModes(apps->value());
+        if (!updatedApplications || !Settings::serializeApplicationModes(Settings{}.applicationModes()))
+            return;
+    }
     Mode mode;
     if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
@@ -198,7 +202,7 @@ void Engine::setConfig(const fcitx::RawConfig &config)
             return;
     config_.readSettings();
     config_.load(config, true);
-    config_.writeSettings();
+    config_.writeSettings(updatedApplications);
     refreshContexts();
 }
 
