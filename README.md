@@ -15,6 +15,13 @@ Fcitx support for Omarchy/Hyprland. The downloads above are the published
 versions. See the [local candidate instructions](RELEASE.md#local-windows-070-candidate)
 and [verification status](VERIFICATION.md).
 
+**0.7.0 remains blocked for release.** In GTK 3 on Wayland, typing immediately
+after Ctrl+A or clearing a selection can lose or duplicate text when input
+queues up. Wait for the selection or deletion to appear and check the result.
+The new Automatic language pairs also miss the independent accuracy targets.
+See the [GTK reproduction](VERIFICATION.md#queued-gtk-shortcut-reproduction)
+and [language results](VERIFICATION.md#independent-held-out-replay).
+
 ## Automatic typing
 
 Select **Automatic** for Vietnamese, English and German, or **Automatic (Vietnamese + English)** to disable German conversion. Type Vietnamese using Telex or VNI and, in three-language mode, German using ae, oe, ue and ss. The current word can adjust as you type; Space settles it.

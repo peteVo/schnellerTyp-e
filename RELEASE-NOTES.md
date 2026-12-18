@@ -13,6 +13,19 @@
 This is the proposed version for local verification. See [verification](VERIFICATION.md)
 and the [Windows upgrade and rollback steps](RELEASE.md#upgrade-from-windows-040).
 
+### Release blockers
+
+- Asynchronous GTK 3 input on Wayland can apply a shortcut after replacement
+  text has started. Private tests lost the start of an email address and
+  duplicated words. Wait for selection or deletion to finish before typing.
+  Check the text before committing any important change.
+- German, French, Spanish and European Automatic profiles miss the
+  independent 95% conversion target. Spanish also changed one French word.
+  Escape restores the current word before commit. Choose a literal rule for
+  an application where changes would be risky.
+- Windows live scratch, taskbar, assistive technology and clean-machine
+  testing, two physical Linux sessions and macOS registration remain open.
+
 ## Published Linux 0.6.1
 
 The Arch and Omarchy package now opens a dedicated **schnellerTyp-e** app

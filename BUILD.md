@@ -335,28 +335,26 @@ adapter can process input twice; use only one backend for a typing session.
 
 ### The X11 limitation worth knowing about
 
-On Windows and macOS the hook **suppresses** the keystroke: the application
-never sees the `e` of `ue`, it only ever receives `ü`.
+The legacy X11 path uses `XRecord` to observe keystrokes the editor has
+already received. A replacement needs an extra Backspace and can race the
+next keystroke. Earlier X11 tests observed dropped characters at around
+50 ms per keystroke. That measurement does not establish a safe input rate.
 
-X11 cannot do that. `XRecord` is an observer; by the time schnellerTyp-e is told
-about a key, the focused window already has it. So on X11 the app lets the key
-through and then erases it: every edit sends one extra backspace. The visible
-result is identical, but the edit is now *racing* the next keystroke.
-
-Measured on this codebase, the X11 path is reliable up to about one keystroke
-every 60 ms — roughly 200 words per minute, well above sustained human typing —
-and starts dropping characters at around 50 ms. Windows and macOS have no such
-ceiling because nothing is racing. If you type Vietnamese at 240 WPM, use one of
-those two, or an X11 session with a native IME.
+The Windows hook can suppress a handled key and queue the replacement.
+Focus changes, modifiers, editor behavior and delivery errors still matter.
+The native Linux adapter has a separate [GTK ordering issue](VERIFICATION.md#queued-gtk-shortcut-reproduction).
+Core processing benchmarks exclude keyboard delivery on every platform.
 
 ---
 
 ## Using it
 
-**The tray icon** shows the active profile: `DE`, `VN`, `FR`… or `OFF`.
-Select **French** or **Spanish** in **Typing** and try the displayed sample.
-Use **Preferences** in that mode to change its compose prefix or disable
-lexical restoration. The [typing guide](docs/TYPING.md) lists the keys.
+**The tray icon** shows the default profile badge or `OFF` when paused
+or capture is stopped. A per-application override can differ from the badge.
+Use **Typing** to preview French or Spanish. To change the default,
+select the mode in **Languages** and choose **Use for typing**.
+Use **Preferences** to change its compose prefix or disable lexical
+restoration. The [typing guide](docs/TYPING.md) lists the keys.
 
 | Action | Result |
 |---|---|
@@ -398,7 +396,7 @@ Ctrl+Shift+T reopens your browser tab exactly as before, because the `T`
 stands the chord down on its way through. On Windows, use left Alt for
 shortcuts. The hook reserves right Alt for AltGr.
 
-Settings → Language offers **Ctrl + Shift**, **Ctrl + Alt**, **Alt + Shift** or
+Preferences → Shortcuts offers **Ctrl + Shift**, **Ctrl + Alt**, **Alt + Shift** or
 **No shortcut**. On macOS these read Control, Option and Shift. Pick a different
 one if something else on your system already claims a bare modifier tap — some
 Windows installations use Ctrl+Shift to switch keyboard layouts, under
@@ -474,7 +472,8 @@ Both methods support:
 
 ## Extending it without a compiler
 
-Settings → Custom rules → **Open config folder**. You get:
+Choose **Open config folder** under **Custom rules** in **Diagnostics**.
+The folder contains the following items.
 
 ```
 rules/       *.json  — extra languages and text expansions
@@ -523,9 +522,10 @@ they all work from the engine descriptor and its string id.
 
 ## Troubleshooting
 
-**"Keyboard hook failed to start" on Windows.** Another program already owns a
-low-level keyboard hook and refuses to chain. Common culprits: other IMEs,
-macro tools, some gaming overlays.
+**Keyboard hook failed to start on Windows.** Check capture status in
+Diagnostics. Quit duplicate instances, confirm the complete package is
+extracted and retry as a standard user. A startup failure alone does not
+identify a conflicting program. Keep Windows protections enabled.
 
 **Nothing happens on macOS even though Accessibility is on.** Either you
 rebuilt the app after granting it (see the rebuild trap above) or the focused

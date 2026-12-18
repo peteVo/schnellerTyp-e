@@ -131,6 +131,13 @@ The dedicated **Applications** page edits the same rules as a table.
 To reuse the last eligible Fcitx client ID, focus a text field in that app
 before opening schnellerTyp-e and choose **Use previous app**.
 
+In the 0.7.0 candidate, keep at most 128 rules and 256 UTF-16 units per ID.
+The formatted list, including separators and mode IDs, must fit in 64 KiB
+of UTF-8. IDs cannot contain whitespace, control characters, `=` or `;`.
+If the saved rules cannot be displayed safely, the editor prevents writes.
+Back up the private settings and restore a known-good configuration before
+choosing **Reload rules**. Changing another preference preserves the rules.
+
 Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
 (Vietnamese + English), `auto-de-en`, `auto-fr-en`, `auto-es-en`,
 `auto-european`, `de`, `vi`, `fr`, `es` and `literal`.
@@ -181,6 +188,13 @@ Fcitx's list, run `sudo pacman -R schnellertype-e-fcitx5`, and restart Fcitx.
 User preferences remain available for a later reinstall.
 
 ## Repeatable desktop verification
+
+**Open GTK 3 issue.** Under heavy load on Wayland, Ctrl+A or Backspace
+can take effect after later text has entered preedit. This can lose or
+duplicate text. Confirm selection or deletion before typing a replacement.
+The [focused tests](../../../VERIFICATION.md#queued-gtk-shortcut-reproduction)
+compare toolkit delivery modes in isolated sessions. Leave the host service
+and environment unchanged during verification.
 
 The optional helpers are development tools, not installed by the package:
 

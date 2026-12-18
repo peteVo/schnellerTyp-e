@@ -49,6 +49,14 @@ enabled preference alone cannot restart failed delivery. Test physical
 lock-key behavior and recovery in an approved scratch session. The hook
 can miss lock state changes while the desktop is inaccessible.
 
+Queued navigation and Enter retain the scan code and extended-key flag.
+The synthetic sender checks both keypad and dedicated keys. Modifier
+changes can still race the final send, and a partial send may already have
+changed the target. The app stops further delivery after a detected error.
+Check the affected text before restarting capture. Dead keys, a second
+IME, rapid selection changes and non-US physical layouts require separate
+scratch testing. A foreground check cannot make delivery atomic.
+
 ## Omarchy / Linux (Fcitx 5)
 
 Prerequisites: a C++20 compiler, CMake 3.21+, Fcitx 5 development files and Qt 6.4+
@@ -173,6 +181,11 @@ experimental profile.
   `--vi-en-vni`, `--fr`, `--es`, `--auto-de-en`, `--auto-fr-en`,
   `--auto-es-en` and `--auto-european`. Use the separate
   `--auto-multilingual` probe for the explicit experiment.
+  For example, in the tested MinGW build, run
+  `build/candidate-1a67ed3/schnellertype_hook_probe.exe --fr` for French.
+  Run each command separately and stop on any failure or loss of focus.
+  Check keypad and dedicated End and Enter, Caps Lock across a pause,
+  and switching between two blank scratch targets with distinct rules.
   Verify the 820×740 and 640×560 windows, native tray close vs Quit and
   actual accessibility settings. Repeat the extracted no-hook portable
   smoke from a clean standard-user machine or VM without Qt tools.
