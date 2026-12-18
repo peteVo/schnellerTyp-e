@@ -31,6 +31,107 @@ UINT WINAPI scratchSender(UINT count, LPINPUT input, int size)
 
 } // namespace
 
+namespace st {
+
+// Drive the production target transitions, engines and FIFO on one thread.
+// No hook, injector thread, OS focus query or keyboard input is involved.
+struct WindowsDeliveryReplay {
+    static void run(RuleEngineRegistry& registry, const auto& check)
+    {
+        HookService service;
+        const windows::FocusTarget editor{1, 2, 3, 4};
+        const windows::FocusTarget other{5, 6, 7, 8};
+        const auto configure = [&] {
+            std::vector<HookService::WindowsRule> rules;
+            rules.push_back({L"editor.exe", registry.create("vi")});
+            rules.push_back({L"literal.exe", nullptr});
+            service.setWindowsEngines(registry.create("de"), std::move(rules));
+        };
+        configure();
+        service.setEnabled(true);
+        service.running_.store(true);
+        const auto generation = [&] { return service.editGeneration_.load(); };
+        const auto idle = [&] { return service.queue_.empty() && service.syntheticPending_.load() == 0; };
+        const auto press = [&](KeyEvent key, std::uint64_t token) {
+            return service.processWindowsKey(key, token, L"EDITOR.exe", 0, false);
+        };
+        const auto a = KeyEvent::character_(U'a');
+        const auto typeA = [&] { return press(a, generation()); };
+        check("eligible scratch editor", service.selectWindowsTarget(editor, true, true));
+
+        // Hold one translated key across a configuration change. The first
+        // fresh 'a' must not backspace over a character from the old session.
+        const auto beforePause = generation();
+        service.setEnabled(false);
+        check("pause rejects late queue submissions", !service.enqueue({1, U"x"}, generation()) && idle());
+        service.setEnabled(true);
+        check("pause and resume cannot seed a new word with a late key",
+              !press(a, beforePause) && !typeA() && idle());
+        const auto beforeReload = generation();
+        configure();
+        check("a replaced rule cannot receive a stale key", !press(a, beforeReload) && !typeA() && idle());
+
+        configure();
+        const auto oldShortcut = generation();
+        configure();
+        check("the current rule can still compose after a reload", !typeA() && typeA()
+              && service.queue_.size() == 1 && service.queue_.front().target == editor
+              && service.queue_.front().backspaces == 1 && service.queue_.front().text == U"â"
+              && service.syntheticPending_.load() == 2);
+        auto shortcut = a;
+        shortcut.ctrl = true;
+        check("late Ctrl+A cannot cancel a newer replacement",
+              !press(shortcut, oldShortcut) && service.queue_.size() == 1 && service.syntheticPending_.load() == 2);
+        service.resetEngineState(oldShortcut);
+        check("late delivery cancellation preserves a new composition",
+              service.queue_.size() == 1 && service.syntheticPending_.load() == 2);
+        check("a current Ctrl+A retires pending edits", !press(shortcut, generation()) && idle());
+        check("rapid backspaces follow the replacement", !typeA() && typeA()
+              && press(KeyEvent::of(KeyKind::Backspace), generation())
+              && press(KeyEvent::of(KeyKind::Backspace), generation())
+              && service.queue_.size() == 3 && service.queue_.back().backspaces == 1
+              && service.syntheticPending_.load() == 4);
+        check("switching targets retires the whole burst",
+              service.selectWindowsTarget(other, true, true) && idle());
+        check("a literal override accepts no edits",
+              !service.processWindowsKey(a, generation(), L"literal.exe", 0, false)
+              && !service.processWindowsKey(a, generation(), L"literal.exe", 0, false) && idle());
+        check("returning to an editor starts fresh",
+              service.selectWindowsTarget(editor, true, true) && !typeA() && typeA());
+        // Simulate dequeuing a replacement and receiving both tagged key
+        // pairs back through the same entry point as the Windows callback.
+        if (!service.queue_.empty())
+            service.queue_.pop_front();
+        KBDLLHOOKSTRUCT tagged{};
+        tagged.dwExtraInfo = kWindowsInputTag;
+        const auto taggedPair = [&](DWORD vk) {
+            tagged.vkCode = vk;
+            const auto data = reinterpret_cast<std::uintptr_t>(&tagged);
+            return !service.dispatchWindowsKey(WM_KEYDOWN, data) && !service.dispatchWindowsKey(WM_KEYUP, data);
+        };
+        check("tagged backspace counts only the press",
+              taggedPair(VK_BACK) && service.syntheticPending_.load() == 1);
+        check("tagged Unicode drains the count without starting a second edit",
+              taggedPair(VK_PACKET) && idle() && service.captureTarget_ == editor);
+        check("extra tagged events cannot underflow the counter", taggedPair(VK_PACKET) && idle());
+        check("next physical press continues the original word", typeA() && !idle());
+        check("password transition cancels the queued replacement",
+              !service.selectWindowsTarget(editor, true, false) && idle());
+        check("unprotected control cannot continue a prior composition",
+              service.selectWindowsTarget(editor, true, true) && !typeA() && typeA());
+        check("inaccessible process cannot inherit queued edits",
+              !service.selectWindowsTarget(other, false, true) && idle());
+        check("missing focus cannot accept input", !service.selectWindowsTarget({}, true, true) && idle());
+        check("same-window change of control retires the pending edit",
+              service.selectWindowsTarget(editor, true, true) && !typeA() && typeA()
+              && service.selectWindowsTarget({1, 9, 3, 4}, true, true) && idle() && !typeA());
+        service.stop();
+        check("stop leaves no running service or pending presses", !service.isRunning() && idle());
+    }
+};
+
+} // namespace st
+
 int main()
 {
     int failures = 0;
@@ -169,6 +270,7 @@ int main()
           && !st::windows::sameImageName(L"éditeur.exe", L"éditeur-copy.exe"));
     auto& registry = st::RuleEngineRegistry::instance();
     registry.registerBuiltins();
+    st::WindowsDeliveryReplay::run(registry, check);
     auto fallback = registry.create("auto");
     std::vector<st::HookService::WindowsRule> rules;
     rules.push_back({L"editor.exe", registry.create("es")});

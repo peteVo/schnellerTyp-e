@@ -39,13 +39,6 @@ HHOOK gMetadataHook = nullptr;
 // unsuitable for reentrant Windows callbacks; it remains the mouse/lifecycle host.
 LRESULT CALLBACK metadataHook(int code, WPARAM message, LPARAM data)
 {
-    if (code == HC_ACTION
-        && reinterpret_cast<const KBDLLHOOKSTRUCT*>(data)->dwExtraInfo == kWindowsInputTag) {
-        if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN)
-            if (auto* service = gActiveService.load())
-                service->acknowledgeSyntheticPress();
-        return CallNextHookEx(nullptr, code, message, data);
-    }
     if (code == HC_ACTION)
         if (auto* service = gActiveService.load())
             if (service->dispatchWindowsKey(message, static_cast<std::uintptr_t>(data)))
@@ -118,11 +111,6 @@ HookService::HookService() : injector_(TextInjector::create())
 
 HookService::~HookService() { stop(); }
 
-void HookService::acknowledgeSyntheticPress()
-{
-    subtractPending(syntheticPending_, 1);
-}
-
 bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data)
 {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
@@ -130,6 +118,13 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         return false;
     const auto& native = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
     const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
+    // Tagged replacement events go straight to the client. Never look up
+    // their focus or feed them back into the engine or shortcut tracker.
+    if (native.dwExtraInfo == kWindowsInputTag) {
+        if (pressed)
+            subtractPending(syntheticPending_, 1);
+        return false;
+    }
     const bool released = message == WM_KEYUP || message == WM_SYSKEYUP;
     if (!pressed && !released)
         return false;
@@ -164,41 +159,19 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         return false;
 
     const auto target = windows::foregroundFocus();
-    // Restrict scratch capture before chord tracking or delayed pass-through.
-    // An engine returning "unhandled" can still queue a key behind an edit.
-    if (onlyTarget_ && !acceptsWindowsTarget(target)) {
-        running_.store(false);
-        enabled_.store(false);
-        discardQueuedEdits();
-        resetEngineState();
-        cancelChord();
-        publish(State::Failed, "The scratch field lost focus.");
+    const bool processAllowed = target == captureTarget_ ? mayCaptureProcess_
+        : acceptsWindowsTarget(target) && windows::mayDeliverToProcess(target.process);
+    if (!selectWindowsTarget(target, processAllowed, processAllowed && windows::mayEditControl(target.control)))
         return false;
-    }
-    if (target != captureTarget_) {
-        discardQueuedEdits();
-        resetEngineState();
-        cancelChord();
-        captureTarget_ = target;
-        mayCaptureProcess_ = target && windows::mayDeliverToProcess(target.process);
-        previousControlAllowed_ = false;
-    }
-    if (!mayCaptureProcess_ || !windows::mayEditControl(target.control)) {
-        if (previousControlAllowed_) {
-            discardQueuedEdits();
-            resetEngineState();
-            cancelChord();
-            previousControlAllowed_ = false;
-        }
-        return false;
-    }
-    previousControlAllowed_ = true;
     // A release must still belong to the same eligible focused control.
     if (released) {
         trackChordRelease(modifier);
         return false;
     }
     shortcut_.press(chord_.load(), modifier, mask);
+    // Image lookup and layout translation can overlap a pause or rule reload.
+    // Keep this press tied to the configuration in which it was observed.
+    const auto generation = editGeneration_.load(std::memory_order_acquire);
     if (!enabled_.load())
         return false;
     if (usesWindowsRules_.load() && target != imageTarget_) {
@@ -259,16 +232,59 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         }
     }
 
+    const auto image = target == imageTarget_ ? std::wstring_view(targetImage_) : std::wstring_view{};
+    return processWindowsKey(key, generation, image, static_cast<std::uint16_t>(native.scanCode),
+                             (native.flags & LLKHF_EXTENDED) != 0);
+#else
+    (void)message;
+    (void)data;
+    return false;
+#endif
+}
+
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+bool HookService::selectWindowsTarget(windows::FocusTarget target, bool processAllowed, bool controlAllowed)
+{
+    // Restrict scratch capture before chord tracking or delayed pass-through.
+    // An engine returning "unhandled" can still queue a key behind an edit.
+    if (onlyTarget_ && !acceptsWindowsTarget(target)) {
+        running_.store(false);
+        enabled_.store(false);
+        resetEngineState();
+        cancelChord();
+        publish(State::Failed, "The scratch field lost focus.");
+        return false;
+    }
+    const bool allowed = target && processAllowed && controlAllowed;
+    if (target != captureTarget_ || (previousControlAllowed_ && !allowed)) {
+        resetEngineState();
+        cancelChord();
+    }
+    captureTarget_ = target;
+    mayCaptureProcess_ = target && processAllowed;
+    previousControlAllowed_ = allowed;
+    return allowed;
+}
+
+bool HookService::processWindowsKey(const KeyEvent& key, std::uint64_t generation, std::wstring_view image,
+                                    std::uint16_t scanCode, bool extended)
+{
     const auto commandKind = compositionKey(key).kind;
     const bool compositionCommand = commandKind == KeyKind::ForceVietnamese
                                     || commandKind == KeyKind::UndoComposition;
-    if (key.isChord() && key.kind != KeyKind::Modifier && !compositionCommand)
-        discardQueuedEdits();
-    const auto generation = editGeneration_.load(std::memory_order_acquire);
     EngineResult result;
     try {
         std::scoped_lock lock(engineMutex_);
-        const auto image = target == imageTarget_ ? std::wstring_view(targetImage_) : std::wstring_view{};
+        // Check before changing word state, even for passthrough keys. A
+        // canceled shortcut must not discard a newer generation's edits.
+        if (!enabled_.load() || !running_.load() || stopRequested_.load()
+            || generation != editGeneration_.load(std::memory_order_acquire))
+            return false;
+        if (key.isChord() && key.kind != KeyKind::Modifier && !compositionCommand) {
+            if (!discardQueuedEdits(generation))
+                return false;
+            ++generation;
+        }
         auto* engine = engineForWindowsImage(windowsRules_, image, engine_.get());
         if (!engine)
             return false;
@@ -276,7 +292,6 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
     } catch (...) {
         running_.store(false);
         enabled_.store(false);
-        discardQueuedEdits();
         resetEngineState();
         publish(State::Failed, "Typing assistance could not process a key.");
         return false;
@@ -287,7 +302,7 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             edit.waitForModifiers = compositionCommand;
             return enqueue(std::move(edit), generation);
         }
-        return true;
+        return generation == editGeneration_.load(std::memory_order_acquire);
     }
     if (!key.isChord() && syntheticPending_.load(std::memory_order_acquire) > 0) {
         if (key.kind == KeyKind::Character || key.kind == KeyKind::Space) {
@@ -298,19 +313,16 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         }
         if (key.kind == KeyKind::Enter || key.kind == KeyKind::Tab || key.kind == KeyKind::Navigation) {
             Edit edit;
-            edit.virtualKey = static_cast<std::uint16_t>(vk);
-            edit.scanCode = static_cast<std::uint16_t>(native.scanCode);
-            edit.extended = (native.flags & LLKHF_EXTENDED) != 0;
-            edit.shift = shift;
+            edit.virtualKey = key.rawCode;
+            edit.scanCode = scanCode;
+            edit.extended = extended;
+            edit.shift = key.shift;
             return enqueue(std::move(edit), generation);
         }
     }
-#else
-    (void)message;
-    (void)data;
-#endif
     return false;
 }
+#endif
 
 // ---------------------------------------------------------------------------
 
@@ -346,18 +358,19 @@ void HookService::publish(State state, std::string message)
 
 void HookService::setEnabled(bool enabled)
 {
+    std::scoped_lock lock(engineMutex_);
     enabled_.store(enabled);
     discardQueuedEdits();
-    resetEngineState();
+    resetEnginesLocked();
 }
 
 void HookService::setEngine(EnginePtr engine)
 {
-    discardQueuedEdits();
+    if (engine)
+        engine->reset();
     std::scoped_lock lock(engineMutex_);
-    engine_ = std::move(engine);
-    if (engine_)
-        engine_->reset();
+    discardQueuedEdits();
+    engine_.swap(engine);
 }
 
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
@@ -381,17 +394,23 @@ LanguageRuleEngine* HookService::engineForWindowsImage(const std::vector<Windows
 
 void HookService::setWindowsEngines(EnginePtr defaultEngine, std::vector<WindowsRule> rules)
 {
-    discardQueuedEdits();
     std::scoped_lock lock(engineMutex_);
-    engine_ = std::move(defaultEngine);
-    windowsRules_ = std::move(rules);
-    usesWindowsRules_.store(!windowsRules_.empty());
+    usesWindowsRules_.store(!rules.empty());
+    discardQueuedEdits();
+    engine_.swap(defaultEngine);
+    windowsRules_.swap(rules);
 }
 #endif
 
-void HookService::resetEngineState()
+void HookService::resetEngineState(std::optional<std::uint64_t> expectedGeneration)
 {
     std::scoped_lock lock(engineMutex_);
+    if (discardQueuedEdits(expectedGeneration))
+        resetEnginesLocked();
+}
+
+void HookService::resetEnginesLocked()
+{
     if (engine_)
         engine_->reset();
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
@@ -541,7 +560,6 @@ void HookService::handleEvent(void* rawEvent)
         // what is on screen. A click also ends any chord in progress: a
         // Ctrl+Shift+click is a selection gesture, not a language switch.
         cancelChord();
-        discardQueuedEdits();
         resetEngineState();
         return;
 
@@ -599,7 +617,7 @@ void HookService::handleKeyPressed(void* rawEvent)
     EngineResult result;
     {
         std::scoped_lock lock(engineMutex_);
-        if (!engine_)
+        if (!engine_ || !enabled_.load() || generation != editGeneration_.load(std::memory_order_acquire))
             return;
         result = engine_->processKey(key);
     }
@@ -770,7 +788,8 @@ bool HookService::enqueue(Edit edit, std::uint64_t generation)
 #endif
     {
         std::scoped_lock lock(queueMutex_);
-        if (!running_.load() || generation != editGeneration_.load(std::memory_order_acquire) || injectorQuit_.load())
+        if (!enabled_.load() || !running_.load() || injectorQuit_.load()
+            || generation != editGeneration_.load(std::memory_order_acquire))
             return false;
         syntheticPending_.fetch_add(presses, std::memory_order_acq_rel);
         queue_.push_back(std::move(edit));
@@ -836,8 +855,7 @@ void HookService::injectorLoop()
             }
         }
         const auto cancelEdit = [&] {
-            if (discardQueuedEdits(edit.generation))
-                resetEngineState();
+            resetEngineState(edit.generation);
             subtractPending(syntheticPending_, presses);
         };
         const auto target = windows::foregroundFocus();
@@ -874,9 +892,8 @@ void HookService::injectorLoop()
             // delivery thread. Only a fresh hook start may resume capture.
             running_.store(false);
             enabled_.store(false);
-            discardQueuedEdits();
-            syntheticPending_.store(0);
             resetEngineState();
+            syntheticPending_.store(0);
             publish(State::Failed, error.what());
             continue;
         }

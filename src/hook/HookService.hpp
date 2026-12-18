@@ -138,10 +138,6 @@ public:
                                                       std::wstring_view image, LanguageRuleEngine* fallback);
 #endif
 
-    /// The engine's word state is only valid while the caret stays put. Called
-    /// internally on mouse clicks, and by the Qt layer on focus changes.
-    void resetEngineState();
-
     void setStatusCallback(StatusCallback callback);
 
     /// The chord fires regardless of the master switch: turning the IME back
@@ -159,8 +155,7 @@ public:
     /// API in spirit — it is public only so the C shim can reach it.
     static void dispatchTrampoline(void* uiohookEvent);
 
-    /// Internal Windows hook bridge: acknowledge one tagged replacement press.
-    void acknowledgeSyntheticPress();
+    /// Internal Windows hook bridge. True suppresses the physical event.
     bool dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data);
 
     /// Access to the key mapper for layout overrides.
@@ -168,6 +163,13 @@ public:
     const KeyMapper& keyMapper() const noexcept { return mapper_; }
 
 private:
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    friend struct WindowsDeliveryReplay;
+    bool selectWindowsTarget(windows::FocusTarget target, bool processAllowed, bool controlAllowed);
+    bool processWindowsKey(const KeyEvent& key, std::uint64_t generation, std::wstring_view image,
+                           std::uint16_t scanCode, bool extended);
+#endif
+
     struct Edit {
         int            backspaces = 0;
         std::u32string text;
@@ -184,6 +186,10 @@ private:
 
     void handleEvent(void* event);
     void handleKeyPressed(void* event);
+    // Drop queued edits and their word state together. An injector cancel
+    // must not erase a newer composition started by the hook thread.
+    void resetEngineState(std::optional<std::uint64_t> expectedGeneration = std::nullopt);
+    void resetEnginesLocked();
 
     /// Chord tracking is owned by the hook thread while it runs.
     void trackChordRelease(std::uint16_t keycode);
@@ -198,6 +204,8 @@ private:
     KeyMapper                     mapper_;
     std::unique_ptr<TextInjector> injector_;
 
+    // Configuration transitions invalidate the queue under the engine lock.
+    // When both are needed, always take engineMutex_ before queueMutex_.
     mutable std::mutex engineMutex_;
     EnginePtr          engine_;
 

@@ -93,6 +93,24 @@ Reproduce the build and smoke with the [local packaging instructions](RELEASE.md
 A clean Windows machine, actual hook operation and physical accessibility
 checks remain pending. [Physical acceptance](PLATFORMS.md#physical-acceptance-and-approval)
 
+### Service recovery and queue tests
+
+At `3e8fef6` both Windows kits passed 29/29 suites. The simulated service
+passed 18 checks, including tests at 125%, 150% and 200% in each extracted
+archive. Each archive passed 426/426 standard checks with capture stopped.
+The [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363586629)
+passed six jobs and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363596905)
+passed seven. Both Ubuntu jobs lost letters after the queued Spanish clear.
+
+Run `ctest --test-dir <build> -R "^windows-delivery-synthetic$" -V` on
+Windows to check the subsequent queue fix. The replay holds a translated
+key across a pause, resume or application rule reload. A stale first
+`a` followed by a fresh `a` must leave the fresh key alone. Two fresh
+letters in the Vietnamese override must queue one replacement with `â`.
+The replay checks that current Ctrl+A cancels it and stale Ctrl+A cannot.
+It also checks two queued Backspaces and a target change without starting
+the hook. The live timing limits in [Platforms](PLATFORMS.md) still apply.
+
 All four independent held-out profiles miss the 95% positive gate and
 change some valid raw spellings. Spanish also changes one item in a
 disabled-language passage. Every independent technical/literal and Escape
@@ -128,6 +146,17 @@ release gate open pending a frontend ordering fix or verified mitigation.
 The owner can forward the synthetic reproduction to fcitx5-gtk with the
 version list, trace and plain/synchronous controls from the Arch artifact.
 Retest the original asynchronous path before clearing the gate.
+
+At `3e8fef6` the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363586629/job/155371744565)
+and [Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363596905/job/155371779051)
+both produced `hômhôm ` after one original `hoom ` sequence. GTK replayed
+Ctrl+A 135 µs and 109 µs respectively after preedit reached length three.
+Both editor traces show the same field lengths in sequence, 14, 17, three
+and seven. The two controls passed 8/8 each. The same test passed on the
+Arch PR and Ubuntu branch. These observations cannot establish which
+call inserted the first copy. Suppressing every preedit commit on reset
+would risk losing legitimate compositions and would leave the earlier
+append case unresolved.
 
 ### Spanish clear and missing input
 

@@ -49,6 +49,13 @@ enabled preference alone cannot restart failed delivery. Test physical
 lock-key behavior and recovery in an approved scratch session. The hook
 can miss lock state changes while the desktop is inaccessible.
 
+Pausing or reloading a profile cancels pending replacements and clears
+the tracked word. A key still being translated during the change passes
+through without contributing to the new word. The synthetic replay tests
+exercise the actual engine and queue with two simulated targets. They also
+check a password-style change in place and the return of tagged Backspace
+and Unicode events. No worker thread sends input during this test.
+
 Queued navigation, Tab and Enter retain the scan code, extended-key flag
 and original Shift state. If Shift changes before delivery, the hook drops
 the command and pending edits for that context. This prevents a delayed
