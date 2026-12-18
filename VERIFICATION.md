@@ -4,39 +4,38 @@
 
 **Release blocked.** [Draft PR #9](https://github.com/peteVo/schnellerTyp-e/pull/9)
 targets the open Linux PR #8. The tested code revision is
-`1a67ed31faaa186bc5ad7794bdada2d9eceacedc` on `feat/retro-workstation`, which
+`5398853146d7b0804605a4b111533fec9b159c95` on `feat/retro-workstation`, which
 includes Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
 The GTK reproduction and the independent language scores below are open gates.
-The ZIPs listed here predate the Shift and probe fixes at `fc96210` and
-the disabled-control contrast changes. Use the latest build for scratch
-testing. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
+The ZIPs include the Shift guard and disabled-control contrast changes.
+They predate the service status and retry fixes. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
 tracks the current source, workflow results and local package checksums.
 
 Windows x64 build 10.0.26300 used Qt 6.11.2, libuiohook 1.2.2 at
 `23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`, fresh Release directories and
-warnings as errors. Core passed **16/16** in `build/core-1a67ed3`.
-MinGW and MSVC passed **28/28 each** in `build/candidate-1a67ed3` and
-`build/msvc-1a67ed3`. Both built the interactive probe without running it.
+warnings as errors. Core passed **16/16** in `build/core-5398853`.
+MinGW and MSVC passed **28/28 each** in `build/candidate-5398853` and
+`build/msvc-5398853`. Both built the interactive probe without running it.
 
 | Kit and local archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| MinGW 13.1.0, `build/rc-1a67ed3/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,070,775 | `4a023d5d66830feec58a18156a643afe8e0777444d634a2b1e14ab6ec2eefe06` |
-| MSVC 19.52, `build/rc-msvc-1a67ed3/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,233,193 | `ba67976a086397bf2425a5b40fbad33a8a46eae662c40d25622b30449f2dfd2f` |
+| MinGW 13.1.0, `build/rc-5398853/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,091,010 | `6c7c3adebd4c11eadcad0f2735b9f3c9efa6a111a7739e13e03949c6fde4d48c` |
+| MSVC 19.52, `build/rc-msvc-5398853/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,248,524 | `bde44cbccbbd95f036db2bce147e3efa7a44ff788b1e5efebce360b1bd76761f` |
 
 The verifier checked SHA-256, x64 headers, release layout and licenses.
-Each extracted app passed **412/412 checks** with capture stopped, spaces and
+Each extracted app passed **426/426 checks** with capture stopped, spaces and
 Unicode in the extraction path and a Windows-only PATH. The summaries are
-`portable-verification.json` in `build/rc-check-1a67ed3` and
-`build/rc-msvc-check-1a67ed3`. Static PE import scans resolved all imports
+`portable-verification.json` in `build/rc-check-5398853` and
+`build/rc-msvc-check-5398853`. Static PE import scans resolved all imports
 on this host across 78 MinGW and 82 MSVC images. Both archives are unsigned.
 The MinGW deployment tool reported missing optional D3D12 compiler DLLs.
 Software rendering passed. Hardware rendering remains unverified.
 
-Each desktop kit produced 190 isolated PNGs, including first use, the six
+Each desktop kit produced 204 isolated PNGs, including first use, the six
 pages at 640×560, 820×740, 920×720 and 1024×768, confirmation, failed save
-and tray badges. Standard profiles passed 412 checks each at 100% light and
-dark, 125% light, 150% dark and 200% light. Large dark text passed 436 checks
-and high-contrast System colors passed 414. Review included keyboard and
+and tray badges. Standard profiles passed 426 checks each at 100% light and
+dark, 125% light, 150% dark and 200% light. Large dark text passed 450 checks
+and high-contrast System colors passed 428. Review included keyboard and
 pointer navigation, accessible names, scroll-to-focus, the selected language,
 Vietnamese input and the recovery action after a failed save. The detached
 menu and synthetic display tests leave real taskbar and monitor behavior open.
@@ -47,7 +46,7 @@ was 4.53:1 in Light and 4.88:1 in Dark. Border minima were 3.09:1 and
 8.26:1 respectively. These measurements cover the palette values.
 System colors and actual assistive technology still need physical checks.
 
-The subsequent Quick smoke suite checks the rendered controls' text and
+The Quick smoke suite checks the rendered controls' text and
 background colors and opacity, including disabled actions and the German
 and Vietnamese options that depend on other switches. It captures
 `disabled-vi-minimum.png` and `disabled-de-minimum.png` after scrolling.
@@ -61,25 +60,34 @@ application rules. After it saved the two new settings, the 0.4.0 reader
 reopened the same profile and verified its original values. This used a
 private INI file in a Unicode path.
 
-The [branch workflow](https://github.com/peteVo/schnellerTyp-e/actions/runs/50016662466)
+The [branch workflow](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869)
 passed core 16/16 on Ubuntu, Windows and macOS, Clang ASan/UBSan 16/16 and
 Arch native CTest 21/21. Arch built
 `schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst` from the same revision
-with GCC 16.2.1, Fcitx 5.1.25 and Qt Base 6.12.1. The package was 3,158,988
-bytes, SHA-256 `ed5261e1487cb0e43f3d0d87b526bbf5fdad76ea17f1a7d4e8f1df9acbdd5873`.
+with GCC 16.2.1, Fcitx 5.1.25 and Qt Base 6.12.1. The package was 3,158,992
+bytes, SHA-256 `9da98ea9e8311f7f1829b954feb3517fc13069a92ea317b943fba04f79f2d682`.
 The runner retained the checksum and layout evidence. No package was installed.
 The macOS adapter passed 18/18 and the hosted bundle's Mach-O minimum was
 macOS 26.0. Registration and native typing remain physical tests.
 
-At `1a67ed3`, seven of eight jobs passed on both the branch and PR.
+At `5398853`, seven of eight jobs passed on both the branch and PR.
 Windows Qt 6.8.3 passed 28/28. On Ubuntu the
-[branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50016662466/job/154179415612)
-and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50016675026/job/154179459005)
+[branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869/job/155189311665)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311118319/job/155189345589)
 passed native CTest 21/21, four clients 424/424, independent GTK matrices
 103/103 each, 39 connected and five disconnected settings checks, including
 invalid rule recovery, and both 15/15 dummy password comparisons.
-The three rapid checks passed 24/24 each and the three queued replacement
-checks passed 8/8 each. Both jobs failed the separate Spanish clear test.
+The three rapid checks passed 24/24 each. The branch appended `hôm `
+to the marker instead of replacing it. The field grew 194 µs before
+GTK replayed Ctrl+A. The PR passed this queued test. Both failed the
+separate asynchronous Spanish clear test. The paced, plain keyboard and
+synchronous controls passed 8/8, 4/4 and 8/8 respectively.
+
+The new `desktop-smoke-capture` scenario exercises the running Quick
+interface and detached tray menu with synthetic service actions. It checks
+failure during pause, denial, nested requests, retry, preserved pause and
+restart. It requires the same isolated no-hook, no-tray launch as the other
+desktop tests and checks that the native service stays stopped.
 
 Reproduce the build and smoke with the [local packaging instructions](RELEASE.md#local-windows-070-candidate).
 A clean Windows machine, actual hook operation and physical accessibility
@@ -111,7 +119,7 @@ Keep the trace even if a subsequent run passes.
 On [Arch at dd39e30](https://github.com/peteVo/schnellerTyp-e/actions/runs/49630666356/job/152850557038),
 the second async addon trial produced `replace 12345 hôm `. The trace records
 the document growing from 14 to 18 characters **before** GTK replayed Ctrl+A.
-Both controls passed 8/8. The [GTK 3 frontend at 5.1.8](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L556-L595)
+Both controls passed 8/8. The [GTK 3 frontend at 5.1.8](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L630-L641)
 queues unhandled events in the asynchronous callback. The addon cannot assume
 that the application has acted on a forwarded shortcut before its next commit.
 This affects the tested Arch stack as well as Ubuntu. A passing comparison
@@ -157,9 +165,16 @@ focused. Times below are monotonic microseconds within each scratch log.
 The PR at `1a67ed3` also lost the full `manana@` prefix. The paced addon,
 queued keyboard and queued synchronous addon passed in both runs.
 
+On the [5398853 branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869/job/155189311665),
+preedit reached six, cleared and restarted at length one. GTK replayed
+Backspace 123 µs after that restart. The result began with `@example.org`.
+The [PR job](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311118319/job/155189345589)
+received all seven original presses too. Preedit reached one before Ctrl+A
+replay and seven before Backspace replay. The result began with `mexample.org`.
+
 These traces reproduce prefix loss without establishing the exact event
-order on the original tag. In the [GTK 3 frontend](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1099-L1112)
-a reset can commit preedit. [Explicit forwarding](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1201-L1207)
+order on the original tag. In the [GTK 3 frontend](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1187-L1201)
+a reset can commit preedit. [Explicit forwarding](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1299-L1305)
 also queues a GTK event. The addon has no reliable signal that the editor
 acted on Ctrl+A or Backspace. Swallowing the keys would break ordinary
 selection and deletion. Include both synthetic field traces when reporting

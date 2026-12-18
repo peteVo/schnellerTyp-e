@@ -216,8 +216,11 @@ int main(int argc, char* argv[])
 #endif
 
     st::diagnostics::milestone(QStringLiteral("constructing AppController"));
-    st::AppController controller;
-    controller.setAutoStartHook(startHook);
+    st::AppController controller(startHook);
+#ifdef SCHNELLERTYPE_ENABLE_SMOKE_TEST
+    if (smoke && qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_CAPTURE") == 1)
+        st::smoke::configureCapture(controller);
+#endif
 
     st::diagnostics::milestone(QStringLiteral("rendering window icon"));
     QApplication::setWindowIcon(st::TrayController::renderBadge(QStringLiteral("ST"), true, 128));
@@ -262,9 +265,8 @@ int main(int argc, char* argv[])
 
     // Start the hook after the event loop is up so the first status callback
     // has somewhere to land.
-    QTimer::singleShot(0, &controller, [&controller, startHook] {
+    QTimer::singleShot(0, &controller, [&controller] {
         st::diagnostics::milestone(QStringLiteral("initialising"));
-        controller.setAutoStartHook(startHook);
         controller.initialise();
         st::diagnostics::milestone(QStringLiteral("initialised"));
 

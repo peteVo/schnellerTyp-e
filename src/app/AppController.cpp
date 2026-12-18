@@ -18,6 +18,7 @@
 #include <QPalette>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QScopedValueRollback>
 #include <QScreen>
 #include <QSet>
 #include <QDebug>
@@ -32,9 +33,13 @@
 
 namespace st {
 
-AppController::AppController(QObject* parent)
+AppController::AppController(bool allowCapture, QObject* parent)
     : QObject(parent), hook_(std::make_unique<HookService>())
 {
+    if (allowCapture) {
+        requestAccess_ = platform::requestPermissions;
+        startCapture_ = [this] { hook_->start(); };
+    }
     germanExceptions_ = GermanRuleEngine::builtinExceptions();
     qApp->installEventFilter(this);
 }
@@ -116,11 +121,11 @@ void AppController::initialise()
             setLanguageId(QStringLiteral("auto"));
     }
 
-    // The hook thread calls back from outside the GUI thread; bounce onto it.
-    hook_->setStatusCallback([this](HookService::Status status) {
-        QMetaObject::invokeMethod(
-            this, [this, status = std::move(status)] { onStatus(status); },
-            Qt::QueuedConnection);
+    // start() publishes on the GUI thread. Reflect that immediately to disable
+    // retry. Worker notifications read the latest state on arrival, since an
+    // old thread can publish Stopped while a new attempt is starting.
+    hook_->setStatusCallback([this](HookService::Status) {
+        QMetaObject::invokeMethod(this, [this] { onStatus(hook_->status()); }, Qt::AutoConnection);
     });
 
     // Same rule for the shortcut: it fires inside the OS keyboard callback, so
@@ -138,9 +143,9 @@ void AppController::initialise()
     status_ = hook_->status();
     emit statusChanged();
 
-    if (autoStartHook_ && settings_.startHookOnLaunch()) {
+    if (captureAllowed() && settings_.startHookOnLaunch()) {
         diagnostics::milestone(QStringLiteral("starting the keyboard hook"));
-        hook_->start();
+        startCapture_();
         diagnostics::milestone(QStringLiteral("keyboard hook start requested"));
     } else {
         qInfo("keyboard hook not started (disabled for this run)");
@@ -492,13 +497,14 @@ QString AppController::hookState() const
 
 QString AppController::captureStatus() const
 {
-    if (!enabled_)
-        return tr("Paused");
     switch (status_.state) {
     case HookService::State::Starting: return tr("Starting");
-    case HookService::State::Running: return tr("Capture active");
     case HookService::State::Failed: return tr("Capture failed");
-    case HookService::State::Stopped: return tr("Capture stopped");
+    case HookService::State::Running: return enabled_ ? tr("Capture active") : tr("Paused");
+    case HookService::State::Stopped:
+        if (captureAllowed() && status_.permission.state == platform::PermissionState::Denied)
+            return tr("Capture unavailable");
+        return enabled_ ? tr("Capture stopped") : tr("Paused");
     }
     return tr("Capture unavailable");
 }
@@ -643,15 +649,15 @@ void AppController::saveWindowLayout(const QRect& bounds, const QString& page)
 
 void AppController::requestPermissions()
 {
-    // --no-hook is a run-wide capture prohibition, including UI retry actions.
-    if (!autoStartHook_)
+    if (!captureAllowed() || requestingAccess_ || hookRunning() || status_.state == HookService::State::Starting)
         return;
-    const platform::PermissionInfo info = platform::requestPermissions();
-    status_.permission                  = info;
+    // A platform permission dialog can process nested GUI events.
+    QScopedValueRollback<bool> requesting(requestingAccess_, true);
+    status_.permission = requestAccess_();
     emit statusChanged();
-    if (info.state != platform::PermissionState::Denied && !hookRunning()) {
+    if (status_.permission.state != platform::PermissionState::Denied) {
         hook_->setEnabled(enabled_);
-        hook_->start();
+        startCapture_();
     }
 }
 

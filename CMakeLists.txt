@@ -593,7 +593,7 @@ if(SCHNELLERTYPE_BUILD_TESTS)
         target_sources(schnellerTyp-e PRIVATE tests/qt_smoke.cpp)
         target_include_directories(schnellerTyp-e PRIVATE tests)
         target_compile_definitions(schnellerTyp-e PRIVATE SCHNELLERTYPE_ENABLE_SMOKE_TEST)
-        set(_smoke_profiles light dark dark-large-text system-colors first-launch)
+        set(_smoke_profiles light dark dark-large-text system-colors first-launch capture)
         if(WIN32)
             list(APPEND _smoke_profiles light-125 dark-150 light-200)
         endif()
@@ -623,6 +623,9 @@ if(SCHNELLERTYPE_BUILD_TESTS)
             elseif(appearance STREQUAL "first-launch")
                 set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
                     ENVIRONMENT "SCHNELLERTYPE_SMOKE_FIRST_LAUNCH=1")
+            elseif(appearance STREQUAL "capture")
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "SCHNELLERTYPE_SMOKE_CAPTURE=1")
             endif()
             if(WIN32)
                 # Offscreen uses FreeType rather than Windows font discovery.

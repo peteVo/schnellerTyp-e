@@ -25,6 +25,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QScopedValueRollback>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <algorithm>
@@ -181,6 +182,125 @@ void checkTrayMenu(AppController& controller, QQuickWindow& window, const QObjec
 }
 } // namespace
 
+// Use the real QML singleton, settings and detached menu. Both native entry
+// points must be absent before this isolated scenario supplies its actions.
+struct CaptureFixture {
+    static void configure(AppController& app)
+    {
+        if (app.startCapture_ || app.requestAccess_)
+            qFatal("Capture simulation requires a no-hook launch");
+        app.requestAccess_ = [] { return platform::PermissionInfo{}; };
+        app.startCapture_ = [&app] { report(app, HookService::State::Starting, "Synthetic startup"); };
+    }
+
+    static void report(AppController& app, HookService::State state, const char* message)
+    {
+        auto status = app.status_;
+        status.state = state;
+        status.message = message;
+        app.onStatus(std::move(status));
+    }
+
+    static void exercise(AppController& app, QQuickWindow& window, const auto& check)
+    {
+        using State = HookService::State;
+        TrayController tray(app);
+        const auto* status = tray.menu().findChild<QAction*>(QStringLiteral("trayStatus"));
+        auto item = [&](const char* name) { return window.findChild<QQuickItem*>(QString::fromLatin1(name)); };
+        auto* review = item("reviewCapture");
+        auto* retry = item("startCapture");
+        auto* toggle = item("toggleAssistance");
+        const auto* header = item("captureHeader");
+        const auto* message = item("hookDetail");
+        const auto* permission = item("permissionDetail");
+        const auto* footer = item("statusFooter");
+        const bool loaded = status && review && retry && toggle && header && footer && message && permission;
+        check("capture controls loaded", loaded);
+        if (!loaded)
+            return;
+        const auto matches = [&](const QString& text) {
+            return status->text() == text && app.captureStatus() == text
+                && header->property("text").toString().contains(text)
+                && footer->property("text").toString().contains(text);
+        };
+        const auto activate = [&](QQuickItem* control) {
+            control->forceActiveFocus(Qt::TabFocusReason);
+            press(window, Qt::Key_Space);
+        };
+        check("startup awaits confirmation without an active badge",
+              matches(QStringLiteral("Starting")) && app.trayBadge() == QStringLiteral("OFF")
+              && !toggle->isVisible() && !review->isVisible());
+        int requests = 0;
+        bool grant = false;
+        QScopedValueRollback<decltype(app.requestAccess_)> restore(app.requestAccess_);
+        app.requestAccess_ = [&] {
+            ++requests;
+            if (requests == 1)
+                app.requestPermissions(); // simulate reentry from the platform dialog
+            platform::PermissionInfo info;
+            info.state = grant ? platform::PermissionState::Granted : platform::PermissionState::Denied;
+            info.detail = grant ? "Synthetic grant" : "Synthetic denial";
+            return info;
+        };
+        app.requestPermissions();
+        check("starting capture cannot issue a concurrent permission request", requests == 0);
+        report(app, State::Failed, "Synthetic startup failure");
+        check("failure offers diagnostics without a pause action",
+              matches(QStringLiteral("Capture failed")) && review->isVisible() && !toggle->isVisible());
+        activate(review);
+        check("diagnostics offers capture retry", retry->isVisible()
+              && message->property("text") == QStringLiteral("Synthetic startup failure")
+              && retry->property("text") == QStringLiteral("Retry capture"));
+        activate(retry);
+        check("denied access does not restart the service",
+              requests == 1 && app.permissionState() == QStringLiteral("denied")
+              && permission->property("text") == QStringLiteral("Synthetic denial")
+              && retry->isVisible() && retry->property("text") == QStringLiteral("Request keyboard access")
+              && app.hookState() == QStringLiteral("failed"));
+        grant = true;
+        activate(retry);
+        check("retry waits for the service and hides the request action",
+              requests == 2 && matches(QStringLiteral("Starting")) && !retry->isVisible() && !toggle->isVisible());
+        report(app, State::Running, "Synthetic running service");
+        app.requestPermissions();
+        check("running service ignores permission requests", requests == 2);
+        check("running service updates the badge and pause action",
+              matches(QStringLiteral("Capture active")) && app.trayBadge() != QStringLiteral("OFF")
+              && toggle->isVisible());
+        activate(toggle);
+        check("pausing assistance leaves the service running", matches(QStringLiteral("Paused"))
+              && app.hookRunning() && app.trayBadge() == QStringLiteral("OFF") && !Settings{}.enabled());
+        report(app, State::Failed, "Synthetic delivery failure");
+        check("paused assistance cannot conceal a failed service",
+              matches(QStringLiteral("Capture failed")) && !toggle->isVisible() && retry->isVisible()
+              && qvariant_cast<QColor>(header->property("color")) ==
+                     QColor(app.presentationPalette().value(QStringLiteral("error")).toString()));
+        activate(retry);
+        check("paused assistance cannot conceal a pending retry",
+              matches(QStringLiteral("Starting")) && !app.enabled() && !retry->isVisible());
+        report(app, State::Running, "Synthetic restart");
+        check("restart preserves the saved pause", matches(QStringLiteral("Paused"))
+              && toggle->isVisible() && toggle->property("text") == QStringLiteral("Resume assistance"));
+        activate(toggle);
+        check("resume affects only assistance", matches(QStringLiteral("Capture active"))
+              && Settings{}.enabled() && requests == 3);
+        report(app, State::Stopped, "Synthetic stop");
+        check("stopped service offers start", matches(QStringLiteral("Capture stopped"))
+              && retry->isVisible() && retry->property("text") == QStringLiteral("Start capture"));
+        grant = false;
+        activate(retry);
+        check("denied start remains unavailable", matches(QStringLiteral("Capture unavailable"))
+              && requests == 4 && retry->isVisible() && app.trayBadge() == QStringLiteral("OFF"));
+        check("native service stayed stopped", !app.hook_->isRunning()
+              && app.hook_->status().state == State::Stopped);
+    }
+};
+
+void configureCapture(AppController& controller)
+{
+    CaptureFixture::configure(controller);
+}
+
 void setPalette(bool dark)
 {
     QPalette palette;
@@ -214,6 +334,15 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             }
         };
         auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().value(0));
+        if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_CAPTURE") == 1) {
+            timer->stop();
+            check("capture scenario window loaded", window != nullptr);
+            if (window)
+                CaptureFixture::exercise(controller, *window, check);
+            qInfo("Capture scenario: %d checks, %d failures", run->checks, run->failures);
+            QCoreApplication::exit(run->failures ? 1 : 0);
+            return;
+        }
         if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_FIRST_LAUNCH") == 1) {
             timer->stop();
             if (!window || !QDir().mkpath(output)) {

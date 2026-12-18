@@ -156,10 +156,11 @@ ApplicationWindow {
                     elide: Text.ElideRight
                 }
                 RetroLabel {
+                    objectName: "captureHeader"
                     Layout.fillWidth: true
                     text: qsTr("%1 · Default: %2").arg(App.captureStatus).arg(App.languageName)
                     color: App.enabled && App.hookRunning ? Theme.success
-                           : App.enabled && App.hookState === "failed" ? Theme.danger : Theme.textSecondary
+                           : App.hookState === "failed" ? Theme.danger : Theme.textSecondary
                     font.pixelSize: Theme.fontSizeSmall
                     wrapMode: Text.WordWrap
                 }

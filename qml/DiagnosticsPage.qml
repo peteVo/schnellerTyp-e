@@ -69,6 +69,7 @@ RetroScrollView {
                 Layout.fillWidth: true
                 RetroLabel { Layout.preferredWidth: 132; text: qsTr("Hook"); color: Theme.textSecondary }
                 RetroLabel {
+                    objectName: "hookDetail"
                     Layout.fillWidth: true
                     text: App.hookMessage.length > 0 ? App.hookMessage : App.captureStatus
                     color: Theme.textPrimary
@@ -88,7 +89,13 @@ RetroScrollView {
             RowLayout {
                 Layout.fillWidth: true
                 RetroLabel { Layout.preferredWidth: 132; text: qsTr("Permission"); color: Theme.textSecondary }
-                RetroLabel { Layout.fillWidth: true; text: App.permissionDetail; color: Theme.textPrimary; wrapMode: Text.WordWrap }
+                RetroLabel {
+                    objectName: "permissionDetail"
+                    Layout.fillWidth: true
+                    text: App.permissionDetail
+                    color: Theme.textPrimary
+                    wrapMode: Text.WordWrap
+                }
             }
             RowLayout {
                 Layout.fillWidth: true

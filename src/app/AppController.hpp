@@ -21,9 +21,12 @@
 #include <QUrl>
 #include <QVariantList>
 
+#include <functional>
 #include <memory>
 
 namespace st {
+
+namespace smoke { struct CaptureFixture; }
 
 class AppController : public QObject {
     Q_OBJECT
@@ -92,17 +95,13 @@ class AppController : public QObject {
                    NOTIFY accentOptionsChanged)
 
 public:
-    explicit AppController(QObject* parent = nullptr);
+    explicit AppController(bool allowCapture, QObject* parent = nullptr);
     ~AppController() override;
 
     /// Wire up the hook and restore the persisted configuration. Called once
     /// from main() after the QML engine exists.
     void initialise();
 
-    /// Override the persisted "start the hook on launch" setting for this run
-    /// only, without writing it back. This is what --no-hook drives: it splits
-    /// the program in half for diagnosis without changing the user's config.
-    void setAutoStartHook(bool value) { autoStartHook_ = value; }
     void setTrayAvailable(bool value)
     {
         if (trayAvailable_ == value)
@@ -141,7 +140,7 @@ public:
 
     [[nodiscard]] QString hookState() const;
     [[nodiscard]] QString captureStatus() const;
-    [[nodiscard]] bool captureAllowed() const { return autoStartHook_; }
+    [[nodiscard]] bool captureAllowed() const { return bool(startCapture_); }
     [[nodiscard]] QString buildRevision() const;
     [[nodiscard]] bool applicationRulesSupported() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
@@ -243,6 +242,7 @@ signals:
     void settingsWindowRequested();
 
 private:
+    friend struct smoke::CaptureFixture;
     QString replay(TypingPreview& preview, const QString& id, const QString& raw);
     void rebuildLanguageList();
     void applyEngine();
@@ -262,7 +262,10 @@ private:
     QString                          literalWords_;
     bool                             enabled_ = true;
     bool                             unsavedPreferences_ = false;
-    bool                             autoStartHook_ = true;
+    // Installed before QML registration. --no-hook leaves the native action empty.
+    std::function<void()> startCapture_;
+    std::function<platform::PermissionInfo()> requestAccess_;
+    bool                             requestingAccess_ = false;
     bool                             trayAvailable_ = false;
 
     // Mirrors of the engine option structs so QML can bind to them without the

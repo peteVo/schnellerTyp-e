@@ -10,11 +10,11 @@
 | R01 | Reliability triage and reproducible baseline | R00 | P0 open. Both Ubuntu runs lost the Spanish address prefix after queued clear |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | Complete. Shared controls and line icons verified in Quick and hosted Widgets |
-| R04 | Windows shell, navigation, status and tray | R03 | Responsive shell and detached tray menu verified, physical taskbar pending |
+| R04 | Windows shell, navigation, status and tray | R03 | Shell and detached menu agree during failure and retry. Physical taskbar pending |
 | R05 | Typing laboratory and mode discovery | R04 | Preview, mode finder and engine literal/undo verified in supported surfaces |
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, retry, filtered Undo and stale draft protection verified |
 | R07 | Application profiles and configuration integrity | R06 | Windows drafts, native Unicode limits and unreadable rule recovery verified. Physical focus pending |
-| R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, diagnostics, redaction, geometry and rollback verified. Hosted native repair and Undo pass |
+| R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Synthetic target, Shift, partial send and chord checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
@@ -76,7 +76,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] First-run simple start: state actual hook/native source, mode, action to enable/configure, test in practice, local privacy summary, shortcuts. Not a forced wizard; skip/return without changing OS settings. Explain Windows standard user/UIPI/elevated/raw-input limits and Fcitx native requirements. Restore last valid page/window geometry within screen bounds. Avoid auto-run install, registry changes, auto-start toggles without consent; support existing startup preference only if implemented and reversible.
 - [x] Diagnostics page: build version/source, runtime readiness, engine status, current adapter, keymap/setup checks, recent *synthetic* test status if known, actionable errors. Keep existing native Fcitx checks and backup-based repair. Explicit repair preview, backup, readback and rollback; never restart user service automatically. Export local redacted diagnostics only after user-selected file; exclude keystrokes, clipboard, personal words, app IDs, full paths/env/usernames, raw logs, secrets and machine identifiers. Test redaction with seeded canaries. Avoid uploading anything.
 - [x] About page: exact build version and source, repository/guide links, supported platforms vs observed coverage, offline/privacy statement with debug caveat, license/wordfreq and assets attribution. No update checker contacting network silently; offer user-triggered link to releases or local version text. Document release-channel differences. Use actual working open-link actions and confirm external links where appropriate. No fabricated build/test data.
-- [ ] Test all UI interactions with mock services/failure modes, no-hook startup, disabled controls and offline behavior. Commit/push.
+- [x] Test all UI interactions with mock services/failure modes, no-hook startup, disabled controls and offline behavior. Commit/push.
 
 ## R09 — Windows keyboard hook and delivery hardening (P0)
 - [x] Review HookService, KeyMapper, Windows TextInjector and app capture lifecycle; audit thread safety/reentrancy, own injected event filtering, modifier order, AltGr, dead keys/IME layouts, extended keys, key repeat, Caps Lock, focus loss, caret/selection, clipboard interaction (prefer no clipboard), target integrity and injection errors. Maintain old shortcuts and Vietnamese priority. Identify exact limitations of global hook vs TSF; don't market password safety as universal.
