@@ -169,11 +169,13 @@ RetroScrollView {
                 onToggled: App.vnSpellCheck = checked
             }
             RetroSwitch {
+                objectName: "restoreVietnameseWords"
                 Layout.fillWidth: true
-                text: qsTr("Restore non-Vietnamese words")
+                text: enabled ? qsTr("Restore non-Vietnamese words")
+                              : qsTr("Restore non-Vietnamese words (requires Spelling check)")
                 checked: App.vnAutoRestore
                 enabled: App.vnSpellCheck
-                Accessible.name: qsTr("Restore non-Vietnamese words")
+                Accessible.name: text
                 Accessible.description: qsTr("Put original keystrokes back when a completed word is not Vietnamese.")
                 onToggled: App.vnAutoRestore = checked
             }
@@ -214,11 +216,12 @@ RetroScrollView {
                 onToggled: App.deSharpS = checked
             }
             RetroSwitch {
+                objectName: "capitalSharpS"
                 Layout.fillWidth: true
-                text: qsTr("Capital sharp S")
+                text: enabled ? qsTr("Capital sharp S") : qsTr("Capital sharp S (requires Sharp S)")
                 checked: App.deCapitalSharpS
                 enabled: App.deSharpS
-                Accessible.name: qsTr("Capital German sharp S")
+                Accessible.name: enabled ? qsTr("Capital German sharp S") : text
                 Accessible.description: qsTr("Use ẞ for uppercase sharp S.")
                 onToggled: App.deCapitalSharpS = checked
             }

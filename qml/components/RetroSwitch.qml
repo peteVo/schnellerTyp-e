@@ -12,25 +12,25 @@ Switch {
     rightPadding: 4
     topPadding: 6
     bottomPadding: 6
-    opacity: enabled ? 1 : 0.45
     indicator: Rectangle {
         x: control.leftPadding
         y: Math.round((control.height - height) / 2)
         width: 18
         height: 18
-        color: control.hovered ? Theme.surfaceRaised : Theme.background
+        color: !control.enabled || control.hovered ? Theme.surfaceRaised : Theme.background
         border.color: control.activeFocus ? Theme.textPrimary : Theme.border
         border.width: control.activeFocus ? 2 : 1
         Rectangle {
             anchors.centerIn: parent
             width: 8
             height: 8
-            color: Theme.textPrimary
+            color: control.enabled ? Theme.textPrimary : Theme.textMuted
             visible: control.checked
         }
     }
     contentItem: RetroLabel {
         text: control.text
+        color: control.enabled ? Theme.textPrimary : Theme.textMuted
         font: control.font
         leftPadding: control.indicator.width + 10
         verticalAlignment: Text.AlignVCenter

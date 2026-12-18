@@ -7,6 +7,10 @@ targets the open Linux PR #8. The tested code revision is
 `1a67ed31faaa186bc5ad7794bdada2d9eceacedc` on `feat/retro-workstation`, which
 includes Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
 The GTK reproduction and the independent language scores below are open gates.
+The ZIPs listed here predate the Shift and probe fixes at `fc96210` and
+the disabled-control contrast changes. Use the latest build for scratch
+testing. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
+tracks the current source, workflow results and local package checksums.
 
 Windows x64 build 10.0.26300 used Qt 6.11.2, libuiohook 1.2.2 at
 `23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`, fresh Release directories and
@@ -42,6 +46,13 @@ was 4.53:1 in Light and 4.88:1 in Dark. Border minima were 3.09:1 and
 3.19:1, focus minima 4.39:1 and 7.29:1 and selected text 10.29:1 and
 8.26:1 respectively. These measurements cover the palette values.
 System colors and actual assistive technology still need physical checks.
+
+The subsequent Quick smoke suite checks the rendered controls' text and
+background colors and opacity, including disabled actions and the German
+and Vietnamese options that depend on other switches. It captures
+`disabled-vi-minimum.png` and `disabled-de-minimum.png` after scrolling.
+Look for the prerequisite at the end of each label, a visible saved value
+and no clipping at the lower edge of the viewport.
 
 An isolated upgrade check wrote the profile through the published 0.4.0
 Settings implementation. 0.7.0 read the legacy mode, capture preferences,

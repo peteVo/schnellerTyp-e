@@ -42,11 +42,31 @@ double luminance(const QColor& color)
         + 0.0722 * linear(color.blueF());
 }
 
+double contrast(const QColor& foreground, const QColor& background)
+{
+    const double a = luminance(foreground);
+    const double b = luminance(background);
+    return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+}
+
 double contrast(const QVariantMap& palette, const char* foreground, const char* background)
 {
-    const double a = luminance(QColor(palette.value(QString::fromLatin1(foreground)).toString()));
-    const double b = luminance(QColor(palette.value(QString::fromLatin1(background)).toString()));
-    return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+    return contrast(QColor(palette.value(QString::fromLatin1(foreground)).toString()),
+                    QColor(palette.value(QString::fromLatin1(background)).toString()));
+}
+
+bool readableDisabledLabel(QQuickItem* control, const QColor& canvas)
+{
+    if (!control || control->isEnabled() || control->opacity() != 1)
+        return false;
+    const auto* label = control->property("contentItem").value<QQuickItem*>();
+    const auto* frame = control->property("background").value<QQuickItem*>();
+    if (!label || label->opacity() != 1)
+        return false;
+    const QColor text = label->property("color").value<QColor>();
+    const QColor surface = frame ? frame->property("color").value<QColor>() : canvas;
+    return text.isValid() && text.alpha() == 255 && surface.isValid() && surface.alpha() == 255
+        && contrast(text, surface) >= 4.5;
 }
 
 void press(QQuickWindow& window, Qt::Key key, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
@@ -575,6 +595,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                         const auto* clearInterface = QAccessible::queryAccessibleInterface(clear);
                         check("empty practice disables its clear action",
                               !clear->isEnabled() && clearInterface && clearInterface->state().disabled);
+                        check("disabled practice action remains readable", readableDisabledLabel(clear, window->color()));
                     }
                     typing->setProperty("previewModeId", QString());
                     input->setProperty("text", window->property("defaultPracticeExample"));
@@ -739,6 +760,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("executable field exposes its accessible name",
                           accessibleControl(image, QAccessible::EditableText, u"Executable name"));
                     if (image && stage && apply) {
+                        check("inactive rule actions keep readable labels",
+                              readableDisabledLabel(stage, window->color()) && readableDisabledLabel(apply, window->color()));
                         image->setProperty("text", QStringLiteral("diagnostic-app-canary.exe"));
                         stage->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
@@ -1022,6 +1045,45 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                   && saved.engineOptions(QStringLiteral("vi"))["method"] == "vni"
                   && saved.engineOptions(QStringLiteral("vi"))["spellCheck"] == "invalid"
                   && saved.engineOptions(QStringLiteral("de"))["sharpS"] == "false");
+            // Exercise the dependent switches only after checking that Retry
+            // preserved the untouched invalid spelling option.
+            auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
+            if (preferences) {
+                window->setProperty("page", QStringLiteral("preferences"));
+                preferences->setProperty("section", QStringLiteral("languages"));
+                preferences->setProperty("language", QStringLiteral("vi"));
+                controller.setVnSpellCheck(false);
+            }
+        } else if (run->frame <= frames + 11) {
+            const bool vietnamese = run->frame <= frames + 9;
+            auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
+            auto* option = window->findChild<QQuickItem*>(vietnamese ? QStringLiteral("restoreVietnameseWords")
+                                                                      : QStringLiteral("capitalSharpS"));
+            auto* view = preferences ? preferences->property("contentItem").value<QQuickItem*>() : nullptr;
+            check("dependent preference and viewport exist", option && view);
+            if (option && view && (run->frame == frames + 8 || run->frame == frames + 10)) {
+                const auto bottom = view->property("contentHeight").toReal() - view->height();
+                view->setProperty("contentY", std::max(qreal(0), bottom));
+            } else if (option && view) {
+                const auto required = vietnamese ? QStringLiteral("Spelling check") : QStringLiteral("Sharp S");
+                check("disabled preference explains its dependency and retains contrast",
+                      readableDisabledLabel(option, window->color())
+                      && option->property("text").toString().contains(required));
+                check("disabled preference fits the minimum viewport",
+                      option->isVisible() && view->boundingRect().contains(option->mapRectToItem(view, option->boundingRect())));
+                const auto file = vietnamese ? QStringLiteral("disabled-vi-minimum.png")
+                                             : QStringLiteral("disabled-de-minimum.png");
+                check("disabled preference screenshot", window->grabWindow().save(QDir(output).filePath(file)));
+                if (vietnamese)
+                    controller.setVnSpellCheck(true);
+                else
+                    controller.setDeSharpS(true);
+                check("enabling the prerequisite restores the option", option->isEnabled());
+                if (vietnamese)
+                    preferences->setProperty("language", QStringLiteral("de"));
+                else
+                    controller.setDeSharpS(false);
+            }
         } else {
             check("second isolated launch revealed the primary window",
                   run->revealRequests == run->revealsBeforeSecondLaunch + 1);

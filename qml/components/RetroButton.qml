@@ -15,18 +15,19 @@ Button {
     rightPadding: 12
     topPadding: 8
     bottomPadding: 8
-    opacity: enabled ? 1 : 0.45
     background: RetroFrame {
-        color: control.emphasized ? Theme.accent
+        color: !control.enabled ? Theme.background
+               : control.emphasized ? Theme.accent
                : control.down || control.hovered ? Theme.surface : Theme.surfaceRaised
         focused: control.visualFocus
         inset: control.down
-        beveled: !control.checked
+        beveled: control.enabled && !control.checked
     }
     contentItem: RetroLabel {
         text: control.text
         font: control.font
-        color: control.emphasized ? Theme.accentText : Theme.textPrimary
+        color: !control.enabled ? Theme.textMuted
+               : control.emphasized ? Theme.accentText : Theme.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

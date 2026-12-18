@@ -19,7 +19,7 @@
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
-| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Qt 6.8.3 and 6.11.2 pointer and keyboard tests pass. Physical tools pending |
+| R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
 | R15 | Windows portable candidate and upgrade path | R09,R13,R14 | Both local x64 ZIPs extracted and verified with static import scans. Clean machine pending |
 | R16 | Cross-platform CI, package and macOS handoff | R10,R14,R15 | Arch package and macOS bundle verified. Ubuntu GTK failed. Physical runtime pending |

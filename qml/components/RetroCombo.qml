@@ -16,15 +16,16 @@ ComboBox {
     spacing: 8
     topPadding: 7
     bottomPadding: 7
-    opacity: enabled ? 1 : 0.45
     contentItem: RetroLabel {
         text: control.displayText
+        color: control.enabled ? Theme.textPrimary : Theme.textMuted
         font: control.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
     background: RetroFrame {
-        color: control.hovered ? Theme.surfaceRaised : Theme.fieldSurface
+        color: !control.enabled ? Theme.background : control.hovered ? Theme.surfaceRaised : Theme.fieldSurface
+        beveled: control.enabled
         focused: control.activeFocus
         inset: true
     }
