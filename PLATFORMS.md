@@ -49,7 +49,10 @@ enabled preference alone cannot restart failed delivery. Test physical
 lock-key behavior and recovery in an approved scratch session. The hook
 can miss lock state changes while the desktop is inaccessible.
 
-Queued navigation and Enter retain the scan code and extended-key flag.
+Queued navigation, Tab and Enter retain the scan code, extended-key flag
+and original Shift state. If Shift changes before delivery, the hook drops
+the command and pending edits for that context. This prevents a delayed
+Delete or Insert from becoming Cut or Paste when the change is detected.
 The synthetic sender checks both keypad and dedicated keys. Modifier
 changes can still race the final send, and a partial send may already have
 changed the target. The app stops further delivery after a detected error.
@@ -134,10 +137,13 @@ ctest --test-dir build-core -C Release --output-on-failure
 ```
 
 On Windows, `SCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON` additionally builds
-`schnellertype_hook_probe`. Run it explicitly on an unlocked desktop with Caps
-Lock off. It creates its own scratch editor and a separate hook process, then
-checks real keyboard capture, event suppression and replacement delivery. It
-never opens or edits user documents; it aborts if its scratch window loses focus.
+`schnellertype_hook_probe`. Run it only on an approved, isolated, unlocked
+desktop with Caps Lock off and all modifiers released. Keep other applications
+closed. It creates a scratch editor and binds the hook to that field. Each
+synthetic chord uses one batch. The probe stops at the first mismatch or
+detected focus loss and omits the field contents from the report. Windows
+can change focus during a send. After a partial send the probe only releases
+unmatched keys if it still owns focus. Check modifier state before resuming.
 Use a US keyboard layout for the `--fr` and `--es` probes. Each option tests
 its standalone mode, including compose, restoration, literal recovery and
 technical tokens.
@@ -181,8 +187,8 @@ experimental profile.
   `--vi-en-vni`, `--fr`, `--es`, `--auto-de-en`, `--auto-fr-en`,
   `--auto-es-en` and `--auto-european`. Use the separate
   `--auto-multilingual` probe for the explicit experiment.
-  For example, in the tested MinGW build, run
-  `build/candidate-1a67ed3/schnellertype_hook_probe.exe --fr` for French.
+  From the current build directory with its matching runtime on PATH, run
+  `.\schnellertype_hook_probe.exe --fr` for French.
   Run each command separately and stop on any failure or loss of focus.
   Check keypad and dedicated End and Enter, Caps Lock across a pause,
   and switching between two blank scratch targets with distinct rules.

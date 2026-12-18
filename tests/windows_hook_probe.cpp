@@ -12,6 +12,7 @@
 
 #include "core/RuleEngineRegistry.hpp"
 #include "hook/HookService.hpp"
+#include "windows_probe_input.hpp"
 
 #include <algorithm>
 #include <array>
@@ -110,6 +111,7 @@ struct Handles {
 struct ScratchWindow {
     HWND window = nullptr;
     HWND edit = nullptr;
+    HANDLE hookChild = nullptr; // Borrowed from Handles while the samples run.
 
     ~ScratchWindow()
     {
@@ -132,7 +134,8 @@ void pumpMessages()
 bool scratchOwnsFocus(const ScratchWindow& scratch)
 {
     pumpMessages();
-    return scratch.window && scratch.edit && IsWindow(scratch.window) && IsWindow(scratch.edit)
+    return (!scratch.hookChild || WaitForSingleObject(scratch.hookChild, 0) == WAIT_TIMEOUT)
+           && scratch.window && scratch.edit && IsWindow(scratch.window) && IsWindow(scratch.edit)
            && GetForegroundWindow() == scratch.window && GetFocus() == scratch.edit;
 }
 
@@ -248,37 +251,18 @@ bool launchHookChild(Handles& handles, const ProbeMode& mode)
                           nullptr, nullptr, &startup, &handles.child) != FALSE;
 }
 
-// The hidden child uses the production global hook. Restrict probe edits to
-// the parent scratch process even if a different window becomes foreground.
-class ScratchEngine final : public st::LanguageRuleEngine {
-public:
-    ScratchEngine(st::EnginePtr engine, DWORD scratchProcess)
-        : engine_(std::move(engine)), scratchProcess_(scratchProcess) {}
-
-    std::string id() const override { return engine_->id(); }
-    std::string displayName() const override { return engine_->displayName(); }
-    std::string badge() const override { return engine_->badge(); }
-    void reset() noexcept override { engine_->reset(); }
-
-    st::EngineResult processKey(const st::KeyEvent& key) override
-    {
-        DWORD foregroundProcess = 0;
-        GetWindowThreadProcessId(GetForegroundWindow(), &foregroundProcess);
-        if (foregroundProcess != scratchProcess_) {
-            reset();
-            return {};
-        }
-        return engine_->processKey(key);
-    }
-
-private:
-    st::EnginePtr engine_;
-    DWORD scratchProcess_;
-};
-
 int runHookChild(const wchar_t* readyName, const wchar_t* stopName,
                  DWORD scratchProcess, const ProbeMode& mode)
 {
+    const auto target = st::windows::foregroundFocus();
+    const HWND window = reinterpret_cast<HWND>(target.foreground);
+    wchar_t name[128]{};
+    if (!target || target.process != scratchProcess
+        || !GetClassNameW(window, name, static_cast<int>(std::size(name)))
+        || std::wstring_view(name) != kWindowClass
+        || GetDlgItem(window, 100) != reinterpret_cast<HWND>(target.control))
+        return 2;
+
     auto& registry = st::RuleEngineRegistry::instance();
     registry.registerBuiltins();
     auto engine = registry.create(mode.engineId);
@@ -300,8 +284,8 @@ int runHookChild(const wchar_t* readyName, const wchar_t* stopName,
     int exitCode = 0;
     try {
         std::atomic_bool failed{false};
-        st::HookService hook;
-        hook.setEngine(std::make_unique<ScratchEngine>(std::move(engine), scratchProcess));
+        st::HookService hook(target);
+        hook.setEngine(std::move(engine));
         hook.setEnabled(true);
         hook.setStatusCallback([ready, &failed](st::HookService::Status status) {
             if (status.state == st::HookService::State::Running)
@@ -324,7 +308,7 @@ int runHookChild(const wchar_t* readyName, const wchar_t* stopName,
                 stopped = true;
                 break;
             }
-            if (failed.load(std::memory_order_acquire)) {
+            if (failed.load(std::memory_order_acquire) || st::windows::foregroundFocus() != target) {
                 exitCode = 4;
                 break;
             }
@@ -350,9 +334,9 @@ bool waitForHookReady(const Handles& handles)
     return false;
 }
 
-enum class TypeResult { Success, FocusLost, CapsLockOn, ModifierHeld, UnsupportedKey, SendFailed };
+using TypeResult = probe::Result;
 
-TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
+TypeResult sendProbeKey(const ScratchWindow& scratch, WORD key, DWORD flags, probe::Modifiers modifiers)
 {
     if (!scratchOwnsFocus(scratch))
         return TypeResult::FocusLost;
@@ -360,63 +344,13 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
         return TypeResult::CapsLockOn;
     if (!noCommandModifierHeld())
         return TypeResult::ModifierHeld;
+    return probe::sendKey(key, flags, modifiers, [&] { return scratchOwnsFocus(scratch); }, SendInput);
+}
 
-    if (character == 0x16 || character == 0x1a) {
-        const WORD key = character == 0x16 ? 'V' : 'Z';
-        auto releaseAll = [&] {
-            INPUT release[3]{};
-            const WORD keys[] = {key, VK_LMENU, VK_LCONTROL};
-            for (UINT i = 0; i < 3; ++i) {
-                release[i].type = INPUT_KEYBOARD;
-                release[i].ki.wVk = keys[i];
-                release[i].ki.dwFlags = KEYEVENTF_KEYUP;
-            }
-            SendInput(3, release, sizeof(INPUT));
-        };
-        auto send = [&](WORD virtualKey, DWORD flags) {
-            if (!scratchOwnsFocus(scratch) || !capsLockIsOff()) {
-                releaseAll();
-                return false;
-            }
-            INPUT event{};
-            event.type = INPUT_KEYBOARD;
-            event.ki.wVk = virtualKey;
-            event.ki.dwFlags = flags;
-            if (SendInput(1, &event, sizeof(INPUT)) != 1) {
-                releaseAll();
-                return false;
-            }
-            return true;
-        };
-        if (!send(VK_LCONTROL, 0))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        Sleep(5);
-        if (!send(VK_LMENU, 0))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        Sleep(5);
-        if (!send(key, 0))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        if (!send(key, KEYEVENTF_KEYUP))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        Sleep(75);
-        if (!send(VK_LMENU, KEYEVENTF_KEYUP))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        if (!send(VK_LCONTROL, KEYEVENTF_KEYUP))
-            return !scratchOwnsFocus(scratch) ? TypeResult::FocusLost
-                                              : !capsLockIsOff() ? TypeResult::CapsLockOn
-                                                                 : TypeResult::SendFailed;
-        return TypeResult::Success;
-    }
+TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
+{
+    if (character == 0x16 || character == 0x1a)
+        return sendProbeKey(scratch, character == 0x16 ? 'V' : 'Z', 0, probe::Modifiers::CtrlAlt);
 
     const HKL layout = GetKeyboardLayout(0);
     const SHORT mapping = character == L'\n' ? VK_RETURN
@@ -431,56 +365,8 @@ TypeResult sendCharacter(const ScratchWindow& scratch, wchar_t character)
         return TypeResult::UnsupportedKey;
 
     const WORD key = LOBYTE(static_cast<WORD>(mapping));
-    INPUT events[4]{};
-    UINT count = 0;
-    if ((modifiers & 1u) != 0) {
-        events[count].type = INPUT_KEYBOARD;
-        events[count++].ki.wVk = VK_SHIFT;
-    }
-    events[count].type = INPUT_KEYBOARD;
-    events[count].ki.wVk = key;
-    const DWORD keyFlags = character == kEndKey ? KEYEVENTF_EXTENDEDKEY : 0;
-    events[count++].ki.dwFlags = keyFlags;
-    events[count].type = INPUT_KEYBOARD;
-    events[count].ki.wVk = key;
-    events[count++].ki.dwFlags = KEYEVENTF_KEYUP | keyFlags;
-    if ((modifiers & 1u) != 0) {
-        events[count].type = INPUT_KEYBOARD;
-        events[count].ki.wVk = VK_SHIFT;
-        events[count++].ki.dwFlags = KEYEVENTF_KEYUP;
-    }
-
-    if (SendInput(count, events, sizeof(INPUT)) != count) {
-        INPUT release[2]{};
-        release[0].type = INPUT_KEYBOARD;
-        release[0].ki.wVk = key;
-        release[0].ki.dwFlags = KEYEVENTF_KEYUP | keyFlags;
-        release[1].type = INPUT_KEYBOARD;
-        release[1].ki.wVk = VK_SHIFT;
-        release[1].ki.dwFlags = KEYEVENTF_KEYUP;
-        SendInput(static_cast<UINT>(std::size(release)), release, sizeof(INPUT));
-        return TypeResult::SendFailed;
-    }
-    return TypeResult::Success;
-}
-
-bool sendVirtualKey(const ScratchWindow& scratch, WORD key)
-{
-    if (!scratchOwnsFocus(scratch) || !capsLockIsOff() || !noCommandModifierHeld())
-        return false;
-    INPUT events[2]{};
-    events[0].type = INPUT_KEYBOARD;
-    events[0].ki.wVk = key;
-    events[1].type = INPUT_KEYBOARD;
-    events[1].ki.wVk = key;
-    events[1].ki.dwFlags = KEYEVENTF_KEYUP;
-    if (SendInput(static_cast<UINT>(std::size(events)), events, sizeof(INPUT))
-        != std::size(events)) {
-        events[0].ki.dwFlags = KEYEVENTF_KEYUP;
-        SendInput(1, events, sizeof(INPUT));
-        return false;
-    }
-    return true;
+    const DWORD flags = character == kEndKey ? KEYEVENTF_EXTENDEDKEY : 0;
+    return sendProbeKey(scratch, key, flags, modifiers ? probe::Modifiers::Shift : probe::Modifiers::None);
 }
 
 TypeResult typeText(const ScratchWindow& scratch, std::wstring_view text, DWORD delayMs)
@@ -524,11 +410,6 @@ DrainResult waitForExpectedText(const ScratchWindow& scratch, std::wstring_view 
     return readEditText(scratch.edit) == expected ? DrainResult::Match : DrainResult::Timeout;
 }
 
-void printText(const wchar_t* label, std::wstring_view text)
-{
-    log(false,L"%ls: \"%.*ls\"\n", label, static_cast<int>(text.size()), text.data());
-}
-
 void printTotals(int checks, int failures)
 {
     log(false,L"%d checks, %d failure(s)\n", checks, failures);
@@ -538,14 +419,12 @@ bool resetScratch(const ScratchWindow& scratch)
 {
     // Navigation ends the current word. Escape may instead restore its raw
     // keys and leave a literal word active, leaking state into the next case.
-    if (!sendVirtualKey(scratch, VK_END))
+    if (sendProbeKey(scratch, VK_END, KEYEVENTF_EXTENDEDKEY, probe::Modifiers::None) != TypeResult::Success)
         return false;
     Sleep(10);
     if (!scratchOwnsFocus(scratch))
         return false;
-    SetWindowTextW(scratch.edit, L"");
-    SetFocus(scratch.edit);
-    return scratchOwnsFocus(scratch);
+    return SetWindowTextW(scratch.edit, L"") && scratchOwnsFocus(scratch);
 }
 
 struct Sample {
@@ -580,10 +459,7 @@ bool runSample(const ScratchWindow& scratch, const Sample& sample, int& checks)
         return false;
     }
     if (drained == DrainResult::Timeout) {
-        const std::wstring actual = readEditText(scratch.edit);
         log(true, L"FAIL: %ls text mismatch.\n", sample.name);
-        printText(L"Expected", sample.expected);
-        printText(L"Actual  ", actual);
         return false;
     }
     log(false,L"PASS: %ls\n", sample.name);
@@ -623,6 +499,7 @@ int runParentProbe(const ProbeMode& mode)
         return 2;
     }
 
+    scratch.hookChild = handles.child.hProcess;
     const std::array<Sample, 58> telexSamples{{
         {L"Short Vietnamese after English", L"This is nos maf af ", L"Thí í nó mà à ", 5},
         {L"Short Vietnamese live", L"nos", L"nó", 5},
@@ -869,8 +746,7 @@ int runParentProbe(const ProbeMode& mode)
         }
         if (!runSample(scratch, samples[i], checks)) {
             ++failures;
-            if (!scratchOwnsFocus(scratch))
-                break;
+            break;
         }
     }
 

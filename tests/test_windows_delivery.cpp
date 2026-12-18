@@ -4,6 +4,7 @@
 #include "hook/HookService.hpp"
 #include "hook/WindowsInputTag.hpp"
 #include "core/RuleEngineRegistry.hpp"
+#include "windows_probe_input.hpp"
 
 #include <uiohook.h>
 
@@ -146,6 +147,17 @@ int main()
           !st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_MEDIUM_RID, SECURITY_MANDATORY_HIGH_RID)
           && !st::windows::mayDeliverAtIntegrity(SECURITY_MANDATORY_HIGH_RID, SECURITY_MANDATORY_MEDIUM_RID));
     const st::windows::FocusTarget first{1, 2, 3, 4};
+    const st::HookService restricted(first);
+    check("probe binds only the original window, field, process and thread",
+          restricted.acceptsWindowsTarget(first) && !restricted.acceptsWindowsTarget({})
+          && !restricted.acceptsWindowsTarget({9, 2, 3, 4}) && !restricted.acceptsWindowsTarget({1, 9, 3, 4})
+          && !restricted.acceptsWindowsTarget({1, 2, 9, 4}) && !restricted.acceptsWindowsTarget({1, 2, 3, 9}));
+    const st::HookService unknown(st::windows::FocusTarget{});
+    check("missing scratch target cannot broaden capture",
+          !unknown.acceptsWindowsTarget(first) && !unknown.acceptsWindowsTarget({}));
+    check("ordinary hook still permits different valid targets for eligibility checks",
+          stopped.acceptsWindowsTarget(first) && stopped.acceptsWindowsTarget({5, 6, 7, 8})
+          && !stopped.acceptsWindowsTarget({}));
     check("same-window edits still require the same control and process",
           first != st::windows::FocusTarget{1, 5, 3, 4} && first != st::windows::FocusTarget{1, 2, 6, 4}
           && !st::windows::FocusTarget{1, 0, 3, 4});
@@ -197,9 +209,10 @@ int main()
     }
     check("partial delivery is rejected without retry", rejected && calls == 2);
     partial = false;
-    const auto queuedPair = [](WORD vk, WORD scan, bool extended) {
+    const auto queuedPair = [](WORD vk, WORD scan, bool extended, bool shift = false) {
         const int before = calls;
-        st::windows::sendQueuedKey(vk, scan, extended, scratchSender);
+        if (!st::windows::sendQueuedKey({vk, scan, extended, shift}, shift, scratchSender))
+            return false;
         const DWORD flags = extended ? KEYEVENTF_EXTENDEDKEY : 0u;
         return calls == before + 1 && events.size() == 2
             && std::all_of(events.begin(), events.end(), [=](const INPUT& event) {
@@ -213,15 +226,83 @@ int main()
     check("queued navigation retains the dedicated key distinction",
           queuedPair(VK_END, 0x4f, true) && queuedPair(VK_END, 0x4f, false));
     check("queued Tab remains unextended", queuedPair(VK_TAB, 0x0f, false));
+    check("held Shift preserves backward focus and selection",
+          queuedPair(VK_TAB, 0x0f, false, true) && queuedPair(VK_LEFT, 0x4b, true, true));
+    const auto canceled = [](WORD vk, WORD scan, bool extended, bool shift) {
+        const int before = calls;
+        return !st::windows::sendQueuedKey({vk, scan, extended, shift}, !shift, scratchSender)
+            && calls == before;
+    };
+    check("pressing Shift cannot turn queued Delete into Cut", canceled(VK_DELETE, 0x53, true, false));
+    check("pressing Shift cannot turn queued Insert into Paste", canceled(VK_INSERT, 0x52, true, false));
+    check("releasing Shift cancels a queued backward focus or selection command",
+          canceled(VK_TAB, 0x0f, false, true) && canceled(VK_LEFT, 0x4b, true, true));
     const int beforePartial = calls;
     partial = true;
     rejected = false;
     try {
-        st::windows::sendQueuedKey(VK_LEFT, 0x4b, true, scratchSender);
+        (void)st::windows::sendQueuedKey({VK_LEFT, 0x4b, true, false}, false, scratchSender);
     } catch (const std::runtime_error&) {
         rejected = true;
     }
     check("partial navigation delivery fails without retry", rejected && calls == beforePartial + 1);
+
+    // The opt-in probe uses this same batch builder with a real focus check.
+    // Simulate each possible partial Ctrl+Alt+V delivery without a global hook.
+    const auto probeChord = [](UINT accepted, int focusChecksAllowed) {
+        int checks = 0;
+        std::vector<std::vector<INPUT>> batches;
+        auto focus = [&] { return ++checks <= focusChecksAllowed; };
+        auto sender = [&](UINT count, INPUT* input, int) {
+            batches.emplace_back(input, input + count);
+            return batches.size() == 1 ? accepted : count;
+        };
+        const auto result = probe::sendKey('V', 0, probe::Modifiers::CtrlAlt, focus, sender);
+        if (focusChecksAllowed == 0)
+            return result == probe::Result::FocusLost && batches.empty();
+        const WORD keys[] = {VK_LCONTROL, VK_LMENU, 'V', 'V', VK_LMENU, VK_LCONTROL};
+        if (batches.empty() || batches.front().size() != 6)
+            return false;
+        for (UINT i = 0; i < 6; ++i) {
+            const auto& event = batches.front()[i];
+            if (event.type != INPUT_KEYBOARD || event.ki.wVk != keys[i]
+                || event.ki.dwFlags != (i < 3 ? 0u : KEYEVENTF_KEYUP))
+                return false;
+        }
+        if (accepted == 6 || accepted == 0)
+            return batches.size() == 1
+                && result == (accepted ? probe::Result::Success : probe::Result::SendFailed);
+        if (focusChecksAllowed == 1)
+            return result == probe::Result::FocusLost && batches.size() == 1;
+        const UINT held = accepted <= 3 ? accepted : 6 - accepted;
+        if (result != probe::Result::SendFailed || batches.size() != 2 || batches.back().size() != held)
+            return false;
+        for (UINT i = 0; i < held; ++i) {
+            const auto& event = batches.back()[i];
+            if (event.ki.wVk != keys[held - i - 1] || event.ki.dwFlags != KEYEVENTF_KEYUP)
+                return false;
+        }
+        return true;
+    };
+    check("probe checks focus before sending", probeChord(6, 0));
+    check("probe batches a complete chord", probeChord(6, 1));
+    check("probe never retries a rejected chord", probeChord(0, 1));
+    for (UINT sent = 1; sent < 6; ++sent) {
+        check("probe sends nothing after focus loss", probeChord(sent, 1));
+        check("probe releases only its own unmatched presses", probeChord(sent, 2));
+    }
+    partial = false;
+    const auto focused = [] { return true; };
+    check("probe preserves Shift on both sides of a letter",
+          probe::sendKey('A', 0, probe::Modifiers::Shift, focused, scratchSender) == probe::Result::Success
+          && events.size() == 4 && events[0].ki.wVk == VK_SHIFT && events[1].ki.wVk == 'A'
+          && events[2].ki.wVk == 'A' && events[2].ki.dwFlags == KEYEVENTF_KEYUP
+          && events[3].ki.wVk == VK_SHIFT && events[3].ki.dwFlags == KEYEVENTF_KEYUP);
+    check("probe preserves extended End on both edges",
+          probe::sendKey(VK_END, KEYEVENTF_EXTENDEDKEY, probe::Modifiers::None, focused, scratchSender)
+              == probe::Result::Success
+          && events.size() == 2 && events[0].ki.dwFlags == KEYEVENTF_EXTENDEDKEY
+          && events[1].ki.dwFlags == (KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP));
     std::printf("Windows delivery checks: %d failures\n", failures);
     return failures ? 1 : 0;
 }

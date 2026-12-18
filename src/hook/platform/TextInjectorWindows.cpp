@@ -76,14 +76,19 @@ INPUT makeVirtualKey(WORD vk, WORD scan, bool keyUp)
 
 } // namespace
 
-void windows::sendQueuedKey(WORD vk, WORD scan, bool extended, SendInputFunction send)
+bool windows::sendQueuedKey(QueuedKey key, bool shiftDown, SendInputFunction send)
 {
-    INPUT inputs[]{makeVirtualKey(vk, scan, false), makeVirtualKey(vk, scan, true)};
-    if (extended)
+    // A delayed Delete or Insert can become Cut or Paste. Never synthesize
+    // modifier transitions to compensate for the user's current Shift state.
+    if (key.shift != shiftDown)
+        return false;
+    INPUT inputs[]{makeVirtualKey(key.vk, key.scan, false), makeVirtualKey(key.vk, key.scan, true)};
+    if (key.extended)
         for (auto& input : inputs)
             input.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
     if (send(2, inputs, sizeof(INPUT)) != 2)
         throw std::runtime_error("Windows could not deliver a queued key. Capture failed.");
+    return true;
 }
 
 void windows::sendReplacement(int backspaces, std::u32string_view text, SendInputFunction send)

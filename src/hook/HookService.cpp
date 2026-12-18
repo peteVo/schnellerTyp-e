@@ -164,6 +164,17 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
         return false;
 
     const auto target = windows::foregroundFocus();
+    // Restrict scratch capture before chord tracking or delayed pass-through.
+    // An engine returning "unhandled" can still queue a key behind an edit.
+    if (onlyTarget_ && !acceptsWindowsTarget(target)) {
+        running_.store(false);
+        enabled_.store(false);
+        discardQueuedEdits();
+        resetEngineState();
+        cancelChord();
+        publish(State::Failed, "The scratch field lost focus.");
+        return false;
+    }
     if (target != captureTarget_) {
         discardQueuedEdits();
         resetEngineState();
@@ -290,6 +301,7 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             edit.virtualKey = static_cast<std::uint16_t>(vk);
             edit.scanCode = static_cast<std::uint16_t>(native.scanCode);
             edit.extended = (native.flags & LLKHF_EXTENDED) != 0;
+            edit.shift = shift;
             return enqueue(std::move(edit), generation);
         }
     }
@@ -823,13 +835,15 @@ void HookService::injectorLoop()
                 continue;
             }
         }
-        const auto target = windows::foregroundFocus();
-        if (!target || target != edit.target || !windows::mayEditControl(target.control)
-            || !windows::mayDeliverToProcess(target.process)) {
+        const auto cancelEdit = [&] {
             if (discardQueuedEdits(edit.generation))
                 resetEngineState();
-            if (presses > 0)
-                subtractPending(syntheticPending_, presses);
+            subtractPending(syntheticPending_, presses);
+        };
+        const auto target = windows::foregroundFocus();
+        if (!acceptsWindowsTarget(target) || target != edit.target || !windows::mayEditControl(target.control)
+            || !windows::mayDeliverToProcess(target.process)) {
+            cancelEdit();
             continue;
         }
         if (edit.generation != editGeneration_.load(std::memory_order_acquire)) {
@@ -839,16 +853,18 @@ void HookService::injectorLoop()
         if (modifiersHeld()) {
             // A delayed Backspace must not become Ctrl+Backspace when the user
             // begins a shortcut while replacement text is still queued.
-            if (discardQueuedEdits(edit.generation))
-                resetEngineState();
-            subtractPending(syntheticPending_, presses);
+            cancelEdit();
             continue;
         }
 #endif
         try {
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
             if (edit.virtualKey) {
-                windows::sendQueuedKey(edit.virtualKey, edit.scanCode, edit.extended, SendInput);
+                const windows::QueuedKey key{edit.virtualKey, edit.scanCode, edit.extended, edit.shift};
+                if (!windows::sendQueuedKey(key, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0, SendInput)) {
+                    cancelEdit();
+                    continue;
+                }
             } else
 #endif
             if (injector_)

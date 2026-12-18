@@ -15,7 +15,7 @@
 | R06 | Preferences, language cards, shortcuts and literals | R04 | Scoped saves, retry, filtered Undo and stale draft protection verified |
 | R07 | Application profiles and configuration integrity | R06 | Windows drafts, native Unicode limits and unreadable rule recovery verified. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, diagnostics, redaction, geometry and rollback verified. Hosted native repair and Undo pass |
-| R09 | Windows hook safety and real delivery | R01,R06 | Synthetic guard, chord, lock, tagged text and extended-key tests pass. Live scratch pending |
+| R09 | Windows hook safety and real delivery | R01,R06 | Synthetic target, Shift, partial send and chord checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |

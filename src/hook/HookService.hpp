@@ -98,6 +98,14 @@ public:
     using ShortcutCallback = std::function<void()>;
 
     HookService();
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    /// Constrain a scratch session before starting either worker thread.
+    explicit HookService(windows::FocusTarget onlyTarget) : HookService() { onlyTarget_ = onlyTarget; }
+    [[nodiscard]] bool acceptsWindowsTarget(windows::FocusTarget target) const noexcept
+    {
+        return target && (!onlyTarget_ || target == *onlyTarget_);
+    }
+#endif
     ~HookService();
 
     HookService(const HookService&)            = delete;
@@ -170,6 +178,7 @@ private:
         bool waitForModifiers = false;
         std::uint16_t scanCode = 0;
         bool extended = false;
+        bool shift = false;
 #endif
     };
 
@@ -221,6 +230,7 @@ private:
     std::atomic_int syntheticPending_{0};
     std::atomic_uint64_t editGeneration_{0};
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    std::optional<windows::FocusTarget> onlyTarget_;
     windows::FocusTarget captureTarget_;
     windows::FocusTarget imageTarget_;
     std::wstring targetImage_;

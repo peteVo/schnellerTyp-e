@@ -395,10 +395,8 @@ if(WIN32)
     )
     target_sources(schnellerTyp-e PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/schnellerTyp-e.rc")
 
-    # libuiohook is normally built as a DLL. Windows has no rpath, so the DLL
-    # has to sit next to the executable or the app dies at startup with a dialog
-    # that does not name the missing file. Find it once and copy it after every
-    # build so running from the build tree just works.
+    # All hook consumers share the runtime directory. Stage the DLL once,
+    # even when building just the synthetic tests or the opt-in scratch probe.
     get_filename_component(_uiohook_lib_dir "${UIOHOOK_LIBRARY}" DIRECTORY)
     find_file(UIOHOOK_RUNTIME_DLL
         NAMES uiohook.dll libuiohook.dll
@@ -406,12 +404,14 @@ if(WIN32)
         NO_DEFAULT_PATH
     )
     if(UIOHOOK_RUNTIME_DLL)
-        add_custom_command(TARGET schnellerTyp-e POST_BUILD
+        add_custom_target(schnellertype_hook_runtime
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:schnellerTyp-e>"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                     "${UIOHOOK_RUNTIME_DLL}" "$<TARGET_FILE_DIR:schnellerTyp-e>"
-            COMMENT "Copying uiohook.dll next to the executable"
+            COMMENT "Staging the Windows hook runtime"
             VERBATIM
         )
+        add_dependencies(schnellertype_hook schnellertype_hook_runtime)
     else()
         message(STATUS "uiohook.dll not found next to ${UIOHOOK_LIBRARY} — "
                        "assuming a static libuiohook build.")
