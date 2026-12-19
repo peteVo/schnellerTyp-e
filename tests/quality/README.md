@@ -166,3 +166,17 @@ in this order.
 The models use the enabled languages only. The fourth model also checks
 the remaining languages for contrary spellings. All three are experiments
 with no effect on user input, settings, runtime files or deployment.
+
+## Disabled-language context
+
+These 80 original synthetic cases supplement the four existing groups.
+French and Spanish each have twelve new complete passages in the other
+language alongside positive, English, technical, ambiguity and Escape
+controls. No complete input repeats a previous scenario. Some vocabulary
+overlaps. Freeze before testing the disabled-language veto. These are small
+stress sets. Report them separately and retain every previous gate.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `switch-fr.tsv` | 12 | 6 | 6 | 12 | 4 | `a3882fcbf1274308712e5c775fda22f2218e04b1f17de1cafd93e4a3ef92e63d` |
+| `switch-es.tsv` | 12 | 6 | 6 | 12 | 4 | `e9f346c62cd2eee4bcc1de656f2300f344dd401ef814c1b0e3b77388cdf57a02` |

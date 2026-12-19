@@ -713,3 +713,8 @@
 - Parent `73b1749c9137f80f1a5b4f9fea072a5f779d0dc3`. Both desktop kits passed 29/29. Branch and PR Linux jobs in progress.
 - Added a separate queued Tab comparison to the private module runs. No input queued after Tab. Verify focus before typing again. Check source, destination and return six times. The installed gates and original comparisons are unchanged.
 - Python compilation, Bash syntax and local dry control flow passed. The first local test pipe replaced accented literals with question marks. Using Unicode escapes in the temporary driver reproduced the intended values. The driver exercised 24 assertions and rejected duplication, wrong-field output, absent focus transfer and three invalid option combinations. No native GTK on this Windows host. Next inspect native artifacts for actual outcomes and retain failures. Language and installed delivery gates remain open.
+
+## 2026-12-19 — R11 disabled-language controls
+
+- Parent `e9e733311d22f088005847038ab2ecf5de0c78d0`. The external UD development comparison showed 162 unwanted edits to Spanish words in French mode and 105 in the reverse direction. Using existing tables as negative evidence on the preceding word and the current spelling would have prevented 63 and 30 edits respectively, without losing an enabled restoration in this two-word development sample. No new runtime data.
+- Freeze 80 new scenarios before implementing this hypothesis. Verified all 18 manifests, counts and distinct new inputs. Original files unchanged. No engine replay of the new files yet. Next use development data and fixed regressions, then lock policy before independent tests. Pending native GTK focus results. No hook or publication.

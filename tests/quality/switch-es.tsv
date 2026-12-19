@@ -1,0 +1,40 @@
+positive	El autobus sale temprano.	El autobús sale temprano.
+positive	Otra razon para esperar.	Otra razón para esperar.
+positive	El taller usa una maquina nueva.	El taller usa una máquina nueva.
+positive	La carretera cruza el rio.	La carretera cruza el río.
+positive	Hay una lampara en el suelo.	Hay una lámpara en el suelo.
+positive	Los jovenes viajan en tren.	Los jóvenes viajan en tren.
+positive	Mi hermano estudia quimica.	Mi hermano estudia química.
+positive	El publico pide otra pieza.	El público pide otra pieza.
+positive	Este capitulo trata del comercio.	Este capítulo trata del comercio.
+positive	El arbol da sombra.	El árbol da sombra.
+positive	Es una pregunta dificil.	Es una pregunta difícil.
+positive	La ultima parada queda lejos.	La última parada queda lejos.
+literal	A public radio station opened nearby.	A public radio station opened nearby.
+literal	The editor saved the draft.	The editor saved the draft.
+literal	Read /data/maquina.csv before importing.	Read /data/maquina.csv before importing.
+literal	A local artist designed the cover.	A local artist designed the cover.
+literal	Please email ayuda@capitulo.example now.	Please email ayuda@capitulo.example now.
+literal	Keep the key lampara_v2 for later.	Keep the key lampara_v2 for later.
+ambiguous	El canto de los grillos.	El canto de los grillos.
+ambiguous	Ella toma una foto.	Ella toma una foto.
+ambiguous	La mesa es de madera.	La mesa es de madera.
+ambiguous	Un paso en falso.	Un paso en falso.
+ambiguous	La sala tiene dos puertas.	La sala tiene dos puertas.
+ambiguous	La planta necesita agua.	La planta necesita agua.
+disabled	Le cinema ferme en juin.	Le cinema ferme en juin.
+disabled	Un petit village pres de la mer.	Un petit village pres de la mer.
+disabled	Nous avons une idee nouvelle.	Nous avons une idee nouvelle.
+disabled	Cette equipe travaille le matin.	Cette equipe travaille le matin.
+disabled	Le chef ouvre une boite.	Le chef ouvre une boite.
+disabled	On attend la reponse de Paris.	On attend la reponse de Paris.
+disabled	Les eleves jouent dehors.	Les eleves jouent dehors.
+disabled	Le musee change de nom.	Le musee change de nom.
+disabled	Elle a une reunion demain.	Elle a une reunion demain.
+disabled	Le train traverse la vallee.	Le train traverse la vallee.
+disabled	Une methode simple suffit.	Une methode simple suffit.
+disabled	Voici le resultat final.	Voici le resultat final.
+recovery	quimica	quimica
+recovery	oceanografia	oceanografia
+recovery	murcielago	murcielago
+recovery	dificil	dificil
