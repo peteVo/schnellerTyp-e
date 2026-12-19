@@ -71,6 +71,12 @@ int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view
     return frequencyByKey(dictionary, unicode::toUtf8(frequencyKey(word)));
 }
 
+int foldedScore(accent::Language language, std::u32string_view word)
+{
+    const auto forms = accent::lookup(language, word);
+    return std::max(forms.rawScore, forms.accentScore);
+}
+
 int germanFrequency(std::u32string_view word)
 {
     if (const int direct = frequency(kGermanWords, word))
@@ -438,7 +444,21 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
 
 AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
 {
-    if (profile_.policy != AutoPolicy::European || literal_ || candidate.text.size() > 5)
+    if (profile_.policy != AutoPolicy::European || literal_)
+        return Cue::None;
+    // A disabled language can veto a change, never propose a spelling.
+    // For an unchanged ASCII word candidate.score already includes English
+    // and the enabled language's literal score. Compare accented forms too.
+    const bool french = profile_.includes(AutoLanguage::French);
+    const bool spanish = profile_.includes(AutoLanguage::Spanish);
+    if (french != spanish && candidate.text == raw_) {
+        const auto enabled = french ? accent::Language::French : accent::Language::Spanish;
+        const auto disabled = french ? accent::Language::Spanish : accent::Language::French;
+        const int foreign = foldedScore(disabled, raw_);
+        if (foreign >= 450 && foreign >= candidate.score + 100 && foreign >= foldedScore(enabled, raw_) + 100)
+            return french ? Cue::DisabledSpanish : Cue::DisabledFrench;
+    }
+    if (candidate.text.size() > 5)
         return Cue::None;
     const auto word = lower(candidate.text);
     if ((word == U"la" || word == U"un")
@@ -681,6 +701,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         }
     }
     if (bestConversion >= runnerUpConversion + 55) {
+        // Only abstain if the current word is also attested in that language.
+        if (!prefix && ((cue_ == Cue::DisabledFrench && foldedScore(accent::Language::French, word) >= 300)
+                        || (cue_ == Cue::DisabledSpanish && foldedScore(accent::Language::Spanish, word) >= 300)))
+            return {raw_, literalLanguage, strongestRaw->literal};
         best.text.insert(0, token.substr(0, prefix));
         best.text += token.substr(last + 1);
         return best;

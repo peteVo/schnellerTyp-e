@@ -64,6 +64,13 @@ without independently choosing French or Spanish. An existing accented
 spelling can supply evidence without changing the displayed text. A reset
 discards both categories.
 
+French/English and Spanish/English can also abstain when the previous
+unchanged word strongly favors the other language and the current word
+also occurs in that language. For instance, French/English can preserve
+the Spanish phrase `una reflexion` while still composing `une réflexion`.
+The disabled language never supplies output. The cue expires at the next
+word or reset. This cannot identify an isolated word's language reliably.
+
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.

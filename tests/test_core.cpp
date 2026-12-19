@@ -479,6 +479,17 @@ void testCombinedProfiles()
           U"La reunion es el jueves. ", U"La reunion es el jueves. ", *french);
     check("auto-es-en/ambiguous cross-language spelling",
           U"La reunion a lieu jeudi. ", U"La reunion a lieu jeudi. ", *spanish);
+    check("French mode leaves Spanish context alone", U"Una reflexion. Los comites. ",
+          U"Una reflexion. Los comites. ", *french);
+    check("Spanish mode leaves French context alone", U"Une reflexion. Il sera ici. ",
+          U"Une reflexion. Il sera ici. ", *spanish);
+    check("French mode resumes after switching", U"Una reflexion. Une reflexion. ",
+          U"Una reflexion. Une réflexion. ", *french);
+    check("Spanish mode resumes after switching", U"Une reflexion. Una reflexion. ",
+          U"Une reflexion. Una reflexión. ", *spanish);
+    typeKeys(*french, U"Una ");
+    french->reset();
+    checkTrue("French focus reset drops foreign evidence", typeKeys(*french, U"reflexion ") == U"réflexion ");
     check("French present and participle", U"Elle recupere tout. Nous avons recupere tout. ",
           U"Elle récupère tout. Nous avons récupéré tout. ", *french);
     check("French reversed frequency order", U"Il prepare le repas. Ils ont prepare le repas. ",

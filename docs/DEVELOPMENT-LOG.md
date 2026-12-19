@@ -718,3 +718,9 @@
 
 - Parent `e9e733311d22f088005847038ab2ecf5de0c78d0`. The external UD development comparison showed 162 unwanted edits to Spanish words in French mode and 105 in the reverse direction. Using existing tables as negative evidence on the preceding word and the current spelling would have prevented 63 and 30 edits respectively, without losing an enabled restoration in this two-word development sample. No new runtime data.
 - Freeze 80 new scenarios before implementing this hypothesis. Verified all 18 manifests, counts and distinct new inputs. Original files unchanged. No engine replay of the new files yet. Next use development data and fixed regressions, then lock policy before independent tests. Pending native GTK focus results. No hook or publication.
+
+## 2026-12-19 — R11 round eleven, pairwise abstention
+
+- Parent `1a76d9173aac00e4f3ec95052442e237d17c66c9`. Four new assertions failed before the change. Give an unchanged word one word of veto power if the disabled language scores at least 450 and leads both enabled forms by 100. Require a second match of at least 300 before abstaining. No disabled conversion, new model, stored text or change to European, Vietnamese or German.
+- MinGW Werror Release 16/16, engine 275/275. Expanded development metrics unchanged including French 144/152 below target. On UD development the native engine reduced unwanted edits to Spanish in French mode from 162 to 99 and to French in Spanish mode from 105 to 75. All other native counts unchanged. Lock before independent replay. Both private Arch jobs reached six focus transfers. The installed branch produced `hhôm `.
+- Intermediate e9e7333 desktop builds each passed 29/29 and MinGW extracted 427/427. MSVC packaging correctly refused the intermediate build after the checkout advanced. Rebuild both on the next clean head. Await native CI and all 18 strict results. No physical tests.
