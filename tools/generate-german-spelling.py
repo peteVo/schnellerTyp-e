@@ -37,6 +37,13 @@ def main() -> None:
     # where the same-case plain spelling is independently attested.
     alternatives = {word.replace("ss", "ß") for word in spellings if "ss" in word}
     conflicts = sorted(word for word in alternatives - spellings if word.lower() in word_set)
+    # A single dictionary match can also be a variant or a proper name.
+    # Require two related noun forms (e.g. Russe/Russen or Geschosse/Geschossen)
+    # before preferring a competing ss spelling in the same case.
+    nouns = {word for word in spellings if "ss" in word and word.istitle() and word.isalpha()}
+    stems = {word[:-1] for word in nouns if word.endswith("e") and word + "n" in nouns}
+    families = sorted({word.replace("ss", "ß") for stem in stems for suffix in ("", "e", "en")
+                       if (word := stem + suffix) in nouns} & spellings)
     missing = REQUIRED - word_set
     unexpected = EXCLUDED & word_set
     if missing or unexpected:
@@ -58,6 +65,11 @@ def main() -> None:
         *(f"    {json.dumps(word, ensure_ascii=False)}," for word in conflicts),
         "}};",
         "",
+        "// Same-case sharp-S spellings with an attested ss noun family.",
+        f"constexpr std::array<std::string_view, {len(families)}> kGermanNounConflicts{{{{",
+        *(f"    {json.dumps(word, ensure_ascii=False)}," for word in families),
+        "}};",
+        "",
     ]
     expected = "\n".join(lines).encode("utf-8")
     if args.check:
@@ -65,7 +77,8 @@ def main() -> None:
             raise SystemExit(f"Regenerate {OUTPUT.relative_to(ROOT)}")
     else:
         OUTPUT.write_bytes(expected)
-    print(f"{OUTPUT.relative_to(ROOT)}: {len(words)} words, {len(conflicts)} case conflicts")
+    print(f"{OUTPUT.relative_to(ROOT)}: {len(words)} words, {len(conflicts)} case conflicts, "
+          f"{len(families)} noun conflicts")
 
 
 if __name__ == "__main__":

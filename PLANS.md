@@ -102,6 +102,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Freeze 80 additional French and Spanish scenarios for disabled-language context before round eleven. Verify all 18 manifests without changing earlier corpora.
 - [x] Test one-word negative evidence in French/English and Spanish/English against development data and fixed regressions. Lock before replaying the independent sets.
 - [x] Check the locked pairwise change on all 18 files and external test partitions. Freeze 80 additional German and European inputs before the next experiment.
+- [x] Evaluate German noun families and shared articles in European Automatic on development material. Measure both missed accents and unintended edits before independent replay.
 - [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
 - [x] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Development gains were one additional French and one additional Spanish passage.
 - [x] Check German spelling evidence before case folding and carry established language across shared cognates. Lock policy before the next evaluation.

@@ -391,6 +391,10 @@ void testGermanEnglish()
           U"Er hat geschossen. Sie schossen. ", *engine);
     check("German distinct noun", U"Das Floss schwimmt. ", U"Das Floß schwimmt. ", *engine);
     check("German literal noun", U"Die Rasse. Die Rassen. ", U"Die Rasse. Die Rassen. ", *engine);
+    check("German noun families with literal ss", U"Die Russen. Die Flossen. Die Geschosse. ",
+          U"Die Russen. Die Flossen. Die Geschosse. ", *engine);
+    check("German sharp s without competing family", U"Die Strassen. Der Fuss. ",
+          U"Die Straßen. Der Fuß. ", *engine);
     engine->applyOptions({{"umlauts", "false"}});
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
@@ -465,6 +469,10 @@ void testCombinedProfiles()
     check("European neutral and switched context", U"Un plan de la region. El plan is our final decision. ",
           U"Un plan de la region. El plan is our final decision. ", *western);
     check("European sentence resets evidence", U"El plan. La region. ", U"El plan. La region. ", *western);
+    check("European Spanish nouns stay literal", U"La serie. Una serie. El general. ",
+          U"La serie. Una serie. El general. ", *western);
+    check("European French and Spanish nouns", U"Une serie. Una serie. Une version. ",
+          U"Une série. Una serie. Une version. ", *western);
     check("auto-es-en/option argument and following prose",
           U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
     check("auto-es-en/attached option value has no spillover",

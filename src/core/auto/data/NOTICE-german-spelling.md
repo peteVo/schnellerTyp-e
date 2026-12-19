@@ -12,6 +12,9 @@ The main table contains lowercase NFC alphabetic words with `ß`. A second
 table records 16 case conflicts. A plain `ss` word occurs in the source
 and its `ß` alternative occurs only with different capitalization. This
 preserves the verb `floss` while allowing the noun `Floß`.
+A third table identifies 36 competing noun spellings. Each has a
+same-case plain spelling in a family with both `-e` and `-en` forms,
+such as `Russe` and `Russen`. A single match does not establish a family.
 The source is a Scrabble-oriented wordlist. Its README
 says it is incomplete and contains mistakes. This data is used only for
 presence checks on sharp-S candidates. It is not a universal German

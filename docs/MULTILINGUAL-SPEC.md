@@ -86,9 +86,16 @@ spelling. For example, French and Spanish can both start with the same
 ASCII words `La reunion`. The user must supply the accent when the intent
 cannot be established at the word boundary.
 
+In European mode a shared article can precede a common literal noun
+in one language and a possible
+accent in the other. When the evidence is nearly tied, keep the literal.
+This can miss an intended accent at the start of a sentence.
+
 In German/English and European modes, an unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
-rendering respects the configured German digraph exceptions. The engine
+spelling also keeps ss when the source attests a competing capitalized
+noun and both its -e and -en forms. German rendering respects the
+configured digraph exceptions. The engine
 retains an attested `ss` spelling when the source list supports its
 sharp-S alternative only with different capitalization. Both legacy
 Vietnamese-first profiles retain their previous policy. Use Escape before

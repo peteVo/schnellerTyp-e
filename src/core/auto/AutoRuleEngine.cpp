@@ -387,9 +387,13 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
         const auto spelling = unicode::toUtf8(lower(de));
         // "Floß" is a noun, but "floss" is already a correctly spelled verb.
         // Only veto a conversion if the matching ss alternative is attested.
-        const bool caseConflict = profile_.policy == AutoPolicy::European
-            && std::binary_search(kGermanCaseConflicts.begin(), kGermanCaseConflicts.end(), unicode::toUtf8(de));
-        if (caseConflict || !std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
+        bool conflict = false;
+        if (profile_.policy == AutoPolicy::European) {
+            const auto cased = unicode::toUtf8(de);
+            conflict = std::binary_search(kGermanCaseConflicts.begin(), kGermanCaseConflicts.end(), cased)
+                || std::binary_search(kGermanNounConflicts.begin(), kGermanNounConflicts.end(), cased);
+        }
+        if (conflict || !std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
             if (profile_.policy == AutoPolicy::European && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos)
                 de = german_.withLiteralSs();
             else
@@ -645,6 +649,14 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
         const bool languageContext = hasContext(entry.language);
+        // After a shared article, break a near tie (0.1 Zipf) in favor
+        // of a common literal spelling in the competing language.
+        if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && cue_ == Cue::SharedArticle) {
+            const auto& other = entry.language == AutoLanguage::French ? es : fr;
+            if (hasContext(other.language) && other.conversion.text.empty()
+                && other.literal >= 500 && other.literal + 10 >= candidate.score)
+                continue;
+        }
         if (!languageContext && context_ == AutoLanguage::English && titleCase)
             continue;
         // Frequency alone cannot distinguish these valid plain spellings
