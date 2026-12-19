@@ -74,7 +74,7 @@ jobs:
 
   linux-input-method:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install native build dependencies
@@ -160,6 +160,20 @@ jobs:
               "${options[@]}" || status=1
           done
           exit "$status"
+      - name: Fetch pinned GTK frontend for private dispatch comparison
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        id: gtk-source
+        uses: actions/checkout@v4
+        with:
+          repository: fcitx/fcitx5-gtk
+          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          path: build/fcitx5-gtk-src
+          persist-credentials: false
+      - name: Verify ordered asynchronous GTK dispatch on private desktop
+        if: ${{ !cancelled() && steps.gtk-source.outcome == 'success' }}
+        run: |
+          sudo apt-get -o Acquire::Retries=4 install -y --no-install-recommends extra-cmake-modules
+          bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src
       - uses: actions/upload-artifact@v4
         if: always()
         with:

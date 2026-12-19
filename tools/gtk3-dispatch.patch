@@ -1,0 +1,21 @@
+diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
+--- a/gtk3/fcitximcontext.cpp
++++ b/gtk3/fcitximcontext.cpp
+@@ -636,5 +636,16 @@ static void _fcitx_im_context_process_key_cb(GObject *source_object,
+     if (!ret) {
+         event->state |= (guint32)IgnoredMask;
+-        gdk_event_put((GdkEvent *)event);
++        // Scratch-only experiment. Finish GTK delivery before the next
++        // D-Bus reply can change the preedit. Never replay into a new IM.
++        auto *focused = (FcitxIMContext *)_focus_im_context;
++        if (focused && focused->client == FCITX_G_CLIENT(source_object) &&
++            event->window && !gdk_window_is_destroyed(event->window)) {
++            static bool reported = false;
++            if (!reported) {
++                reported = true;
++                g_message("GTK3 async direct dispatch active");
++            }
++            gtk_main_do_event((GdkEvent *)event);
++        }
+     }
+     gdk_event_free((GdkEvent *)event);
