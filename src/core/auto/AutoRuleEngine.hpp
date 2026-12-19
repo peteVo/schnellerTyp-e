@@ -45,6 +45,8 @@ private:
     Candidate choose(bool final);
     Candidate chooseVietnameseFirst(std::u32string_view word, bool final);
     Candidate chooseEuropean(bool final);
+    enum class Cue { None, FrenchSubject, FrenchAuxiliary, SpanishDeterminer };
+    [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);
     EngineResult finishWord(const KeyEvent& event);
@@ -66,6 +68,7 @@ private:
     std::u32string raw_;
     std::u32string emitted_;
     AutoLanguage context_ = AutoLanguage::Literal;
+    Cue cue_ = Cue::None;
     bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;

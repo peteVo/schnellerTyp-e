@@ -448,6 +448,23 @@ void testCombinedProfiles()
           U"La reunion es el jueves. ", U"La reunion es el jueves. ", *french);
     check("auto-es-en/ambiguous cross-language spelling",
           U"La reunion a lieu jeudi. ", U"La reunion a lieu jeudi. ", *spanish);
+    check("French present and participle", U"Elle recupere tout. Nous avons recupere tout. ",
+          U"Elle récupère tout. Nous avons récupéré tout. ", *french);
+    check("French reversed frequency order", U"Il prepare le repas. Ils ont prepare le repas. ",
+          U"Il prépare le repas. Ils ont préparé le repas. ", *french);
+    check("French auxiliary after subject", U"Elle a achete du pain. Elle achete du pain. ",
+          U"Elle a acheté du pain. Elle achète du pain. ", *french);
+    check("French preserves English article", U"Please send a resume today. ",
+          U"Please send a resume today. ", *french);
+    check("French punctuation ends grammar", U"Nous avons. prepare ", U"Nous avons. prepare ", *french);
+    typeKeys(*french, U"Ils ont ");
+    french->reset();
+    checkTrue("French focus ends grammar", typeKeys(*french, U"prepare ") == U"prepare ");
+    check("Spanish noun and verb", U"El calculo es simple. Yo calculo el total. ",
+          U"El cálculo es simple. Yo calculo el total. ", *spanish);
+    check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
+          U"El término es nuevo. Yo termino pronto. ", *spanish);
+    check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)
