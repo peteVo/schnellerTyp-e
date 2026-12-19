@@ -56,14 +56,19 @@ std::u32string frequencyKey(std::u32string_view word)
 }
 
 template<std::size_t N>
-int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view word)
+int frequencyByKey(const std::array<LexiconEntry, N>& dictionary, std::string_view key)
 {
-    const std::string key = unicode::toUtf8(frequencyKey(word));
     const auto it = std::lower_bound(dictionary.begin(), dictionary.end(), key,
                                    [](const LexiconEntry& entry, std::string_view value) {
                                        return entry.word < value;
                                    });
     return it != dictionary.end() && it->word == key ? it->frequency : 0;
+}
+
+template<std::size_t N>
+int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view word)
+{
+    return frequencyByKey(dictionary, unicode::toUtf8(frequencyKey(word)));
 }
 
 int germanFrequency(std::u32string_view word)
@@ -243,6 +248,17 @@ void apply(std::u32string& screen, const KeyEvent& key, const EngineResult& resu
     }
 }
 
+void finishRendering(LanguageRuleEngine& engine, std::u32string& result)
+{
+    // The separator itself is handled by AutoRuleEngine. An empty space
+    // event asks the Vietnamese engine to validate/restore its word.
+    const auto key = KeyEvent::of(KeyKind::Space);
+    auto edit = engine.processKey(key);
+    if (edit.handled && !edit.text.empty() && edit.text.back() == U' ')
+        edit.text.pop_back();
+    apply(result, key, edit);
+}
+
 std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool final)
 {
     engine.reset();
@@ -251,15 +267,8 @@ std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool 
         const auto key = KeyEvent::character_(c, unicode::isAsciiUpper(c));
         apply(result, key, engine.processKey(key));
     }
-    if (final) {
-        // The separator itself is handled by AutoRuleEngine. An empty space
-        // event still asks the Vietnamese engine to validate/restore its word.
-        const auto key = KeyEvent::of(KeyKind::Space);
-        auto edit = engine.processKey(key);
-        if (edit.handled && !edit.text.empty() && edit.text.back() == U' ')
-            edit.text.pop_back();
-        apply(result, key, edit);
-    }
+    if (final)
+        finishRendering(engine, result);
     return result;
 }
 
@@ -642,9 +651,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
 AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_view word, bool final)
 {
     const bool germanEnabled = profile_.includes(AutoLanguage::German);
-    const int english = frequency(kEnglishWords, word);
-    const int german = germanEnabled ? frequency(kGermanWords, word) : 0;
-    const int vietnamese = frequency(kVietnameseWords, word);
+    const auto key = unicode::toUtf8(frequencyKey(word));
+    const int english = frequencyByKey(kEnglishWords, key);
+    const int german = germanEnabled ? frequencyByKey(kGermanWords, key) : 0;
+    const int vietnamese = frequencyByKey(kVietnameseWords, key);
     AutoLanguage language = AutoLanguage::English;
     if (german > english + 60 && german > vietnamese)
         language = AutoLanguage::German;
@@ -655,7 +665,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_v
     const bool viableVietnamese = vietnamese_.validWord(!final);
     const bool literalUndo = vietnamese_.hasLiteralUndo();
     if (final)
-        vi = render(vietnamese_, word, true);
+        finishRendering(vietnamese_, vi);
 
     // Prefer a complete Vietnamese candidate even when its raw keys are an
     // attested English word. Established German context still protects German.
@@ -715,7 +725,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_v
     if (literalUndo && (word.size() == 2 || (english == 0 && german == 0))
         && !(de != word && deScore >= 300))
         return {std::move(vi), AutoLanguage::Literal, 0};
-    const int viScore = frequency(kVietnameseWords, vi);
+    const int viScore = vi == word ? vietnamese : frequency(kVietnameseWords, vi);
     // Once a word has visibly become Vietnamese, keep valid tone/mark edits
     // usable even for uncommon spellings absent from the frequency table.
     if (!germanContext && vietnameseActive_ && english < 400 && viableVietnamese && vi != word)

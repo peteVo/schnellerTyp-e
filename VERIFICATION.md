@@ -1,5 +1,41 @@
 # Verification
 
+## December 19 language evaluation
+
+The rules at `c802b79` were committed before scoring the [new frozen
+corpora](tests/quality/README.md#december-19-independent-evaluation). The same
+strict executable interface checked both the pre-resume `5b782af` build and
+the candidate. SHA-256 values matched for all twelve expanded files. Each
+positive is a whole passage. Precision counts exact positives divided by
+all changed passages, including partial conversions. The positive fraction
+is recall. The ambiguity fraction measures exact abstention.
+
+| Set and profile | Previous positive | Candidate positive | Precision | Literal | Ambiguous | Disabled | Recovery |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| holdout-070 FR | 123/160 | 133/160 | 133/135 | 176/176 | 54/55 | 32/32 | 32/32 |
+| holdout-070 ES | 117/158 | 143/158 | 143/147 | 176/176 | 52/55 | 31/32 | 32/32 |
+| holdout-070 DE | 135/160 | 137/160 | 137/139 | 176/176 | 53/55 | 32/32 | 32/32 |
+| holdout-070 European | 67/108 | 83/108 | 83/109 | 176/176 | 86/91 | 32/32 | 33/33 |
+| round4 FR | 104/160 | 110/160 | 110/120 | 170/170 | 50/50 | 31/32 | 32/32 |
+| round4 ES | 119/160 | 124/160 | 124/128 | 170/170 | 50/50 | 30/32 | 32/32 |
+| round4 DE | 160/160 | 160/160 | 160/169 | 170/170 | 41/50 | 32/32 | 32/32 |
+| round4 European | 88/150 | 99/150 | 99/148 | 170/170 | 74/75 | 32/32 | 36/36 |
+
+**All eight strict runs exited 1.** German reached the new positive target
+but changed nine ambiguous inputs. The earlier French set gained eleven
+cases and lost one. Both `traînée` and `trainée` now compete for the same
+input, and the engine abstained. No other previously exact case became
+incorrect. Both sets are retained unchanged. The new passages can require
+several accents, so compare builds within each row. European passages share
+material with the pairwise sets.
+
+Development results were 143/152 French, 149/157 Spanish, 151/151 German
+and 102/105 European positives. Every other development category passed.
+Older fixed final positives were 34/34 French, 43/43 Spanish and 38/38
+German. The remaining earlier French miss is `au marche`. Press Escape
+before committing a word for literal spelling, or enter the intended accent
+directly. The historical results below describe earlier revisions.
+
 ## 0.7.0 Windows portable candidate
 
 **Release blocked.** [Draft PR #9](https://github.com/peteVo/schnellerTyp-e/pull/9)
