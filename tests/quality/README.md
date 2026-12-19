@@ -180,3 +180,16 @@ stress sets. Report them separately and retain every previous gate.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `switch-fr.tsv` | 12 | 6 | 6 | 12 | 4 | `a3882fcbf1274308712e5c775fda22f2218e04b1f17de1cafd93e4a3ef92e63d` |
 | `switch-es.tsv` | 12 | 6 | 6 | 12 | 4 | `e9f346c62cd2eee4bcc1de656f2300f344dd401ef814c1b0e3b77388cdf57a02` |
+
+## German noun spelling and European language switches
+
+These two supplementary sets have 80 new synthetic inputs, including
+a higher share of ambiguity checks. Freeze before testing additional
+German spelling evidence and European selection. They do not replace
+any pairwise or combined evaluation. No complete input repeats a previous
+scenario. Report separately because there is shared vocabulary.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `switch-de.tsv` | 12 | 6 | 12 | 6 | 4 | `54b9364b69c2cbb262f37a350929c9f32cd22a2bf1b44b3c7fe13a2bbe517261` |
+| `switch-european.tsv` | 12 | 6 | 12 | 6 | 4 | `efa71885a7931f9776e5e899118e6e84414bf676bfdd45a9e674606eb3ea2abe` |
