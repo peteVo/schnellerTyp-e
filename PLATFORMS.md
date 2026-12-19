@@ -109,6 +109,27 @@ local desktop results and compatibility limits.
 Use the existing X11 tray app as a separate fallback; its erase-and-retype
 behavior is not native Wayland support. IBus integration is not included.
 
+### GTK 3 queued input
+
+On Wayland, an asynchronous Fcitx GTK 3 client can apply Ctrl+A or
+Backspace after the next word has already begun. This can delete,
+duplicate or change text. Check the selection or deletion before typing
+again. For important text use a client you have verified independently.
+
+In the private GTK 3 scratch client, synchronous mode passed the queued
+comparisons. For an optional per-process check, launch a fresh instance
+of a GTK 3 editor with `FCITX_ENABLE_SYNC_MODE=1` in its environment.
+For example, replace `your-gtk3-editor` with its executable name in
+`env FCITX_ENABLE_SYNC_MODE=1 your-gtk3-editor`. Use a blank scratch
+document and synthetic text. A command that reuses an existing process
+may leave its environment unchanged. Closing that process and launching
+normally ends the workaround.
+
+Synchronous processing can stall the application's event loop while it
+waits for Fcitx. Keep this setting out of login files and service
+configuration. The [private asynchronous comparison](VERIFICATION.md#private-gtk-3-frontend-comparison)
+is diagnostic only. Do not install its module.
+
 ## macOS (InputMethodKit)
 
 Build on a Mac with Xcode command-line tools, CMake and Qt 6 Core:

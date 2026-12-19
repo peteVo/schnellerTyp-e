@@ -2,71 +2,113 @@
 
 ## December 19 language evaluation
 
-The rules at `c802b79` were committed before scoring the [new frozen
-corpora](tests/quality/README.md#december-19-independent-evaluation). The same
-strict executable interface checked both the pre-resume `5b782af` build and
-the candidate. SHA-256 values matched for all twelve expanded files. Each
-positive is a whole passage. Precision counts exact positives divided by
-all changed passages, including partial conversions. The positive fraction
-is recall. The ambiguity fraction measures exact abstention.
+Compare the pre-resume `5b782af` with `d30cb80`. The first expanded
+evaluation preceded this campaign extension. The [second](tests/quality/README.md#december-19-independent-evaluation)
+was frozen at `fc0f547` before the new rules, and the [supplementary
+set](tests/quality/README.md#related-word-forms-and-language-changes) at
+`572235c` before rounds eight and nine. SHA-256 values and counts matched
+all sixteen files including development. Each positive requires an exact
+whole passage. Precision divides exact positives by all changed passages,
+including partial conversions. The positive fraction is recall. Ambiguity
+measures exact abstention.
 
 | Set and profile | Previous positive | Candidate positive | Precision | Literal | Ambiguous | Disabled | Recovery |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | holdout-070 FR | 123/160 | 133/160 | 133/135 | 176/176 | 54/55 | 32/32 | 32/32 |
 | holdout-070 ES | 117/158 | 143/158 | 143/147 | 176/176 | 52/55 | 31/32 | 32/32 |
-| holdout-070 DE | 135/160 | 137/160 | 137/139 | 176/176 | 53/55 | 32/32 | 32/32 |
-| holdout-070 European | 67/108 | 83/108 | 83/109 | 176/176 | 86/91 | 32/32 | 33/33 |
+| holdout-070 DE | 135/160 | 137/160 | 137/138 | 176/176 | 54/55 | 32/32 | 32/32 |
+| holdout-070 European | 67/108 | 84/108 | 84/108 | 176/176 | 87/91 | 32/32 | 33/33 |
 | round4 FR | 104/160 | 110/160 | 110/120 | 170/170 | 50/50 | 31/32 | 32/32 |
 | round4 ES | 119/160 | 124/160 | 124/128 | 170/170 | 50/50 | 30/32 | 32/32 |
-| round4 DE | 160/160 | 160/160 | 160/169 | 170/170 | 41/50 | 32/32 | 32/32 |
-| round4 European | 88/150 | 99/150 | 99/148 | 170/170 | 74/75 | 32/32 | 36/36 |
+| round4 DE | 160/160 | 160/160 | 160/168 | 170/170 | 42/50 | 32/32 | 32/32 |
+| round4 European | 88/150 | 99/150 | 99/147 | 170/170 | 75/75 | 32/32 | 36/36 |
+| transfer FR | 21/28 | 25/28 | 25/26 | 12/12 | 12/12 | 7/8 | 8/8 |
+| transfer ES | 24/28 | 25/28 | 25/29 | 12/12 | 11/12 | 6/8 | 8/8 |
+| transfer DE | 27/28 | 27/28 | 27/28 | 12/12 | 11/12 | 8/8 | 8/8 |
+| transfer European | 19/28 | 23/28 | 23/30 | 12/12 | 10/12 | 8/8 | 8/8 |
 
-**All eight strict runs exited 1.** German reached the new positive target
-but changed nine ambiguous inputs. The earlier French set gained eleven
-cases and lost one. Both `traînée` and `trainée` now compete for the same
-input, and the engine abstained. No other previously exact case became
-incorrect. Both sets are retained unchanged. The new passages can require
-several accents, so compare builds within each row. European passages share
-material with the pairwise sets.
+**All twelve independent runs exited 1.** German reached 160/160 in
+round4 but changed eight ambiguous inputs. Across all 5,507 scenarios,
+136 became exact and one regressed. French gained eleven earlier positives
+and lost one when `traînée` and `trainée` competed and the engine abstained.
+Rounds eight and nine gained seven exact cases over `f79ac3c` without a
+loss. None of those gains were on the supplementary set. Compare builds
+within each row. European passages share material with the other sets.
 
-Development results were 143/152 French, 149/157 Spanish, 151/151 German
-and 102/105 European positives. Every other development category passed.
+Development positives reached 144/152 French, 150/157 Spanish, 151/151
+German and 102/105 European. Other development categories passed.
+The strict [wrapper](tools/verify-automatic-quality.py) exits 1 with
+3/16 files passing. A prefix audit found incompatible outputs at one
+distinct initial word boundary per pairwise profile and two for European.
+For example, the same `La reunion ` can precede either a French or a
+Spanish continuation. This explains some abstentions. It does not show
+that the accuracy targets are unattainable.
+
 Older fixed final positives were 34/34 French, 43/43 Spanish and 38/38
-German. The remaining earlier French miss is `au marche`. Press Escape
-before committing a word for literal spelling, or enter the intended accent
-directly. The historical results below describe earlier revisions.
+German. An earlier French miss is `au marche`. Press Escape before
+committing a word for literal spelling, or enter the intended accent
+directly.
+
+### Alternative language models
+
+The [offline comparison](tests/quality/README.md#offline-word-context-experiment)
+was frozen at `793898f` before scoring the published test partitions.
+Each result below is exact restorations **and** unwanted literal changes
+for individual words. More restorations and fewer changes are preferable.
+These measurements do not count as passage test results.
+
+| Profile and text | Opportunities | Literals | Native | Word pair | Pair with fallback | Conservative |
+|---|---:|---:|---:|---:|---:|---:|
+| French, FR | 1,016 | 5,496 | 626 and 3 | 714 and 4 | 727 and 5 | 626 and 3 |
+| Spanish, ES | 822 | 8,347 | 564 and 23 | 598 and 24 | 639 and 28 | 571 and 24 |
+| German, DE | 1,118 | 10,358 | 939 and 7 | 939 and 7 | 940 and 7 | 940 and 7 |
+| European, FR | 1,016 | 5,496 | 595 and 12 | 687 and 13 | 699 and 14 | 595 and 12 |
+| European, ES | 822 | 8,347 | 558 and 28 | 593 and 26 | 633 and 31 | 565 and 29 |
+| European, DE | 1,118 | 10,358 | 935 and 11 | 935 and 11 | 936 and 11 | 936 and 11 |
+
+On 17,787 English literal words the native and conservative counts of
+unwanted changes were 1, 1, 0 and 2 for French, Spanish, German and
+European respectively. The fallback model changed 2, 4, 0 and 3.
+It also increased changes to disabled Spanish in French mode from 40
+to 48 and disabled French in Spanish mode from 40 to 47.
+
+The conservative method gained 13 French and 43 Spanish restorations on
+development text with no additional changes to plain words. On test text
+its French gain disappeared and it introduced an extra Spanish change.
+None of these models ship. The original targets, corpora and runtime
+language choices remain in force.
 
 ## 0.7.0 Windows portable candidate
 
 **Release blocked.** [Draft PR #9](https://github.com/peteVo/schnellerTyp-e/pull/9)
 targets the open Linux PR #8. The tested code revision is
-`f79ac3c3ef9d5d6e2f78d15b9f18c01048aee5cc` on `feat/retro-workstation`, which
+`d30cb80f6273e9790b420435f22b3bddf920c905` on `feat/retro-workstation`, which
 includes Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
-The GTK reproduction and the independent language scores below are open gates.
+The GTK reproduction and the independent language scores above are open gates.
 The ZIPs include the Shift guard, contrast, service status, retry and
 language changes. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
 tracks the current source, workflow results and local package checksums.
 
 Windows x64 build 10.0.26300 used Qt 6.11.2, libuiohook 1.2.2 at
 `23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`, fresh Release directories and
-warnings as errors. Core passed **16/16** in `build/core-f79ac3c`.
-MinGW and MSVC passed **29/29 each** in `build/candidate-f79ac3c` and
-`build/msvc-f79ac3c`. Both built the interactive probe without running it.
-All twelve strict quality reports matched the locked evaluation byte for
+warnings as errors. Core passed **16/16** in `build/core-d30cb80`.
+MinGW and MSVC passed **29/29 each** in `build/candidate-d30cb80` and
+`build/msvc-d30cb80`. Both built the interactive probe without running it.
+All sixteen strict quality reports matched the locked evaluation byte for
 byte on each build. Both desktop kits passed 25 repeated synthetic
 delivery runs. The extracted apps passed simulated service checks at
 125%, 150% and 200% effective scaling.
 
 | Kit and local archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| MinGW 13.1.0, `build/rc-f79ac3c/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,191,404 | `757e7ee5e1f6d018160c03e2df52927f4764bd1a6e5023fdb0b0c35f3dc23d6d` |
-| MSVC 19.52, `build/rc-msvc-f79ac3c/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,373,244 | `ec8f6f8e90d43d5b9c9957dc505faabd3744d52293392f5479397359adb322e2` |
+| MinGW 13.1.0, `build/rc-d30cb80/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,193,168 | `eb939d13d98da8d02b2e1258b6c37958cc44e1780dcc2b9893cebbcac6f53798` |
+| MSVC 19.52, `build/rc-msvc-d30cb80/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,374,033 | `5aba6802e8c24bd2162666cf22e8811992e26a57d480ac752a22b477585584e4` |
 
 The verifier checked SHA-256, x64 headers, release layout and licenses.
 Each extracted app passed **426/426 checks** with capture stopped, spaces and
 Unicode in the extraction path and a Windows-only PATH. The summaries are
-`portable-verification.json` in `build/rc-check-f79ac3c` and
-`build/rc-check-msvc-f79ac3c`. Static PE import scans resolved all imports
+`portable-verification.json` in `build/rc-check-d30cb80` and
+`build/rc-check-msvc-d30cb80`. Static PE import scans resolved all imports
 on this host across 78 MinGW and 82 MSVC images. Both archives are unsigned.
 The MinGW deployment tool reported missing optional D3D12 compiler DLLs.
 Software rendering passed. Hardware rendering remains unverified.
@@ -100,7 +142,24 @@ application rules. After it saved the two new settings, the 0.4.0 reader
 reopened the same profile and verified its original values. This used a
 private INI file in a Unicode path.
 
-The [branch workflow](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869)
+Three alternating R00 and d30cb80 benchmark pairs replayed 139,360 keys
+per profile per run. Ten checksums matched. The sole European difference
+was a correct participle in `L'étudiante a préparé un gâteau au café.`
+The median p50 times in µs changed from 1.4 to 1.0 in Automatic and 0.7
+to 0.6 in Vietnamese + English. The largest median p95 and p99 were
+6.5 and 9.9 µs in the hidden experiment. These timings cover the core.
+
+At d30cb80 the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50499456872)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50499462571)
+each passed 7/8 jobs. Ubuntu passed 21/21 native tests, 424/424 across
+four clients, 103/103 each on the two GTK matrices and 15/15 each on
+the rapid dummy password comparisons. Both installed GTK clients
+produced `@example.org` after the queued Spanish clear. Both serialized
+comparisons passed all 151 checks. See the [ordering evidence](#private-gtk-3-frontend-comparison).
+
+### Earlier hosted packages
+
+The [5398853 branch workflow](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869)
 passed core 16/16 on Ubuntu, Windows and macOS, Clang ASan/UBSan 16/16 and
 Arch native CTest 21/21. Arch built
 `schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst` from the same revision
@@ -157,10 +216,9 @@ bounds, pending press count, tagged acknowledgements and final text.
 It does not use a worker thread, OS keyboard layout, live hook or SendInput.
 The live timing limits in [Platforms](PLATFORMS.md) still apply.
 
-All four independent held-out profiles miss the 95% positive gate and
-change some valid raw spellings. Spanish also changes one item in a
-disabled-language passage. Every independent technical/literal and Escape
-case passes. The Linux compound-commit changes address reproduced AltGr
+All four profiles missed the original independent positive gate and
+changed some valid raw spellings. The [updated results](#december-19-language-evaluation)
+include both new sets. The Linux compound-commit changes address reproduced AltGr
 reordering. Queued shortcut delivery can still lose or duplicate text.
 [Traces and CI links](docs/DEVELOPMENT-LOG.md)
 
@@ -245,7 +303,12 @@ Both serialized profile matrices also passed 103/103. Both Arch jobs
 retained the marker in `replace 12345 hôm ` with the installed module.
 The matched comparison isolates the dispatch change on Ubuntu. The
 private Arch comparison uses the same patch and an unprivileged user.
-Installed delivery remains a release blocker.
+At 059851c the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498648301/job/155816817732)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498653556/job/155816833394)
+each passed the same 151 serialized checks on Fcitx 5.1.25, fcitx5-gtk
+5.1.8 and GTK 3.24.52 with synchronous mode unset. The installed PR
+client still retained the old marker. Installed delivery remains a
+release blocker.
 
 Use the Linux desktop probe build and dependencies from the Ubuntu job,
 including extra-cmake-modules. With the pinned fcitx5-gtk checkout available

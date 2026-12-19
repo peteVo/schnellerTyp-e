@@ -19,8 +19,9 @@ and [verification status](VERIFICATION.md).
 after Ctrl+A or clearing a selection can lose or duplicate text when input
 queues up. Wait for the selection or deletion to appear and check the result.
 The new Automatic language pairs also miss the independent accuracy targets.
-See the [GTK reproduction](VERIFICATION.md#queued-gtk-shortcut-reproduction)
-and [language results](VERIFICATION.md#independent-held-out-replay).
+See the [GTK comparison](VERIFICATION.md#private-gtk-3-frontend-comparison),
+[per-process workaround](PLATFORMS.md#gtk-3-queued-input) and
+[language results](VERIFICATION.md#december-19-language-evaluation).
 
 ## Automatic typing
 
