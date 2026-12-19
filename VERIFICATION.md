@@ -194,6 +194,49 @@ call inserted the first copy. Suppressing every preedit commit on reset
 would risk losing legitimate compositions and would leave the earlier
 append case unresolved.
 
+### Private GTK 3 frontend comparison
+
+The [pinned GTK frontend](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L630-L641)
+queues unhandled events for GTK to deliver later. A selection change can
+reset the input method. Replaying a shortcut directly at the completion
+callback still lost text in [the first experiment](https://github.com/peteVo/schnellerTyp-e/actions/runs/50471507459/job/155733418307).
+Subsequent keys had already reached the daemon.
+
+The [private comparison patch](tools/gtk3-dispatch.patch) keeps one D-Bus
+request in flight per focused context. It lets GTK process the rejected
+event, including any selection reset, before sending the next request.
+Both snooper and filter paths use the queue. Focus loss discards unsent
+events and invalidates the outstanding callback. The GTK main loop remains
+asynchronous. No sleeps, synthetic selection handling or system changes.
+
+At `9e6ade6` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50472888845/job/155737762046)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50472894155/job/155737778954)
+each passed 24/24 rapid queued checks, 24/24 Spanish clear checks and
+103/103 profile checks with serialized dispatch. Both installed frontend
+tests still produced `example.org` in place of `manana@example.org`.
+In the private branch trace `jcjogj8l`, the first queued selection changed
+at 949154937 µs, the field cleared at 949157837 and new preedit began at
+949160021. The asynchronous callback marker was present and sync was unset.
+
+Use the Linux desktop probe build and dependencies from the Ubuntu job,
+including extra-cmake-modules. With the pinned fcitx5-gtk checkout available
+at `build/fcitx5-gtk-src`, run the two commands separately.
+
+```sh
+bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src upstream
+bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src serialized
+```
+
+Both use an archived source copy and a private module cache for the scratch
+editor. The harness verifies that the editor mapped the intended module.
+CI runs the unchanged pinned control when the installed Spanish step fails.
+Every failing replay returns nonzero. The patch is research evidence only.
+It deliberately aborts the private client on queue overflow. Production
+review still needs a backpressure policy, focus transitions under backlog,
+other GTK applications, explicit forwarded keys and nested main loops.
+Do not install this test module. The addon alone cannot order events already
+queued by a foreign client. No upstream submission has been made.
+
 ### Spanish clear and missing input
 
 The [Linux 0.6.1 failure](https://github.com/peteVo/schnellerTyp-e/actions/runs/47366939084/job/145159171821)

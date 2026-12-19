@@ -76,6 +76,16 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         addon_dirs = str(build / "stage" / module.parent.relative_to("/")) + ":" + addon_dirs
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
+    comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
+    gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
+    if comparison or gtk_build:
+        if (comparison not in ("upstream", "serialized") or clients != ["gtk-wayland"]
+                or gtk_sync or native_protocol or installed or not gtk_build):
+            raise ValueError("Invalid private GTK comparison")
+        private_dir = Path(gtk_build).resolve(strict=True)
+        if private_dir.parent != build or not private_dir.name.startswith("gtk-order."):
+            raise ValueError("Expected a scratch GTK build inside the probe directory")
+        private_module = (private_dir / "out/gtk3/im-fcitx5.so").resolve(strict=True)
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
                  "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
                  "FCITX_ENABLE_SYNC_MODE"):
@@ -227,6 +237,8 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if comparison:
+                    command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
             application = start(command, name)
@@ -256,6 +268,13 @@ Layout=
                 def state():
                     return json.loads(state_file.read_text())
             wait_for(state, lambda s: s and s.get("focus") == "normal")
+            if comparison:
+                # Check the scratch child only. Do not retain process maps or host paths.
+                def module_loaded():
+                    with Path(f"/proc/{application.pid}/maps").open() as mappings:
+                        return any(line.rstrip().endswith(" " + str(private_module)) for line in mappings)
+                wait_for(module_loaded)
+                print(f"Verified private GTK module ({comparison}) in the scratch editor", flush=True)
             run("fcitx5-remote", "-o")
             selected = "schnellerTyp-e" if engine == "addon" else "keyboard-us"
             run("fcitx5-remote", "-s", selected)
@@ -763,6 +782,7 @@ Layout=
             (output / "context.json").write_text(json.dumps({"engine": engine, "delay_ms": key_delay_ms,
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
+                "gtk_comparison": comparison or "installed",
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
