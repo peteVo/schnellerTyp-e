@@ -22,6 +22,14 @@ RetroScrollView {
     property bool supportsEdits: false
     property string editMessage: ""
     readonly property int practiceColumns: practice.columns
+    readonly property bool compactPractice: practiceColumns === 1 && height < 450 * Theme.textScale
+    FontMetrics { id: practiceMetrics; font: rawInput.font }
+
+    function editorHeight(editor) {
+        const minimum = compactPractice ? Math.ceil(2 * practiceMetrics.lineSpacing) + 16
+                                        : Math.max(128, 6 * editor.font.pixelSize + 24)
+        return Math.max(minimum, editor.implicitHeight)
+    }
     signal shortcutsRequested()
     signal diagnosticsRequested()
 
@@ -84,7 +92,7 @@ RetroScrollView {
     ColumnLayout {
         width: Math.min(780, typing.availableWidth - 24)
         x: (typing.availableWidth - width) / 2
-        spacing: 14
+        spacing: typing.compactPractice ? 6 : 14
 
         RowLayout {
             Layout.fillWidth: true
@@ -175,19 +183,19 @@ RetroScrollView {
             Layout.fillWidth: true
             columns: width >= 660 * Theme.textScale ? 2 : 1
             columnSpacing: 12
-            rowSpacing: 12
+            rowSpacing: typing.compactPractice ? 6 : 12
 
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 Layout.preferredWidth: 1
-                spacing: 8
+                spacing: typing.compactPractice ? 4 : 8
                 RetroLabel { text: qsTr("Raw keys"); font.weight: Font.DemiBold }
                 RetroEditor {
                     id: rawInput
                     objectName: "practiceInput"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(128, 6 * font.pixelSize + 24)
+                    Layout.preferredHeight: typing.editorHeight(rawInput)
                     font.family: Theme.monoFamily
                     font.pixelSize: Theme.textSize(16)
                     text: typing.defaultPracticeExample
@@ -198,7 +206,7 @@ RetroScrollView {
                     color: Theme.textPrimary
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText
-                    padding: 12
+                    padding: typing.compactPractice ? 8 : 12
                     placeholderText: qsTr("Type raw keys here")
                 }
             }
@@ -207,13 +215,13 @@ RetroScrollView {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 Layout.preferredWidth: 1
-                spacing: 8
+                spacing: typing.compactPractice ? 4 : 8
                 RetroLabel { text: qsTr("Composed result"); font.weight: Font.DemiBold }
                 RetroEditor {
                     id: outputArea
                     objectName: "practiceResult"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(128, 6 * font.pixelSize + 24)
+                    Layout.preferredHeight: typing.editorHeight(outputArea)
                     font.family: Theme.monoFamily
                     font.pixelSize: Theme.textSize(16)
                     text: typing.previewOutput
@@ -224,7 +232,7 @@ RetroScrollView {
                     color: Theme.textPrimary
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText
-                    padding: 12
+                    padding: typing.compactPractice ? 8 : 12
                     placeholderText: qsTr("Your result appears here")
                 }
             }

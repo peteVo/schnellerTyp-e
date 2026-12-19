@@ -1061,9 +1061,22 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             if (largeText)
                 check("large application font reaches the navigation controls", railWidth >= 216);
             if (shot % pages.size() == 0) {
-                const auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
+                auto* typing = window->findChild<QQuickItem*>(QStringLiteral("typingPage"));
                 check("practice panes adapt to the workbench width",
                       typing && typing->property("practiceColumns").toInt() == (size.width() >= 920 && !largeText ? 2 : 1));
+                if (size.width() == 640 && !largeText) {
+                    const auto visibleEditor = [typing](const QQuickItem* editor) {
+                        if (!typing || !editor || !editor->isVisible() || editor->property("text").toString().isEmpty())
+                            return false;
+                        const auto bounds = editor->mapRectToItem(typing, QRectF(0, 0, editor->width(), editor->height()));
+                        const auto padding = editor->property("topPadding").toReal() + editor->property("bottomPadding").toReal();
+                        return QRectF(0, 0, typing->width(), typing->height()).contains(bounds)
+                            && bounds.height() >= 48 && bounds.height() >= editor->property("contentHeight").toReal() + padding;
+                    };
+                    check("raw keys and composed result fit together at minimum size",
+                          visibleEditor(window->findChild<QQuickItem*>(QStringLiteral("practiceInput")))
+                          && visibleEditor(window->findChild<QQuickItem*>(QStringLiteral("practiceResult"))));
+                }
             }
             if (pages[shot % pages.size()] == QStringLiteral("preferences")) {
                 auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
