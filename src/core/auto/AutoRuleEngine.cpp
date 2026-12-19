@@ -165,6 +165,19 @@ bool spanishNominal(const accent::Candidates& forms)
     return true;
 }
 
+bool spanishVowels(const accent::Candidates& forms)
+{
+    if (forms.accentScore < 350 || forms.runnerUp || forms.accentScore < forms.rawScore + 75)
+        return false;
+    // A stressed weak vowel next to an open vowel marks a hiatus.
+    // Diaeresis signals a pronounced u before e or i.
+    const auto text = forms.accented;
+    constexpr std::array sequences{"aí", "eí", "oí", "aú", "eú", "oú", "ía", "íe",
+                                   "ío", "úa", "úe", "úo", "güe", "güi"};
+    return std::any_of(sequences.begin(), sequences.end(),
+                       [text](auto pair) { return text.find(pair) != std::string_view::npos; });
+}
+
 bool validVietnamese(std::u32string_view word)
 {
     std::vector<vn::Letter> letters;
@@ -381,12 +394,22 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         return {raw_, AutoLanguage::Literal, 0};
     const auto prefix = profile_.includes(AutoLanguage::French) ? accent::frenchElisionLength(token) : 0;
     const auto word = token.substr(prefix, last + 1 - prefix);
-    if (word.empty() || word.size() > accent::MaxWordLength
-        || !std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha))
+    if (word.empty() || word.size() > accent::MaxWordLength)
         return {raw_, AutoLanguage::Literal, 0};
     const auto spelling = lower(word);
     if (literalWords_.contains(spelling))
         return {raw_, AutoLanguage::Literal, 0};
+    if (!std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha)) {
+        if (final && profile_.policy == AutoPolicy::European) {
+            const int fr = profile_.includes(AutoLanguage::French)
+                ? accent::spellingScore(accent::Language::French, spelling) : 0;
+            const int es = profile_.includes(AutoLanguage::Spanish) && !prefix
+                ? accent::spellingScore(accent::Language::Spanish, spelling) : 0;
+            if (std::max(fr, es) >= 330 && (fr > es + 55 || es > fr + 55))
+                return {raw_, fr > es ? AutoLanguage::French : AutoLanguage::Spanish, std::max(fr, es)};
+        }
+        return {raw_, AutoLanguage::Literal, 0};
+    }
 
     struct Evidence {
         AutoLanguage language;
@@ -394,6 +417,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         Candidate conversion{};
         bool foldedGerman = false;
         bool grammatical = false;
+        bool imperative = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
@@ -423,8 +447,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             if (dialect == accent::Language::French && spelling == U"meme")
                 break;
             const bool languageContext = context_ == entry.language || (prefix > 0 && dialect == accent::Language::French);
-            const bool rare = languageContext && accents.accentScore >= 275
-                && accents.rawScore == 0 && accents.runnerUp == 0;
+            const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
+            const bool rare = languageContext && accents.runnerUp == 0
+                && ((accents.accentScore >= 275 && accents.rawScore == 0)
+                    || (extended && accents.accentScore >= 250
+                        && accents.accentScore >= accents.rawScore + 85));
             const bool inflection = languageContext && dialect == accent::Language::French
                 && accents.accentScore >= 325 && frenchUnaccentedEnding(accents);
             const bool verb = dialect == accent::Language::French && prefix == 0
@@ -432,8 +459,17 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && frenchVerb(accents, cue_ == Cue::FrenchAuxiliary);
             const bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
                 && cue_ == Cue::SpanishDeterminer && languageContext && spanishNominal(accents);
+            const bool vowels = dialect == accent::Language::Spanish && profile_.policy == AutoPolicy::European
+                && word.size() >= 5 && !unicode::isAsciiUpper(word.front())
+                && evidence.front().literal == 0 && spanishVowels(accents);
+            // A French plural command may be the first word of the sentence.
+            entry.imperative = dialect == accent::Language::French && profile_.policy == AutoPolicy::European
+                && (languageContext || context_ == AutoLanguage::Literal) && word.size() >= 6
+                && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
+                && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
+                && accents.runnerUp == 0 && evidence.front().literal == 0;
             entry.grammatical = verb || nominal;
-            if (accents.confident() || rare || inflection || verb || nominal)
+            if (accents.confident() || rare || inflection || entry.grammatical || entry.imperative || vowels)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }
@@ -502,8 +538,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
         // A strong independent accent match can use prior-word evidence to
         // resolve a cognate. The local restore threshold still protects homographs.
-        const int contextBonus = entry.grammatical ? 120 : (accentLanguage ? 80 : 45);
-        const int score = candidate.score + (languageContext ? contextBonus : 0);
+        const bool strongAccent = accentLanguage && profile_.policy == AutoPolicy::European
+            && word.size() >= 6 && candidate.score >= entry.literal + 120;
+        const int contextBonus = strongAccent ? 100 : (accentLanguage ? 80 : 45);
+        const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
+                                          : (entry.imperative ? 45 : 0);
+        const int score = candidate.score + bonus;
         const int margin = accentLanguage && !languageContext && english >= 330 ? 80 : 65;
         if (score < rawScore + margin)
             continue;

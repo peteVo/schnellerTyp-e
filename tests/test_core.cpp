@@ -465,6 +465,23 @@ void testCombinedProfiles()
     check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
           U"El término es nuevo. Yo termino pronto. ", *spanish);
     check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
+    check("French rare in context", U"Voici un abecedaire. Une eclaircie. ",
+          U"Voici un abécédaire. Une éclaircie. ", *french);
+    check("Spanish rare in context", U"Necesito una espatula. Otra orquidea. ",
+          U"Necesito una espátula. Otra orquídea. ", *spanish);
+    check("Rare spelling after English", U"Please save abecedaire. ", U"Please save abecedaire. ", *french);
+    check("Spanish rare technical", U"Una espatula.py ", U"Una espatula.py ", *spanish);
+    check("French explicit accent as evidence", U"Une étude precise ", U"Une étude précise ", *french);
+    check("Spanish explicit accent as evidence", U"Compré otra cámara fotografica ",
+          U"Compré otra cámara fotográfica ", *spanish);
+    check("French accented sentence boundary", U"Une étude. precise ", U"Une étude. precise ", *french);
+    check("French unknown accent is neutral", U"Zèxxy precise ", U"Zèxxy precise ", *french);
+    check("French plural imperative", U"Deplacez le curseur. Reglez le son. ",
+          U"Déplacez le curseur. Réglez le son. ", *french);
+    check("French imperative after English", U"Run deplacez now. ", U"Run deplacez now. ", *french);
+    check("Spanish vowel hiatus", U"He leido mucho. La peluqueria abre. ",
+          U"He leído mucho. La peluquería abre. ", *spanish);
+    check("Spanish English name", U"Read about Daria today. ", U"Read about Daria today. ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)

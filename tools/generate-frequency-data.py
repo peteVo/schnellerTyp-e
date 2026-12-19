@@ -41,8 +41,10 @@ ACCENT_FOLDS = {
 }
 MAX_FOLDED_LENGTH = 32
 MAX_ACCENT_CANDIDATES = 3
-ACCENT_SUPPLEMENT_CAP = 8_000
+ACCENT_SUPPLEMENT_CAP = 12_000
 ACCENT_SUPPLEMENT_MIN_SCORE = 275
+LONG_ACCENT_MIN_SCORE = 250
+LONG_ACCENT_MIN_LENGTH = 7
 
 
 def eligible(word: str, lang: str) -> bool:
@@ -95,8 +97,11 @@ def accent_entries(lang: str, candidates: Iterable[str], frequency: Callable[[st
         if supplemental and word == folded:
             continue
         score = frequency(word)
-        if supplemental and score < ACCENT_SUPPLEMENT_MIN_SCORE:
-            continue
+        if supplemental:
+            floor = (LONG_ACCENT_MIN_SCORE if len(folded) >= LONG_ACCENT_MIN_LENGTH
+                     else ACCENT_SUPPLEMENT_MIN_SCORE)
+            if score < floor:
+                continue
         selected.add(word)
         groups.setdefault(folded, []).append((word, score))
 
