@@ -149,7 +149,13 @@ key across a pause, resume or application rule reload. A stale first
 letters in the Vietnamese override must queue one replacement with `â`.
 The replay checks that current Ctrl+A cancels it and stale Ctrl+A cannot.
 It also checks two queued Backspaces and a target change without starting
-the hook. The live timing limits in [Platforms](PLATFORMS.md) still apply.
+the hook. The same test replays the interactive probe's 150 cases across
+12 mode and input method combinations plus the 20-line stress case.
+It applies queued edits to a string immediately or after all translated
+keys have arrived. It checks the destination, edit generation, erase
+bounds, pending press count, tagged acknowledgements and final text.
+It does not use a worker thread, OS keyboard layout, live hook or SendInput.
+The live timing limits in [Platforms](PLATFORMS.md) still apply.
 
 All four independent held-out profiles miss the 95% positive gate and
 change some valid raw spellings. Spanish also changes one item in a

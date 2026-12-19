@@ -5,6 +5,7 @@
 #include "hook/WindowsInputTag.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "windows_probe_input.hpp"
+#include "windows_probe_samples.hpp"
 
 #include <uiohook.h>
 
@@ -36,6 +37,108 @@ namespace st {
 // Drive the production target transitions, engines and FIFO on one thread.
 // No hook, injector thread, OS focus query or keyboard input is involved.
 struct WindowsDeliveryReplay {
+    static KeyEvent translated(wchar_t c)
+    {
+        KeyEvent key;
+        switch (c) {
+        case L' ': key.kind = KeyKind::Space; key.character = U' '; break;
+        case L'\b': key.kind = KeyKind::Backspace; break;
+        case L'\n': key.kind = KeyKind::Enter; key.rawCode = VK_RETURN; break;
+        case probe::kEndKey: key.kind = KeyKind::Navigation; key.rawCode = VK_END; break;
+        case 0x1b: key.kind = KeyKind::Escape; break;
+        case 0x16:
+        case 0x1a:
+            key = KeyEvent::character_(c == 0x16 ? U'v' : U'z');
+            key.ctrl = key.alt = true;
+            break;
+        default: key = KeyEvent::character_(c, c >= L'A' && c <= L'Z'); break;
+        }
+        return key;
+    }
+
+    // Apply the FIFO to a string, never to the desktop. Every probe
+    // character fits in one UTF-16 unit. End leaves the caret at the end.
+    static bool replay(HookService& service, const probe::Sample& sample, bool delayed)
+    {
+        service.resetEngineState();
+        std::u32string visible;
+        const auto drain = [&] {
+            std::size_t presses = 0;
+            for (const auto& edit : service.queue_) {
+                if (edit.target != service.captureTarget_ || edit.generation != service.editGeneration_.load()
+                    || edit.backspaces < 0 || static_cast<std::size_t>(edit.backspaces) > visible.size())
+                    return false;
+                visible.resize(visible.size() - static_cast<std::size_t>(edit.backspaces));
+                visible += edit.text;
+                if (edit.virtualKey == VK_RETURN)
+                    visible += U"\r\n";
+                else if (edit.virtualKey && (edit.virtualKey != VK_END || !edit.extended))
+                    return false;
+                presses += static_cast<std::size_t>(edit.backspaces) + edit.text.size() + (edit.virtualKey != 0);
+            }
+            if (presses != static_cast<std::size_t>(service.syntheticPending_.load()))
+                return false;
+            service.queue_.clear();
+            KBDLLHOOKSTRUCT tagged{};
+            tagged.dwExtraInfo = kWindowsInputTag;
+            for (std::size_t i = 0; i < presses; ++i)
+                if (service.dispatchWindowsKey(WM_KEYDOWN, reinterpret_cast<std::uintptr_t>(&tagged)))
+                    return false;
+            return service.syntheticPending_.load() == 0;
+        };
+        for (const auto c : sample.raw) {
+            const auto key = translated(c);
+            const auto generation = service.editGeneration_.load();
+            if (!service.processWindowsKey(key, generation, L"scratch.exe", 0, c == probe::kEndKey)) {
+                if (key.kind == KeyKind::Backspace && !visible.empty())
+                    visible.pop_back();
+                else if (key.kind == KeyKind::Enter)
+                    visible += U"\r\n";
+                else if (!key.isChord() && (key.kind == KeyKind::Character || key.kind == KeyKind::Space))
+                    visible += key.character;
+            }
+            if (!delayed && !drain())
+                return false;
+        }
+        return drain() && std::equal(visible.begin(), visible.end(), sample.expected.begin(), sample.expected.end());
+    }
+
+    static void profiles(RuleEngineRegistry& registry, const auto& check)
+    {
+        HookService service;
+        service.setEnabled(true);
+        service.running_.store(true);
+        check("fixed synthetic target", service.selectWindowsTarget({1, 2, 3, 4}, true, true));
+        unsigned count = 0;
+        for (const auto& mode : probe::kModes) {
+            auto engine = registry.create(mode.engineId);
+            check("registered probe engine", engine != nullptr);
+            if (!engine)
+                continue;
+            if (mode.vni)
+                engine->applyOptions({{"method", "vni"}});
+            service.setWindowsEngines(std::move(engine), {});
+            const auto verify = [&](const probe::Sample& sample) {
+                for (bool delayed : {false, true}) {
+                    if (!replay(service, sample, delayed)) {
+                        std::printf("Probe scenario %u (%s)\n", count + 1, delayed ? "queued" : "immediate");
+                        check("synthetic delivery of interactive probe sample", false);
+                    }
+                }
+                ++count;
+            };
+            for (const auto& sample : probe::samplesFor(mode))
+                verify(sample);
+            if (mode.flag.empty()) {
+                const auto [raw, expected] = probe::stressLine();
+                verify({L"Mixed stress", raw, expected, 0});
+            }
+        }
+        std::printf("%u synthetic scenarios in immediate and queued delivery\n", count);
+        check("all probe scenarios replayed", std::size(probe::kModes) >= 12 && count >= 151);
+        service.stop();
+    }
+
     static void run(RuleEngineRegistry& registry, const auto& check)
     {
         HookService service;
@@ -271,6 +374,7 @@ int main()
     auto& registry = st::RuleEngineRegistry::instance();
     registry.registerBuiltins();
     st::WindowsDeliveryReplay::run(registry, check);
+    st::WindowsDeliveryReplay::profiles(registry, check);
     auto fallback = registry.create("auto");
     std::vector<st::HookService::WindowsRule> rules;
     rules.push_back({L"editor.exe", registry.create("es")});
