@@ -39,7 +39,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## R01 — reproducible bug triage before cosmetic masking
 - [x] Isolate dispatch ordering from version differences using matched unmodified and serialized 5.1.8 modules. Verify the loaded module in each private Ubuntu client. Both unmodified builds failed. Keep the installed frontend gate open.
-- [ ] Check the same serialized dispatch on Arch with the original installed comparisons still enabled. Verify the GLib code generator in the private CI build.
+- [x] Check the same serialized dispatch on Arch with the original installed comparisons still enabled. The 059851c branch passed 24/24 rapid, 24/24 Spanish and 103/103 profiles with sync unset.
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.
 - [x] Reproduce same seed/sequence, collect sanitized synthetic event trace, focus/preedit states and timing. Separate test harness race, transport dropped events, settings race and actual engine defect; add targeted deterministic regression where possible. If Windows cannot run native Linux, use hosted CI and prepare Linux command/issue; do not pretend WSL equals Hyprland. Add bounded repeated private matrix runs to expose nondeterminism, not blindly retry failures to green. Fix the root cause or keep release blocker with exact reproduction and owner action.
 - [ ] Audit existing open issues and smoke startup/exit, invalid saved profile, service restart/disconnected state, duplicate instance, settings persistence, locale/UTF-8 rendering. Rank P0 data corruption, dropped/duplicated input, unsafe sensitive behavior, incorrect target; P1 broken core workflows; P2 visual/quality. Record a triage table in docs/DEVELOPMENT-LOG.md with tests. Resolve P0/P1 within campaign, not defer to a design-only release.
@@ -99,7 +99,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 ## R11 — quality improvement, not language expansion
 - [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
 - [x] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Development gains were one additional French and one additional Spanish passage.
-- [ ] Check German spelling evidence before case folding. Lock policy and compare against the earlier engine on every preserved set.
+- [x] Check German spelling evidence before case folding and carry established language across shared cognates. Lock policy before the next evaluation.
+- [ ] Compare the locked changes against the earlier engine on all sixteen preserved sets and document any regressions.
 - [x] Test grammatical cues on French and Spanish development cases, including tense, ambiguous literals and focus changes. Keep the final independent gate open.
 - [x] Reproduce the pinned dictionaries on Windows and test expanded French and Spanish coverage, including evidence from preaccented words.
 - [x] Separate German sharp-S and umlaut decisions and retain competing French and Spanish contexts in European Automatic. Check homographs and unchanged profile defaults.

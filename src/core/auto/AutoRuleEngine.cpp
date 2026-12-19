@@ -379,7 +379,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     // that exact spelling. Absence favours preserving the user's original keys.
     if ((de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
         const auto spelling = unicode::toUtf8(lower(de));
-        if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
+        // "Floß" is a noun, but "floss" is already a correctly spelled verb.
+        // Only veto a conversion if the matching ss alternative is attested.
+        const bool caseConflict = profile_.policy == AutoPolicy::European
+            && std::binary_search(kGermanCaseConflicts.begin(), kGermanCaseConflicts.end(), unicode::toUtf8(de));
+        if (caseConflict || !std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
             if (profile_.policy == AutoPolicy::European && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos)
                 de = german_.withLiteralSs();
             else
@@ -595,14 +599,17 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     auto literalLanguage = strongestRaw->literal >= 330
         && (strongestRaw->literal >= runnerUpRaw + 55 || agreesWithContext)
         ? strongestRaw->language : AutoLanguage::Literal;
-    // A word shared by French and Spanish can rule out English and German
-    // without deciding between the two. Retain an established language or
-    // let both compete on the next token, including the usual tie veto.
+    // A common cognate such as "plan" can preserve existing context even
+    // when it is also common in English. Without context let both languages
+    // compete only if they clearly outrank English and German.
     const auto& [en, de, fr, es] = evidence;
-    if (profile_.policy == AutoPolicy::European && literalLanguage == AutoLanguage::Literal
-        && std::min(fr.literal, es.literal) >= std::max({450, en.literal + 55, de.literal + 55})) {
-        literalLanguage = context_ == AutoLanguage::French || context_ == AutoLanguage::Spanish
-            ? context_ : frenchOrSpanish;
+    const int shared = std::min(fr.literal, es.literal);
+    if (profile_.policy == AutoPolicy::European && literalLanguage == AutoLanguage::Literal && shared >= 450) {
+        const bool established = context_ == AutoLanguage::French || context_ == AutoLanguage::Spanish;
+        if (shared >= std::max(en.literal, de.literal) + 55)
+            literalLanguage = established ? context_ : frenchOrSpanish;
+        else if (established && shared + 55 > strongestRaw->literal)
+            literalLanguage = context_;
     }
     Candidate best;
     int bestConversion = 0;

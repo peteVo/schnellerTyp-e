@@ -673,3 +673,10 @@
 
 - Parent `059851ce953b4bb4f12836a4ea436f8b52c4a464`. With independent inputs frozen at 572235c, audited the pinned dictionary for singular and plural agreement. Require a confidently attested plural with matching stem and accents. Apply in limited French and Spanish contexts. Preserve English competition, sentence and focus boundaries, technical recovery and legacy policies.
 - Five of seven new regression checks initially failed including noun versus participle and noun versus verb examples. Final Release MinGW Werror 16/16 and engine 261/261. Development exact positives FR 144/152, ES 150/157, DE 151/151, European 102/105, all other categories perfect. French still one below threshold. No new blind evaluation yet. Next examine case-sensitive evidence for German using the existing CC0 source. The downloaded source SHA-256 matched the generator.
+
+## 2026-12-19 — R11 round nine, casing and shared context
+
+- Parent `0ac56f23d812750ed601ebfec71755e98e878def`. The [059851c Arch job](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498648301/job/155816817732) found the generator and passed all installed and private checks. Downloaded evidence confirmed asynchronous 24/24 + 24/24 + 103/103 with GTK 3.24.52 and Fcitx 5.1.25. Earlier installed corruption remains open.
+- Reproduced three German casing failures including `floß` for `floss` and `Raße` for `Rasse`. Generated 16 source-derived case conflicts from the pinned CC0 file. Prior 250,108 bytes and 11,837 entries unchanged. Generator --check passed. Apply to the two stable European policies with German enabled.
+- Four of 14 new European development phrases lost context on common cognates. Now 14/14 after letting a close frequency tie preserve established French or Spanish. Neutral, English switches and sentence resets tested. Release MinGW Werror 16/16 and 270/270 engine checks. Same expanded development scores as round eight.
+- Lock rounds eight and nine together now. Next replay every frozen group and compare exact transitions to the earlier engine before reporting. No changes to the quality gates.

@@ -58,7 +58,9 @@ Use existing pinned wordfreq generator pattern; verify redistribution license/at
 The French, Spanish and European profiles retain a language category and
 a short-lived grammatical cue. They never revisit a committed word. In
 European mode, a strong French/Spanish tie can preserve an established
-language or let both compete on the next word. An existing accented
+language or let both compete on the next word. A common word such as
+`plan` can carry established context across a close tie with English
+without independently choosing French or Spanish. An existing accented
 spelling can supply evidence without changing the displayed text. A reset
 discards both categories.
 
@@ -79,7 +81,9 @@ cannot be established at the word boundary.
 
 In German/English and European modes, an unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
-rendering respects the configured German digraph exceptions. Both legacy
+rendering respects the configured German digraph exceptions. The engine
+retains an attested `ss` spelling when the source list supports its
+sharp-S alternative only with different capitalization. Both legacy
 Vietnamese-first profiles retain their previous policy. Use Escape before
 the word boundary for a literal spelling. Standalone French and Spanish
 also offer explicit compose.

@@ -385,6 +385,12 @@ void testGermanEnglish()
     check("German attested sharp s and umlaut", U"Viele Gruesse. Die Fuesse. ",
           U"Viele Grüße. Die Füße. ", *engine);
     check("German technical ss", U"Nuesse.csv Schuesse_1 ", U"Nuesse.csv Schuesse_1 ", *engine);
+    check("German lowercase past forms", U"Das Wasser floss ruhig. Sie schoss ein Tor. ",
+          U"Das Wasser floss ruhig. Sie schoss ein Tor. ", *engine);
+    check("German lowercase participle", U"Er hat geschossen. Sie schossen. ",
+          U"Er hat geschossen. Sie schossen. ", *engine);
+    check("German distinct noun", U"Das Floss schwimmt. ", U"Das Floß schwimmt. ", *engine);
+    check("German literal noun", U"Die Rasse. Die Rassen. ", U"Die Rasse. Die Rassen. ", *engine);
     engine->applyOptions({{"umlauts", "false"}});
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
@@ -451,6 +457,14 @@ void testCombinedProfiles()
     check("European preserve French homograph", U"Il faut tuer le temps. ",
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
+    check("European German casing", U"Es floss. Ein Floss. ", U"Es floss. Ein Floß. ", *western);
+    check("European context across cognates", U"El plan de la region. Une radio de la region. ",
+          U"El plan de la región. Une radio de la région. ", *western);
+    check("European shared adjective", U"Esta simple decision. Cette simple decision. ",
+          U"Esta simple decisión. Cette simple décision. ", *western);
+    check("European neutral and switched context", U"Un plan de la region. El plan is our final decision. ",
+          U"Un plan de la region. El plan is our final decision. ", *western);
+    check("European sentence resets evidence", U"El plan. La region. ", U"El plan. La region. ", *western);
     check("auto-es-en/option argument and following prose",
           U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
     check("auto-es-en/attached option value has no spillover",
