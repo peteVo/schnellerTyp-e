@@ -97,6 +97,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [ ] If Linux runtime hardware unavailable on Windows, complete code/CI and handoff exact commands to owner. Preserve Linux v0.6.1 functionality and settings migration. No host configuration edits. Commit/push.
 
 ## R11 — quality improvement, not language expansion
+- [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
+- [ ] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Compare conservative development changes against the locked engine on every preserved set.
 - [x] Test grammatical cues on French and Spanish development cases, including tense, ambiguous literals and focus changes. Keep the final independent gate open.
 - [x] Reproduce the pinned dictionaries on Windows and test expanded French and Spanish coverage, including evidence from preaccented words.
 - [x] Separate German sharp-S and umlaut decisions and retain competing French and Spanish contexts in European Automatic. Check homographs and unchanged profile defaults.

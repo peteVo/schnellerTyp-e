@@ -86,3 +86,27 @@ Pre-evaluation SHA-256 values use UTF-8 with LF newlines.
 | `round4-es.tsv` | 160 | 170 | 50 | 32 | 32 | `1e0788de80a25be683e4c3bfe932e857af65936ff43916e69e8df353a4699eda` |
 | `round4-european.tsv` | 150 | 170 | 75 | 32 | 36 | `e38d53d2062073eb64e5aa93451773f0aa84e47b31e2738a2cf2cd5020e8b734` |
 | `round4-fr.tsv` | 160 | 170 | 50 | 32 | 32 | `152bc9c5755bdbe8b9f262d4fc667c1d5da32cf01b9842ae79f91f31bd98238e` |
+
+## Related word forms and language changes
+
+The four `transfer-*.tsv` files are a supplementary blind check for
+further rounds. They focus on short natural phrases including noun and
+verb competition, German digraphs, technical literals and abrupt changes
+of language. All 272 scenarios were authored without consulting engine
+outputs for these inputs. No full input repeats an earlier TSV or another
+row in its own file. The European profile reuses pairwise material, as do
+the shared literals and disabled-language examples. Count each file
+separately. These smaller sets supplement both full independent evaluations.
+All thresholds still apply, including on the smaller categories.
+
+Run `python tools/verify-automatic-quality.py PATH_TO_RUNNER` with the
+built `schnellertype_automatic_quality_tests` executable. It checks the
+LF-normalized SHA-256 values and counts for all four groups before
+starting, reports all profiles and fails if any threshold is missed.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `transfer-de.tsv` | 28 | 12 | 12 | 8 | 8 | `a5d90860b6fffc4a582ba966e6c925f9374e993ee8919e4e5861d069d8180cee` |
+| `transfer-es.tsv` | 28 | 12 | 12 | 8 | 8 | `6465c5ce2524440c180db270563275411c2c15bd9575b8ecdebf2ca3f013244c` |
+| `transfer-european.tsv` | 28 | 12 | 12 | 8 | 8 | `c0d8f8530cd102395ae3015eb94053dba6d0da4d4b3f007234ee681f0c39c166` |
+| `transfer-fr.tsv` | 28 | 12 | 12 | 8 | 8 | `1d2eb33b4ef5ec305d19cba3eb56eb28314fe4239a788baeffd3d1665146334c` |
