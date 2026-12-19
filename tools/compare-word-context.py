@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Offline UD experiment. Print aggregate counts only. No runtime model is written."""
+
+import argparse
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unicodedata
+
+
+LANGUAGES = ("fr", "es", "de", "en")
+GERMAN = str.maketrans({"ß": "ss", "ä": "ae", "ö": "oe", "ü": "ue"})
+LIGATURES = str.maketrans({"œ": "oe", "æ": "ae"})
+
+
+def fold(word, language):
+    word = word.translate(GERMAN) if language == "de" else word.translate(LIGATURES)
+    decomposed = unicodedata.normalize("NFD", word)
+    return "".join(c for c in decomposed if unicodedata.category(c) != "Mn")
+
+
+def pairs(data, language):
+    """Use consecutive surface words. Reset at punctuation, gaps and sentence boundaries."""
+    for line in data.decode("utf-8").splitlines():
+        if not line.startswith("# text = "):
+            continue
+        previous = ""
+        for word in line[9:].split():
+            raw = fold(word.lower(), language)
+            if not (raw.isascii() and raw.isalpha() and word.isalpha()):
+                previous = ""
+                continue
+            if word.isupper():
+                raw = raw.upper()
+            elif word.istitle():
+                raw = raw.capitalize()
+            elif not word.islower():
+                previous = ""
+                continue
+            yield previous, raw, word
+            previous = raw
+
+
+def verified_samples(directory, lang, split):
+    name = f"{lang}-{split}.conllu"
+    data = (directory / name).read_bytes()
+    checksums = Path(__file__).with_name("word-context.sha256").read_text(encoding="ascii")
+    if f"{sha256(data).hexdigest()} {name}" not in checksums.splitlines():
+        raise ValueError(f"{name} does not match the pinned UD release")
+    samples = list(pairs(data, lang))
+    if not samples:
+        raise ValueError(f"No surface words found in {name}")
+    return samples
+
+
+def supported(counts, minimum):
+    best, count = counts.most_common(1)[0]
+    return best if count >= minimum and count * 100 >= 95 * sum(counts.values()) else None
+
+
+def train(samples):
+    words = defaultdict(Counter)
+    contexts = defaultdict(Counter)
+    for previous, raw, actual in samples:
+        words[raw][actual] += 1
+        if previous:
+            contexts[previous, raw][actual] += 1
+    return ({k: v for k, counts in words.items() if (v := supported(counts, 5))},
+            {k: v for k, counts in contexts.items() if (v := supported(counts, 2))})
+
+
+def native(runner, mode, samples):
+    """Replay unique pairs through CompositionSession, recover the final word from strict diagnostics."""
+    distinct = list(dict.fromkeys(samples))
+    output = [target for _, _, target in distinct]
+    with tempfile.TemporaryDirectory() as scratch:
+        path = Path(scratch) / "pairs.tsv"
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
+            for prev, raw, target in distinct:
+                label = "positive" if raw != target else "literal"
+                prefix = prev + " " if prev else ""
+                stream.write(f"{label}\t{prefix}{raw}\t{prefix}{target}\n")
+        # A two-category diagnostic always fails the other three required
+        # categories. Its status cannot stand in for the release evaluation.
+        result = subprocess.run([runner, mode, path.name], cwd=scratch, capture_output=True,
+                                encoding="utf-8", timeout=180, check=False)
+    totals = re.findall(r"^[-a-z]+ (?:literal|positive) (\d+)/(\d+) ", result.stdout, re.M)
+    failures = result.stderr.splitlines()
+    if (result.returncode != 1 or len(totals) != 2 or sum(int(n) for _, n in totals) != len(output)
+            or sum(int(n) - int(ok) for ok, n in totals) != len(failures)):
+        raise ValueError(f"Incomplete native replay for {mode}")
+    seen = set()
+    for line in failures:
+        match = re.fullmatch(r"pairs.tsv:(\d+) \[(?:literal|positive)\] .+ -> (.+) \(expected .+ \)", line)
+        if not match:
+            raise ValueError("Unexpected native diagnostic")
+        index = int(match[1]) - 1
+        if index in seen or not 0 <= index < len(output):
+            raise ValueError("Invalid native row")
+        seen.add(index)
+        output[index] = match[2].split()[-1]
+    return dict(zip(distinct, output))
+
+
+def unopposed(training):
+    # Veto an alternative if any language uses this bare spelling or
+    # another restoration, even if its frequency is low.
+    forms = defaultdict(Counter)
+    legacy = Path(__file__).resolve().parents[1] / "src/core/auto/FrequencyData.inc"
+    english_table = legacy.read_text(encoding="utf-8").split("kEnglishWords{{")[1].split("}};")[0]
+    english = set(re.findall(r'\{"([a-z]+)", \d+\}', english_table))
+    if len(english) != 30000:
+        raise ValueError("Incomplete English frequency veto")
+    for data in training.values():
+        for _, raw, word in data:
+            forms[raw.lower()][word.lower()] += 1
+    return {raw: next(iter(counts)) for raw, counts in forms.items()
+            if len(counts) == 1 and raw not in counts and raw not in english and sum(counts.values()) >= 5}
+
+
+def evaluate(mode, language, samples, model, observed, safe):
+    words, contexts = model
+    totals = [0, 0]
+    scores = [[0, 0] for _ in range(4)]
+    for prev, raw, target in samples:
+        baseline = observed[prev, raw, target]
+        pair = contexts.get((prev, raw))
+        backoff = pair or words.get(raw, baseline)
+        guarded = baseline
+        if (baseline == raw and raw.islower() and len(raw) >= 4
+                and backoff == safe.get(raw)):
+            guarded = backoff
+        predictions = (baseline, pair or baseline, backoff, guarded)
+        index = int(raw == target)
+        totals[index] += 1
+        for counts, prediction in zip(scores, predictions):
+            counts[index] += prediction == target
+    print(mode, language, *totals, *(f"{hit} {totals[1] - kept}" for hit, kept in scores))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runner", type=Path)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("split", choices=("dev", "test"))
+    args = parser.parse_args()
+    runner = args.runner.resolve(strict=True)
+    training = {l: verified_samples(args.directory, l, "train") for l in LANGUAGES}
+    validation = {l: verified_samples(args.directory, l, args.split) for l in LANGUAGES}
+    safe = unopposed(training)
+    print("profile language positives literals native_hit changed pair_hit changed backoff_hit changed guarded_hit changed")
+    for lang in (*LANGUAGES[:-1], "european"):
+        mode = "auto-european" if lang == "european" else f"auto-{lang}-en"
+        enabled = LANGUAGES if lang == "european" else (lang, "en")
+        model = train(row for l in enabled for row in training[l])
+        # A disabled language must keep its input literal. The same key
+        # sequence can thus have a different target across profiles.
+        cases = {l: rows if l in enabled else [(p, r, r) for p, r, _ in rows]
+                 for l, rows in validation.items()}
+        observed = native(runner, mode, (row for rows in cases.values() for row in rows))
+        for source, rows in cases.items():
+            evaluate(mode, source, rows, model, observed, safe)
+
+
+if __name__ == "__main__":
+    main()

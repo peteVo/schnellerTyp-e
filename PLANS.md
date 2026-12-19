@@ -100,7 +100,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
 - [x] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Development gains were one additional French and one additional Spanish passage.
 - [x] Check German spelling evidence before case folding and carry established language across shared cognates. Lock policy before the next evaluation.
-- [ ] Compare the locked changes against the earlier engine on all sixteen preserved sets and document any regressions.
+- [x] Compare d30cb80 against f79ac3c on all sixteen preserved sets. Seven newly exact cases and no losses. All twelve independent runs still failed.
+- [ ] Compare one-word and two-word evidence on separately published development and test partitions. Reject additional literal damage. Preserve all original passage gates.
 - [x] Test grammatical cues on French and Spanish development cases, including tense, ambiguous literals and focus changes. Keep the final independent gate open.
 - [x] Reproduce the pinned dictionaries on Windows and test expanded French and Spanish coverage, including evidence from preaccented words.
 - [x] Separate German sharp-S and umlaut decisions and retain competing French and Spanish contexts in European Automatic. Check homographs and unchanged profile defaults.

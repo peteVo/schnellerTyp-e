@@ -110,3 +110,59 @@ starting, reports all profiles and fails if any threshold is missed.
 | `transfer-es.tsv` | 28 | 12 | 12 | 8 | 8 | `6465c5ce2524440c180db270563275411c2c15bd9575b8ecdebf2ca3f013244c` |
 | `transfer-european.tsv` | 28 | 12 | 12 | 8 | 8 | `c0d8f8530cd102395ae3015eb94053dba6d0da4d4b3f007234ee681f0c39c166` |
 | `transfer-fr.tsv` | 28 | 12 | 12 | 8 | 8 | `1d2eb33b4ef5ec305d19cba3eb56eb28314fe4239a788baeffd3d1665146334c` |
+
+## Offline word context experiment
+
+The experiment uses the [Universal Dependencies](https://universaldependencies.org/)
+r2.15 partitions below. Follow the links for the individual contributors,
+licences and original files. No sentences, trained weights or word lists
+are distributed here. Place private copies under an ignored build directory.
+For each prefix use the suffixes `train.conllu`, `dev.conllu` and
+`test.conllu`. For example, copy `fr_gsd-ud-train.conllu` to
+`build/ud/fr-train.conllu`. Preserve the source bytes.
+
+| Pinned source | Source prefix | Local prefix |
+| --- | --- | --- |
+| [French GSD](https://github.com/UniversalDependencies/UD_French-GSD/tree/39e617bd61923fc66839946766f896928433228e) | `fr_gsd-ud-` | `fr-` |
+| [Spanish GSD](https://github.com/UniversalDependencies/UD_Spanish-GSD/tree/de16cd88598b302a9a5dab502e10d667458072f7) | `es_gsd-ud-` | `es-` |
+| [German GSD](https://github.com/UniversalDependencies/UD_German-GSD/tree/d47d56779e81203ec7a9e3460c7f5afa9f711269) | `de_gsd-ud-` | `de-` |
+| [English EWT](https://github.com/UniversalDependencies/UD_English-EWT/tree/4dc8e10cf32352e11ab2c46e024b19853b91546e) | `en_ewt-ud-` | `en-` |
+
+Run `python tools/compare-word-context.py PATH_TO_RUNNER build/ud dev`,
+then use `test` only after freezing the policy. The runner is the same
+native quality executable used above. The comparison verifies the
+[hashes](../../tools/word-context.sha256) for each file before reading
+examples. It trains from the training partition only. Published texts
+may overlap the sources of the existing frequency tables.
+
+Each sample is a whitespace-delimited alphabetic word, in lower, title
+or upper case, with at most one preceding word. Skip mixed case and reset
+context at excluded tokens. German uses digraphs. Other languages use
+accent folding. Both words are typed from scratch. Score the final word.
+Count each occurrence, including repetitions. For a disabled language
+the target is always the typed form. The source language is used to
+construct targets only. It is never a feature of the prediction.
+
+The native executable compares complete inputs in a temporary directory.
+The script verifies the two category totals and the diagnostic for each
+miss before extracting the last word. These diagnostic inputs omit three
+required categories and therefore must exit 1. This measurement is
+separate from the strict passage tests and cannot satisfy them.
+
+Read the first two counts as conversion opportunities and literal words.
+Each subsequent pair counts exact conversions and **unwanted changes**
+in this order.
+
+1. The native engine.
+2. The most frequent spelling after the preceding token if it accounts
+   for at least 95% of observations and appears at least twice.
+3. The same rule with a single-word fallback requiring five occurrences
+   and the same share. Both models defer to the engine without support.
+4. Only restore lower-case raw words of four or more letters left untouched
+   by the engine. Require agreement with the third model, one spelling
+   across all four training sources, at least five observations and absence
+   from the existing 30,000-word English table.
+
+The models use the enabled languages only. The fourth model also checks
+the remaining languages for contrary spellings. All three are experiments
+with no effect on user input, settings, runtime files or deployment.
