@@ -20,7 +20,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R07 | Application profiles and configuration integrity | R06 | Application reload, target switches and sensitive transitions replayed against the real queue. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Palette and practice commands verified against the real private addon, GTK ordering open |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private addon verified. Immediate GTK replay still lost text. Test serialized async delivery |
 | R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |

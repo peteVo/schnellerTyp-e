@@ -1,21 +1,146 @@
 diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 --- a/gtk3/fcitximcontext.cpp
 +++ b/gtk3/fcitximcontext.cpp
-@@ -636,5 +636,16 @@ static void _fcitx_im_context_process_key_cb(GObject *source_object,
-     if (!ret) {
-         event->state |= (guint32)IgnoredMask;
+@@ -43,1 +43,6 @@
++struct AsyncKey {
++    GdkEvent *copy;
++    guint state;
++};
++
+ struct _FcitxIMContext {
+@@ -71,3 +76,5 @@
+     GQueue gdk_events;
+-
++    GQueue waiting;
++    AsyncKey *active;
++
+     Gtk3InputWindow *candidate_window;
+@@ -437,2 +444,4 @@
+     g_queue_init(&context->gdk_events);
++    g_queue_init(&context->waiting);
++    context->active = nullptr;
+ }
+@@ -440,1 +449,15 @@
++static void release_async_key(AsyncKey *key) {
++    gdk_event_free(key->copy);
++    delete key;
++}
++
++static void cancel_async_keys(FcitxIMContext *context) {
++    // The D-Bus callback still owns the active copy. Detach it so even
++    // a focus-out followed by focus-in on the same client invalidates it.
++    context->active = nullptr;
++    while (auto *key = (AsyncKey *)g_queue_pop_head(&context->waiting)) {
++        release_async_key(key);
++    }
++}
++
+ static void fcitx_im_context_finalize(GObject *obj) {
+@@ -441,2 +464,3 @@
+     FcitxIMContext *context = FCITX_IM_CONTEXT(obj);
++    cancel_async_keys(context);
+     delete context->candidate_window;
+@@ -564,2 +588,31 @@
+ ///
++static void send_next_key(FcitxIMContext *context) {
++    if (context->active || g_queue_is_empty(&context->waiting)) {
++        return;
++    }
++    if (!context->has_focus || !fcitx_g_client_is_valid(context->client)) {
++        cancel_async_keys(context);
++        return;
++    }
++    auto *key = (AsyncKey *)g_queue_pop_head(&context->waiting);
++    context->active = key;
++    auto *event = &key->copy->key;
++    _fcitx_im_context_push_event(context, event);
++    fcitx_g_client_process_key(
++        context->client, event->keyval, event->hardware_keycode, key->state,
++        event->type == GDK_KEY_RELEASE, event->time, -1, NULL,
++        _fcitx_im_context_process_key_cb, key);
++}
++
++static void queue_async_key(FcitxIMContext *context, GdkEventKey *event,
++                            guint state) {
++    // Scratch harness limit. Treat exhaustion as an experiment failure.
++    if (g_queue_get_length(&context->waiting) >= 512) {
++        g_error("Private GTK async queue limit exceeded");
++    }
++    auto *key = new AsyncKey{gdk_event_copy((GdkEvent *)event), state};
++    g_queue_push_tail(&context->waiting, key);
++    send_next_key(context);
++}
++
+ static gboolean fcitx_im_context_filter_keypress(GtkIMContext *context,
+@@ -602,3 +655,3 @@
+-        _fcitx_im_context_push_event(fcitxcontext, event);
+-        if (_use_sync_mode) {
++        if (_use_sync_mode) {
++            _fcitx_im_context_push_event(fcitxcontext, event);
+             gboolean ret = fcitx_g_client_process_key_sync(
+@@ -615,7 +668,3 @@
+         } else {
+-            fcitx_g_client_process_key(
+-                fcitxcontext->client, event->keyval, event->hardware_keycode,
+-                state, (event->type != GDK_KEY_PRESS), event->time, -1, NULL,
+-                _fcitx_im_context_process_key_cb,
+-                gdk_event_copy((GdkEvent *)event));
++            queue_async_key(fcitxcontext, event, state);
+             event->state |= (guint32)HandledMask;
+@@ -632,3 +681,4 @@
+                                              gpointer user_data) {
+-    GdkEventKey *event = (GdkEventKey *)user_data;
++    auto *key = (AsyncKey *)user_data;
++    auto *event = &key->copy->key;
+     gboolean ret =
+@@ -635,7 +685,24 @@
+         fcitx_g_client_process_key_finish(FCITX_G_CLIENT(source_object), res);
+-    if (!ret) {
+-        event->state |= (guint32)IgnoredMask;
 -        gdk_event_put((GdkEvent *)event);
-+        // Scratch-only experiment. Finish GTK delivery before the next
-+        // D-Bus reply can change the preedit. Never replay into a new IM.
-+        auto *focused = (FcitxIMContext *)_focus_im_context;
-+        if (focused && focused->client == FCITX_G_CLIENT(source_object) &&
-+            event->window && !gdk_window_is_destroyed(event->window)) {
+-    }
+-    gdk_event_free((GdkEvent *)event);
++    auto *context = (FcitxIMContext *)_focus_im_context;
++    if (context && context->client == FCITX_G_CLIENT(source_object) &&
++        context->active == key) {
++        // Keep active set during nested GTK delivery. Selection changes
++        // can reset the IM and must reach Fcitx before any following key.
++        g_object_ref(context);
++        if (!ret && event->window && !gdk_window_is_destroyed(event->window)) {
 +            static bool reported = false;
 +            if (!reported) {
 +                reported = true;
-+                g_message("GTK3 async direct dispatch active");
++                g_message("GTK3 async serialized dispatch active");
 +            }
-+            gtk_main_do_event((GdkEvent *)event);
++            event->state |= (guint32)IgnoredMask;
++            gtk_main_do_event(key->copy);
 +        }
-     }
-     gdk_event_free((GdkEvent *)event);
++        if (context->active == key) {
++            context->active = nullptr;
++            send_next_key(context);
++        }
++        g_object_unref(context);
++    }
++    release_async_key(key);
+ }
+@@ -912,3 +979,4 @@
+     _focus_im_context = NULL;
+-
++    cancel_async_keys(fcitxcontext);
++
+     fcitx_im_context_commit_preedit(fcitxcontext);
+@@ -1639,3 +1707,3 @@
+-        _fcitx_im_context_push_event(fcitxcontext, event);
+-        if (_use_sync_mode) {
++        if (_use_sync_mode) {
++            _fcitx_im_context_push_event(fcitxcontext, event);
+             retval = fcitx_g_client_process_key_sync(
+@@ -1644,7 +1712,3 @@
+         } else {
+-            fcitx_g_client_process_key(
+-                fcitxcontext->client, event->keyval, event->hardware_keycode,
+-                state, (event->type == GDK_KEY_RELEASE), event->time, -1, NULL,
+-                _fcitx_im_context_process_key_cb,
+-                gdk_event_copy((GdkEvent *)event));
++            queue_async_key(fcitxcontext, event, state);
+             retval = TRUE;

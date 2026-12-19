@@ -28,7 +28,7 @@ compare() {
         python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" --clients gtk-wayland \
         --trace-input "$@" | tee "$work/$label.log" || result=1
     output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/$label.log")
-    if ! grep -Fq 'GTK3 async direct dispatch active' "$output/gtk-wayland.log"; then
+    if ! grep -Fq 'GTK3 async serialized dispatch active' "$output/gtk-wayland.log"; then
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
     fi
