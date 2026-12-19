@@ -101,7 +101,7 @@ All thresholds still apply, including on the smaller categories.
 
 Run `python tools/verify-automatic-quality.py PATH_TO_RUNNER` with the
 built `schnellertype_automatic_quality_tests` executable. It checks the
-LF-normalized SHA-256 values and counts for all four groups before
+LF-normalized SHA-256 values and counts for all five groups before
 starting, reports all profiles and fails if any threshold is missed.
 
 | File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |

@@ -1,5 +1,65 @@
 # Verification
 
+## December 19 follow-up
+
+**Release blocked.** The installed GTK 3 client still loses or duplicates
+input and 16 of 16 independent language evaluations miss at least one
+target. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
+tracks CI and local portable archives for the current revision.
+
+### Queued GTK focus
+
+At `e9e7333` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50539864216)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50539870304)
+each passed 175/175 private serialized checks on both Ubuntu and Arch.
+That includes 24/24 rapid, 24/24 Spanish clear, 24/24 queued Tab and
+103/103 profile checks per job. Unmodified 5.1.8 on both Ubuntu runners
+also passed the new Tab checks but failed the Spanish test. The installed
+Ubuntu branch changed the technical token to `mañana@example.org` and
+the PR kept only `m@example.org`.
+The installed Arch branch produced `hhôm ` instead of `hôm `.
+See the [comparison and limits](#private-gtk-3-frontend-comparison).
+
+### Rounds eleven and twelve
+
+Compare `d30cb80` with `07075a3`. The two new pairs of files were
+frozen at `1a76d91` and `dae8608` before their respective policy changes.
+The [strict runner](tools/verify-automatic-quality.py) verified all
+20 manifests, including the original sixteen. Both revisions passed
+3/20 files and exited 1. Across 5,667 passage scenarios the newer
+engine gained eight exact results and lost none. Five gains preserved
+disabled languages and three preserved ambiguous words.
+
+| Additional set | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| switch FR | 11/12 | 6/6 | 6/6 | 10 → 11/12 | 4/4 | 11/12 |
+| switch ES | 11/12 | 6/6 | 6/6 | 12/12 | 4/4 | 11/11 |
+| switch DE | 12/12 | 6/6 | 11 → 12/12 | 5/6 | 4/4 | 12/13 |
+| switch European | 12/12 | 6/6 | 9 → 11/12 | 6/6 | 4/4 | 12/13 |
+
+On the [earlier sets](#december-19-language-evaluation), disabled-language
+scores improved to 32/32 for holdout-070 ES and round4 FR, 31/32 for
+round4 ES and 8/8 for transfer FR. Corresponding exact conversion precision
+became 143/146, 110/119, 124/127 and 25/25. Other scores were unchanged.
+
+On the separate [published word test](#alternative-language-models),
+French mode changed 24 of 9,169 disabled Spanish words instead of 40.
+Spanish mode changed 32 of 6,512 disabled French words instead of 40.
+European mode changed 10 French and 26 Spanish literals instead of 12
+and 28. It restored 594/1,016 French words, down one. The new rules
+favor abstention when the same prefix can require different spellings.
+All other native counts matched. No experimental model ships.
+
+The three alternating R00 comparisons at 139,360 keys per mode matched
+10/11 output checksums. European retained the previously reviewed
+`a préparé` change. Highest median p95/p99 was 6.3/8.9 µs. A second
+measurement used nine alternating pairs at 348,400 keys per mode.
+Legacy median p50 times in µs were vi 0.1 → 0.1, de 0.1 → 0.1,
+auto 1.4 → 1.0 and auto-vi-en 0.7 → 0.5. French/English and
+Spanish/English both moved from 0.3 to 0.4, one timer increment.
+Standalone French and Spanish stayed at 0.1. These measure engine work
+only. Timing varies with machine load.
+
 ## December 19 language evaluation
 
 Compare the pre-resume `5b782af` with `d30cb80`. The first expanded

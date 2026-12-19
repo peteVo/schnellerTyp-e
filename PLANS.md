@@ -11,7 +11,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | ID | Deliverable | Prerequisite | State |
 | --- | --- | --- | --- |
 | R00 | Source/toolchain inventory and clean baseline | none | Complete |
-| R01 | Reliability triage and reproducible baseline | R00 | P0 open. Both Ubuntu runs lost the Spanish address prefix after queued clear |
+| R01 | Reliability triage and reproducible baseline | R00 | P0 open. Installed GTK 3 can lose, duplicate or alter queued input |
 | R02 | Retro design system and real baseline screenshots | R00 | Complete |
 | R03 | Shared theme primitives and assets | R02 | Complete. Shared controls and line icons verified in Quick and hosted Widgets |
 | R04 | Windows shell, navigation, status and tray | R03 | Shell and detached menu agree during failure and retry. Physical taskbar pending |
@@ -20,8 +20,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R07 | Application profiles and configuration integrity | R06 | Application reload, target switches and sensitive transitions replayed against the real queue. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Serialized private GTK passed both 9e6ade6 runs. Installed module still loses text |
-| R11 | Language correctness and technical literals | R01,R05 | Independent gate measured; all four positive and ambiguity scores below target |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 175/175 on Ubuntu and Arch at e9e7333. Installed gate remains open |
+| R11 | Language correctness and technical literals | R01,R05 | 3/20 strict files passed at 07075a3. All 16 independent evaluations missed at least one target |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
@@ -103,6 +103,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Test one-word negative evidence in French/English and Spanish/English against development data and fixed regressions. Lock before replaying the independent sets.
 - [x] Check the locked pairwise change on all 18 files and external test partitions. Freeze 80 additional German and European inputs before the next experiment.
 - [x] Evaluate German noun families and shared articles in European Automatic on development material. Measure both missed accents and unintended edits before independent replay.
+- [x] Compare 07075a3 against d30cb80 on 5,667 scenarios, all external word partitions and the R00 benchmark. Record the [independent results and remaining failures](VERIFICATION.md#december-19-follow-up).
 - [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
 - [x] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Development gains were one additional French and one additional Spanish passage.
 - [x] Check German spelling evidence before case folding and carry established language across shared cognates. Lock policy before the next evaluation.
