@@ -61,3 +61,28 @@ values. Their expected outputs were frozen before running the engine.
 | `holdout-070-fr.tsv` | 160 | 176 | 55 | 32 | 32 | `8e02e113ec2107ea010f817c735831d9a6e7ad4b2b7ba3df6ecb66337c290a77` |
 | `holdout-070-es.tsv` | 158 | 176 | 55 | 32 | 32 | `ac32a1dc5e8873666a9ed97d46a1974efd1a74dee6cbd4d96f1723a49e0a93df` |
 | `holdout-070-european.tsv` | 108 | 176 | 91 | 32 | 33 | `06990f97a06ef9245860b15910885576359674871918425700179b6d7f665ffa` |
+
+## December 19 independent evaluation
+
+The new `round4-*.tsv` sets were written before the next policy changes,
+without querying the engine. They exercise short everyday sentences,
+English lead-ins, names, uppercase, elision, ambiguity and technical text.
+Positive cases omit all target accents, including multiple words in some
+sentences. German uses digraphs. One wrong word fails the entire case.
+No complete input matches a previous corpus or repeats within its file.
+Counts are scenarios. The same words can appear in different passages.
+
+The 170 shared literals include ten NFD variants. Pairwise disabled rows
+come from the other languages. European cases combine two passages from
+different languages, reuse ambiguity and recovery exercises and include
+Telex as a disabled language. Report each profile separately. Do not pool
+the results, tune against misses or replace earlier evaluation sets.
+
+Pre-evaluation SHA-256 values use UTF-8 with LF newlines.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `round4-de.tsv` | 160 | 170 | 50 | 32 | 32 | `c5559c42f50c83abeb0e8f9019eae033c9571c5f82d6da03122526617f87e631` |
+| `round4-es.tsv` | 160 | 170 | 50 | 32 | 32 | `1e0788de80a25be683e4c3bfe932e857af65936ff43916e69e8df353a4699eda` |
+| `round4-european.tsv` | 150 | 170 | 75 | 32 | 36 | `e38d53d2062073eb64e5aa93451773f0aa84e47b31e2738a2cf2cd5020e8b734` |
+| `round4-fr.tsv` | 160 | 170 | 50 | 32 | 32 | `152bc9c5755bdbe8b9f262d4fc667c1d5da32cf01b9842ae79f91f31bd98238e` |
