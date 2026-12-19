@@ -1,5 +1,399 @@
 # Verification
 
+## December 19 language evaluation
+
+Compare the pre-resume `5b782af` with `d30cb80`. The first expanded
+evaluation preceded this campaign extension. The [second](tests/quality/README.md#december-19-independent-evaluation)
+was frozen at `fc0f547` before the new rules, and the [supplementary
+set](tests/quality/README.md#related-word-forms-and-language-changes) at
+`572235c` before rounds eight and nine. SHA-256 values and counts matched
+all sixteen files including development. Each positive requires an exact
+whole passage. Precision divides exact positives by all changed passages,
+including partial conversions. The positive fraction is recall. Ambiguity
+measures exact abstention.
+
+| Set and profile | Previous positive | Candidate positive | Precision | Literal | Ambiguous | Disabled | Recovery |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| holdout-070 FR | 123/160 | 133/160 | 133/135 | 176/176 | 54/55 | 32/32 | 32/32 |
+| holdout-070 ES | 117/158 | 143/158 | 143/147 | 176/176 | 52/55 | 31/32 | 32/32 |
+| holdout-070 DE | 135/160 | 137/160 | 137/138 | 176/176 | 54/55 | 32/32 | 32/32 |
+| holdout-070 European | 67/108 | 84/108 | 84/108 | 176/176 | 87/91 | 32/32 | 33/33 |
+| round4 FR | 104/160 | 110/160 | 110/120 | 170/170 | 50/50 | 31/32 | 32/32 |
+| round4 ES | 119/160 | 124/160 | 124/128 | 170/170 | 50/50 | 30/32 | 32/32 |
+| round4 DE | 160/160 | 160/160 | 160/168 | 170/170 | 42/50 | 32/32 | 32/32 |
+| round4 European | 88/150 | 99/150 | 99/147 | 170/170 | 75/75 | 32/32 | 36/36 |
+| transfer FR | 21/28 | 25/28 | 25/26 | 12/12 | 12/12 | 7/8 | 8/8 |
+| transfer ES | 24/28 | 25/28 | 25/29 | 12/12 | 11/12 | 6/8 | 8/8 |
+| transfer DE | 27/28 | 27/28 | 27/28 | 12/12 | 11/12 | 8/8 | 8/8 |
+| transfer European | 19/28 | 23/28 | 23/30 | 12/12 | 10/12 | 8/8 | 8/8 |
+
+**All twelve independent runs exited 1.** German reached 160/160 in
+round4 but changed eight ambiguous inputs. Across all 5,507 scenarios,
+136 became exact and one regressed. French gained eleven earlier positives
+and lost one when `traînée` and `trainée` competed and the engine abstained.
+Rounds eight and nine gained seven exact cases over `f79ac3c` without a
+loss. None of those gains were on the supplementary set. Compare builds
+within each row. European passages share material with the other sets.
+
+Development positives reached 144/152 French, 150/157 Spanish, 151/151
+German and 102/105 European. Other development categories passed.
+The strict [wrapper](tools/verify-automatic-quality.py) exits 1 with
+3/16 files passing. A prefix audit found incompatible outputs at one
+distinct initial word boundary per pairwise profile and two for European.
+For example, the same `La reunion ` can precede either a French or a
+Spanish continuation. This explains some abstentions. It does not show
+that the accuracy targets are unattainable.
+
+Older fixed final positives were 34/34 French, 43/43 Spanish and 38/38
+German. An earlier French miss is `au marche`. Press Escape before
+committing a word for literal spelling, or enter the intended accent
+directly.
+
+### Alternative language models
+
+The [offline comparison](tests/quality/README.md#offline-word-context-experiment)
+was frozen at `793898f` before scoring the published test partitions.
+Each result below is exact restorations **and** unwanted literal changes
+for individual words. More restorations and fewer changes are preferable.
+These measurements do not count as passage test results.
+
+| Profile and text | Opportunities | Literals | Native | Word pair | Pair with fallback | Conservative |
+|---|---:|---:|---:|---:|---:|---:|
+| French, FR | 1,016 | 5,496 | 626 and 3 | 714 and 4 | 727 and 5 | 626 and 3 |
+| Spanish, ES | 822 | 8,347 | 564 and 23 | 598 and 24 | 639 and 28 | 571 and 24 |
+| German, DE | 1,118 | 10,358 | 939 and 7 | 939 and 7 | 940 and 7 | 940 and 7 |
+| European, FR | 1,016 | 5,496 | 595 and 12 | 687 and 13 | 699 and 14 | 595 and 12 |
+| European, ES | 822 | 8,347 | 558 and 28 | 593 and 26 | 633 and 31 | 565 and 29 |
+| European, DE | 1,118 | 10,358 | 935 and 11 | 935 and 11 | 936 and 11 | 936 and 11 |
+
+On 17,787 English literal words the native and conservative counts of
+unwanted changes were 1, 1, 0 and 2 for French, Spanish, German and
+European respectively. The fallback model changed 2, 4, 0 and 3.
+It also increased changes to disabled Spanish in French mode from 40
+to 48 and disabled French in Spanish mode from 40 to 47.
+
+The conservative method gained 13 French and 43 Spanish restorations on
+development text with no additional changes to plain words. On test text
+its French gain disappeared and it introduced an extra Spanish change.
+None of these models ship. The original targets, corpora and runtime
+language choices remain in force.
+
+## 0.7.0 Windows portable candidate
+
+**Release blocked.** [Draft PR #9](https://github.com/peteVo/schnellerTyp-e/pull/9)
+targets the open Linux PR #8. The tested code revision is
+`d30cb80f6273e9790b420435f22b3bddf920c905` on `feat/retro-workstation`, which
+includes Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
+The GTK reproduction and the independent language scores above are open gates.
+The ZIPs include the Shift guard, contrast, service status, retry and
+language changes. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
+tracks the current source, workflow results and local package checksums.
+
+Windows x64 build 10.0.26300 used Qt 6.11.2, libuiohook 1.2.2 at
+`23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`, fresh Release directories and
+warnings as errors. Core passed **16/16** in `build/core-d30cb80`.
+MinGW and MSVC passed **29/29 each** in `build/candidate-d30cb80` and
+`build/msvc-d30cb80`. Both built the interactive probe without running it.
+All sixteen strict quality reports matched the locked evaluation byte for
+byte on each build. Both desktop kits passed 25 repeated synthetic
+delivery runs. The extracted apps passed simulated service checks at
+125%, 150% and 200% effective scaling.
+
+| Kit and local archive | Bytes | SHA-256 |
+| --- | ---: | --- |
+| MinGW 13.1.0, `build/rc-d30cb80/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,193,168 | `eb939d13d98da8d02b2e1258b6c37958cc44e1780dcc2b9893cebbcac6f53798` |
+| MSVC 19.52, `build/rc-msvc-d30cb80/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,374,033 | `5aba6802e8c24bd2162666cf22e8811992e26a57d480ac752a22b477585584e4` |
+
+The verifier checked SHA-256, x64 headers, release layout and licenses.
+Each extracted app passed **426/426 checks** with capture stopped, spaces and
+Unicode in the extraction path and a Windows-only PATH. The summaries are
+`portable-verification.json` in `build/rc-check-d30cb80` and
+`build/rc-check-msvc-d30cb80`. Static PE import scans resolved all imports
+on this host across 78 MinGW and 82 MSVC images. Both archives are unsigned.
+The MinGW deployment tool reported missing optional D3D12 compiler DLLs.
+Software rendering passed. Hardware rendering remains unverified.
+
+Each desktop kit produced 204 isolated PNGs, including first use, the six
+pages at 640×560, 820×740, 920×720 and 1024×768, confirmation, failed save
+and tray badges. Standard profiles passed 426 checks each at 100% light and
+dark, 125% light, 150% dark and 200% light. Large dark text passed 450 checks
+and high-contrast System colors passed 428. Review included keyboard and
+pointer navigation, accessible names, scroll-to-focus, the selected language,
+Vietnamese input and the recovery action after a failed save. The detached
+menu and synthetic display tests leave real taskbar and monitor behavior open.
+
+Across the five workstation surfaces, the lowest measured text contrast
+was 4.53:1 in Light and 4.88:1 in Dark. Border minima were 3.09:1 and
+3.19:1, focus minima 4.39:1 and 7.29:1 and selected text 10.29:1 and
+8.26:1 respectively. These measurements cover the palette values.
+System colors and actual assistive technology still need physical checks.
+
+The Quick smoke suite checks the rendered controls' text and
+background colors and opacity, including disabled actions and the German
+and Vietnamese options that depend on other switches. It captures
+`disabled-vi-minimum.png` and `disabled-de-minimum.png` after scrolling.
+Look for the prerequisite at the end of each label, a visible saved value
+and no clipping at the lower edge of the viewport.
+
+An isolated upgrade check wrote the profile through the published 0.4.0
+Settings implementation. 0.7.0 read the legacy mode, capture preferences,
+shortcut, VNI and personal literal settings with default appearance and no
+application rules. After it saved the two new settings, the 0.4.0 reader
+reopened the same profile and verified its original values. This used a
+private INI file in a Unicode path.
+
+Three alternating R00 and d30cb80 benchmark pairs replayed 139,360 keys
+per profile per run. Ten checksums matched. The sole European difference
+was a correct participle in `L'étudiante a préparé un gâteau au café.`
+The median p50 times in µs changed from 1.4 to 1.0 in Automatic and 0.7
+to 0.6 in Vietnamese + English. The largest median p95 and p99 were
+6.5 and 9.9 µs in the hidden experiment. These timings cover the core.
+
+At d30cb80 the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50499456872)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50499462571)
+each passed 7/8 jobs. Ubuntu passed 21/21 native tests, 424/424 across
+four clients, 103/103 each on the two GTK matrices and 15/15 each on
+the rapid dummy password comparisons. Both installed GTK clients
+produced `@example.org` after the queued Spanish clear. Both serialized
+comparisons passed all 151 checks. See the [ordering evidence](#private-gtk-3-frontend-comparison).
+
+### Earlier hosted packages
+
+The [5398853 branch workflow](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869)
+passed core 16/16 on Ubuntu, Windows and macOS, Clang ASan/UBSan 16/16 and
+Arch native CTest 21/21. Arch built
+`schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst` from the same revision
+with GCC 16.2.1, Fcitx 5.1.25 and Qt Base 6.12.1. The package was 3,158,992
+bytes, SHA-256 `9da98ea9e8311f7f1829b954feb3517fc13069a92ea317b943fba04f79f2d682`.
+The runner retained the checksum and layout evidence. No package was installed.
+The macOS adapter passed 18/18 and the hosted bundle's Mach-O minimum was
+macOS 26.0. Registration and native typing remain physical tests.
+
+At `5398853`, seven of eight jobs passed on both the branch and PR.
+Windows Qt 6.8.3 passed 28/28. On Ubuntu the
+[branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869/job/155189311665)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311118319/job/155189345589)
+passed native CTest 21/21, four clients 424/424, independent GTK matrices
+103/103 each, 39 connected and five disconnected settings checks, including
+invalid rule recovery, and both 15/15 dummy password comparisons.
+The three rapid checks passed 24/24 each. The branch appended `hôm `
+to the marker instead of replacing it. The field grew 194 µs before
+GTK replayed Ctrl+A. The PR passed this queued test. Both failed the
+separate asynchronous Spanish clear test. The paced, plain keyboard and
+synchronous controls passed 8/8, 4/4 and 8/8 respectively.
+
+The new `desktop-smoke-capture` scenario exercises the running Quick
+interface and detached tray menu with synthetic service actions. It checks
+failure during pause, denial, nested requests, retry, preserved pause and
+restart. It requires the same isolated no-hook, no-tray launch as the other
+desktop tests and checks that the native service stays stopped.
+
+Reproduce the build and smoke with the [local packaging instructions](RELEASE.md#local-windows-070-candidate).
+A clean Windows machine, actual hook operation and physical accessibility
+checks remain pending. [Physical acceptance](PLATFORMS.md#physical-acceptance-and-approval)
+
+### Service recovery and queue tests
+
+At `3e8fef6` both Windows kits passed 29/29 suites. The simulated service
+passed 18 checks, including tests at 125%, 150% and 200% in each extracted
+archive. Each archive passed 426/426 standard checks with capture stopped.
+The [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363586629)
+passed six jobs and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363596905)
+passed seven. Both Ubuntu jobs lost letters after the queued Spanish clear.
+
+Run `ctest --test-dir <build> -R "^windows-delivery-synthetic$" -V` on
+Windows to check the subsequent queue fix. The replay holds a translated
+key across a pause, resume or application rule reload. A stale first
+`a` followed by a fresh `a` must leave the fresh key alone. Two fresh
+letters in the Vietnamese override must queue one replacement with `â`.
+The replay checks that current Ctrl+A cancels it and stale Ctrl+A cannot.
+It also checks two queued Backspaces and a target change without starting
+the hook. The same test replays the interactive probe's 150 cases across
+12 mode and input method combinations plus the 20-line stress case.
+It applies queued edits to a string immediately or after all translated
+keys have arrived. It checks the destination, edit generation, erase
+bounds, pending press count, tagged acknowledgements and final text.
+It does not use a worker thread, OS keyboard layout, live hook or SendInput.
+The live timing limits in [Platforms](PLATFORMS.md) still apply.
+
+All four profiles missed the original independent positive gate and
+changed some valid raw spellings. The [updated results](#december-19-language-evaluation)
+include both new sets. The Linux compound-commit changes address reproduced AltGr
+reordering. Queued shortcut delivery can still lose or duplicate text.
+[Traces and CI links](docs/DEVELOPMENT-LOG.md)
+
+### Queued GTK shortcut reproduction
+
+In an isolated native Linux build with the desktop probes and headless Sway
+dependencies available, run this from the repository root.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland \
+  --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input
+```
+
+Run the same command separately with `--engine keyboard` and with `--gtk-sync`.
+The harness creates a private session and suspends only its synthetic GTK editor
+while queuing Ctrl+A followed by `hoom ` over the marker `replace 12345 `.
+The expected result is `hôm ` with the addon or `hoom ` with plain Fcitx.
+Keep the trace even if a subsequent run passes.
+
+On [Arch at dd39e30](https://github.com/peteVo/schnellerTyp-e/actions/runs/49630666356/job/152850557038),
+the second async addon trial produced `replace 12345 hôm `. The trace records
+the document growing from 14 to 18 characters **before** GTK replayed Ctrl+A.
+Both controls passed 8/8. The [GTK 3 frontend at 5.1.8](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L630-L641)
+queues unhandled events in the asynchronous callback. The addon cannot assume
+that the application has acted on a forwarded shortcut before its next commit.
+This affects the tested Arch stack as well as Ubuntu. A passing comparison
+with synchronous processing does not establish a general fix. Keep this
+release gate open pending a frontend ordering fix or verified mitigation.
+The owner can forward the synthetic reproduction to fcitx5-gtk with the
+version list, trace and plain/synchronous controls from the Arch artifact.
+Retest the original asynchronous path before clearing the gate.
+
+At `3e8fef6` the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363586629/job/155371744565)
+and [Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50363596905/job/155371779051)
+both produced `hômhôm ` after one original `hoom ` sequence. GTK replayed
+Ctrl+A 135 µs and 109 µs respectively after preedit reached length three.
+Both editor traces show the same field lengths in sequence, 14, 17, three
+and seven. The two controls passed 8/8 each. The same test passed on the
+Arch PR and Ubuntu branch. These observations cannot establish which
+call inserted the first copy. Suppressing every preedit commit on reset
+would risk losing legitimate compositions and would leave the earlier
+append case unresolved.
+
+### Private GTK 3 frontend comparison
+
+The [pinned GTK frontend](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L630-L641)
+queues unhandled events for GTK to deliver later. A selection change can
+reset the input method. Replaying a shortcut directly at the completion
+callback still lost text in [the first experiment](https://github.com/peteVo/schnellerTyp-e/actions/runs/50471507459/job/155733418307).
+Subsequent keys had already reached the daemon.
+
+The [private comparison patch](tools/gtk3-dispatch.patch) keeps one D-Bus
+request in flight per focused context. It lets GTK process the rejected
+event, including any selection reset, before sending the next request.
+Both snooper and filter paths use the queue. Focus loss discards unsent
+events and invalidates the outstanding callback. The GTK main loop remains
+asynchronous. No sleeps, synthetic selection handling or system changes.
+
+At `9e6ade6` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50472888845/job/155737762046)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50472894155/job/155737778954)
+each passed 24/24 rapid queued checks, 24/24 Spanish clear checks and
+103/103 profile checks with serialized dispatch. Both installed frontend
+tests still produced `example.org` in place of `manana@example.org`.
+In the private branch trace `jcjogj8l`, the first queued selection changed
+at 949154937 µs, the field cleared at 949157837 and new preedit began at
+949160021. The asynchronous callback marker was present and sync was unset.
+
+At `f79ac3c` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474489833/job/155742723510)
+and [pull request](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474494487/job/155742738245)
+compared the same GTK 5.1.8 source with and without serialization. Each
+scratch process mapped the selected module with sync unset.
+
+| GTK 3 module | Queued replacement, expected `hôm ` | First token after clear, expected `manana@example.org` |
+| --- | --- | --- |
+| Ubuntu installed | Branch `hômreplace 12345 hôm `, PR 8/8 | Branch `manan@example.org`, PR `mañana@example.org` |
+| Unmodified 5.1.8 | Branch `hôhôm `, PR `hhôm ` | Branch `m@example.org`, PR `@example.org` |
+| Serialized 5.1.8 | 24/24 on each runner | 24/24 on each runner |
+
+Both serialized profile matrices also passed 103/103. Both Arch jobs
+([branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474489833/job/155742723522),
+[PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474494487/job/155742738493))
+retained the marker in `replace 12345 hôm ` with the installed module.
+The matched comparison isolates the dispatch change on Ubuntu. The
+private Arch comparison uses the same patch and an unprivileged user.
+At 059851c the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498648301/job/155816817732)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498653556/job/155816833394)
+each passed the same 151 serialized checks on Fcitx 5.1.25, fcitx5-gtk
+5.1.8 and GTK 3.24.52 with synchronous mode unset. The installed PR
+client still retained the old marker. Installed delivery remains a
+release blocker.
+
+Use the Linux desktop probe build and dependencies from the Ubuntu job,
+including extra-cmake-modules. With the pinned fcitx5-gtk checkout available
+at `build/fcitx5-gtk-src`, run the two commands separately.
+
+```sh
+bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src upstream
+bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src serialized
+```
+
+Both use an archived source copy and a private module cache for the scratch
+editor. The harness verifies that the editor mapped the intended module.
+CI runs the unchanged pinned control when the installed Spanish step fails.
+Every failing replay returns nonzero. The patch is research evidence only.
+It deliberately aborts the private client on queue overflow. Production
+review still needs a backpressure policy, focus transitions under backlog,
+other GTK applications, explicit forwarded keys and nested main loops.
+Do not install this test module. The addon alone cannot order events already
+queued by a foreign client. No upstream submission has been made.
+
+### Spanish clear and missing input
+
+The [Linux 0.6.1 failure](https://github.com/peteVo/schnellerTyp-e/actions/runs/47366939084/job/145159171821)
+started the address with `na@` instead of `manana@`. The French text in the
+second field was left by the previous scenario. There was no event trace.
+
+To reproduce the transition from Spanish compose Undo to the technical
+sample, use the original 20 ms key interval and the original 100 ms pause
+after Ctrl+A and Backspace. This focused case skips the empty-field check
+used to isolate independent matrix cases. Only the queued variant suspends
+the private GTK editor through the first word.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland \
+  --gtk-delivery-repeats 2 --gtk-spanish-clear --key-delay-ms 20 --trace-input
+```
+
+Repeat separately with `--gtk-delivery-backlog`, then with that flag plus
+`--engine keyboard` and finally with that flag plus `--gtk-sync`.
+The last comparison sets `FCITX_ENABLE_SYNC_MODE=1` only in the private
+session. Keep the asynchronous test enabled.
+
+At `905ae34` both Ubuntu runs passed the paced addon (8/8), queued plain
+keyboard (4/4) and queued synchronous addon (8/8). The queued asynchronous
+addon failed the first replacement in each run. The normal field stayed
+focused. Times below are monotonic microseconds within each scratch log.
+
+| Run | Observed order | Start of actual field |
+| --- | --- | --- |
+| [Branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50014694549/job/154172764617) | All six original letters arrived by 731218272. Preedit reached six at 731219331, cleared at 731219452 and GTK replayed Backspace at 731219519. | `@example.org` |
+| [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50014703534/job/154172797808) | The original @ arrived at 692696658. GTK replayed Backspace at 692698259 after a six-character preedit. The field grew from zero to six before preedit cleared. | `mañanaexample.org` |
+| [Branch at 1a67ed3](https://github.com/peteVo/schnellerTyp-e/actions/runs/50016662466/job/154179415612) | The original @ arrived at 1616576119. Preedit reached seven at 1616578810 and cleared at 1616578861. GTK replayed Backspace at 1616578932. | `example.org` |
+
+The PR at `1a67ed3` also lost the full `manana@` prefix. The paced addon,
+queued keyboard and queued synchronous addon passed in both runs.
+
+On the [5398853 branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311108869/job/155189311665),
+preedit reached six, cleared and restarted at length one. GTK replayed
+Backspace 123 µs after that restart. The result began with `@example.org`.
+The [PR job](https://github.com/peteVo/schnellerTyp-e/actions/runs/50311118319/job/155189345589)
+received all seven original presses too. Preedit reached one before Ctrl+A
+replay and seven before Backspace replay. The result began with `mexample.org`.
+
+These traces reproduce prefix loss without establishing the exact event
+order on the original tag. In the [GTK 3 frontend](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1187-L1201)
+a reset can commit preedit. [Explicit forwarding](https://github.com/fcitx/fcitx5-gtk/blob/5.1.8/gtk3/fcitximcontext.cpp#L1299-L1305)
+also queues a GTK event. The addon has no reliable signal that the editor
+acted on Ctrl+A or Backspace. Swallowing the keys would break ordinary
+selection and deletion. Include both synthetic field traces when reporting
+the issue upstream. No report has been submitted.
+
+At `5cdcee1`, both hosted runs passed all eight jobs. Ubuntu recorded
+424/424 across four desktop clients, both independent GTK passes at 103/103,
+37 live and five disconnected settings checks and both rapid password
+comparisons at 15/15. All three 5 ms GTK comparisons passed 24/24 and all
+three queued runs passed 8/8. The earlier async failure remains a release blocker.
+[PR run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49871284617) · [Branch run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49871263131)
+
+The [e6a9d34 private Linux run](https://github.com/peteVo/schnellerTyp-e/actions/runs/49380220320)
+passed 424/424 across GTK Wayland, Qt Wayland, Qt XWayland and Chromium
+XWayland. The separate asynchronous and synchronous GTK runs each passed
+103/103, native settings passed 19/19 and both rapid Chromium dummy password
+comparisons passed 15/15. The live macOS and Linux physical gates are separate
+from the hosted results.
+
 ## 0.6.0 multilingual candidate — 29 November 2026
 
 Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
@@ -16,7 +410,7 @@ Candidate source `a3eba30841563bbedaaef95c220e565ff5c2d524` on
   capture and tray disabled. Its isolated UI smoke passed 66/66 checks.
 - All 47 standalone and new Automatic Windows scratch samples passed
   shared-engine replay on Linux. The physical hook and delivery checks are
-  part of Windows acceptance. [Platform handoff](PLATFORMS.md#060-physical-acceptance-and-approval)
+  part of Windows acceptance. [Platform handoff](PLATFORMS.md#physical-acceptance-and-approval)
 - The Python 3.12 generator fixture suite passed 3/3 and all verification
   scripts compiled. The pinned wordfreq input reproduced both checked-in
   dictionary includes byte for byte.
@@ -91,7 +485,162 @@ typed. The five-language experiment altered ordinary English and remains an
 explicit opt-in. Standalone compose is available for exact accent entry.
 [Typing guide](docs/TYPING.md)
 
-### ThinkPad Release benchmark
+## 0.7.0 language and performance evidence
+
+### Expanded automatic quality
+
+The frozen pre-change corpora are recorded in [tests/quality/README.md](tests/quality/README.md).
+The table gives the initial and final exact positive counts after three bounded
+scoring rounds. The run used Qt-independent MinGW 13.1 Release with warnings as errors.
+
+| Profile | Baseline positive | Final positive | Literal | Ambiguous | Disabled | Recovery |
+|---|---:|---:|---:|---:|---:|---:|
+| German + English | 145/151 | 147/151 | 162/162 | 50/50 | 32/32 | 32/32 |
+| French + English | 117/152 | 129/152 | 162/162 | 50/50 | 32/32 | 32/32 |
+| Spanish + English | 130/157 | 135/157 | 162/162 | 50/50 | 32/32 | 32/32 |
+| European | 91/105 | 91/105 | 162/162 | 54/54 | 20/20 | 8/8 |
+
+German meets the 95% positive target. French, Spanish and European remain
+below it. The strict replay exits nonzero for those three profiles. Historical
+CTest passed 16/16. The replay still misses cognates, words where a grammatical
+reading determines the accent and some otherwise unambiguous rare spellings.
+An identical typed prefix can require different French and Spanish accents.
+The stable engine leaves `reunion` literal. The user can type the accented
+spelling or use the corresponding explicit compose mode. Escape restores a
+current automatically edited word before commit.
+
+For each pairwise profile, run the following command with `de`, `fr` or `es`.
+Use `auto-european` and `tests/quality/retro-european.tsv` for the mixed corpus.
+The working directory is the source root.
+
+```powershell
+build-retro-core/schnellertype_automatic_quality_tests.exe auto-fr-en tests/quality/retro-fr.tsv
+```
+
+### Independent held-out replay
+
+The `holdout-070-*.tsv` inputs and SHA-256 values were frozen at
+`013f6317eb9f8a6c026f33219446e2a62b191496` before scoring. The independently
+built Win64 candidate and Qt-independent core produced identical output.
+Use the strict runner above with `tests/quality/holdout-070-fr.tsv` for the
+French pair and the corresponding file for the other three profiles.
+
+| Profile | Exact positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| German + English | 135/160 | 176/176 | 53/55 | 32/32 | 32/32 | 135/137 |
+| French + English | 123/160 | 176/176 | 54/55 | 32/32 | 32/32 | 123/125 |
+| Spanish + English | 117/158 | 176/176 | 52/55 | 31/32 | 32/32 | 117/121 |
+| European | 67/108 | 176/176 | 86/91 | 32/32 | 33/33 | 67/104 |
+
+Against the same frozen inputs, the saved R00 baseline `b93af62` had the
+same positive, ambiguity, disabled and recovery counts. It preserved
+175/176 literals in French, 175/176 in Spanish and 174/176 in European.
+The campaign preserves `etude` and `quiza` after command options in those
+scenarios. No other held-out outputs differed between those two revisions.
+
+The runner's recall is the exact positive fraction. The precision denominator
+counts scenarios with any change. Among failed positives, 25 German, 36
+French, 41 Spanish and nine European scenarios remained literal. One French
+and 32 European scenarios changed without matching the full expectation.
+The separate ambiguity misses include modern German `schoss`, French `foret`
+in the sense of a drill bit and Spanish `catalogo` used as a verb.
+Spanish also changed `jardin` in a French sentence. Current-word Escape,
+explicit composition and per-app literal mode are available. All four
+independent commands exit `1`. The previously bounded scoring changes remain
+in place while the quality threshold stays open. [Corpus method and hashes](tests/quality/README.md#independent-070-evaluation)
+
+### Hidden five-language experiment
+
+The scratch comparison gated Vietnamese in `auto-multilingual` when there was no
+established Vietnamese context and the current raw token was at most
+two letters or attested at 400 or above in the English, French or Spanish
+tables. The candidate then used the existing European fallback. Explicit
+Vietnamese composition was outside that arbitration.
+
+| Corpus | Shipped policy P/L/A/D/R | Scratch policy P/L/A/D/R |
+|---|---|---|
+| `all-five.tsv` | 8/10 · 3/10 · 4/4 · 1/2 · 4/4 | 9/10 · 10/10 · 4/4 · 1/2 · 4/4 |
+| `retro-five.tsv` | 17/20 · 8/18 · 3/6 · 3/4 · 6/6 | 20/20 · 17/18 · 4/6 · 3/4 · 6/6 |
+| `retro-european.tsv` as a stress test | 61/105 · 138/162 · 31/54 · 0/20 · 8/8 | 82/105 · 161/162 · 46/54 · 0/20 · 8/8 |
+
+P, L, A, D and R count exact positives, literals, ambiguity, disabled-language
+and Escape recovery. The mixed and European fixtures serve different
+purposes. European disabled rows include Vietnamese text that is enabled in
+the five-language experiment, so they show profile differences rather than a
+qualification score for the experiment. The scratch policy still changes
+literal command arguments, ambiguities and other-language text in the dedicated
+experiment suite. Keep the existing opt-in profile hidden. A future study can
+test explicit user-selected language transitions and technical-token boundaries
+on fresh examples before changing the opt-in policy.
+
+Reproduce the existing experimental policy with
+`build-retro-core/schnellertype_automatic_quality_tests.exe auto-multilingual tests/quality/retro-five.tsv --report-only`.
+
+### Matched Windows Release benchmark
+
+The baseline is `b93af629d2b09bfaed7f3206fe8881e0a208c092`. The current
+engine behavior is from `de3e41c` and the desktop shell is from `1465e74`.
+Both used the same Windows x64 machine, MinGW 13.1.0, Qt 6.11.2, Release and
+warnings as errors. Each core run replayed 871 synthetic keys 160 times.
+The table gives the median of three paired runs with alternating build order.
+The units are microseconds per key for engine processing only.
+
+| Profile | Baseline p50 / p95 / p99 | Current p50 / p95 / p99 |
+|---|---:|---:|
+| vi | 0.1 / 0.2 / 0.3 | 0.1 / 0.2 / 0.3 |
+| de | 0.2 / 0.3 / 0.4 | 0.2 / 0.3 / 0.4 |
+| fr | 0.1 / 0.3 / 0.5 | 0.1 / 0.3 / 0.5 |
+| es | 0.1 / 0.3 / 0.4 | 0.1 / 0.4 / 0.6 |
+| auto | 1.5 / 5.0 / 7.3 | 1.4 / 4.8 / 6.9 |
+| auto-vi-en | 0.7 / 1.9 / 2.7 | 0.8 / 2.1 / 3.1 |
+| auto-de-en | 1.1 / 3.6 / 5.5 | 1.1 / 3.9 / 6.1 |
+| auto-fr-en | 0.4 / 0.7 / 1.0 | 0.4 / 0.8 / 1.1 |
+| auto-es-en | 0.3 / 0.7 / 1.0 | 0.3 / 0.7 / 0.9 |
+| auto-european | 1.4 / 4.0 / 6.2 | 1.4 / 3.9 / 5.6 |
+| auto-multilingual | 2.4 / 8.9 / 14.1 | 2.3 / 8.3 / 12.0 |
+
+All eleven replay checksums match the baseline. The largest observed legacy
+median increase was 14.3% in `auto-vi-en` at a 0.1 µs timing increment.
+Median engine construction took 11.0–58.7 µs across current modes. Peak
+working sets were 5,668–10,484 KiB. These timings exclude the OS hook and
+delivery adapter.
+
+The no-hook desktop test exported each snapshot and used the same temporary
+probe in the isolated smoke entry point. The probe waited 100 ms after event
+loop startup, grabbed the actual offscreen window once, signaled readiness
+with a file and quit after an idle interval. The paired median launch-to-marker
+was 260 ms at baseline and 287 ms at the workbench head, including the 100 ms
+delay and readiness polling. Median app peak working set increased from
+47,004 KiB to 55,408 KiB (17.9%). Windows charged 0 ms of CPU during each
+2.5-second idle sample, at the resolution of the process counter. The
+uninstrumented executables were 12,609,286 and 14,603,018 bytes. Hardware GPU,
+tray-only and OS delivery latency remain separate measurements.
+
+With the same Qt deployment flags and runtime DLLs, the baseline and current
+runtime-only ZIPs were 36,942,634 and 44,744,223 bytes, respectively.
+Both size comparisons omit package documents and license directories.
+
+For either source revision, link the same benchmark source against the matching
+Release static library. Repeat each profile three times with order alternated.
+
+```powershell
+c++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc `
+  tools/benchmark-typing.cpp build-retro-core/libschnellertype_core.a -pthread -lpsapi -o build/benchmark-typing.exe
+build/benchmark-typing.exe auto-european 160
+```
+
+A fresh comparison at `905ae34` used the same R00 harness and three paired
+runs of all eleven profiles. All output checksums matched. The candidate's
+highest median p95/p99 was 7.6/10.0 µs in the hidden experiment. The four
+legacy medians did not increase. With the same isolated 100 ms launch probe
+in private source snapshots the median rose from 187 to 205 ms. Peak working
+set rose from 45,512 to 54,584 KiB (+19.9%). Each 2.5-second idle sample
+measured zero CPU ticks. The later `1a67ed3` native rule validation change
+did not touch the core or benchmark. The table above retains the earlier
+measurements. Raw results stay in `build/retro-evidence/windows-typing-benchmark-905ae34.csv`
+and `build/retro-evidence/windows-app-benchmark-905ae34.csv`.
+
+## 0.6.0 ThinkPad Release benchmark
 
 Both source snapshots used GCC 16.2.1 with `-O3 -DNDEBUG` on a ThinkPad
 X13 Gen 1 with a Ryzen 5 PRO 4650U. Each process ran on CPU 10. Each of
@@ -518,5 +1067,6 @@ German homographs such as `fuss`/`weiss` can still convert at a fresh start.
 A pinned CC0 spelling list checks sharp-S candidates independently of folded
 frequencies; the list is incomplete and is not a universal spellchecker.
 Ambiguous words can still require context, Escape before Space or a personal
-literal entry. Native adapters currently support saved built-in modes; custom JSON mode
-selection falls back to Automatic there.
+literal entry. Native adapters support saved built-in modes. A saved custom
+JSON profile passes input through literally unless an applicable supported
+per-application rule takes precedence.

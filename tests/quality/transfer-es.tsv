@@ -1,0 +1,68 @@
+positive	La musica llega desde lejos.	La música llega desde lejos.
+positive	Una camara vigila la salida.	Una cámara vigila la salida.
+positive	Los pajaros vuelan sobre el patio.	Los pájaros vuelan sobre el patio.
+positive	Un circulo rodea la cifra.	Un círculo rodea la cifra.
+positive	El transito exige mucha paciencia.	El tránsito exige mucha paciencia.
+positive	Las paginas contienen dibujos.	Las páginas contienen dibujos.
+positive	Una maquina imprime las entradas.	Una máquina imprime las entradas.
+positive	El medico atiende por la tarde.	El médico atiende por la tarde.
+positive	La practica dura tres horas.	La práctica dura tres horas.
+positive	Un ejercito cruza la frontera.	Un ejército cruza la frontera.
+positive	Su ultima visita fue corta.	Su última visita fue corta.
+positive	Los numeros coinciden con la lista.	Los números coinciden con la lista.
+positive	La perdida fue menor de lo previsto.	La pérdida fue menor de lo previsto.
+positive	Ese parrafo termina con una pregunta.	Ese párrafo termina con una pregunta.
+positive	La sabana cuelga del tendedero.	La sábana cuelga del tendedero.
+positive	Las lagrimas dejaron manchas.	Las lágrimas dejaron manchas.
+positive	Compramos lapices para la escuela.	Compramos lápices para la escuela.
+positive	La estacion queda al otro lado.	La estación queda al otro lado.
+positive	El titulo ocupa dos renglones.	El título ocupa dos renglones.
+positive	Mi telefono funciona sin cables.	Mi teléfono funciona sin cables.
+positive	El fotografo espera otra oportunidad.	El fotógrafo espera otra oportunidad.
+positive	Una senora vende fruta fresca.	Una señora vende fruta fresca.
+positive	Keep this note. El jardin necesita agua.	Keep this note. El jardín necesita agua.
+positive	Monica recibio varias cartas.	Mónica recibió varias cartas.
+positive	El sabado podemos volver juntos.	El sábado podemos volver juntos.
+positive	Esa cancion me trae recuerdos.	Esa canción me trae recuerdos.
+positive	El caracter de la obra cambia.	El carácter de la obra cambia.
+positive	Los jovenes esperan en la plaza.	Los jóvenes esperan en la plaza.
+literal	The public preview runs offline.	The public preview runs offline.
+literal	Use the archive at ftp://files.test/resume.tar	Use the archive at ftp://files.test/resume.tar
+literal	Please accept the invitation today.	Please accept the invitation today.
+literal	Read the label on the bass case.	Read the label on the bass case.
+literal	The agent signed a paper copy.	The agent signed a paper copy.
+literal	An ordinary meeting can wait.	An ordinary meeting can wait.
+literal	Parse user_aeoeue42 before release.	Parse user_aeoeue42 before release.
+literal	The report is in C:\work\publico\index.c	The report is in C:\work\publico\index.c
+literal	Submit it to alpha+reunion@example.net	Submit it to alpha+reunion@example.net
+literal	Run git switch -c feature/strasse	Run git switch -c feature/strasse
+literal	Try --name=manana for this test.	Try --name=manana for this test.
+literal	Use camelCase and keep ASCII.	Use camelCase and keep ASCII.
+ambiguous	Ella practica con su grupo.	Ella practica con su grupo.
+ambiguous	La secretaria prepara el informe.	La secretaria prepara el informe.
+ambiguous	Su trabajo exige fuerza.	Su trabajo exige fuerza.
+ambiguous	El canto llega de lejos.	El canto llega de lejos.
+ambiguous	La papa cuesta poco.	La papa cuesta poco.
+ambiguous	Ese paso parece corto.	Ese paso parece corto.
+ambiguous	El vino tiene buen color.	El vino tiene buen color.
+ambiguous	La sabia conoce la respuesta.	La sabia conoce la respuesta.
+ambiguous	Mi vecino circula en bicicleta.	Mi vecino circula en bicicleta.
+ambiguous	El camino cruza el campo.	El camino cruza el campo.
+ambiguous	La llama sale del horno.	La llama sale del horno.
+ambiguous	El corte parece limpio.	El corte parece limpio.
+disabled	Une entree donne sur le jardin.	Une entree donne sur le jardin.
+disabled	Ein Schluessel liegt im Schrank.	Ein Schluessel liegt im Schrank.
+disabled	Ce detail change notre budget.	Ce detail change notre budget.
+disabled	Im Buero fehlt ein Stuhl.	Im Buero fehlt ein Stuhl.
+disabled	Des employes arrivent en car.	Des employes arrivent en car.
+disabled	Ein grosses Fenster zeigt zum Hof.	Ein grosses Fenster zeigt zum Hof.
+disabled	Le cafe refroidit trop vite.	Le cafe refroidit trop vite.
+disabled	Die Baeume wachsen jedes Jahr.	Die Baeume wachsen jedes Jahr.
+recovery	biologia	biologia
+recovery	musicos	musicos
+recovery	secretaria	secretaria
+recovery	camaras	camaras
+recovery	oceanico	oceanico
+recovery	dinamico	dinamico
+recovery	excursion	excursion
+recovery	caracteristicas	caracteristicas

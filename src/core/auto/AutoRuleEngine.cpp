@@ -11,6 +11,8 @@
 namespace st {
 namespace {
 
+constexpr auto frenchOrSpanish = AutoLanguage::French | AutoLanguage::Spanish;
+
 struct LexiconEntry {
     std::string_view word;
     int frequency;
@@ -54,14 +56,19 @@ std::u32string frequencyKey(std::u32string_view word)
 }
 
 template<std::size_t N>
-int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view word)
+int frequencyByKey(const std::array<LexiconEntry, N>& dictionary, std::string_view key)
 {
-    const std::string key = unicode::toUtf8(frequencyKey(word));
     const auto it = std::lower_bound(dictionary.begin(), dictionary.end(), key,
                                    [](const LexiconEntry& entry, std::string_view value) {
                                        return entry.word < value;
                                    });
     return it != dictionary.end() && it->word == key ? it->frequency : 0;
+}
+
+template<std::size_t N>
+int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view word)
+{
+    return frequencyByKey(dictionary, unicode::toUtf8(frequencyKey(word)));
 }
 
 int germanFrequency(std::u32string_view word)
@@ -95,6 +102,17 @@ bool europeanWordCharacter(char32_t c)
     return wordCharacter(c) || accent::isAccentLetter(c);
 }
 
+bool commandOption(std::u32string_view word)
+{
+    if (!word.starts_with(U'-'))
+        return false;
+    word.remove_prefix(word.starts_with(U"--") ? 2 : 1);
+    return !word.empty() && unicode::isAsciiAlpha(word.front())
+        && std::all_of(word.begin(), word.end(), [](char32_t c) {
+            return unicode::isAsciiAlpha(c) || unicode::isAsciiDigit(c) || c == U'-';
+        });
+}
+
 char32_t codeDelimiter(char32_t key)
 {
     switch (key) {
@@ -116,6 +134,104 @@ bool frenchUnaccentedEnding(const accent::Candidates& accents)
         return word;
     };
     return ending(accents.accented).ends_with('e') && ending(accents.runnerUpSpelling).ends_with("é");
+}
+
+// Only choose between two attested inflections. Plain verbs such as
+// "parle" remain subject to the normal raw-spelling veto.
+bool frenchVerb(accent::Candidates& forms, bool participle)
+{
+    if (forms.runnerUp < 325 || forms.runnerUp < forms.rawScore + 85)
+        return false;
+    const auto present = [](std::string_view word) { return word.ends_with('e'); };
+    const auto past = [](std::string_view word) { return word.ends_with("é"); };
+    if (!(present(forms.accented) && past(forms.runnerUpSpelling))
+        && !(past(forms.accented) && present(forms.runnerUpSpelling)))
+        return false;
+    if (past(forms.accented) != participle) {
+        std::swap(forms.accented, forms.runnerUpSpelling);
+        std::swap(forms.accentScore, forms.runnerUp);
+    }
+    return true;
+}
+
+bool spanishNominal(const accent::Candidates& forms)
+{
+    // A determiner favours initial or internal stress over a competing
+    // preterite in -ó. Require a clear lead over the literal spelling.
+    if (forms.accentScore < 315 || forms.accentScore < forms.rawScore + 55
+        || forms.accented.ends_with("ó")
+        || (forms.runnerUp != 0 && !forms.runnerUpSpelling.ends_with("ó")))
+        return false;
+    // Alternative stress on a falling diphthong can be regional.
+    for (const auto vowel : {"á", "é", "ó"}) {
+        const auto pos = forms.accented.find(vowel);
+        if (pos != std::string_view::npos
+            && forms.accented.find_first_of("iu", pos) == pos + std::string_view(vowel).size())
+            return false;
+    }
+    return true;
+}
+
+// Look for independent evidence of the same stem in a regular plural.
+// The plural must win on its own, including against alternative accents.
+bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const accent::Candidates& forms)
+{
+    if (word.size() < 4 || forms.accentScore < 325 || forms.accentScore < forms.rawScore + 55
+        || std::u32string_view(U"aeo").find(word.back()) == std::u32string_view::npos)
+        return false;
+    const auto plural = accent::lookup(dialect, std::u32string(word) + U's');
+    return plural.confident() && plural.accented.ends_with('s')
+        && plural.accented.substr(0, plural.accented.size() - 1) == forms.accented;
+}
+
+bool contextualSpelling(accent::Language dialect, std::u32string_view word,
+                        const accent::Candidates& forms)
+{
+    if (word.size() < 6 || forms.runnerUp || forms.accentScore < 350)
+        return false;
+    if (dialect == accent::Language::French)
+        return forms.accentScore >= forms.rawScore + 70
+            && !forms.accented.ends_with("é") && !forms.accented.ends_with("és");
+    // Restrict the extra Spanish evidence to stress before the penultimate
+    // syllable. Count adjacent vowel clusters conservatively as one nucleus.
+    if (forms.accentScore < forms.rawScore + 60)
+        return false;
+    const auto text = unicode::fromUtf8(forms.accented);
+    const auto stress = text.find_first_of(U"áéíóú");
+    if (stress == std::u32string::npos)
+        return false;
+    unsigned following = 0;
+    bool vowel = true;
+    for (auto c : std::u32string_view(text).substr(stress + 1)) {
+        const bool next = std::u32string_view(U"aeiou").find(c) != std::u32string_view::npos;
+        if (next && !vowel)
+            ++following;
+        vowel = next;
+    }
+    if (following < 2)
+        return false;
+    // Spanish -a, -e and -o forms can be present-tense verbs. Avoid inferring
+    // noun stress if an ordinary infinitive supports the typed form.
+    if (word.ends_with(U'a') || word.ends_with(U'e') || word.ends_with(U'o')) {
+        std::u32string stem(word.substr(0, word.size() - 1));
+        for (const auto ending : {U"ar", U"er", U"ir"})
+            if (accent::lookup(dialect, stem + ending).rawScore >= 325)
+                return false;
+    }
+    return true;
+}
+
+bool spanishVowels(const accent::Candidates& forms)
+{
+    if (forms.accentScore < 350 || forms.runnerUp || forms.accentScore < forms.rawScore + 75)
+        return false;
+    // A stressed weak vowel next to an open vowel marks a hiatus.
+    // Diaeresis signals a pronounced u before e or i.
+    const auto text = forms.accented;
+    constexpr std::array sequences{"aí", "eí", "oí", "aú", "eú", "oú", "ía", "íe",
+                                   "ío", "úa", "úe", "úo", "güe", "güi"};
+    return std::any_of(sequences.begin(), sequences.end(),
+                       [text](auto pair) { return text.find(pair) != std::string_view::npos; });
 }
 
 bool validVietnamese(std::u32string_view word)
@@ -144,6 +260,17 @@ void apply(std::u32string& screen, const KeyEvent& key, const EngineResult& resu
     }
 }
 
+void finishRendering(LanguageRuleEngine& engine, std::u32string& result)
+{
+    // The separator itself is handled by AutoRuleEngine. An empty space
+    // event asks the Vietnamese engine to validate/restore its word.
+    const auto key = KeyEvent::of(KeyKind::Space);
+    auto edit = engine.processKey(key);
+    if (edit.handled && !edit.text.empty() && edit.text.back() == U' ')
+        edit.text.pop_back();
+    apply(result, key, edit);
+}
+
 std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool final)
 {
     engine.reset();
@@ -152,15 +279,8 @@ std::u32string render(LanguageRuleEngine& engine, std::u32string_view raw, bool 
         const auto key = KeyEvent::character_(c, unicode::isAsciiUpper(c));
         apply(result, key, engine.processKey(key));
     }
-    if (final) {
-        // The separator itself is handled by AutoRuleEngine. An empty space
-        // event still asks the Vietnamese engine to validate/restore its word.
-        const auto key = KeyEvent::of(KeyKind::Space);
-        auto edit = engine.processKey(key);
-        if (edit.handled && !edit.text.empty() && edit.text.back() == U' ')
-            edit.text.pop_back();
-        apply(result, key, edit);
-    }
+    if (final)
+        finishRendering(engine, result);
     return result;
 }
 
@@ -194,6 +314,8 @@ void AutoRuleEngine::reset() noexcept
 {
     clearWord();
     context_ = AutoLanguage::Literal;
+    cue_ = Cue::None;
+    literalArgument_ = false;
     literalClosing_ = 0;
     literalDepth_ = 0;
     vietnamese_.reset();
@@ -236,7 +358,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
 {
     if (!profile_.includes(AutoLanguage::German))
         return {std::u32string(word), AutoLanguage::German, 0};
-    auto de = render(german_, word, final);
+    // Keep the digraph positions available until both spellings are checked.
+    auto de = render(german_, word, false);
     if (word.size() > 1 && std::all_of(word.begin(), word.end(), [](char32_t c) {
             return lowerLatin(c) != c;
         })) {
@@ -256,9 +379,19 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     // that exact spelling. Absence favours preserving the user's original keys.
     if ((de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
         const auto spelling = unicode::toUtf8(lower(de));
-        if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling))
-            de = word;
+        // "Floß" is a noun, but "floss" is already a correctly spelled verb.
+        // Only veto a conversion if the matching ss alternative is attested.
+        const bool caseConflict = profile_.policy == AutoPolicy::European
+            && std::binary_search(kGermanCaseConflicts.begin(), kGermanCaseConflicts.end(), unicode::toUtf8(de));
+        if (caseConflict || !std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
+            if (profile_.policy == AutoPolicy::European && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos)
+                de = german_.withLiteralSs();
+            else
+                de = word;
+        }
     }
+    if (final)
+        german_.reset();
     const int score = germanFrequency(de);
     return {std::move(de), AutoLanguage::German, score};
 }
@@ -303,6 +436,36 @@ AutoRuleEngine::Candidate AutoRuleEngine::choose(bool final)
     return {raw_, AutoLanguage::Literal, 0};
 }
 
+AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
+{
+    if (profile_.policy != AutoPolicy::European || literal_ || candidate.text.size() > 5)
+        return Cue::None;
+    const auto word = lower(candidate.text);
+    if ((word == U"la" || word == U"un")
+        && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
+        return Cue::SharedArticle;
+    if (profile_.includes(AutoLanguage::French)) {
+        // Restrict the present-tense cue to explicit third-person singular
+        // subjects. In particular "on" is also an English preposition.
+        if (word == U"il" || word == U"elle")
+            return Cue::FrenchSubject;
+        if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
+            || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
+            return Cue::FrenchAuxiliary;
+        if (word == U"le" || word == U"une" || word == U"ce" || word == U"cette")
+            return Cue::FrenchDeterminer;
+    }
+    if (profile_.includes(AutoLanguage::Spanish)) {
+        if (word == U"el" || word == U"una" || word == U"los" || word == U"las"
+            || word == U"unos" || word == U"unas")
+            return Cue::SpanishDeterminer;
+        if (word == U"mi" || word == U"tu" || word == U"su" || word == U"este"
+            || word == U"esta" || word == U"ese" || word == U"esa")
+            return Cue::SpanishModifier;
+    }
+    return Cue::None;
+}
+
 AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
 {
     const std::u32string_view token(raw_);
@@ -311,21 +474,39 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         return {raw_, AutoLanguage::Literal, 0};
     const auto prefix = profile_.includes(AutoLanguage::French) ? accent::frenchElisionLength(token) : 0;
     const auto word = token.substr(prefix, last + 1 - prefix);
-    if (word.empty() || word.size() > accent::MaxWordLength
-        || !std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha))
+    if (word.empty() || word.size() > accent::MaxWordLength)
         return {raw_, AutoLanguage::Literal, 0};
     const auto spelling = lower(word);
     if (literalWords_.contains(spelling))
         return {raw_, AutoLanguage::Literal, 0};
+    if (!std::all_of(word.begin(), word.end(), unicode::isAsciiAlpha)) {
+        if (final && profile_.policy == AutoPolicy::European) {
+            const int fr = profile_.includes(AutoLanguage::French)
+                ? accent::spellingScore(accent::Language::French, spelling) : 0;
+            const int es = profile_.includes(AutoLanguage::Spanish) && !prefix
+                ? accent::spellingScore(accent::Language::Spanish, spelling) : 0;
+            if (std::max(fr, es) >= 330 && (fr > es + 55 || es > fr + 55))
+                return {raw_, fr > es ? AutoLanguage::French : AutoLanguage::Spanish, std::max(fr, es)};
+        }
+        return {raw_, AutoLanguage::Literal, 0};
+    }
 
     struct Evidence {
         AutoLanguage language;
         int literal = 0;
         Candidate conversion{};
         bool foldedGerman = false;
+        bool grammatical = false;
+        bool imperative = false;
+        bool participle = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
+    const auto hasContext = [&](AutoLanguage language) {
+        return context_ == language || (prefix && language == AutoLanguage::French)
+            || (context_ == frenchOrSpanish
+                && (language == AutoLanguage::French || language == AutoLanguage::Spanish));
+    };
     for (auto& entry : evidence) {
         if (!profile_.includes(entry.language))
             continue;
@@ -345,18 +526,57 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         case AutoLanguage::Spanish: {
             const auto dialect = entry.language == AutoLanguage::French
                 ? accent::Language::French : accent::Language::Spanish;
-            const auto accents = accent::lookup(dialect, word);
+            auto accents = accent::lookup(dialect, word);
             entry.literal = accents.rawScore;
             // The French loanword mème can coexist with même and the literal
             // English meme. A unigram preference cannot resolve that meaning.
             if (dialect == accent::Language::French && spelling == U"meme")
                 break;
-            const bool languageContext = context_ == entry.language || (prefix > 0 && dialect == accent::Language::French);
-            const bool rare = languageContext && accents.accentScore >= 275
-                && accents.rawScore == 0 && accents.runnerUp == 0;
+            const bool languageContext = hasContext(entry.language);
+            const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
+            const bool rare = languageContext && accents.runnerUp == 0
+                && ((accents.accentScore >= 275 && accents.rawScore == 0)
+                    || (extended && accents.accentScore >= 250
+                        && accents.accentScore >= accents.rawScore + 85));
             const bool inflection = languageContext && dialect == accent::Language::French
                 && accents.accentScore >= 325 && frenchUnaccentedEnding(accents);
-            if (accents.confident() || rare || inflection)
+            const bool verb = dialect == accent::Language::French && prefix == 0
+                && (cue_ == Cue::FrenchSubject || cue_ == Cue::FrenchAuxiliary)
+                && frenchVerb(accents, cue_ == Cue::FrenchAuxiliary);
+            // After avoir a regular -er verb takes the past participle.
+            // Verify the infinitive independently of the surface form.
+            entry.participle = dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
+                && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
+                && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
+                && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
+            bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
+                && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
+                && languageContext && spanishNominal(accents);
+            if (languageContext && profile_.policy == AutoPolicy::European && !prefix
+                && !unicode::isAsciiUpper(word.front()) && !accents.confident()) {
+                if (dialect == accent::Language::French
+                    && (cue_ == Cue::FrenchDeterminer || cue_ == Cue::SharedArticle)
+                    && accents.accented.ends_with('e') && accents.runnerUpSpelling.ends_with("é"))
+                    nominal = hasRegularPlural(dialect, spelling, accents);
+                if (dialect == accent::Language::Spanish && !nominal
+                    && (cue_ == Cue::SpanishModifier || accents.accented.find("ñ") != std::string_view::npos)
+                    && spanishNominal(accents))
+                    nominal = hasRegularPlural(dialect, spelling, accents);
+            }
+            const bool contextual = languageContext && profile_.policy == AutoPolicy::European
+                && !unicode::isAsciiUpper(word.front()) && contextualSpelling(dialect, spelling, accents);
+            const bool vowels = dialect == accent::Language::Spanish && profile_.policy == AutoPolicy::European
+                && word.size() >= 5 && !unicode::isAsciiUpper(word.front())
+                && evidence.front().literal == 0 && spanishVowels(accents);
+            // A French plural command may be the first word of the sentence.
+            entry.imperative = dialect == accent::Language::French && profile_.policy == AutoPolicy::European
+                && (languageContext || context_ == AutoLanguage::Literal) && word.size() >= 6
+                && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
+                && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
+                && accents.runnerUp == 0 && evidence.front().literal == 0;
+            entry.grammatical = verb || nominal || entry.participle;
+            if (accents.confident() || rare || inflection || entry.grammatical || entry.imperative
+                || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }
@@ -376,9 +596,21 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         }
     }
     const bool agreesWithContext = strongestRaw->language == context_ && strongestRaw->literal >= 450;
-    const auto literalLanguage = strongestRaw->literal >= 330
+    auto literalLanguage = strongestRaw->literal >= 330
         && (strongestRaw->literal >= runnerUpRaw + 55 || agreesWithContext)
         ? strongestRaw->language : AutoLanguage::Literal;
+    // A common cognate such as "plan" can preserve existing context even
+    // when it is also common in English. Without context let both languages
+    // compete only if they clearly outrank English and German.
+    const auto& [en, de, fr, es] = evidence;
+    const int shared = std::min(fr.literal, es.literal);
+    if (profile_.policy == AutoPolicy::European && literalLanguage == AutoLanguage::Literal && shared >= 450) {
+        const bool established = context_ == AutoLanguage::French || context_ == AutoLanguage::Spanish;
+        if (shared >= std::max(en.literal, de.literal) + 55)
+            literalLanguage = established ? context_ : frenchOrSpanish;
+        else if (established && shared + 55 > strongestRaw->literal)
+            literalLanguage = context_;
+    }
     Candidate best;
     int bestConversion = 0;
     int runnerUpConversion = 0;
@@ -392,14 +624,16 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             || (entry.language == AutoLanguage::German && candidate.score < 300))
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
-        const bool languageContext = context_ == entry.language
-            || (prefix > 0 && entry.language == AutoLanguage::French);
+        const bool languageContext = hasContext(entry.language);
         if (!languageContext && context_ == AutoLanguage::English && titleCase)
             continue;
         // Frequency alone cannot distinguish these valid plain spellings
         // from the unrelated word or orthographic variant with accents.
         if ((entry.language == AutoLanguage::German && spelling == U"busse")
             || (entry.language == AutoLanguage::French && spelling == U"aout")
+            // English reunion, French réunion and Spanish reunión are all
+            // plausible after the same typed prefix. Keep explicit accents.
+            || (accentLanguage && profile_.policy == AutoPolicy::European && spelling == U"reunion")
             || (entry.language == AutoLanguage::Spanish && (spelling == U"campana" || spelling == U"deposito")))
             continue;
         if (entry.language == AutoLanguage::French && context_ == AutoLanguage::English
@@ -418,12 +652,18 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             continue;
         int rawScore = 260;
         for (const auto& other : evidence)
-            if (&other != &entry || !entry.foldedGerman)
+            if (&other != &entry || !(entry.foldedGerman || entry.participle))
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
-        // A strong independent accent match can use prior-word evidence to
-        // resolve a cognate. The local restore threshold still protects homographs.
-        const int contextBonus = accentLanguage ? 80 : 45;
-        const int score = candidate.score + (languageContext ? contextBonus : 0);
+        // A verified participle can outrank its corresponding present tense.
+        // Other languages still compete even when that spelling is ruled out.
+        const bool strongAccent = accentLanguage && profile_.policy == AutoPolicy::European
+            && word.size() >= 6 && candidate.score >= entry.literal + 120;
+        const bool germanNoun = entry.language == AutoLanguage::German && titleCase
+            && !entry.foldedGerman && english == 0 && profile_.policy == AutoPolicy::European;
+        const int contextBonus = strongAccent ? 100 : (accentLanguage || germanNoun ? 80 : 45);
+        const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
+                                          : (entry.imperative ? 45 : 0);
+        const int score = candidate.score + bonus;
         const int margin = accentLanguage && !languageContext && english >= 330 ? 80 : 65;
         if (score < rawScore + margin)
             continue;
@@ -451,9 +691,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
 AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_view word, bool final)
 {
     const bool germanEnabled = profile_.includes(AutoLanguage::German);
-    const int english = frequency(kEnglishWords, word);
-    const int german = germanEnabled ? frequency(kGermanWords, word) : 0;
-    const int vietnamese = frequency(kVietnameseWords, word);
+    const auto key = unicode::toUtf8(frequencyKey(word));
+    const int english = frequencyByKey(kEnglishWords, key);
+    const int german = germanEnabled ? frequencyByKey(kGermanWords, key) : 0;
+    const int vietnamese = frequencyByKey(kVietnameseWords, key);
     AutoLanguage language = AutoLanguage::English;
     if (german > english + 60 && german > vietnamese)
         language = AutoLanguage::German;
@@ -464,7 +705,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_v
     const bool viableVietnamese = vietnamese_.validWord(!final);
     const bool literalUndo = vietnamese_.hasLiteralUndo();
     if (final)
-        vi = render(vietnamese_, word, true);
+        finishRendering(vietnamese_, vi);
 
     // Prefer a complete Vietnamese candidate even when its raw keys are an
     // attested English word. Established German context still protects German.
@@ -524,7 +765,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseVietnameseFirst(std::u32string_v
     if (literalUndo && (word.size() == 2 || (english == 0 && german == 0))
         && !(de != word && deScore >= 300))
         return {std::move(vi), AutoLanguage::Literal, 0};
-    const int viScore = frequency(kVietnameseWords, vi);
+    const int viScore = vi == word ? vietnamese : frequency(kVietnameseWords, vi);
     // Once a word has visibly become Vietnamese, keep valid tone/mark edits
     // usable even for uncommon spellings absent from the frequency table.
     if (!germanContext && vietnameseActive_ && english < 400 && viableVietnamese && vi != word)
@@ -589,12 +830,22 @@ EngineResult AutoRuleEngine::replace(std::u32string text, char32_t natural)
 EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
 {
     auto candidate = choose(true);
+    const bool space = event.kind == KeyKind::Space;
+    const bool empty = raw_.empty();
+    const bool stableEuropean = profile_.policy == AutoPolicy::European;
+    // Whitespace after an option may be repeated before its argument starts.
+    if (!space || !empty)
+        literalArgument_ = stableEuropean && space && commandOption(raw_);
+    const bool openingQuote = stableEuropean && empty && event.kind == KeyKind::Character
+        && std::u32string_view(U"«“„").find(event.character) != std::u32string_view::npos;
     const bool sentenceBoundary = event.character == U'.' || event.character == U'!'
         || event.character == U'?' || (profile_.usesEuropeanTokens() && raw_.ends_with(U'.'));
-    if (sentenceBoundary || !profile_.usesEuropeanTokens() || !raw_.empty() || event.kind != KeyKind::Space)
+    if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
+        cue_ = space && !sentenceBoundary ? nextCue(candidate) : Cue::None;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
-    if (event.kind == KeyKind::Space || event.kind == KeyKind::Character) {
-        const auto delimiter = event.kind == KeyKind::Space ? U' ' : event.character;
+    }
+    if (space || event.kind == KeyKind::Character) {
+        const auto delimiter = space ? U' ' : event.character;
         candidate.text.push_back(delimiter);
         auto result = replace(std::move(candidate.text), delimiter);
         clearWord();
@@ -602,6 +853,7 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
     }
     clearWord();
     context_ = AutoLanguage::Literal;
+    cue_ = Cue::None;
     return EngineResult::passthrough();
 }
 
@@ -612,9 +864,11 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
         raw_.push_back(c);
         auto result = replace(raw_, c);
         clearWord();
+        literalArgument_ = false;
         literalClosing_ = closing;
         literalDepth_ = 1;
         context_ = AutoLanguage::Literal;
+        cue_ = Cue::None;
         result.preedit = PreeditAction::Commit;
         return result;
     }
@@ -628,7 +882,7 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
     const bool digit = unicode::isAsciiDigit(c);
     const bool vniDigit = digit && !raw_.empty() && profile_.includes(AutoLanguage::Vietnamese)
         && vietnamese_.vnOptions().method == VnInputMethod::Vni;
-    const bool technical = attachedDelimiter || (apostrophe && !elision) || (digit && !vniDigit)
+    const bool technical = literalArgument_ || attachedDelimiter || (apostrophe && !elision) || (digit && !vniDigit)
         || std::u32string_view(U"@/\\_=#$%&+-`|").find(c) != std::u32string_view::npos;
     const bool opaque = c > 127 && !letter && !apostrophe
         && std::u32string_view(U"–—«»“”„¿¡\u00a0\u202f").find(c) == std::u32string_view::npos;
@@ -647,8 +901,10 @@ EngineResult AutoRuleEngine::processEuropeanCharacter(const KeyEvent& event)
         // the pending token before a subsequent Backspace can edit it twice.
         auto result = replace(raw_, c);
         clearWord();
+        literalArgument_ = false;
         overflow_ = true;
         context_ = AutoLanguage::Literal;
+        cue_ = Cue::None;
         result.preedit = PreeditAction::Commit;
         return result;
     }

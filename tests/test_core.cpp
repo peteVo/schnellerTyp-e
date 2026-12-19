@@ -380,6 +380,20 @@ void testGermanEnglish()
           *engine);
     check("auto-de-en/Unicode token", U"ñmoechte x\u0301strasse schon für ",
           U"ñmoechte x\u0301strasse schon für ", *engine);
+    check("German independent umlaut and ss", U"Die Schuesse. Die Nuesse. Die Schloesser. ",
+          U"Die Schüsse. Die Nüsse. Die Schlösser. ", *engine);
+    check("German attested sharp s and umlaut", U"Viele Gruesse. Die Fuesse. ",
+          U"Viele Grüße. Die Füße. ", *engine);
+    check("German technical ss", U"Nuesse.csv Schuesse_1 ", U"Nuesse.csv Schuesse_1 ", *engine);
+    check("German lowercase past forms", U"Das Wasser floss ruhig. Sie schoss ein Tor. ",
+          U"Das Wasser floss ruhig. Sie schoss ein Tor. ", *engine);
+    check("German lowercase participle", U"Er hat geschossen. Sie schossen. ",
+          U"Er hat geschossen. Sie schossen. ", *engine);
+    check("German distinct noun", U"Das Floss schwimmt. ", U"Das Floß schwimmt. ", *engine);
+    check("German literal noun", U"Die Rasse. Die Rassen. ", U"Die Rasse. Die Rassen. ", *engine);
+    engine->applyOptions({{"umlauts", "false"}});
+    check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
+    engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
     check("auto-de-en/personal literals", U"Die Strasse. fuer ",
           U"Die Strasse. für ", *engine);
@@ -433,6 +447,95 @@ void testCombinedProfiles()
               && std::none_of(listed.begin(), listed.end(), [](const auto& profile) {
                   return profile.id == "auto-multilingual";
               }));
+    auto spanish = registry.create("auto-es-en");
+    auto western = registry.create("auto-european");
+    check("European shared article", U"La orquidea. Un abecedaire. ",
+          U"La orquídea. Un abécédaire. ", *western);
+    check("European shared article conflict", U"La decision ", U"La decision ", *western);
+    check("European context carries over article", U"Voici la decision. Tomamos la decision. ",
+          U"Voici la décision. Tomamos la decisión. ", *western);
+    check("European preserve French homograph", U"Il faut tuer le temps. ",
+          U"Il faut tuer le temps. ", *western);
+    check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
+    check("European German casing", U"Es floss. Ein Floss. ", U"Es floss. Ein Floß. ", *western);
+    check("European context across cognates", U"El plan de la region. Une radio de la region. ",
+          U"El plan de la región. Une radio de la région. ", *western);
+    check("European shared adjective", U"Esta simple decision. Cette simple decision. ",
+          U"Esta simple decisión. Cette simple décision. ", *western);
+    check("European neutral and switched context", U"Un plan de la region. El plan is our final decision. ",
+          U"Un plan de la region. El plan is our final decision. ", *western);
+    check("European sentence resets evidence", U"El plan. La region. ", U"El plan. La region. ", *western);
+    check("auto-es-en/option argument and following prose",
+          U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
+    check("auto-es-en/attached option value has no spillover",
+          U"grep --pattern=manana manana ", U"grep --pattern=manana mañana ", *spanish);
+    typeKeys(*spanish, U"grep -n ");
+    spanish->reset();
+    checkTrue("auto-es-en/focus reset drops option context", typeKeys(*spanish, U"manana ") == U"mañana ");
+    auto french = registry.create("auto-fr-en");
+    check("auto-fr-en/keeps context across opening guillemet",
+          U"Le texte contient « DEPART ». ", U"Le texte contient « DÉPART ». ", *french);
+    check("auto-fr-en/ambiguous cross-language spelling",
+          U"La reunion es el jueves. ", U"La reunion es el jueves. ", *french);
+    check("auto-es-en/ambiguous cross-language spelling",
+          U"La reunion a lieu jeudi. ", U"La reunion a lieu jeudi. ", *spanish);
+    check("French present and participle", U"Elle recupere tout. Nous avons recupere tout. ",
+          U"Elle récupère tout. Nous avons récupéré tout. ", *french);
+    check("French reversed frequency order", U"Il prepare le repas. Ils ont prepare le repas. ",
+          U"Il prépare le repas. Ils ont préparé le repas. ", *french);
+    check("French auxiliary after subject", U"Elle a achete du pain. Elle achete du pain. ",
+          U"Elle a acheté du pain. Elle achète du pain. ", *french);
+    check("French preserves English article", U"Please send a resume today. ",
+          U"Please send a resume today. ", *french);
+    check("French punctuation ends grammar", U"Nous avons. prepare ", U"Nous avons. prepare ", *french);
+    typeKeys(*french, U"Ils ont ");
+    french->reset();
+    checkTrue("French focus ends grammar", typeKeys(*french, U"prepare ") == U"prepare ");
+    check("Spanish noun and verb", U"El calculo es simple. Yo calculo el total. ",
+          U"El cálculo es simple. Yo calculo el total. ", *spanish);
+    check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
+          U"El término es nuevo. Yo termino pronto. ", *spanish);
+    check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
+    check("French rare in context", U"Voici un abecedaire. Une eclaircie. ",
+          U"Voici un abécédaire. Une éclaircie. ", *french);
+    check("Spanish rare in context", U"Necesito una espatula. Otra orquidea. ",
+          U"Necesito una espátula. Otra orquídea. ", *spanish);
+    check("Rare spelling after English", U"Please save abecedaire. ", U"Please save abecedaire. ", *french);
+    check("Spanish rare technical", U"Una espatula.py ", U"Una espatula.py ", *spanish);
+    check("French explicit accent as evidence", U"Une étude precise ", U"Une étude précise ", *french);
+    check("Spanish explicit accent as evidence", U"Compré otra cámara fotografica ",
+          U"Compré otra cámara fotográfica ", *spanish);
+    check("French accented sentence boundary", U"Une étude. precise ", U"Une étude. precise ", *french);
+    check("French unknown accent is neutral", U"Zèxxy precise ", U"Zèxxy precise ", *french);
+    check("French plural imperative", U"Deplacez le curseur. Reglez le son. ",
+          U"Déplacez le curseur. Réglez le son. ", *french);
+    check("French imperative after English", U"Run deplacez now. ", U"Run deplacez now. ", *french);
+    check("Spanish vowel hiatus", U"He leido mucho. La peluqueria abre. ",
+          U"He leído mucho. La peluquería abre. ", *spanish);
+    check("Spanish English name", U"Read about Daria today. ", U"Read about Daria today. ", *spanish);
+    check("French regular participle", U"Ils ont gagne. Nous avons visite le port. ",
+          U"Ils ont gagné. Nous avons visité le port. ", *french);
+    check("French regular present", U"Elle gagne. Il visite le port. ",
+          U"Elle gagne. Il visite le port. ", *french);
+    check("French long contextual spelling", U"Pour connaitre son nom. ",
+          U"Pour connaître son nom. ", *french);
+    check("Spanish long contextual spelling", U"Tengo dolor de estomago. ",
+          U"Tengo dolor de estómago. ", *spanish);
+    check("Spanish present verb", U"Ella formula preguntas. Yo publico libros. ",
+          U"Ella formula preguntas. Yo publico libros. ", *spanish);
+    check("French nominal supported by plural", U"Cette depense augmente. Une depense. ",
+          U"Cette dépense augmente. Une dépense. ", *french);
+    check("French noun and auxiliary", U"La depense. Nous avons depense. ",
+          U"La dépense. Nous avons dépensé. ", *french);
+    check("French noun context expires", U"Une. depense ", U"Une. depense ", *french);
+    check("Spanish possessive and competing verb", U"Mi fabrica. Ella fabrica muebles. ",
+          U"Mi fábrica. Ella fabrica muebles. ", *spanish);
+    check("Spanish demonstrative and competing verb", U"Esa critica. Ella critica todo. ",
+          U"Esa crítica. Ella critica todo. ", *spanish);
+    check("Spanish consonant with plural evidence", U"Compramos pina fresca. ",
+          U"Compramos piña fresca. ", *spanish);
+    check("Spanish surname and technical spelling", U"Read about Pina. Mi fabrica.cpp ",
+          U"Read about Pina. Mi fabrica.cpp ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)

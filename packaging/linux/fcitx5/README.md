@@ -17,7 +17,8 @@ makepkg --noconfirm --nosign
 ```
 
 The local working-tree build runs the native test suites before packaging.
-On x86_64 it creates `schnellertype-e-fcitx5-0.6.1-1-x86_64.pkg.tar.zst`.
+On x86_64 the campaign checkout creates
+`schnellertype-e-fcitx5-0.7.0-1-x86_64.pkg.tar.zst` for local verification.
 Use the matching architecture filename on aarch64.
 
 ## Install the package
@@ -130,6 +131,13 @@ The dedicated **Applications** page edits the same rules as a table.
 To reuse the last eligible Fcitx client ID, focus a text field in that app
 before opening schnellerTyp-e and choose **Use previous app**.
 
+In the 0.7.0 candidate, keep at most 128 rules and 256 UTF-16 units per ID.
+The formatted list, including separators and mode IDs, must fit in 64 KiB
+of UTF-8. IDs cannot contain whitespace, control characters, `=` or `;`.
+If the saved rules cannot be displayed safely, the editor prevents writes.
+Back up the private settings and restore a known-good configuration before
+choosing **Reload rules**. Changing another preference preserves the rules.
+
 Modes are `auto` (Vietnamese + English + German), `auto-vi-en`
 (Vietnamese + English), `auto-de-en`, `auto-fr-en`, `auto-es-en`,
 `auto-european`, `de`, `vi`, `fr`, `es` and `literal`.
@@ -145,9 +153,18 @@ by the native adapter: input stays literal until a built-in mode is selected
 Open **Setup** in the **schnellerTyp-e** app. Select a check to see its recovery instructions.
 **Repair setup files** sets the Qt/GTK input modules and Chromium's supported
 XWayland flags in your user configuration, preserving unrelated lines and
-creating `.bak.<unique-id>` copies first. Managed symlinks and oversized files
-are refused. Log in again and reopen applications to apply environment
-changes. The repair does not create a startup service or restart your desktop.
+creating `.bak.<unique-id>` copies first. Review the two changes before
+confirming. The tool checks the backup and reads each saved file back. It
+refuses managed symlinks and files larger than 1 MiB. If the second write
+fails, it attempts to restore the first file and reports any rollback failure.
+
+**Undo repair** can restore the last changed files until you close Settings.
+Undo verifies the current files and backups before replacing anything. It
+removes files that the repair created. If you edit a file afterwards, compare
+it with the adjacent backup before restoring anything manually. The matching
+backup suffix identifies files from the same repair. Sign in again and reopen
+applications to apply environment changes. Neither action creates a startup
+service or restarts your desktop.
 
 **Export diagnostic report** includes app/Qt/OS versions and classified setup
 results. It excludes typed text, personal words, app IDs, file paths, raw
@@ -171,6 +188,13 @@ Fcitx's list, run `sudo pacman -R schnellertype-e-fcitx5`, and restart Fcitx.
 User preferences remain available for a later reinstall.
 
 ## Repeatable desktop verification
+
+**Open GTK 3 issue.** Under heavy load on Wayland, Ctrl+A or Backspace
+can take effect after later text has entered preedit. This can lose or
+duplicate text. Confirm selection or deletion before typing a replacement.
+The [focused tests](../../../VERIFICATION.md#queued-gtk-shortcut-reproduction)
+compare toolkit delivery modes in isolated sessions. Leave the host service
+and environment unchanged during verification.
 
 The optional helpers are development tools, not installed by the package:
 

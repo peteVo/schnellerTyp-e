@@ -11,26 +11,34 @@
 #pragma once
 
 #include "app/Settings.hpp"
+#include "app/TypingPreview.hpp"
 #include "core/LanguageRuleEngine.hpp"
 #include "core/german/GermanRuleEngine.hpp"
 #include "hook/HookService.hpp"
 
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QVariantList>
 
+#include <functional>
 #include <memory>
 
 namespace st {
+
+namespace smoke { struct CaptureFixture; }
 
 class AppController : public QObject {
     Q_OBJECT
 
     // --- master state -------------------------------------------------------
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
+    Q_PROPERTY(bool unsavedPreferences READ unsavedPreferences NOTIFY unsavedPreferencesChanged)
     Q_PROPERTY(QString languageId READ languageId WRITE setLanguageId NOTIFY languageChanged)
     Q_PROPERTY(QVariantList languages READ languages NOTIFY languagesChanged)
     Q_PROPERTY(QString trayBadge READ trayBadge NOTIFY trayBadgeChanged)
+    Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
+    Q_PROPERTY(bool firstLaunch READ firstLaunch CONSTANT)
     Q_PROPERTY(QString languageName READ languageName NOTIFY languageChanged)
     Q_PROPERTY(bool automaticMode READ automaticMode NOTIFY languageChanged)
     Q_PROPERTY(bool usesVietnamese READ usesVietnamese NOTIFY languageChanged)
@@ -40,9 +48,16 @@ class AppController : public QObject {
     Q_PROPERTY(QString cycleChord READ cycleChord WRITE setCycleChord NOTIFY cycleChordChanged)
     Q_PROPERTY(QString cycleChordName READ cycleChordName NOTIFY cycleChordChanged)
     Q_PROPERTY(QVariantList cycleChordOptions READ cycleChordOptions CONSTANT)
+    Q_PROPERTY(QString appearance READ appearance WRITE setAppearance NOTIFY appearanceChanged)
+    Q_PROPERTY(QVariantMap presentationPalette READ presentationPalette NOTIFY appearanceChanged)
+    Q_PROPERTY(int previewLimit READ previewLimit CONSTANT)
 
     // --- diagnostics --------------------------------------------------------
     Q_PROPERTY(QString hookState READ hookState NOTIFY statusChanged)
+    Q_PROPERTY(QString captureStatus READ captureStatus NOTIFY statusChanged)
+    Q_PROPERTY(bool captureAllowed READ captureAllowed CONSTANT)
+    Q_PROPERTY(QString buildRevision READ buildRevision CONSTANT)
+    Q_PROPERTY(bool applicationRulesSupported READ applicationRulesSupported CONSTANT)
     Q_PROPERTY(QString hookMessage READ hookMessage NOTIFY statusChanged)
     Q_PROPERTY(bool hookRunning READ hookRunning NOTIFY statusChanged)
     Q_PROPERTY(QString permissionState READ permissionState NOTIFY statusChanged)
@@ -80,26 +95,34 @@ class AppController : public QObject {
                    NOTIFY accentOptionsChanged)
 
 public:
-    explicit AppController(QObject* parent = nullptr);
+    explicit AppController(bool allowCapture, QObject* parent = nullptr);
     ~AppController() override;
 
     /// Wire up the hook and restore the persisted configuration. Called once
     /// from main() after the QML engine exists.
     void initialise();
 
-    /// Override the persisted "start the hook on launch" setting for this run
-    /// only, without writing it back. This is what --no-hook drives: it splits
-    /// the program in half for diagnosis without changing the user's config.
-    void setAutoStartHook(bool value) { autoStartHook_ = value; }
+    void setTrayAvailable(bool value)
+    {
+        if (trayAvailable_ == value)
+            return;
+        trayAvailable_ = value;
+        emit trayAvailableChanged();
+    }
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     // --- properties ---------------------------------------------------------
     [[nodiscard]] bool         enabled() const { return enabled_; }
+    [[nodiscard]] bool         unsavedPreferences() const { return unsavedPreferences_; }
+    Q_INVOKABLE void saveSessionChanges();
     void                       setEnabled(bool enabled);
     [[nodiscard]] QString      languageId() const { return languageId_; }
     void                       setLanguageId(const QString& id);
     [[nodiscard]] QString      languageName() const;
     [[nodiscard]] QVariantList languages() const { return languages_; }
     [[nodiscard]] QString      trayBadge() const;
+    [[nodiscard]] bool         trayAvailable() const { return trayAvailable_; }
+    [[nodiscard]] bool         firstLaunch() const { return firstLaunch_; }
     [[nodiscard]] bool         automaticMode() const;
     [[nodiscard]] bool         usesVietnamese() const;
     [[nodiscard]] bool         usesGerman() const;
@@ -111,8 +134,15 @@ public:
     [[nodiscard]] QString      cycleChordName() const;
     /// [{ value, label }, …] for the settings window.
     [[nodiscard]] QVariantList cycleChordOptions() const;
+    [[nodiscard]] QString appearance() const { return settings_.appearance(); }
+    void setAppearance(const QString& choice);
+    [[nodiscard]] QVariantMap presentationPalette() const;
 
     [[nodiscard]] QString hookState() const;
+    [[nodiscard]] QString captureStatus() const;
+    [[nodiscard]] bool captureAllowed() const { return bool(startCapture_); }
+    [[nodiscard]] QString buildRevision() const;
+    [[nodiscard]] bool applicationRulesSupported() const;
     [[nodiscard]] QString hookMessage() const { return QString::fromStdString(status_.message); }
     [[nodiscard]] bool    hookRunning() const;
     [[nodiscard]] QString permissionState() const;
@@ -173,8 +203,29 @@ public slots:
     void showSettings();
     void quit();
     Q_INVOKABLE QString previewTyping(const QString& raw);
+    [[nodiscard]] int previewLimit() const;
+    Q_INVOKABLE QString previewTypingFor(const QString& id, const QString& raw);
+    Q_INVOKABLE QString replayPractice(const QString& id, const QString& raw);
+    Q_INVOKABLE bool practiceSupportsEdits() const { return practice_.supportsEdits(); }
+    Q_INVOKABLE QVariant editPractice(bool literal);
+    Q_INVOKABLE QString practiceSample(const QString& id) const;
+    Q_INVOKABLE QString accentPrefixFor(const QString& id) const;
+    Q_INVOKABLE QVariantMap accentOptionsFor(const QString& id) const;
+    Q_INVOKABLE bool saveAccentOptions(const QString& id, bool restore, const QString& prefix);
+    Q_INVOKABLE bool saveAppearance(const QString& choice);
+    Q_INVOKABLE void reloadLiteralWords();
+    Q_INVOKABLE QString saveLiteralWordList(const QString& words, QString expected);
+    QString saveLiteralWordList(const QString& words) { return saveLiteralWordList(words, literalWords_); }
+    Q_INVOKABLE bool exportDiagnostics(const QUrl& path) const;
+    Q_INVOKABLE QVariantMap windowLayout() const;
+    Q_INVOKABLE QVariantList applicationRules() const;
+    Q_INVOKABLE QString saveApplicationRules(const QVariantList& rows, const QVariantList& expected);
+    QString saveApplicationRules(const QVariantList& rows) { return saveApplicationRules(rows, applicationRules()); }
+    void saveWindowLayout(const QRect& bounds, const QString& page);
 
 signals:
+    void trayAvailableChanged();
+    void unsavedPreferencesChanged();
     void enabledChanged();
     void languageChanged();
     void languagesChanged();
@@ -186,18 +237,23 @@ signals:
     void accentOptionsChanged();
     void customRulesChanged();
     void cycleChordChanged();
+    void appearanceChanged();
     /// Emitted when the tray or a second instance asks for the window.
     void settingsWindowRequested();
 
 private:
+    friend struct smoke::CaptureFixture;
+    QString replay(TypingPreview& preview, const QString& id, const QString& raw);
     void rebuildLanguageList();
     void applyEngine();
     void setAccentOption(const char* key, const std::string& value);
     [[nodiscard]] EnginePtr createConfiguredEngine(const QString& id) const;
-    void persist();
+    [[nodiscard]] QString describeMode(const QString& id) const;
     void onStatus(HookService::Status status);
 
     Settings                         settings_;
+    const bool                       firstLaunch_ = settings_.isNewProfile();
+    TypingPreview                    practice_;
     std::unique_ptr<HookService>     hook_;
     HookService::Status              status_;
     QVariantList                     languages_;
@@ -205,7 +261,12 @@ private:
     QString                          customRulesSummary_;
     QString                          literalWords_;
     bool                             enabled_ = true;
-    bool                             autoStartHook_ = true;
+    bool                             unsavedPreferences_ = false;
+    // Installed before QML registration. --no-hook leaves the native action empty.
+    std::function<void()> startCapture_;
+    std::function<platform::PermissionInfo()> requestAccess_;
+    bool                             requestingAccess_ = false;
+    bool                             trayAvailable_ = false;
 
     // Mirrors of the engine option structs so QML can bind to them without the
     // engine having to exist yet.

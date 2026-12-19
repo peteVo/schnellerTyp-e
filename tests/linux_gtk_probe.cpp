@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // GTK scratch editor; Qt Core is used only to serialize observed text as JSON.
 #include <gtk/gtk.h>
-#include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
+#include <cstdio>
 
 struct State {
     GtkWidget *normal;
@@ -12,6 +13,8 @@ struct State {
     const char *path;
     GtkWidget *window;
     QString normalPreedit;
+    QByteArray lastSnapshot;
+    bool traceInput;
 };
 
 int main(int argc, char **argv)
@@ -25,9 +28,48 @@ int main(int argc, char **argv)
     gtk_window_set_default_size(GTK_WINDOW(window), 600, 220);
     auto *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_container_add(GTK_CONTAINER(window), box);
-    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}};
+    State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}, {},
+                g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS") != nullptr};
+    if (state.traceInput) {
+        // This probe runs on the private compositor. Observe delivery before
+        // GTK or the toolkit input method filters the event.
+        gdk_event_handler_set(+[](GdkEvent* event, gpointer data) {
+            const auto& s = *static_cast<State*>(data);
+            if (event->type == GDK_KEY_PRESS || event->type == GDK_KEY_RELEASE) {
+                const auto* focus = gtk_window_get_focus(GTK_WINDOW(s.window));
+                const char* field = focus == s.normal ? "normal" : focus == s.second ? "second" : "redacted";
+                const bool visible = focus == s.normal || focus == s.second;
+                std::fprintf(stderr, "scratch-key %lld %s %s keyval=%u code=%u state=%u send_event=%d\n",
+                             static_cast<long long>(g_get_monotonic_time()), field,
+                             event->type == GDK_KEY_PRESS ? "press" : "release",
+                             visible ? event->key.keyval : 0u,
+                             visible ? static_cast<unsigned>(event->key.hardware_keycode) : 0u,
+                             visible ? event->key.state : 0u, static_cast<int>(event->key.send_event));
+            }
+            gtk_main_do_event(event);
+        }, &state, nullptr);
+        g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer) {
+            std::fprintf(stderr, "scratch-edit %lld normal length=%u cursor=%d\n",
+                         static_cast<long long>(g_get_monotonic_time()),
+                         static_cast<unsigned>(gtk_entry_get_text_length(entry)),
+                         gtk_editable_get_position(GTK_EDITABLE(entry)));
+        }), nullptr);
+        g_signal_connect(state.normal, "notify::selection-bound", G_CALLBACK(+[](GtkEntry* entry, GParamSpec*, gpointer) {
+            int start = 0;
+            int end = 0;
+            gtk_editable_get_selection_bounds(GTK_EDITABLE(entry), &start, &end);
+            std::fprintf(stderr, "scratch-selection %lld normal start=%d end=%d\n",
+                         static_cast<long long>(g_get_monotonic_time()), start, end);
+        }), nullptr);
+    }
     g_signal_connect(state.normal, "preedit-changed", G_CALLBACK(+[](GtkEntry*, const gchar* text, gpointer data) {
-        static_cast<State*>(data)->normalPreedit = QString::fromUtf8(text);
+        auto& current = *static_cast<State*>(data);
+        current.normalPreedit = QString::fromUtf8(text);
+        if (current.traceInput) {
+            std::fprintf(stderr, "scratch-preedit %lld normal length=%lld\n",
+                         static_cast<long long>(g_get_monotonic_time()),
+                         static_cast<long long>(current.normalPreedit.size()));
+        }
     }), &state);
     gtk_entry_set_visibility(GTK_ENTRY(state.password), FALSE);
     gtk_entry_set_input_purpose(GTK_ENTRY(state.password), GTK_INPUT_PURPOSE_PASSWORD);
@@ -39,20 +81,28 @@ int main(int argc, char **argv)
         const auto text = [](GtkWidget *widget) {
             return QString::fromUtf8(gtk_entry_get_text(GTK_ENTRY(widget)));
         };
+        const char* focus = gtk_widget_has_focus(s.normal) ? "normal"
+            : gtk_widget_has_focus(s.second) ? "second"
+            : gtk_widget_has_focus(s.password) ? "password" : "none";
         QJsonObject json{{"normal", text(s.normal)}, {"second", text(s.second)},
                          {"normalPreedit", s.normalPreedit},
                          {"password", text(s.password)},
-                         {"focus", gtk_widget_has_focus(s.normal) ? "normal"
-                             : gtk_widget_has_focus(s.second) ? "second" : "password"}};
+                         {"focus", focus}};
         int x = 0, y = 0;
         gtk_widget_translate_coordinates(s.normal, s.window, 0, 0, &x, &y);
         json.insert(QStringLiteral("normalRect"), QJsonObject{{"x", x}, {"y", y},
                     {"width", gtk_widget_get_allocated_width(s.normal)},
                     {"height", gtk_widget_get_allocated_height(s.normal)}});
         json.insert(QStringLiteral("cursor"), gtk_editable_get_position(GTK_EDITABLE(s.normal)));
-        QFile file(QString::fromLocal8Bit(s.path));
-        if (file.open(QIODevice::WriteOnly))
-            file.write(QJsonDocument(json).toJson(QJsonDocument::Compact));
+        int selectionStart = 0, selectionEnd = 0;
+        const bool selected = gtk_editable_get_selection_bounds(GTK_EDITABLE(s.normal), &selectionStart, &selectionEnd);
+        json.insert(QStringLiteral("normalSelection"), selected ? selectionEnd - selectionStart : 0);
+        const auto snapshot = QJsonDocument(json).toJson(QJsonDocument::Compact);
+        if (snapshot != s.lastSnapshot) {
+            QSaveFile file(QString::fromLocal8Bit(s.path));
+            if (file.open(QIODevice::WriteOnly) && file.write(snapshot) == snapshot.size() && file.commit())
+                s.lastSnapshot = snapshot;
+        }
         return G_SOURCE_CONTINUE;
     }, &state);
     gtk_widget_show_all(window);

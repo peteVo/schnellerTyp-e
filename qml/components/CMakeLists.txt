@@ -20,6 +20,15 @@ qt_add_qml_module(schnellertype_components
     RESOURCE_PREFIX "/qt/qml"
     QML_FILES
         Theme.qml
+        RetroButton.qml
+        RetroCombo.qml
+        RetroConfirmDialog.qml
+        RetroEditor.qml
+        RetroFrame.qml
+        RetroKeycap.qml
+        RetroLabel.qml
+        RetroScrollView.qml
+        RetroSwitch.qml
         AccentButton.qml
         BadgeTile.qml
         Card.qml

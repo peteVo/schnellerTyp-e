@@ -16,3 +16,153 @@ independently of the selector. Their inputs and expectations stayed fixed
 during regression fixes. The development log records first evaluations and
 reruns. The European corpus is a combined-profile regression set. The
 all-five corpus reports the explicit experimental profile's scores.
+
+## Retro Workstation expansion
+
+`retro-*.tsv` records synthetic exercises authored independently of engine
+output. Positive pairs include original prose, a second short quoted context
+for some target words, and limited uppercase cases. Counts are scenarios,
+with some shared vocabulary. The common literal set exercises ordinary English,
+technical tokens, URLs and paths, and preaccented or decomposed Unicode.
+Ambiguity, disabled profiles and current-word Escape are separate categories.
+The European set draws from the same new mixed-language prose, so its counts
+are reported separately and do not increase the pairwise sample size.
+
+These are the freeze hashes taken before the first expanded-corpus run on UTF-8
+files with LF newlines.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `retro-de.tsv` | 151 | 162 | 50 | 32 | 32 | `54b3129efb46e98ff6ecc80ca85725c820ed59be0b4d07515268d46dda293104` |
+| `retro-fr.tsv` | 152 | 162 | 50 | 32 | 32 | `213276f5e6e40ed26b28af67c2722df04e1b93943568505faa2ffb35f1d8fe95` |
+| `retro-es.tsv` | 157 | 162 | 50 | 32 | 32 | `a6acd2342481b16f0bbfa372e2d1b88080bb92c891eb9c875ca11639dcded1cc` |
+| `retro-european.tsv` | 105 | 162 | 54 | 20 | 8 | `4dfa207007841beef7582e5aa146d28dc412e90c1a1c37aae9a21f8aa58d28b3` |
+
+## Independent 0.7.0 evaluation
+
+`holdout-070-*.tsv` adds newly authored synthetic prose and technical
+literals. The input of a positive case omits selected diacritics or uses
+German digraphs. Other accents in the same sentence can remain as typed.
+The pairwise sets include English lead-ins, proper names and punctuation.
+The European set places two non-English passages in the same field with
+English in between. It reuses pairwise passages and is scored separately.
+The literal scenario set is shared, with 12 decomposed variants of NFC
+samples. Disabled-language cases use text from the other new pairwise sets
+or raw Vietnamese Telex sequences. Recovery tests use individual words
+drawn from the new passages. No complete input duplicates the historical
+TSV inputs. Counts are scenario counts.
+
+The UTF-8 files use LF newlines for the following pre-evaluation SHA-256
+values. Their expected outputs were frozen before running the engine.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `holdout-070-de.tsv` | 160 | 176 | 55 | 32 | 32 | `182e2784adbacbcacb2f085fa23bd5dc57ace4c7bf8b71e5d10a00b8340504d1` |
+| `holdout-070-fr.tsv` | 160 | 176 | 55 | 32 | 32 | `8e02e113ec2107ea010f817c735831d9a6e7ad4b2b7ba3df6ecb66337c290a77` |
+| `holdout-070-es.tsv` | 158 | 176 | 55 | 32 | 32 | `ac32a1dc5e8873666a9ed97d46a1974efd1a74dee6cbd4d96f1723a49e0a93df` |
+| `holdout-070-european.tsv` | 108 | 176 | 91 | 32 | 33 | `06990f97a06ef9245860b15910885576359674871918425700179b6d7f665ffa` |
+
+## December 19 independent evaluation
+
+The new `round4-*.tsv` sets were written before the next policy changes,
+without querying the engine. They exercise short everyday sentences,
+English lead-ins, names, uppercase, elision, ambiguity and technical text.
+Positive cases omit all target accents, including multiple words in some
+sentences. German uses digraphs. One wrong word fails the entire case.
+No complete input matches a previous corpus or repeats within its file.
+Counts are scenarios. The same words can appear in different passages.
+
+The 170 shared literals include ten NFD variants. Pairwise disabled rows
+come from the other languages. European cases combine two passages from
+different languages, reuse ambiguity and recovery exercises and include
+Telex as a disabled language. Report each profile separately. Do not pool
+the results, tune against misses or replace earlier evaluation sets.
+
+Pre-evaluation SHA-256 values use UTF-8 with LF newlines.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `round4-de.tsv` | 160 | 170 | 50 | 32 | 32 | `c5559c42f50c83abeb0e8f9019eae033c9571c5f82d6da03122526617f87e631` |
+| `round4-es.tsv` | 160 | 170 | 50 | 32 | 32 | `1e0788de80a25be683e4c3bfe932e857af65936ff43916e69e8df353a4699eda` |
+| `round4-european.tsv` | 150 | 170 | 75 | 32 | 36 | `e38d53d2062073eb64e5aa93451773f0aa84e47b31e2738a2cf2cd5020e8b734` |
+| `round4-fr.tsv` | 160 | 170 | 50 | 32 | 32 | `152bc9c5755bdbe8b9f262d4fc667c1d5da32cf01b9842ae79f91f31bd98238e` |
+
+## Related word forms and language changes
+
+The four `transfer-*.tsv` files are a supplementary blind check for
+further rounds. They focus on short natural phrases including noun and
+verb competition, German digraphs, technical literals and abrupt changes
+of language. All 272 scenarios were authored without consulting engine
+outputs for these inputs. No full input repeats an earlier TSV or another
+row in its own file. The European profile reuses pairwise material, as do
+the shared literals and disabled-language examples. Count each file
+separately. These smaller sets supplement both full independent evaluations.
+All thresholds still apply, including on the smaller categories.
+
+Run `python tools/verify-automatic-quality.py PATH_TO_RUNNER` with the
+built `schnellertype_automatic_quality_tests` executable. It checks the
+LF-normalized SHA-256 values and counts for all four groups before
+starting, reports all profiles and fails if any threshold is missed.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `transfer-de.tsv` | 28 | 12 | 12 | 8 | 8 | `a5d90860b6fffc4a582ba966e6c925f9374e993ee8919e4e5861d069d8180cee` |
+| `transfer-es.tsv` | 28 | 12 | 12 | 8 | 8 | `6465c5ce2524440c180db270563275411c2c15bd9575b8ecdebf2ca3f013244c` |
+| `transfer-european.tsv` | 28 | 12 | 12 | 8 | 8 | `c0d8f8530cd102395ae3015eb94053dba6d0da4d4b3f007234ee681f0c39c166` |
+| `transfer-fr.tsv` | 28 | 12 | 12 | 8 | 8 | `1d2eb33b4ef5ec305d19cba3eb56eb28314fe4239a788baeffd3d1665146334c` |
+
+## Offline word context experiment
+
+The experiment uses the [Universal Dependencies](https://universaldependencies.org/)
+r2.15 partitions below. Follow the links for the individual contributors,
+licences and original files. No sentences, trained weights or word lists
+are distributed here. Place private copies under an ignored build directory.
+For each prefix use the suffixes `train.conllu`, `dev.conllu` and
+`test.conllu`. For example, copy `fr_gsd-ud-train.conllu` to
+`build/ud/fr-train.conllu`. Preserve the source bytes.
+
+| Pinned source | Source prefix | Local prefix |
+| --- | --- | --- |
+| [French GSD](https://github.com/UniversalDependencies/UD_French-GSD/tree/39e617bd61923fc66839946766f896928433228e) | `fr_gsd-ud-` | `fr-` |
+| [Spanish GSD](https://github.com/UniversalDependencies/UD_Spanish-GSD/tree/de16cd88598b302a9a5dab502e10d667458072f7) | `es_gsd-ud-` | `es-` |
+| [German GSD](https://github.com/UniversalDependencies/UD_German-GSD/tree/d47d56779e81203ec7a9e3460c7f5afa9f711269) | `de_gsd-ud-` | `de-` |
+| [English EWT](https://github.com/UniversalDependencies/UD_English-EWT/tree/4dc8e10cf32352e11ab2c46e024b19853b91546e) | `en_ewt-ud-` | `en-` |
+
+Run `python tools/compare-word-context.py PATH_TO_RUNNER build/ud dev`,
+then use `test` only after freezing the policy. The runner is the same
+native quality executable used above. The comparison verifies the
+[hashes](../../tools/word-context.sha256) for each file before reading
+examples. It trains from the training partition only. Published texts
+may overlap the sources of the existing frequency tables.
+
+Each sample is a whitespace-delimited alphabetic word, in lower, title
+or upper case, with at most one preceding word. Skip mixed case and reset
+context at excluded tokens. German uses digraphs. Other languages use
+accent folding. Both words are typed from scratch. Score the final word.
+Count each occurrence, including repetitions. For a disabled language
+the target is always the typed form. The source language is used to
+construct targets only. It is never a feature of the prediction.
+
+The native executable compares complete inputs in a temporary directory.
+The script verifies the two category totals and the diagnostic for each
+miss before extracting the last word. These diagnostic inputs omit three
+required categories and therefore must exit 1. This measurement is
+separate from the strict passage tests and cannot satisfy them.
+
+Read the first two counts as conversion opportunities and literal words.
+Each subsequent pair counts exact conversions and **unwanted changes**
+in this order.
+
+1. The native engine.
+2. The most frequent spelling after the preceding token if it accounts
+   for at least 95% of observations and appears at least twice.
+3. The same rule with a single-word fallback requiring five occurrences
+   and the same share. Both models defer to the engine without support.
+4. Only restore lower-case raw words of four or more letters left untouched
+   by the engine. Require agreement with the third model, one spelling
+   across all four training sources, at least five observations and absence
+   from the existing 30,000-word English table.
+
+The models use the enabled languages only. The fourth model also checks
+the remaining languages for contrary spellings. All three are experiments
+with no effect on user input, settings, runtime files or deployment.

@@ -52,3 +52,38 @@ Examples are acceptance targets, not claims about current builds. Test committed
 Generate attested candidates with accent-folded lookup, including exact raw form. Normalize lookup keys separately from output (German ß/ss, French ligatures, Unicode canonical equivalence). Keep finite candidate lists and cap word length; deterministic tie-breaks favor raw. Phase 1 uses only selected-language candidates. Phase 2 uses lexical evidence plus bounded context and transformation penalty, calibrate on independent development/held-out fixtures, and measure abstention separately. Keep existing Vietnamese Telex/VNI and German exceptions. Context ephemeral, reset on focus/ordinary chords; no committed-word rewriting. No network model or user-word logging. Prioritize personal literals and explicit escape/undo; protect technical tokens and sensitive fields. Ctrl+Alt+V only works in profiles enabling VI; Ctrl+Alt+Z and native literal learning work for Automatic profiles. Preserve AltGr and system shortcut behavior.
 
 Use existing pinned wordfreq generator pattern; verify redistribution license/attribution, SHA-256 source digests, deterministic UTF-8 output and per-language limits. Prefer independent generated tables so FR/ES don't churn legacy data. License notices stay alongside data. Use authored/synthetic and appropriately licensed test corpora only. Test all-caps/title/mixed case, punctuation, precomposed/decomposed Unicode, empty/long words, backspace, Escape, undo/force, rapid typing and field boundaries. Report precision/recall/abstention by profile, not a single misleading accuracy number. Safety assertions: no crossing committed text/focus, no unsafe edits, no password transforms in supported native sensitive fields, no unsolicited network. Exact gates in PLANS.md.
+
+## Stable Automatic selection in the 0.7.0 candidate
+
+The French, Spanish and European profiles retain a language category and
+a short-lived grammatical cue. They never revisit a committed word. In
+European mode, a strong French/Spanish tie can preserve an established
+language or let both compete on the next word. A common word such as
+`plan` can carry established context across a close tie with English
+without independently choosing French or Spanish. An existing accented
+spelling can supply evidence without changing the displayed text. A reset
+discards both categories.
+
+French distinguishes attested present and participle forms after a limited
+set of subjects and auxiliaries. A plain verb and its participle can also
+be distinguished when the corresponding regular infinitive is attested.
+Spanish uses determiner, vowel and stress evidence. It checks for competing
+ordinary verbs before using early stress as extra evidence. A competing
+French participle can lose to a noun after an article if the regular
+plural independently supports the noun. Selected Spanish possessives
+and demonstratives can provide similar evidence. A contextual Spanish
+ñ can also use this check. Each plural must clear the ordinary confidence
+test and match the proposed singular exactly before its final s. These cues
+cannot distinguish every switch of language, proper name or regional
+spelling. For example, French and Spanish can both start with the same
+ASCII words `La reunion`. The user must supply the accent when the intent
+cannot be established at the word boundary.
+
+In German/English and European modes, an unattested sharp S does not
+invalidate a separately supported umlaut in the same word. The alternate
+rendering respects the configured German digraph exceptions. The engine
+retains an attested `ss` spelling when the source list supports its
+sharp-S alternative only with different capitalization. Both legacy
+Vietnamese-first profiles retain their previous policy. Use Escape before
+the word boundary for a literal spelling. Standalone French and Spanish
+also offer explicit compose.

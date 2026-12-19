@@ -141,6 +141,29 @@ std::size_t foldedWidth(char32_t character) noexcept
     return character == U'œ' || character == U'Œ' || character == U'æ' || character == U'Æ' ? 2 : 1;
 }
 
+int spellingScore(Language language, std::u32string_view lowercase)
+{
+    if (lowercase.empty() || lowercase.size() > MaxWordLength)
+        return 0;
+    std::u32string folded;
+    for (const auto c : lowercase) {
+        if (unicode::isAsciiAlpha(c)) {
+            folded.push_back(c);
+        } else if (const auto* mark = byAccent(c)) {
+            folded.push_back(mark->base);
+            if (foldedWidth(c) == 2)
+                folded.push_back(U'e');
+        } else {
+            return 0;
+        }
+    }
+    const auto forms = lookup(language, folded);
+    const auto spelling = unicode::toUtf8(lowercase);
+    if (forms.accented == spelling)
+        return forms.accentScore;
+    return forms.runnerUpSpelling == spelling ? forms.runnerUp : 0;
+}
+
 bool isAccentLetter(char32_t character) noexcept
 {
     for (const auto language : {Language::French, Language::Spanish})

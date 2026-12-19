@@ -3,7 +3,7 @@
 
 #include "app/Diagnostics.hpp"
 #include "app/RuleSetLoader.hpp"
-#include "app/TypingPreview.hpp"
+#include "app/RetroQtPalette.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/auto/AutoRuleEngine.hpp"
 #include "core/auto/AutomaticProfile.hpp"
@@ -11,9 +11,21 @@
 
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QEvent>
+#include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPalette>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QScopedValueRollback>
+#include <QScreen>
+#include <QSet>
 #include <QDebug>
 #include <QMetaObject>
 #include <QUrl>
+
+#include <algorithm>
 #include <QVariantMap>
 
 #include <exception>
@@ -21,10 +33,22 @@
 
 namespace st {
 
-AppController::AppController(QObject* parent)
+AppController::AppController(bool allowCapture, QObject* parent)
     : QObject(parent), hook_(std::make_unique<HookService>())
 {
+    if (allowCapture) {
+        requestAccess_ = platform::requestPermissions;
+        startCapture_ = [this] { hook_->start(); };
+    }
     germanExceptions_ = GermanRuleEngine::builtinExceptions();
+    qApp->installEventFilter(this);
+}
+
+bool AppController::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange)
+        emit appearanceChanged();
+    return QObject::eventFilter(watched, event);
 }
 
 AppController::~AppController()
@@ -40,7 +64,7 @@ void AppController::initialise()
     RuleEngineRegistry::instance().registerBuiltins();
 
     // Restore the persisted state *before* loading the custom rule files: the
-    // reload falls back to German when the selected language is missing, and
+    // reload falls back to Automatic when the selected language is missing, and
     // doing that against an empty languageId_ would overwrite the user's
     // stored choice on every launch.
     enabled_    = settings_.enabled();
@@ -49,13 +73,17 @@ void AppController::initialise()
 
     // Restore engine options.
     const EngineOptions vn = settings_.engineOptions(QStringLiteral("vi"));
-    if (const auto it = vn.find("method"); it != vn.end())
-        vnOptions_.method = QString::fromStdString(it->second);
+    if (const auto it = vn.find("method"); it != vn.end() && it->second == "vni")
+        vnOptions_.method = QStringLiteral("vni");
     auto boolOpt = [](const EngineOptions& map, const char* key, bool fallback) {
         const auto it = map.find(key);
         if (it == map.end())
             return fallback;
-        return it->second == "true" || it->second == "1";
+        if (it->second == "true" || it->second == "1")
+            return true;
+        if (it->second == "false" || it->second == "0")
+            return false;
+        return fallback;
     };
     vnOptions_.modernTone  = boolOpt(vn, "modernTone", vnOptions_.modernTone);
     vnOptions_.spellCheck  = boolOpt(vn, "spellCheck", vnOptions_.spellCheck);
@@ -73,7 +101,6 @@ void AppController::initialise()
         literalWords_ = QString::fromStdString(it->second);
 
     const QString configDir = Settings::configDirectory();
-    diagnostics::milestone(QStringLiteral("config directory: ") + configDir);
 
     // Everything below reads user-editable files. A malformed one must not be
     // able to take the whole program down, so failures here degrade to the
@@ -84,9 +111,8 @@ void AppController::initialise()
 
         diagnostics::milestone(QStringLiteral("loading custom rules"));
         reloadCustomRules();
-    } catch (const std::exception& e) {
-        qCritical("custom rules failed to load (%s); continuing with the built-in engines only",
-                  e.what());
+    } catch (const std::exception&) {
+        diagnostics::milestone(QStringLiteral("custom rules failed to load, using built-in engines"));
         RuleEngineRegistry::instance().clearRuleSets();
         RuleEngineRegistry::instance().registerBuiltins();
         rebuildLanguageList();
@@ -95,11 +121,11 @@ void AppController::initialise()
             setLanguageId(QStringLiteral("auto"));
     }
 
-    // The hook thread calls back from outside the GUI thread; bounce onto it.
-    hook_->setStatusCallback([this](HookService::Status status) {
-        QMetaObject::invokeMethod(
-            this, [this, status = std::move(status)] { onStatus(status); },
-            Qt::QueuedConnection);
+    // start() publishes on the GUI thread. Reflect that immediately to disable
+    // retry. Worker notifications read the latest state on arrival, since an
+    // old thread can publish Stopped while a new attempt is starting.
+    hook_->setStatusCallback([this](HookService::Status) {
+        QMetaObject::invokeMethod(this, [this] { onStatus(hook_->status()); }, Qt::AutoConnection);
     });
 
     // Same rule for the shortcut: it fires inside the OS keyboard callback, so
@@ -117,9 +143,9 @@ void AppController::initialise()
     status_ = hook_->status();
     emit statusChanged();
 
-    if (autoStartHook_ && settings_.startHookOnLaunch()) {
+    if (captureAllowed() && settings_.startHookOnLaunch()) {
         diagnostics::milestone(QStringLiteral("starting the keyboard hook"));
-        hook_->start();
+        startCapture_();
         diagnostics::milestone(QStringLiteral("keyboard hook start requested"));
     } else {
         qInfo("keyboard hook not started (disabled for this run)");
@@ -151,6 +177,9 @@ void AppController::rebuildLanguageList()
         entry[QStringLiteral("id")]    = QString::fromStdString(descriptor.id);
         entry[QStringLiteral("name")]  = QString::fromStdString(descriptor.displayName);
         entry[QStringLiteral("badge")] = QString::fromStdString(descriptor.badge);
+        const auto id = entry.value(QStringLiteral("id")).toString();
+        entry[QStringLiteral("automatic")] = automaticProfile(descriptor.id) != nullptr;
+        entry[QStringLiteral("description")] = describeMode(id);
         languages_.append(entry);
     }
 
@@ -169,7 +198,23 @@ void AppController::applyEngine()
     if (!engine)
         return;
 
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    const auto configured = settings_.windowsApplicationRules();
+    std::vector<HookService::WindowsRule> rules;
+    if (configured.size() > 128) {
+        hook_->setWindowsEngines(nullptr, {});
+        return;
+    }
+    rules.reserve(static_cast<std::size_t>(configured.size()));
+    for (auto it = configured.cbegin(); it != configured.cend(); ++it) {
+        const auto mode = it.value().toString();
+        auto override = mode == QStringLiteral("literal") ? nullptr : createConfiguredEngine(mode);
+        rules.push_back({it.key().toStdWString(), std::move(override)});
+    }
+    hook_->setWindowsEngines(std::move(engine), std::move(rules));
+#else
     hook_->setEngine(std::move(engine));
+#endif
 }
 
 EnginePtr AppController::createConfiguredEngine(const QString& id) const
@@ -215,31 +260,13 @@ EnginePtr AppController::createConfiguredEngine(const QString& id) const
     return engine;
 }
 
-void AppController::persist()
+void AppController::saveSessionChanges()
 {
-    settings_.setEnabled(enabled_);
-    settings_.setLanguageId(languageId_);
-
-    EngineOptions vn;
-    vn["method"]      = vnOptions_.method.toStdString();
-    vn["modernTone"]  = vnOptions_.modernTone ? "true" : "false";
-    vn["spellCheck"]  = vnOptions_.spellCheck ? "true" : "false";
-    vn["autoRestore"] = vnOptions_.autoRestore ? "true" : "false";
-    settings_.setEngineOptions(QStringLiteral("vi"), vn);
-
-    EngineOptions de;
-    de["umlauts"]         = deOptions_.umlauts ? "true" : "false";
-    de["sharpS"]          = deOptions_.sharpS ? "true" : "false";
-    de["capitalSharpS"]   = deOptions_.capitalSharpS ? "true" : "false";
-    de["doubleKeyRevert"] = deOptions_.doubleKeyRevert ? "true" : "false";
-    de["useExceptions"]   = deOptions_.useExceptions ? "true" : "false";
-    settings_.setEngineOptions(QStringLiteral("de"), de);
-
-    EngineOptions automatic;
-    automatic["literalWords"] = literalWords_.toStdString();
-    settings_.setEngineOptions(QStringLiteral("auto"), automatic);
-
-    settings_.sync();
+    const bool unsaved = !settings_.saveSessionChanges();
+    if (unsavedPreferences_ != unsaved) {
+        unsavedPreferences_ = unsaved;
+        emit unsavedPreferencesChanged();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -250,8 +277,10 @@ void AppController::setEnabled(bool enabled)
         return;
     enabled_ = enabled;
     hook_->setEnabled(enabled_);
-    persist();
+    settings_.stageEnabled(enabled_);
+    saveSessionChanges();
     emit enabledChanged();
+    emit statusChanged();
     emit trayBadgeChanged();
 }
 
@@ -263,7 +292,8 @@ void AppController::setLanguageId(const QString& id)
         return;
     languageId_ = id;
     applyEngine();
-    persist();
+    settings_.stageLanguageId(id);
+    saveSessionChanges();
     emit languageChanged();
     emit accentOptionsChanged();
     emit trayBadgeChanged();
@@ -311,10 +341,6 @@ void AppController::cycleLanguageOrOff()
         else
             setLanguageId(languages_.at(next).toMap().value(QStringLiteral("id")).toString());
     }
-
-    // Logged unconditionally: when someone reports that the chord "does
-    // nothing", the first thing worth knowing is whether it fired at all.
-    qInfo("shortcut: cycled to %s", enabled_ ? qUtf8Printable(languageName()) : "Off");
 }
 
 QString AppController::cycleChord() const
@@ -325,17 +351,76 @@ QString AppController::cycleChord() const
 void AppController::setCycleChord(const QString& chord)
 {
     const HookService::Chord parsed = HookService::chordFromString(chord.toStdString());
-    if (parsed == hook_->chord())
+    if (chord != QString::fromLatin1(HookService::chordToString(parsed)) || parsed == hook_->chord())
         return;
     hook_->setChord(parsed);
-    settings_.setCycleChord(QString::fromLatin1(HookService::chordToString(parsed)));
-    settings_.sync();
+    settings_.stageCycleChord(chord);
+    saveSessionChanges();
     emit cycleChordChanged();
 }
 
 QString AppController::cycleChordName() const
 {
     return QString::fromLatin1(HookService::chordDisplayName(hook_->chord()));
+}
+
+void AppController::setAppearance(const QString& choice)
+{
+    saveAppearance(choice);
+}
+
+bool AppController::saveAppearance(const QString& choice)
+{
+    if (settings_.appearance() == choice)
+        return true;
+    if (!settings_.setAppearance(choice))
+        return false;
+    emit appearanceChanged();
+    return true;
+}
+
+QVariantMap AppController::presentationPalette() const
+{
+    const QString choice = settings_.appearance();
+    const QPalette system = QGuiApplication::palette();
+    if (choice == QStringLiteral("system-colors")) {
+        const auto color = [&system](QPalette::ColorRole role) { return system.color(role); };
+        return {{QStringLiteral("canvas"), color(QPalette::Window)},
+                {QStringLiteral("panel"), color(QPalette::Window)},
+                {QStringLiteral("field"), color(QPalette::Base)},
+                {QStringLiteral("output"), color(QPalette::Base)},
+                {QStringLiteral("raised"), color(QPalette::Button)},
+                {QStringLiteral("ink"), color(QPalette::WindowText)},
+                {QStringLiteral("secondary"), color(QPalette::WindowText)},
+                {QStringLiteral("muted"), color(QPalette::WindowText)},
+                {QStringLiteral("select"), color(QPalette::Highlight)},
+                {QStringLiteral("onSelect"), color(QPalette::HighlightedText)},
+                {QStringLiteral("border"), color(QPalette::WindowText)},
+                {QStringLiteral("highlight"), color(QPalette::Light)},
+                {QStringLiteral("shadow"), color(QPalette::Dark)},
+                {QStringLiteral("success"), color(QPalette::WindowText)},
+                {QStringLiteral("warning"), color(QPalette::WindowText)},
+                {QStringLiteral("error"), color(QPalette::WindowText)},
+                {QStringLiteral("focus"), color(QPalette::Highlight)}};
+    }
+    const auto& p = retro::resolve(choice, system);
+    return {{QStringLiteral("canvas"), QString::fromLatin1(p.canvas)},
+            {QStringLiteral("panel"), QString::fromLatin1(p.panel)},
+            {QStringLiteral("field"), QString::fromLatin1(p.field)},
+            {QStringLiteral("output"), QString::fromLatin1(p.output)},
+            {QStringLiteral("raised"), QString::fromLatin1(p.raised)},
+            {QStringLiteral("ink"), QString::fromLatin1(p.ink)},
+            {QStringLiteral("secondary"), QString::fromLatin1(p.secondary)},
+            {QStringLiteral("muted"), QString::fromLatin1(p.muted)},
+            {QStringLiteral("select"), QString::fromLatin1(p.select)},
+            {QStringLiteral("onSelect"), QString::fromLatin1(p.onSelect)},
+            {QStringLiteral("border"), QString::fromLatin1(p.border)},
+            {QStringLiteral("highlight"), QString::fromLatin1(p.bevelHighlight)},
+            {QStringLiteral("shadow"), QString::fromLatin1(p.bevelShadow)},
+            {QStringLiteral("success"), QString::fromLatin1(p.success)},
+            {QStringLiteral("warning"), QString::fromLatin1(p.warning)},
+            {QStringLiteral("error"), QString::fromLatin1(p.error)},
+            {QStringLiteral("focus"), QString::fromLatin1(p.focus)}};
 }
 
 QVariantList AppController::cycleChordOptions() const
@@ -410,6 +495,20 @@ QString AppController::hookState() const
     }
 }
 
+QString AppController::captureStatus() const
+{
+    switch (status_.state) {
+    case HookService::State::Starting: return tr("Starting");
+    case HookService::State::Failed: return tr("Capture failed");
+    case HookService::State::Running: return enabled_ ? tr("Capture active") : tr("Paused");
+    case HookService::State::Stopped:
+        if (captureAllowed() && status_.permission.state == platform::PermissionState::Denied)
+            return tr("Capture unavailable");
+        return enabled_ ? tr("Capture stopped") : tr("Paused");
+    }
+    return tr("Capture unavailable");
+}
+
 bool AppController::hookRunning() const
 {
     return status_.state == HookService::State::Running;
@@ -436,15 +535,130 @@ QString AppController::platformName() const
     return QString::fromStdString(platform::sessionTypeName());
 }
 
+QString AppController::buildRevision() const
+{
+    return QStringLiteral(SCHNELLERTYPE_SOURCE_REVISION);
+}
+
+bool AppController::applicationRulesSupported() const
+{
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    return true;
+#else
+    return false;
+#endif
+}
+
+QVariantList AppController::applicationRules() const
+{
+    QVariantList rows;
+    if (applicationRulesSupported()) {
+        const auto rules = settings_.windowsApplicationRules();
+        for (auto it = rules.cbegin(); it != rules.cend(); ++it)
+            rows.append(QVariantMap{{QStringLiteral("image"), it.key()}, {QStringLiteral("mode"), it.value()}});
+    }
+    return rows;
+}
+
+QString AppController::saveApplicationRules(const QVariantList& rows, const QVariantList& expected)
+{
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    if (rows.size() > 128)
+        return tr("The rule list is limited to 128 applications.");
+    settings_.sync();
+    if (applicationRules() != expected) {
+        applyEngine();
+        return tr("Saved rules changed while you were editing. Discard changes to reload them.");
+    }
+    QVariantMap accepted;
+    QList<std::wstring> images;
+    const auto previous = settings_.windowsApplicationRules();
+    static const QRegularExpression invalid(QStringLiteral(R"([\\/:*?"<>|\x00-\x1f])"));
+    for (const auto& value : rows) {
+        const auto row = value.toMap();
+        const auto image = row.value(QStringLiteral("image")).toString().trimmed();
+        const auto mode = row.value(QStringLiteral("mode")).toString();
+        if (image.size() < 5 || image.size() > 256 || !image.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)
+            || image.contains(invalid))
+            return tr("Enter an executable name ending in .exe, without a folder.");
+        const auto wide = image.toStdWString();
+        if (std::any_of(images.begin(), images.end(), [&](const auto& existing) {
+                return windows::sameImageName(existing, wide);
+            }))
+            return tr("Each executable can have only one rule.");
+        if (mode != QStringLiteral("literal")
+            && !RuleEngineRegistry::instance().contains(mode.toStdString())
+            && (!previous.contains(image) || previous.value(image).toString() != mode))
+            return tr("Choose an available typing mode or pass-through.");
+        images.append(wide);
+        accepted.insert(image, mode);
+    }
+    if (!settings_.saveWindowsApplicationRules(accepted))
+        return tr("Could not save application rules.");
+    applyEngine();
+    return {};
+#else
+    (void)rows;
+    (void)expected;
+    return tr("This desktop adapter does not support application rules.");
+#endif
+}
+
+bool AppController::exportDiagnostics(const QUrl& path) const
+{
+    if (!path.isLocalFile() || path.toLocalFile().isEmpty())
+        return false;
+    // Keep this allowlist independent of debug logs, rules, and user settings.
+    const QJsonObject report{
+        {QStringLiteral("schema"), 1},
+        {QStringLiteral("version"), QCoreApplication::applicationVersion()},
+        {QStringLiteral("source"), buildRevision()},
+        {QStringLiteral("platform"), platformName()},
+        {QStringLiteral("adapter"), injectorBackend()},
+        {QStringLiteral("capture"), hookState()},
+        {QStringLiteral("captureAllowed"), captureAllowed()},
+        {QStringLiteral("permission"), permissionState()},
+    };
+    const auto bytes = QJsonDocument(report).toJson();
+    QSaveFile file(path.toLocalFile());
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.commit();
+}
+
+QVariantMap AppController::windowLayout() const
+{
+    QVariantMap layout{{QStringLiteral("page"), settings_.windowPage()}};
+    const auto bounds = settings_.windowBounds();
+    const auto* screen = QGuiApplication::screenAt(bounds.center());
+    if (bounds.width() >= 640 && bounds.height() >= 560 && screen
+        && screen->availableGeometry().contains(bounds)) {
+        layout.insert(QStringLiteral("x"), bounds.x());
+        layout.insert(QStringLiteral("y"), bounds.y());
+        layout.insert(QStringLiteral("width"), bounds.width());
+        layout.insert(QStringLiteral("height"), bounds.height());
+    }
+    return layout;
+}
+
+void AppController::saveWindowLayout(const QRect& bounds, const QString& page)
+{
+    settings_.setWindowLayout(bounds, page);
+    settings_.sync();
+}
+
 // ---------------------------------------------------------------------------
 
 void AppController::requestPermissions()
 {
-    const platform::PermissionInfo info = platform::requestPermissions();
-    status_.permission                  = info;
+    if (!captureAllowed() || requestingAccess_ || hookRunning() || status_.state == HookService::State::Starting)
+        return;
+    // A platform permission dialog can process nested GUI events.
+    QScopedValueRollback<bool> requesting(requestingAccess_, true);
+    status_.permission = requestAccess_();
     emit statusChanged();
-    if (info.state != platform::PermissionState::Denied && !hookRunning())
-        hook_->start();
+    if (status_.permission.state != platform::PermissionState::Denied) {
+        hook_->setEnabled(enabled_);
+        startCapture_();
+    }
 }
 
 void AppController::openPermissionSettings()
@@ -503,9 +717,6 @@ void AppController::showSettings() { emit settingsWindowRequested(); }
 
 void AppController::quit()
 {
-    persist();
-    if (hook_)
-        hook_->stop();
     QCoreApplication::quit();
 }
 
@@ -522,41 +733,83 @@ void AppController::setVnMethod(const QString& method)
         return;
     vnOptions_.method = normalised;
     applyEngine();
-    persist();
+    settings_.stageEngineOption(QStringLiteral("vi"), QStringLiteral("method"), normalised);
+    saveSessionChanges();
     emit vnOptionsChanged();
     emit autoOptionsChanged();
 }
 
 void AppController::setLiteralWords(const QString& words)
 {
-    if (literalWords_ == words)
-        return;
-    literalWords_ = words;
-    applyEngine();
-    persist();
-    emit autoOptionsChanged();
+    saveLiteralWordList(words);
 }
 
-#define ST_SIMPLE_SETTER(setter, field, signalName)                                               \
+void AppController::reloadLiteralWords()
+{
+    settings_.sync();
+    const auto latest = QString::fromStdString(settings_.engineOptions(QStringLiteral("auto"))["literalWords"]);
+    if (latest != literalWords_) {
+        literalWords_ = latest;
+        applyEngine();
+        emit autoOptionsChanged();
+    }
+}
+
+QString AppController::saveLiteralWordList(const QString& words, QString expected)
+{
+    constexpr int maxListSize = 32768;
+    if (words.size() > maxListSize)
+        return tr("The word list is too long.");
+    QStringList checked;
+    QSet<QString> seen;
+    const auto entries = words.split(QRegularExpression(QStringLiteral("[, \\t\\r\\n]+")), Qt::SkipEmptyParts);
+    for (const auto& word : entries) {
+        if (word.size() > 256 || std::any_of(word.begin(), word.end(), [](QChar c) {
+                return c.isSpace() || c.category() == QChar::Other_Control;
+            }))
+            return tr("Enter words of up to 256 characters without spaces or control characters.");
+        const auto folded = word.toCaseFolded();
+        if (!seen.contains(folded)) {
+            checked.append(word);
+            seen.insert(folded);
+        }
+    }
+    const auto normal = checked.join(QLatin1Char('\n'));
+    reloadLiteralWords();
+    if (expected != literalWords_)
+        return tr("Saved words changed while you were editing. Discard changes to reload them.");
+    if (normal == literalWords_)
+        return {};
+    if (!settings_.saveEngineOptions(QStringLiteral("auto"), {{"literalWords", normal.toStdString()}}))
+        return tr("Could not save your literal words.");
+    literalWords_ = normal;
+    applyEngine();
+    emit autoOptionsChanged();
+    return {};
+}
+
+#define ST_SIMPLE_SETTER(setter, id, options, field, signalName)                                  \
     void AppController::setter(bool value)                                                        \
     {                                                                                             \
-        if (field == value)                                                                       \
+        if (options.field == value)                                                               \
             return;                                                                               \
-        field = value;                                                                            \
+        options.field = value;                                                                    \
         applyEngine();                                                                            \
-        persist();                                                                                \
+        settings_.stageEngineOption(QStringLiteral(id), QStringLiteral(#field),                   \
+                                    value ? QStringLiteral("true") : QStringLiteral("false"));    \
+        saveSessionChanges();                                                                     \
         emit signalName();                                                                        \
         emit autoOptionsChanged();                                                                \
     }
 
-ST_SIMPLE_SETTER(setVnModernTone, vnOptions_.modernTone, vnOptionsChanged)
-ST_SIMPLE_SETTER(setVnSpellCheck, vnOptions_.spellCheck, vnOptionsChanged)
-ST_SIMPLE_SETTER(setVnAutoRestore, vnOptions_.autoRestore, vnOptionsChanged)
-ST_SIMPLE_SETTER(setDeUmlauts, deOptions_.umlauts, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeSharpS, deOptions_.sharpS, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeCapitalSharpS, deOptions_.capitalSharpS, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeDoubleKeyRevert, deOptions_.doubleKeyRevert, deOptionsChanged)
-ST_SIMPLE_SETTER(setDeUseExceptions, deOptions_.useExceptions, deOptionsChanged)
+ST_SIMPLE_SETTER(setVnModernTone, "vi", vnOptions_, modernTone, vnOptionsChanged)
+ST_SIMPLE_SETTER(setVnSpellCheck, "vi", vnOptions_, spellCheck, vnOptionsChanged)
+ST_SIMPLE_SETTER(setVnAutoRestore, "vi", vnOptions_, autoRestore, vnOptionsChanged)
+ST_SIMPLE_SETTER(setDeUmlauts, "de", deOptions_, umlauts, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeSharpS, "de", deOptions_, sharpS, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeCapitalSharpS, "de", deOptions_, capitalSharpS, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeDoubleKeyRevert, "de", deOptions_, doubleKeyRevert, deOptionsChanged)
+ST_SIMPLE_SETTER(setDeUseExceptions, "de", deOptions_, useExceptions, deOptionsChanged)
 
 #undef ST_SIMPLE_SETTER
 
@@ -567,8 +820,13 @@ bool AppController::accentMode() const
 
 QString AppController::accentComposePrefix() const
 {
-    if (accentMode()) {
-        const auto options = settings_.engineOptions(languageId_);
+    return accentPrefixFor(languageId_);
+}
+
+QString AppController::accentPrefixFor(const QString& id) const
+{
+    if (id == QStringLiteral("fr") || id == QStringLiteral("es")) {
+        const auto options = settings_.engineOptions(id);
         const auto prefix = options.find("composePrefix");
         if (prefix != options.end() && prefix->second == "~")
             return QStringLiteral("~");
@@ -578,11 +836,30 @@ QString AppController::accentComposePrefix() const
 
 bool AppController::restoreAccents() const
 {
-    if (!accentMode())
-        return true;
-    const auto options = settings_.engineOptions(languageId_);
+    return accentOptionsFor(languageId_).value(QStringLiteral("restore")).toBool();
+}
+
+QVariantMap AppController::accentOptionsFor(const QString& id) const
+{
+    const auto options = settings_.engineOptions(id);
     const auto restore = options.find("restoreAccents");
-    return restore == options.end() || (restore->second != "false" && restore->second != "0");
+    const bool enabled = !((id == QStringLiteral("fr") || id == QStringLiteral("es"))
+        && restore != options.end() && (restore->second == "false" || restore->second == "0"));
+    return {{QStringLiteral("restore"), enabled}, {QStringLiteral("prefix"), accentPrefixFor(id)}};
+}
+
+bool AppController::saveAccentOptions(const QString& id, bool restore, const QString& prefix)
+{
+    if ((id != QStringLiteral("fr") && id != QStringLiteral("es"))
+        || (prefix != QStringLiteral("~") && prefix != QStringLiteral("`")))
+        return false;
+    if (!settings_.saveEngineOptions(id, {{"restoreAccents", restore ? "true" : "false"},
+                                         {"composePrefix", prefix.toStdString()}}))
+        return false;
+    if (id == languageId_)
+        applyEngine();
+    emit accentOptionsChanged();
+    return true;
 }
 
 void AppController::setAccentComposePrefix(const QString& prefix)
@@ -602,22 +879,97 @@ void AppController::setAccentOption(const char* key, const std::string& value)
 {
     if (!accentMode())
         return;
-    settings_.setEngineOptions(languageId_, {{key, value}});
-    settings_.sync();
+    if (!settings_.saveEngineOptions(languageId_, {{key, value}}))
+        return;
     applyEngine();
     emit accentOptionsChanged();
 }
 
 QString AppController::previewTyping(const QString& raw)
 {
+    return previewTypingFor(languageId_, raw);
+}
+
+int AppController::previewLimit() const
+{
+    return static_cast<int>(MaxTypingPreviewLength);
+}
+
+QString AppController::previewTypingFor(const QString& id, const QString& raw)
+{
+    TypingPreview preview;
+    return replay(preview, id, raw);
+}
+
+QString AppController::replayPractice(const QString& id, const QString& raw)
+{
+    return replay(practice_, id, raw);
+}
+
+QString AppController::replay(TypingPreview& preview, const QString& id, const QString& raw)
+{
     try {
-        return st::previewTyping(raw, createConfiguredEngine(languageId_));
-    } catch (const std::exception& error) {
-        qWarning("typing preview failed: %s", error.what());
+        return preview.replay(raw, createConfiguredEngine(id));
     } catch (...) {
-        qWarning("typing preview failed with an unknown error");
+        qWarning("Typing preview could not apply the selected mode.");
     }
-    return raw.left(MaxTypingPreviewLength);
+    return preview.replay(raw, nullptr);
+}
+
+QVariant AppController::editPractice(bool literal)
+{
+    const auto edited = practice_.edit(literal ? KeyKind::Escape : KeyKind::UndoComposition);
+    return edited ? QVariant(*edited) : QVariant();
+}
+
+QString AppController::practiceSample(const QString& id) const
+{
+    if (id == QStringLiteral("fr"))
+        return tr("Bonjour, comment ca va? Je suis etudiant. O%1gu?").arg(accentPrefixFor(id));
+    if (id == QStringLiteral("es"))
+        return tr("%1?Manana? Buenos dias. Hablo espanol.").arg(accentPrefixFor(id));
+    if (id == QStringLiteral("de"))
+        return tr("Ich moechte Kaffee. Die Strasse ist offen.");
+    if (id == QStringLiteral("auto-de-en"))
+        return tr("Ich moechte coffee. Die Strasse ist offen.");
+    if (id == QStringLiteral("auto-fr-en"))
+        return tr("Bonjour, comment ca va? I met l'etudiant yesterday.");
+    if (id == QStringLiteral("auto-es-en"))
+        return tr("Buenos dias! I will send the report manana.");
+    if (id == QStringLiteral("auto-european"))
+        return tr("Ich moechte coffee. Bonjour, comment ca va? Hasta manana.");
+    if (id == QStringLiteral("auto-multilingual"))
+        return vnOptions_.method == QStringLiteral("vni")
+            ? tr("He6n1 coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.")
+            : tr("heens coffee. Ich moechte Strasse. Bonjour, l'etudiant arrive. Hasta manana.");
+    if (id == QStringLiteral("vi") || id == QStringLiteral("auto") || id == QStringLiteral("auto-vi-en"))
+        return vnOptions_.method == QStringLiteral("vni")
+            ? QStringLiteral("Ho6m nay to6i 9e6n1 New York")
+            : QStringLiteral("hoom nay tooi ddeens New York");
+    return {};
+}
+
+QString AppController::describeMode(const QString& id) const
+{
+    if (id == QStringLiteral("vi"))
+        return tr("Vietnamese with Telex or VNI.");
+    if (id == QStringLiteral("de"))
+        return tr("Compose German umlauts and sharp S from ae, oe, ue and ss.");
+    if (id == QStringLiteral("fr"))
+        return tr("Restore French accents and enter explicit compose sequences.");
+    if (id == QStringLiteral("es"))
+        return tr("Restore Spanish accents and enter explicit compose sequences.");
+    if (id == QStringLiteral("auto"))
+        return tr("Vietnamese first, with English and German context.");
+    if (id == QStringLiteral("auto-vi-en"))
+        return tr("Vietnamese first, with English context.");
+    if (id == QStringLiteral("auto-european"))
+        return tr("Mix English, German, French and Spanish.");
+    if (id == QStringLiteral("auto-multilingual"))
+        return tr("Experimental five-language mode.");
+    if (automaticProfile(id.toStdString()))
+        return tr("Mix both languages in the same text.");
+    return tr("Use locally loaded rules for this mode.");
 }
 
 } // namespace st

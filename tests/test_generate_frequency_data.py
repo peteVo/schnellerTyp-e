@@ -11,6 +11,15 @@ accent_entries = runpy.run_path(str(GENERATOR))["accent_entries"]
 
 
 class AccentEntryTests(unittest.TestCase):
+    def test_long_supplement_keeps_short_floor_and_raw_competition(self):
+        scores = {"fruit": 400, "frôler": 274, "célèbre": 250,
+                  "celebre": 240, "éclairage": 249, "village": 300}
+        self.assertEqual(accent_entries("fr", scores, scores.get, 1, supplement_limit=4), [
+            ("celebre", "", 240),
+            ("celebre", "célèbre", 250),
+            ("fruit", "", 400),
+        ])
+
     def test_normalization_and_eligibility_follow_each_inventory(self):
         candidates = ["A\u0301", "AŒ", "Æquo", "PINGU\u0308INO",
                       "El Niño", "étudiant's", "café42", "a" * 33]

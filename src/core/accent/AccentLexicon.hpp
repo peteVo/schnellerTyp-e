@@ -31,6 +31,8 @@ struct Candidates {
 };
 
 [[nodiscard]] Candidates lookup(Language language, std::u32string_view ascii) noexcept;
+/// Evidence for existing accents only. Never substitutes or rewrites user text.
+[[nodiscard]] int spellingScore(Language language, std::u32string_view lowercase);
 [[nodiscard]] std::u32string matchCase(std::u32string_view ascii, std::string_view spelling);
 [[nodiscard]] std::size_t foldedWidth(char32_t character) noexcept;
 [[nodiscard]] bool isAccentLetter(char32_t character) noexcept;

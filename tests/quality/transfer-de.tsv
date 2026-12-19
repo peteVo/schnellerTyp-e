@@ -1,0 +1,68 @@
+positive	Die Bruecke bleibt bis Montag offen.	Die Brücke bleibt bis Montag offen.
+positive	Das Maedchen singt im Garten.	Das Mädchen singt im Garten.
+positive	Die Gaeste kommen zum Essen.	Die Gäste kommen zum Essen.
+positive	Ein Schluessel liegt im Schrank.	Ein Schlüssel liegt im Schrank.
+positive	Wir muessen heute noch gehen.	Wir müssen heute noch gehen.
+positive	Der Schueler findet den Weg.	Der Schüler findet den Weg.
+positive	Die Voegel schlafen im Wald.	Die Vögel schlafen im Wald.
+positive	Im Buero fehlt ein Stuhl.	Im Büro fehlt ein Stuhl.
+positive	Das Fruehstueck beginnt um sieben.	Das Frühstück beginnt um sieben.
+positive	Die Tuer steht weit offen.	Die Tür steht weit offen.
+positive	Der Fuss tut noch weh.	Der Fuß tut noch weh.
+positive	Ein grosses Fenster zeigt zum Hof.	Ein großes Fenster zeigt zum Hof.
+positive	Die Strasse endet am Fluss.	Die Straße endet am Fluss.
+positive	Die Kueche riecht nach Brot.	Die Küche riecht nach Brot.
+positive	Ein Stueck reicht vollkommen.	Ein Stück reicht vollkommen.
+positive	Die Baeume wachsen jedes Jahr.	Die Bäume wachsen jedes Jahr.
+positive	Das Gebaeude steht am Markt.	Das Gebäude steht am Markt.
+positive	Wir hoeren die Musik im Keller.	Wir hören die Musik im Keller.
+positive	Ein schoener Morgen beginnt.	Ein schöner Morgen beginnt.
+positive	Die Loesung fehlt im Heft.	Die Lösung fehlt im Heft.
+positive	Das Wetter wird kuehler.	Das Wetter wird kühler.
+positive	Die Pruefung ist bald vorbei.	Die Prüfung ist bald vorbei.
+positive	For the record. Der Zug faehrt puenktlich.	For the record. Der Zug fährt pünktlich.
+positive	Mueller wartet am Bahnhof.	Müller wartet am Bahnhof.
+positive	Die Groesse ist auf dem Schild angegeben.	Die Größe ist auf dem Schild angegeben.
+positive	Die Faehre kommt heute Abend.	Die Fähre kommt heute Abend.
+positive	Die Schueler ueben jeden Tag.	Die Schüler üben jeden Tag.
+positive	Ein heisser Tee hilft immer.	Ein heißer Tee hilft immer.
+literal	The public preview runs offline.	The public preview runs offline.
+literal	Use the archive at ftp://files.test/resume.tar	Use the archive at ftp://files.test/resume.tar
+literal	Please accept the invitation today.	Please accept the invitation today.
+literal	Read the label on the bass case.	Read the label on the bass case.
+literal	The agent signed a paper copy.	The agent signed a paper copy.
+literal	An ordinary meeting can wait.	An ordinary meeting can wait.
+literal	Parse user_aeoeue42 before release.	Parse user_aeoeue42 before release.
+literal	The report is in C:\work\publico\index.c	The report is in C:\work\publico\index.c
+literal	Submit it to alpha+reunion@example.net	Submit it to alpha+reunion@example.net
+literal	Run git switch -c feature/strasse	Run git switch -c feature/strasse
+literal	Try --name=manana for this test.	Try --name=manana for this test.
+literal	Use camelCase and keep ASCII.	Use camelCase and keep ASCII.
+ambiguous	Die Masse bleibt konstant.	Die Masse bleibt konstant.
+ambiguous	Meine Tante wohnt in Coesfeld.	Meine Tante wohnt in Coesfeld.
+ambiguous	Eine Reise nach Soest lohnt sich.	Eine Reise nach Soest lohnt sich.
+ambiguous	Herr Weiss hat angerufen.	Herr Weiss hat angerufen.
+ambiguous	Die Busse stehen im Hof.	Die Busse stehen im Hof.
+ambiguous	Der Prozess dauert lange.	Der Prozess dauert lange.
+ambiguous	Das Essen ist noch warm.	Das Essen ist noch warm.
+ambiguous	Die neue Serie startet morgen.	Die neue Serie startet morgen.
+ambiguous	Der Pass liegt auf dem Tisch.	Der Pass liegt auf dem Tisch.
+ambiguous	Die Quelle ist sauber.	Die Quelle ist sauber.
+ambiguous	Das Matterhorn liegt in den Alpen.	Das Matterhorn liegt in den Alpen.
+ambiguous	Der Fisch schwimmt im Meer.	Der Fisch schwimmt im Meer.
+disabled	Les reponses arrivent demain matin.	Les reponses arrivent demain matin.
+disabled	El transito exige mucha paciencia.	El transito exige mucha paciencia.
+disabled	Le reglement tient en trois pages.	Le reglement tient en trois pages.
+disabled	La practica dura tres horas.	La practica dura tres horas.
+disabled	Une epreuve commence dans une heure.	Une epreuve commence dans une heure.
+disabled	La perdida fue menor de lo previsto.	La perdida fue menor de lo previsto.
+disabled	La livraison a coute vingt euros.	La livraison a coute vingt euros.
+disabled	Compramos lapices para la escuela.	Compramos lapices para la escuela.
+recovery	fruehstuecksei	fruehstuecksei
+recovery	schuelerausweis	schuelerausweis
+recovery	fruehschicht	fruehschicht
+recovery	fussballplatz	fussballplatz
+recovery	kleiderschraenke	kleiderschraenke
+recovery	zusammenhaenge	zusammenhaenge
+recovery	tueroeffner	tueroeffner
+recovery	grusskarte	grusskarte

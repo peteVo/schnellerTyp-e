@@ -46,7 +46,7 @@ public:
     virtual void sendText(const std::u32string& text) = 0;
 
     /// Convenience: the whole edit in one go, in the right order.
-    void applyEdit(int backspaces, const std::u32string& text)
+    virtual void applyEdit(int backspaces, const std::u32string& text)
     {
         if (backspaces > 0)
             sendBackspaces(backspaces);

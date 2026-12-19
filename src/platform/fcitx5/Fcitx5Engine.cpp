@@ -187,8 +187,12 @@ void Engine::setConfig(const fcitx::RawConfig &config)
 {
     // Configuration::load resets invalid options to defaults. Reject malformed
     // app maps before loading so a typo cannot silently erase saved preferences.
-    if (const auto apps = config.get("ApplicationModes"); apps && !parseApplicationModes(apps->value()))
-        return;
+    std::optional<EngineOptions> updatedApplications;
+    if (const auto apps = config.get("ApplicationModes")) {
+        updatedApplications = parseApplicationModes(apps->value());
+        if (!updatedApplications || !Settings::serializeApplicationModes(Settings{}.applicationModes()))
+            return;
+    }
     Mode mode;
     if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
@@ -198,7 +202,7 @@ void Engine::setConfig(const fcitx::RawConfig &config)
             return;
     config_.readSettings();
     config_.load(config, true);
-    config_.writeSettings();
+    config_.writeSettings(updatedApplications);
     refreshContexts();
 }
 
@@ -457,6 +461,13 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         }
         const bool wasForced = contextState->session->vietnameseOverride();
         auto result = contextState->session->processKey(key);
+        // A frontend can replay a forwarded key after later input. Deliver
+        // resolved AltGr text in the same commit as any pending word.
+        if (result.commit && !result.handled
+            && key.kind == KeyKind::Character && key.altGr && !key.isChord()) {
+            result.text.push_back(key.character);
+            result.handled = true;
+        }
         applyResult(ic, *contextState, result);
         if (wasForced != contextState->session->vietnameseOverride()) {
             statusAction_->update(ic);

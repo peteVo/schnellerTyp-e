@@ -11843,3 +11843,23 @@ constexpr std::array<std::string_view, 11837> kGermanSharpSWords{{
     "überäßet",
     "überäßt",
 }};
+
+// Unsupported in this case, with an attested ss alternative.
+constexpr std::array<std::string_view, 16> kGermanCaseConflicts{{
+    "Aufsaßen",
+    "Aß",
+    "Aßen",
+    "Großes",
+    "Haußen",
+    "Raße",
+    "Raßen",
+    "Saßen",
+    "boßel",
+    "boßeln",
+    "floß",
+    "geschoßen",
+    "schoß",
+    "schoßen",
+    "schöße",
+    "schößen",
+}};

@@ -2,17 +2,22 @@
 # SPDX-License-Identifier: MIT
 """Opt-in scratch tests on an isolated headless Wayland/XWayland desktop."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import shlex
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
+
+
+SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
 def wait_for(read, predicate=bool, timeout=15):
@@ -54,9 +59,8 @@ def wait_for_browser_debugger(process, profile, log):
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False):
-    import websocket  # Development-only dependency, never part of the addon.
-
+            automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False):
     processes = []
     logs = []
     results = []
@@ -72,9 +76,22 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         addon_dirs = str(build / "stage" / module.parent.relative_to("/")) + ":" + addon_dirs
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
+    comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
+    gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
+    if comparison or gtk_build:
+        if (comparison not in ("upstream", "serialized") or clients != ["gtk-wayland"]
+                or gtk_sync or native_protocol or installed or not gtk_build):
+            raise ValueError("Invalid private GTK comparison")
+        private_dir = Path(gtk_build).resolve(strict=True)
+        if private_dir.parent != build or not private_dir.name.startswith("gtk-order."):
+            raise ValueError("Expected a scratch GTK build inside the probe directory")
+        private_module = (private_dir / "out/gtk3/im-fcitx5.so").resolve(strict=True)
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
-                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME"):
+                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
+                 "FCITX_ENABLE_SYNC_MODE"):
         env.pop(name, None)
+    if gtk_sync:
+        env["FCITX_ENABLE_SYNC_MODE"] = "1"
     env.update(XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=str(output / "config"),
                XDG_CACHE_HOME=str(output / "cache"), XDG_DATA_HOME=str(output / "data"),
                XDG_DATA_DIRS=data_dirs,
@@ -126,13 +143,23 @@ Layout=
             "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
 
     keyboard = None
+    traces = []
+    client = None
+
+    def trace(event, **details):
+        if trace_input:
+            traces.append({"at_us": time.monotonic_ns() // 1000, "client": client,
+                           "event": event, **details})
 
     def send(command):
+        action = next(iter(command))
+        trace("send", action=action, length=len(command["text"]) if action == "text" else None)
         command["delayMs"] = key_delay_ms
         keyboard.stdin.write(json.dumps(command) + "\n")
         keyboard.stdin.flush()
         if not select.select([keyboard.stdout], [], [], 20)[0] or keyboard.stdout.readline().strip() != "ok":
             raise RuntimeError("Private keyboard failed to acknowledge input")
+        trace("compositor_ack", action=action)
 
     def key(name):
         send({"key": name})
@@ -143,8 +170,16 @@ Layout=
         time.sleep(0.2)
 
     def clear():
+        focused = None
+        if client == "gtk-wayland":
+            focused = wait_for(state, lambda value: value.get("focus") in ("normal", "second", "password"))["focus"]
+        trace("clear_start", focus=focused)
         send({"key": "a", "ctrl": True})
         key("BackSpace")
+        if focused:
+            wait_for(state, lambda value: value.get("focus") == focused and value.get(focused) == ""
+                     and (focused != "normal" or value.get("normalPreedit") == ""), timeout=3)
+        trace("clear_end", focus=focused)
 
     try:
         sway = start(["sway", "-c", str(config)], "sway")
@@ -184,10 +219,13 @@ Layout=
         ]:
             if clients and name not in clients:
                 continue
+            client = name
             state_file = output / f"{name}.json"
             browser = name.startswith("chromium")
             connection = None
             if browser:
+                import websocket  # Development-only Chromium probe dependency.
+
                 profile = output / name
                 command = [browser_command, f"--user-data-dir={profile}", "--no-first-run",
                            "--no-default-browser-check", "--disable-background-networking",
@@ -199,6 +237,10 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if comparison:
+                    command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
+                if trace_input and name == "gtk-wayland":
+                    command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
             application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")
@@ -226,16 +268,51 @@ Layout=
                 def state():
                     return json.loads(state_file.read_text())
             wait_for(state, lambda s: s and s.get("focus") == "normal")
+            if comparison:
+                # Check the scratch child only. Do not retain process maps or host paths.
+                def module_loaded():
+                    with Path(f"/proc/{application.pid}/maps").open() as mappings:
+                        return any(line.rstrip().endswith(" " + str(private_module)) for line in mappings)
+                wait_for(module_loaded)
+                print(f"Verified private GTK module ({comparison}) in the scratch editor", flush=True)
             run("fcitx5-remote", "-o")
             selected = "schnellerTyp-e" if engine == "addon" else "keyboard-us"
             run("fcitx5-remote", "-s", selected)
             wait_for(lambda: run("fcitx5-remote", "-n").strip(), lambda value: value == selected)
             wait_for(lambda: run("fcitx5-remote").strip(), lambda value: value == "2")
 
+            if verify_settings and name == "gtk-wayland":
+                probe_env = {**env, "QT_QPA_PLATFORM": "offscreen", "QT_IM_MODULE": ""}
+                for check_name, arguments, overrides in (
+                    ("real addon settings UI", [], {}),
+                    ("unavailable Fcitx settings UI", ["--unavailable"],
+                     {"DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime / 'unavailable-settings-bus'}"}),
+                ):
+                    probe = subprocess.run(
+                        [str(build / "schnellertype_settings_probe"), *arguments],
+                        env={**probe_env, **overrides}, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT, text=True, timeout=30)
+                    with (output / "settings-widgets.log").open("a", encoding="utf-8") as log:
+                        log.write(probe.stdout)
+                    print(probe.stdout, end="", flush=True)
+                    results.append({"client": "settings-widgets", "check": check_name,
+                                    "passed": probe.returncode == 0})
+                    if probe.returncode:
+                        raise RuntimeError(f"{check_name} failed with status {probe.returncode}")
+                break
+
             def check(label, field, expected, literal=None):
                 if engine == "keyboard" and literal is not None:
                     expected = literal
-                actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                trace("check", label=label, field=field, expected_length=len(expected))
+                try:
+                    actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                except RuntimeError as error:
+                    results.append({"client": name, "check": label, "field": field,
+                                    "expected": expected, "passed": False, "error": str(error)})
+                    raise
+                trace("matched", focus=actual.get("focus"), normal_length=len(actual.get("normal", "")),
+                      preedit_length=len(actual.get("normalPreedit", "")), cursor=actual.get("cursor"))
                 results.append({"client": name, "engine": engine, "delay_ms": key_delay_ms, "transport": "native-protocol" if native_protocol else "toolkit-module", "check": label, "field": field, "expected": expected,
                                 "actual": actual[field], "passed": True})
                 print(f"PASS {name}: {label}", flush=True)
@@ -250,6 +327,16 @@ Layout=
                 for field in ("second", "normal"):
                     send({"key": "Tab", "shift": True})
                     wait_for(state, lambda value: value["focus"] == field)
+
+            def check_compose_undo(mode, live_field):
+                clear()
+                type_text("`'ex")
+                key("BackSpace")
+                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
+                send({"key": "z", "ctrl": True, "alt": True})
+                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
+                type_text(" ")
+                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
 
             def check_standalone(mode, phrase, inventory, word, incomplete, technical):
                 set_mode(mode)
@@ -272,14 +359,7 @@ Layout=
                 type_text(" ")
                 check(f"{mode} standalone Escape restores original keys", "normal", raw + " ")
 
-                clear()
-                type_text("`'ex")
-                key("BackSpace")
-                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
-                send({"key": "z", "ctrl": True, "alt": True})
-                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
-                type_text(" ")
-                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
+                check_compose_undo(mode, live_field)
 
                 clear()
                 type_text(technical + " `` `+ ")
@@ -332,6 +412,75 @@ Layout=
                 wait_for(state, lambda value: value["focus"] == "second")
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
+            if gtk_delivery_repeats:
+                @contextmanager
+                def delivery_window():
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_delivery_backlog:
+                        # The compositor acknowledges these synthetic events
+                        # while only the private GTK editor is suspended.
+                        application.send_signal(signal.SIGSTOP)
+                    try:
+                        yield
+                    finally:
+                        if gtk_delivery_backlog:
+                            application.send_signal(signal.SIGCONT)
+
+                def deliver(*commands):
+                    with delivery_window():
+                        for command in commands:
+                            send(command)
+                    time.sleep(0.2)
+
+                # Exercise the reported sequences without the selection wait
+                # used to isolate unrelated assertions in the main matrix.
+                for attempt in range(1, gtk_delivery_repeats + 1):
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_spanish_clear:
+                        if engine == "addon":
+                            set_mode("Spanish")
+                            check_compose_undo("Spanish", "normalPreedit")
+                        else:
+                            # Plain Fcitx has no compose undo. Start from the same committed field.
+                            clear()
+                            type_text("`'e ")
+                            check("Spanish literal marker", "normal", "`'e ")
+                        raw = SPANISH_TECHNICAL + " `` `+ "
+                        split = raw.index("@") if gtk_delivery_backlog else 0
+                        # Replay 5a82ea1's clear without the later empty-field barrier.
+                        # For backlog comparisons only, queue through the first word.
+                        with delivery_window():
+                            send({"key": "a", "ctrl": True})
+                            key("BackSpace")
+                            if split:
+                                send({"text": raw[:split]})
+                        type_text(raw[split:])
+                        check(f"Spanish technical tokens after clear {attempt}", "normal",
+                              SPANISH_TECHNICAL + " ` `+ ", raw)
+                        continue
+                    if engine == "addon":
+                        set_mode("es")
+                    send({"layout": "de"})
+                    clear()
+                    address = "manana@manana "
+                    deliver({"text": address})
+                    check(f"AltGr address {attempt}", "normal", address)
+                    clear()
+                    spaced_symbol = "für € "
+                    deliver({"text": spaced_symbol})
+                    check(f"AltGr symbol between spaces {attempt}", "normal", spaced_symbol)
+                    send({"layout": "us"})
+
+                    if engine == "addon":
+                        set_mode("auto")
+                    clear()
+                    marker = "replace 12345 "
+                    type_text(marker)
+                    check(f"Selection marker {attempt}", "normal", marker)
+                    deliver({"key": "a", "ctrl": True}, {"text": "hoom "})
+                    check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
+                break
+
             if password_repeats:
                 if not browser:
                     raise RuntimeError("Password comparison requires a Chromium client")
@@ -370,7 +519,7 @@ Layout=
                              "Buenos días. ¿Mañana también hablas español? Corazón y pingüino."),
                             ("`'a`'e`'i`'o`'u`:u`~n`?`! `'A`'E`'I`'O`'U`:U`~N", "áéíóúüñ¿¡ ÁÉÍÓÚÜÑ"),
                             ("manana", "mañana"), "`'",
-                            "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo",
+                            SPANISH_TECHNICAL,
                         )
                     if automatic_profiles:
                         check_automatic_profile(
@@ -521,8 +670,13 @@ Layout=
                 type_text("hoom ")
                 check("return from password field", "normal", "hôm ", "hoom ")
                 clear()
-                type_text("replace this ")
+                placeholder = "replace 12345 "
+                type_text(placeholder)
+                check("selection fixture text is committed", "normal", placeholder)
                 send({"key": "a", "ctrl": True})
+                if name == "gtk-wayland":
+                    wait_for(state, lambda value: value.get("focus") == "normal"
+                             and value.get("normalSelection") == len(placeholder), timeout=3)
                 type_text("hoom ")
                 check("selection replacement", "normal", "hôm ", "hoom ")
                 if name != "gtk-wayland":  # GTK 3 Entry provides no built-in undo stack.
@@ -628,8 +782,14 @@ Layout=
             (output / "context.json").write_text(json.dumps({"engine": engine, "delay_ms": key_delay_ms,
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
-                "standalone": standalone, "automatic_profiles": automatic_profiles}, indent=2))
+                "gtk_comparison": comparison or "installed",
+                "standalone": standalone, "automatic_profiles": automatic_profiles,
+                "gtk_delivery_repeats": gtk_delivery_repeats,
+                "gtk_spanish_clear": gtk_spanish_clear,
+                "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+        if trace_input:
+            (output / "input-trace.json").write_text(json.dumps(traces, indent=2))
         if env.get("SWAYSOCK"):
             subprocess.run(["swaymsg", "exit"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for process in reversed(processes):
@@ -661,6 +821,18 @@ def main():
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
+    parser.add_argument("--trace-input", action="store_true",
+                        help="Record command timing and GTK delivery on the private scratch desktop")
+    parser.add_argument("--verify-settings", action="store_true",
+                        help="Exercise native settings widgets against the private Fcitx addon")
+    parser.add_argument("--gtk-sync", action="store_true",
+                        help="Compare the GTK toolkit module under synchronous key processing in a private session")
+    parser.add_argument("--gtk-delivery-repeats", type=int, default=0, choices=range(31), metavar="0..30",
+                        help="Repeat the GTK AltGr and immediate Ctrl+A replacement scenarios")
+    parser.add_argument("--gtk-delivery-backlog", action="store_true",
+                        help="Queue the scenario input while the private GTK editor is suspended")
+    parser.add_argument("--gtk-spanish-clear", action="store_true",
+                        help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -671,6 +843,19 @@ def main():
         parser.error("password repetitions must be between 0 and 100")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
         parser.error("mode checks require the addon matrix without password repetitions")
+    if args.verify_settings and (args.engine != "addon" or args.password_repeats or args.standalone
+                                 or args.automatic_profiles or args.clients != ["gtk-wayland"]):
+        parser.error("settings verification requires only the GTK Wayland addon client and no typing scenarios")
+    if args.gtk_sync and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol):
+        parser.error("GTK sync comparison requires only the GTK Wayland client with its toolkit module")
+    if args.gtk_delivery_repeats and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol
+                                      or args.standalone or args.automatic_profiles or args.password_repeats
+                                      or args.verify_settings):
+        parser.error("GTK delivery comparison requires only the GTK Wayland toolkit client")
+    if args.gtk_delivery_backlog and not args.gtk_delivery_repeats:
+        parser.error("GTK delivery backlog requires the focused delivery comparison")
+    if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
+        parser.error("Spanish clear replay requires the focused GTK delivery comparison")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -678,14 +863,22 @@ def main():
             parser.error("Internal session mode requires the harness's private D-Bus session")
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
-                standalone=args.standalone, automatic_profiles=args.automatic_profiles)
+                standalone=args.standalone, automatic_profiles=args.automatic_profiles,
+                trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
+                gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
+                gtk_spanish_clear=args.gtk_spanish_clear)
         return
-    for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
+    commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
+    if not args.clients or any(client.startswith("chromium") for client in args.clients):
+        commands.append(args.browser)
+    for command in commands:
         if not shutil.which(command):
             parser.error(f"Missing development tool: {command}")
     for probe in ("schnellertype_qt_probe", "schnellertype_gtk_probe", "schnellertype_wayland_keyboard"):
         if not (build / probe).is_file():
             parser.error("Build with SCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON first")
+    if args.verify_settings and not (build / "schnellertype_settings_probe").is_file():
+        parser.error("Build the native settings probe with tests and Linux desktop probes enabled")
     if not args.installed:
         subprocess.run(["cmake", "--install", str(build)], check=True,
                        env={**os.environ, "DESTDIR": str(build / "stage")})
@@ -698,6 +891,12 @@ def main():
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
+                             *(["--trace-input"] if args.trace_input else []),
+                             *(["--verify-settings"] if args.verify_settings else []),
+                             *(["--gtk-sync"] if args.gtk_sync else []),
+                             "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
+                             *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
+                             *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),

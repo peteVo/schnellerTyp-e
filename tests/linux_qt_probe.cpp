@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Scratch editor for opt-in desktop verification. Never opens user documents.
 #include <QApplication>
-#include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QInputMethodEvent>
+#include <QSaveFile>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -46,6 +46,7 @@ int main(int argc, char **argv)
     window.show();
     normal.setFocus();
     QTimer timer;
+    QByteArray lastSnapshot;
     QObject::connect(&timer, &QTimer::timeout, [&] {
         QJsonObject state{{"normal", normal.text()}, {"second", second.text()},
                           {"normalPreedit", normal.preedit},
@@ -57,9 +58,12 @@ int main(int argc, char **argv)
         state.insert(QStringLiteral("cursor"), normal.cursorPosition());
         state.insert(QStringLiteral("undoAvailable"), normal.isUndoAvailable());
         state.insert(QStringLiteral("redoAvailable"), normal.isRedoAvailable());
-        QFile file(QString::fromLocal8Bit(argv[1]));
-        if (file.open(QIODevice::WriteOnly))
-            file.write(QJsonDocument(state).toJson(QJsonDocument::Compact));
+        const auto snapshot = QJsonDocument(state).toJson(QJsonDocument::Compact);
+        if (snapshot != lastSnapshot) {
+            QSaveFile file(QString::fromLocal8Bit(argv[1]));
+            if (file.open(QIODevice::WriteOnly) && file.write(snapshot) == snapshot.size() && file.commit())
+                lastSnapshot = snapshot;
+        }
     });
     timer.start(30);
     return app.exec();
