@@ -228,6 +228,7 @@ jobs:
       - name: Install Arch GTK comparison dependencies
         run: pacman -S --noconfirm --needed fcitx5-gtk gtk3 python sway wayland wl-clipboard xorg-xwayland
       - name: Compare queued delivery on the current Arch GTK module
+        id: arch-gtk
         shell: bash
         run: |
           set -euo pipefail
@@ -259,7 +260,34 @@ jobs:
               --gtk-delivery-backlog --key-delay-ms 5 --trace-input "${options[@]}" 2>&1 \
               | tee "$evidence/$comparison.log" || status=1
           done
-          for result in "$probe_build"/desktop-verification-*; do
+          exit "$status"
+      - name: Fetch the same pinned GTK frontend for the Arch comparison
+        if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
+        id: arch-source
+        uses: actions/checkout@v4
+        with:
+          repository: fcitx/fcitx5-gtk
+          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          path: build/fcitx5-gtk-src
+          persist-credentials: false
+      - name: Test ordered asynchronous dispatch in the private Arch session
+        if: ${{ !cancelled() && steps.arch-source.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pacman -S --noconfirm --needed extra-cmake-modules
+          # Keep the private build and compositor under the unprivileged probe user.
+          install -d -o pkgbuild /home/pkgbuild/gtk-source
+          tar -C build/fcitx5-gtk-src -cf - . | runuser -u pkgbuild -- tar -C /home/pkgbuild/gtk-source -xf -
+          runuser -u pkgbuild -- env "PATH=/home/pkgbuild/desktop-tools:$PATH" \
+            bash /home/pkgbuild/source/tools/verify-gtk-order.sh /home/pkgbuild/desktop-probes /home/pkgbuild/gtk-source
+      - name: Collect installed and private Arch GTK evidence
+        if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          for result in /home/pkgbuild/desktop-probes/desktop-verification-*; do
             test -d "$result" || continue
             destination="$evidence/$(basename "$result")"
             mkdir -p "$destination"
@@ -267,7 +295,6 @@ jobs:
               if test -f "$result/$name"; then cp "$result/$name" "$destination/$name"; fi
             done
           done
-          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

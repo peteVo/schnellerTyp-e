@@ -40,29 +40,33 @@ directly. The historical results below describe earlier revisions.
 
 **Release blocked.** [Draft PR #9](https://github.com/peteVo/schnellerTyp-e/pull/9)
 targets the open Linux PR #8. The tested code revision is
-`5398853146d7b0804605a4b111533fec9b159c95` on `feat/retro-workstation`, which
+`f79ac3c3ef9d5d6e2f78d15b9f18c01048aee5cc` on `feat/retro-workstation`, which
 includes Linux 0.6.1 source `5a82ea16ae25f5ed75dd17c74c5b7cd398ad7e8e`.
 The GTK reproduction and the independent language scores below are open gates.
-The ZIPs include the Shift guard and disabled-control contrast changes.
-They predate the service status and retry fixes. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
+The ZIPs include the Shift guard, contrast, service status, retry and
+language changes. The [draft PR](https://github.com/peteVo/schnellerTyp-e/pull/9)
 tracks the current source, workflow results and local package checksums.
 
 Windows x64 build 10.0.26300 used Qt 6.11.2, libuiohook 1.2.2 at
 `23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`, fresh Release directories and
-warnings as errors. Core passed **16/16** in `build/core-5398853`.
-MinGW and MSVC passed **28/28 each** in `build/candidate-5398853` and
-`build/msvc-5398853`. Both built the interactive probe without running it.
+warnings as errors. Core passed **16/16** in `build/core-f79ac3c`.
+MinGW and MSVC passed **29/29 each** in `build/candidate-f79ac3c` and
+`build/msvc-f79ac3c`. Both built the interactive probe without running it.
+All twelve strict quality reports matched the locked evaluation byte for
+byte on each build. Both desktop kits passed 25 repeated synthetic
+delivery runs. The extracted apps passed simulated service checks at
+125%, 150% and 200% effective scaling.
 
 | Kit and local archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| MinGW 13.1.0, `build/rc-5398853/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,091,010 | `6c7c3adebd4c11eadcad0f2735b9f3c9efa6a111a7739e13e03949c6fde4d48c` |
-| MSVC 19.52, `build/rc-msvc-5398853/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,248,524 | `bde44cbccbbd95f036db2bce147e3efa7a44ff788b1e5efebce360b1bd76761f` |
+| MinGW 13.1.0, `build/rc-f79ac3c/schnellerTyp-e-0.7.0-windows-x64-mingw.zip` | 45,191,404 | `757e7ee5e1f6d018160c03e2df52927f4764bd1a6e5023fdb0b0c35f3dc23d6d` |
+| MSVC 19.52, `build/rc-msvc-f79ac3c/schnellerTyp-e-0.7.0-windows-x64.zip` | 50,373,244 | `ec8f6f8e90d43d5b9c9957dc505faabd3744d52293392f5479397359adb322e2` |
 
 The verifier checked SHA-256, x64 headers, release layout and licenses.
 Each extracted app passed **426/426 checks** with capture stopped, spaces and
 Unicode in the extraction path and a Windows-only PATH. The summaries are
-`portable-verification.json` in `build/rc-check-5398853` and
-`build/rc-msvc-check-5398853`. Static PE import scans resolved all imports
+`portable-verification.json` in `build/rc-check-f79ac3c` and
+`build/rc-check-msvc-f79ac3c`. Static PE import scans resolved all imports
 on this host across 78 MinGW and 82 MSVC images. Both archives are unsigned.
 The MinGW deployment tool reported missing optional D3D12 compiler DLLs.
 Software rendering passed. Hardware rendering remains unverified.
@@ -217,6 +221,25 @@ tests still produced `example.org` in place of `manana@example.org`.
 In the private branch trace `jcjogj8l`, the first queued selection changed
 at 949154937 µs, the field cleared at 949157837 and new preedit began at
 949160021. The asynchronous callback marker was present and sync was unset.
+
+At `f79ac3c` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474489833/job/155742723510)
+and [pull request](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474494487/job/155742738245)
+compared the same GTK 5.1.8 source with and without serialization. Each
+scratch process mapped the selected module with sync unset.
+
+| GTK 3 module | Queued replacement, expected `hôm ` | First token after clear, expected `manana@example.org` |
+| --- | --- | --- |
+| Ubuntu installed | Branch `hômreplace 12345 hôm `, PR 8/8 | Branch `manan@example.org`, PR `mañana@example.org` |
+| Unmodified 5.1.8 | Branch `hôhôm `, PR `hhôm ` | Branch `m@example.org`, PR `@example.org` |
+| Serialized 5.1.8 | 24/24 on each runner | 24/24 on each runner |
+
+Both serialized profile matrices also passed 103/103. Both Arch jobs
+([branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474489833/job/155742723522),
+[PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50474494487/job/155742738493))
+retained the marker in `replace 12345 hôm ` with the installed module.
+The matched comparison isolates the dispatch change on Ubuntu. The
+private Arch comparison uses the same patch and an unprivileged user.
+Installed delivery remains a release blocker.
 
 Use the Linux desktop probe build and dependencies from the Ubuntu job,
 including extra-cmake-modules. With the pinned fcitx5-gtk checkout available
