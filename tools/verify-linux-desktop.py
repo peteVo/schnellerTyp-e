@@ -60,7 +60,7 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False):
     processes = []
     logs = []
     results = []
@@ -169,10 +169,12 @@ Layout=
         send({"text": text})
         time.sleep(0.2)
 
-    def clear():
+    def clear(expected_focus=None):
         focused = None
         if client == "gtk-wayland":
             focused = wait_for(state, lambda value: value.get("focus") in ("normal", "second", "password"))["focus"]
+        if expected_focus and focused != expected_focus:
+            raise RuntimeError("Lost scratch focus before clearing")
         trace("clear_start", focus=focused)
         send({"key": "a", "ctrl": True})
         key("BackSpace")
@@ -436,6 +438,23 @@ Layout=
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_focus:
+                        set_mode("auto")
+                        clear("normal")
+                        # Tab ends the burst. Never queue typing across the focus boundary.
+                        deliver({"text": "hoom"}, {"key": "Tab"})
+                        wait_for(state, lambda value: value["focus"] == "second", timeout=3)
+                        check(f"Queued Tab commits once {attempt}", "normal", "hôm")
+                        check(f"Queued Tab leaves destination empty {attempt}", "second", "")
+                        if state()["focus"] != "second":
+                            raise RuntimeError("Lost scratch destination before independent input")
+                        type_text("tooi ")
+                        check(f"Independent destination after backlog {attempt}", "second", "tôi ")
+                        clear("second")
+                        send({"key": "Tab", "shift": True})
+                        wait_for(state, lambda value: value["focus"] == "normal", timeout=3)
+                        check(f"Source unchanged after returning {attempt}", "normal", "hôm")
+                        continue
                     if gtk_spanish_clear:
                         if engine == "addon":
                             set_mode("Spanish")
@@ -786,6 +805,7 @@ Layout=
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
+                "gtk_focus": gtk_focus,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -833,6 +853,8 @@ def main():
                         help="Queue the scenario input while the private GTK editor is suspended")
     parser.add_argument("--gtk-spanish-clear", action="store_true",
                         help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
+    parser.add_argument("--gtk-focus", action="store_true",
+                        help="Queue a word ending in Tab, then verify both scratch fields")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -856,6 +878,8 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
+    if args.gtk_focus and (not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
+        parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -866,7 +890,7 @@ def main():
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
-                gtk_spanish_clear=args.gtk_spanish_clear)
+                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -897,6 +921,7 @@ def main():
                              "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
                              *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
+                             *(["--gtk-focus"] if args.gtk_focus else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),

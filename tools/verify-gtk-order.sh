@@ -43,6 +43,7 @@ compare() {
 status=0
 compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
 compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
+compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
 if [[ $variant == serialized ]]; then
     compare profiles --standalone --automatic-profiles || status=1
 fi

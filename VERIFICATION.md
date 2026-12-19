@@ -321,6 +321,12 @@ bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src serialized
 
 Both use an archived source copy and a private module cache for the scratch
 editor. The harness verifies that the editor mapped the intended module.
+The additional `--gtk-focus` comparison queues `hoom` and Tab together
+six times. Each burst ends at Tab. After confirming the second scratch
+entry has focus, check the first entry for a single `hôm` and the second
+for an empty value. Type `tooi ` in the second entry, require `tôi `,
+then clear it and return to verify the original word. These 24 assertions
+are separate from rapid replacement, Spanish clear and profile checks.
 CI runs the unchanged pinned control when the installed Spanish step fails.
 Every failing replay returns nonzero. The patch is research evidence only.
 It deliberately aborts the private client on queue overflow. Production
