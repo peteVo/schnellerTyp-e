@@ -167,6 +167,43 @@ bool spanishNominal(const accent::Candidates& forms)
     return true;
 }
 
+bool contextualSpelling(accent::Language dialect, std::u32string_view word,
+                        const accent::Candidates& forms)
+{
+    if (word.size() < 6 || forms.runnerUp || forms.accentScore < 350)
+        return false;
+    if (dialect == accent::Language::French)
+        return forms.accentScore >= forms.rawScore + 70
+            && !forms.accented.ends_with("é") && !forms.accented.ends_with("és");
+    // Restrict the extra Spanish evidence to stress before the penultimate
+    // syllable. Count adjacent vowel clusters conservatively as one nucleus.
+    if (forms.accentScore < forms.rawScore + 60)
+        return false;
+    const auto text = unicode::fromUtf8(forms.accented);
+    const auto stress = text.find_first_of(U"áéíóú");
+    if (stress == std::u32string::npos)
+        return false;
+    unsigned following = 0;
+    bool vowel = true;
+    for (auto c : std::u32string_view(text).substr(stress + 1)) {
+        const bool next = std::u32string_view(U"aeiou").find(c) != std::u32string_view::npos;
+        if (next && !vowel)
+            ++following;
+        vowel = next;
+    }
+    if (following < 2)
+        return false;
+    // Spanish -a, -e and -o forms can be present-tense verbs. Avoid inferring
+    // noun stress if an ordinary infinitive supports the typed form.
+    if (word.ends_with(U'a') || word.ends_with(U'e') || word.ends_with(U'o')) {
+        std::u32string stem(word.substr(0, word.size() - 1));
+        for (const auto ending : {U"ar", U"er", U"ir"})
+            if (accent::lookup(dialect, stem + ending).rawScore >= 325)
+                return false;
+    }
+    return true;
+}
+
 bool spanishVowels(const accent::Candidates& forms)
 {
     if (forms.accentScore < 350 || forms.runnerUp || forms.accentScore < forms.rawScore + 75)
@@ -427,6 +464,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool foldedGerman = false;
         bool grammatical = false;
         bool imperative = false;
+        bool participle = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
@@ -471,8 +509,16 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             const bool verb = dialect == accent::Language::French && prefix == 0
                 && (cue_ == Cue::FrenchSubject || cue_ == Cue::FrenchAuxiliary)
                 && frenchVerb(accents, cue_ == Cue::FrenchAuxiliary);
+            // After avoir a regular -er verb takes the past participle.
+            // Verify the infinitive independently of the surface form.
+            entry.participle = dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
+                && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
+                && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
+                && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
             const bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
                 && cue_ == Cue::SpanishDeterminer && languageContext && spanishNominal(accents);
+            const bool contextual = languageContext && profile_.policy == AutoPolicy::European
+                && !unicode::isAsciiUpper(word.front()) && contextualSpelling(dialect, spelling, accents);
             const bool vowels = dialect == accent::Language::Spanish && profile_.policy == AutoPolicy::European
                 && word.size() >= 5 && !unicode::isAsciiUpper(word.front())
                 && evidence.front().literal == 0 && spanishVowels(accents);
@@ -482,8 +528,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
                 && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
                 && accents.runnerUp == 0 && evidence.front().literal == 0;
-            entry.grammatical = verb || nominal;
-            if (accents.confident() || rare || inflection || entry.grammatical || entry.imperative || vowels)
+            entry.grammatical = verb || nominal || entry.participle;
+            if (accents.confident() || rare || inflection || entry.grammatical || entry.imperative
+                || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }
@@ -556,10 +603,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             continue;
         int rawScore = 260;
         for (const auto& other : evidence)
-            if (&other != &entry || !entry.foldedGerman)
+            if (&other != &entry || !(entry.foldedGerman || entry.participle))
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
-        // A strong independent accent match can use prior-word evidence to
-        // resolve a cognate. The local restore threshold still protects homographs.
+        // A verified participle can outrank its corresponding present tense.
+        // Other languages still compete even when that spelling is ruled out.
         const bool strongAccent = accentLanguage && profile_.policy == AutoPolicy::European
             && word.size() >= 6 && candidate.score >= entry.literal + 120;
         const bool germanNoun = entry.language == AutoLanguage::German && titleCase

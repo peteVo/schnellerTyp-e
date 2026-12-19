@@ -499,6 +499,16 @@ void testCombinedProfiles()
     check("Spanish vowel hiatus", U"He leido mucho. La peluqueria abre. ",
           U"He leído mucho. La peluquería abre. ", *spanish);
     check("Spanish English name", U"Read about Daria today. ", U"Read about Daria today. ", *spanish);
+    check("French regular participle", U"Ils ont gagne. Nous avons visite le port. ",
+          U"Ils ont gagné. Nous avons visité le port. ", *french);
+    check("French regular present", U"Elle gagne. Il visite le port. ",
+          U"Elle gagne. Il visite le port. ", *french);
+    check("French long contextual spelling", U"Pour connaitre son nom. ",
+          U"Pour connaître son nom. ", *french);
+    check("Spanish long contextual spelling", U"Tengo dolor de estomago. ",
+          U"Tengo dolor de estómago. ", *spanish);
+    check("Spanish present verb", U"Ella formula preguntas. Yo publico libros. ",
+          U"Ella formula preguntas. Yo publico libros. ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)
