@@ -98,7 +98,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## R11 — quality improvement, not language expansion
 - [x] Freeze 272 supplementary language-change and word-form scenarios before the next policy round. Verify counts, hashes and strict runner status for reproducible comparisons.
-- [ ] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Compare conservative development changes against the locked engine on every preserved set.
+- [x] Check whether independent singular and plural evidence can separate accented nouns from competing verbs. Development gains were one additional French and one additional Spanish passage.
+- [ ] Check German spelling evidence before case folding. Lock policy and compare against the earlier engine on every preserved set.
 - [x] Test grammatical cues on French and Spanish development cases, including tense, ambiguous literals and focus changes. Keep the final independent gate open.
 - [x] Reproduce the pinned dictionaries on Windows and test expanded French and Spanish coverage, including evidence from preaccented words.
 - [x] Separate German sharp-S and umlaut decisions and retain competing French and Spanish contexts in European Automatic. Check homographs and unchanged profile defaults.

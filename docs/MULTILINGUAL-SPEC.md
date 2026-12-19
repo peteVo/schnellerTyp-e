@@ -66,7 +66,12 @@ French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
 Spanish uses determiner, vowel and stress evidence. It checks for competing
-ordinary verbs before using early stress as extra evidence. These cues
+ordinary verbs before using early stress as extra evidence. A competing
+French participle can lose to a noun after an article if the regular
+plural independently supports the noun. Selected Spanish possessives
+and demonstratives can provide similar evidence. A contextual Spanish
+ñ can also use this check. Each plural must clear the ordinary confidence
+test and match the proposed singular exactly before its final s. These cues
 cannot distinguish every switch of language, proper name or regional
 spelling. For example, French and Spanish can both start with the same
 ASCII words `La reunion`. The user must supply the accent when the intent

@@ -509,6 +509,19 @@ void testCombinedProfiles()
           U"Tengo dolor de estómago. ", *spanish);
     check("Spanish present verb", U"Ella formula preguntas. Yo publico libros. ",
           U"Ella formula preguntas. Yo publico libros. ", *spanish);
+    check("French nominal supported by plural", U"Cette depense augmente. Une depense. ",
+          U"Cette dépense augmente. Une dépense. ", *french);
+    check("French noun and auxiliary", U"La depense. Nous avons depense. ",
+          U"La dépense. Nous avons dépensé. ", *french);
+    check("French noun context expires", U"Une. depense ", U"Une. depense ", *french);
+    check("Spanish possessive and competing verb", U"Mi fabrica. Ella fabrica muebles. ",
+          U"Mi fábrica. Ella fabrica muebles. ", *spanish);
+    check("Spanish demonstrative and competing verb", U"Esa critica. Ella critica todo. ",
+          U"Esa crítica. Ella critica todo. ", *spanish);
+    check("Spanish consonant with plural evidence", U"Compramos pina fresca. ",
+          U"Compramos piña fresca. ", *spanish);
+    check("Spanish surname and technical spelling", U"Read about Pina. Mi fabrica.cpp ",
+          U"Read about Pina. Mi fabrica.cpp ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)

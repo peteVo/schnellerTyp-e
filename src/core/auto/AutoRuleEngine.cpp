@@ -172,6 +172,18 @@ bool spanishNominal(const accent::Candidates& forms)
     return true;
 }
 
+// Look for independent evidence of the same stem in a regular plural.
+// The plural must win on its own, including against alternative accents.
+bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const accent::Candidates& forms)
+{
+    if (word.size() < 4 || forms.accentScore < 325 || forms.accentScore < forms.rawScore + 55
+        || std::u32string_view(U"aeo").find(word.back()) == std::u32string_view::npos)
+        return false;
+    const auto plural = accent::lookup(dialect, std::u32string(word) + U's');
+    return plural.confident() && plural.accented.ends_with('s')
+        && plural.accented.substr(0, plural.accented.size() - 1) == forms.accented;
+}
+
 bool contextualSpelling(accent::Language dialect, std::u32string_view word,
                         const accent::Candidates& forms)
 {
@@ -425,6 +437,9 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
     if (profile_.policy != AutoPolicy::European || literal_ || candidate.text.size() > 5)
         return Cue::None;
     const auto word = lower(candidate.text);
+    if ((word == U"la" || word == U"un")
+        && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
+        return Cue::SharedArticle;
     if (profile_.includes(AutoLanguage::French)) {
         // Restrict the present-tense cue to explicit third-person singular
         // subjects. In particular "on" is also an English preposition.
@@ -433,11 +448,17 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
+        if (word == U"le" || word == U"une" || word == U"ce" || word == U"cette")
+            return Cue::FrenchDeterminer;
     }
-    if (profile_.includes(AutoLanguage::Spanish)
-        && (word == U"el" || word == U"la" || word == U"un" || word == U"una"
-            || word == U"los" || word == U"las" || word == U"unos" || word == U"unas"))
-        return Cue::SpanishDeterminer;
+    if (profile_.includes(AutoLanguage::Spanish)) {
+        if (word == U"el" || word == U"una" || word == U"los" || word == U"las"
+            || word == U"unos" || word == U"unas")
+            return Cue::SpanishDeterminer;
+        if (word == U"mi" || word == U"tu" || word == U"su" || word == U"este"
+            || word == U"esta" || word == U"ese" || word == U"esa")
+            return Cue::SpanishModifier;
+    }
     return Cue::None;
 }
 
@@ -524,8 +545,20 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
                 && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
                 && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
-            const bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
-                && cue_ == Cue::SpanishDeterminer && languageContext && spanishNominal(accents);
+            bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
+                && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
+                && languageContext && spanishNominal(accents);
+            if (languageContext && profile_.policy == AutoPolicy::European && !prefix
+                && !unicode::isAsciiUpper(word.front()) && !accents.confident()) {
+                if (dialect == accent::Language::French
+                    && (cue_ == Cue::FrenchDeterminer || cue_ == Cue::SharedArticle)
+                    && accents.accented.ends_with('e') && accents.runnerUpSpelling.ends_with("é"))
+                    nominal = hasRegularPlural(dialect, spelling, accents);
+                if (dialect == accent::Language::Spanish && !nominal
+                    && (cue_ == Cue::SpanishModifier || accents.accented.find("ñ") != std::string_view::npos)
+                    && spanishNominal(accents))
+                    nominal = hasRegularPlural(dialect, spelling, accents);
+            }
             const bool contextual = languageContext && profile_.policy == AutoPolicy::European
                 && !unicode::isAsciiUpper(word.front()) && contextualSpelling(dialect, spelling, accents);
             const bool vowels = dialect == accent::Language::Spanish && profile_.policy == AutoPolicy::European

@@ -668,3 +668,8 @@
 ## 2026-12-19 — R01 Arch frontend build dependency
 
 - Parent `572235cb8e8b7964926533d69db6971d9a4072a5`. The [a4a201b Arch comparison](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498206241/job/155815440035) stopped before testing the private frontend. `GLIB_GENMARSHAL-NOTFOUND: command not found` exited 127. [Arch glib2-devel file list](https://archlinux.org/packages/core/x86_64/glib2-devel/files/) provides the generator. Added it with a preflight only to the container step for the private comparison. Workflow YAML and all 29 Linux shell steps parsed. Verify the hosted build and the resulting traces.
+
+## 2026-12-19 — R11 round eight, word families
+
+- Parent `059851ce953b4bb4f12836a4ea436f8b52c4a464`. With independent inputs frozen at 572235c, audited the pinned dictionary for singular and plural agreement. Require a confidently attested plural with matching stem and accents. Apply in limited French and Spanish contexts. Preserve English competition, sentence and focus boundaries, technical recovery and legacy policies.
+- Five of seven new regression checks initially failed including noun versus participle and noun versus verb examples. Final Release MinGW Werror 16/16 and engine 261/261. Development exact positives FR 144/152, ES 150/157, DE 151/151, European 102/105, all other categories perfect. French still one below threshold. No new blind evaluation yet. Next examine case-sensitive evidence for German using the existing CC0 source. The downloaded source SHA-256 matched the generator.
