@@ -278,7 +278,7 @@ std::vector<bool> GermanRuleEngine::suppressedPositions() const
     return suppressed;
 }
 
-GermanRuleEngine::Rendering GermanRuleEngine::recompose() const
+GermanRuleEngine::Rendering GermanRuleEngine::recompose(bool allowSharpS) const
 {
     const std::vector<bool> suppressed = suppressedPositions();
 
@@ -290,7 +290,8 @@ GermanRuleEngine::Rendering GermanRuleEngine::recompose() const
     while (i < ascii_.size()) {
         const bool pinned = literal_[i] || (i + 1 < ascii_.size() && literal_[i + 1]);
         if (!pinned && !suppressed[i] && i + 1 < ascii_.size()) {
-            if (const auto m = matchDigraph(ascii_[i], ascii_[i + 1])) {
+            if (const auto m = matchDigraph(ascii_[i], ascii_[i + 1]);
+                m && (allowSharpS || m->digraph != GermanDigraph::Ss)) {
                 out.text.push_back(m->composed);
                 out.width.push_back(2);
                 i += 2;

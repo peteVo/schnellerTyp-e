@@ -380,6 +380,14 @@ void testGermanEnglish()
           *engine);
     check("auto-de-en/Unicode token", U"ñmoechte x\u0301strasse schon für ",
           U"ñmoechte x\u0301strasse schon für ", *engine);
+    check("German independent umlaut and ss", U"Die Schuesse. Die Nuesse. Die Schloesser. ",
+          U"Die Schüsse. Die Nüsse. Die Schlösser. ", *engine);
+    check("German attested sharp s and umlaut", U"Viele Gruesse. Die Fuesse. ",
+          U"Viele Grüße. Die Füße. ", *engine);
+    check("German technical ss", U"Nuesse.csv Schuesse_1 ", U"Nuesse.csv Schuesse_1 ", *engine);
+    engine->applyOptions({{"umlauts", "false"}});
+    check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
+    engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
     check("auto-de-en/personal literals", U"Die Strasse. fuer ",
           U"Die Strasse. für ", *engine);
@@ -434,6 +442,15 @@ void testCombinedProfiles()
                   return profile.id == "auto-multilingual";
               }));
     auto spanish = registry.create("auto-es-en");
+    auto western = registry.create("auto-european");
+    check("European shared article", U"La orquidea. Un abecedaire. ",
+          U"La orquídea. Un abécédaire. ", *western);
+    check("European shared article conflict", U"La decision ", U"La decision ", *western);
+    check("European context carries over article", U"Voici la decision. Tomamos la decision. ",
+          U"Voici la décision. Tomamos la decisión. ", *western);
+    check("European preserve French homograph", U"Il faut tuer le temps. ",
+          U"Il faut tuer le temps. ", *western);
+    check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("auto-es-en/option argument and following prose",
           U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
     check("auto-es-en/attached option value has no spillover",

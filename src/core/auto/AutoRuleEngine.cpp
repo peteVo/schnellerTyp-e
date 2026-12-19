@@ -11,6 +11,8 @@
 namespace st {
 namespace {
 
+constexpr auto frenchOrSpanish = AutoLanguage::French | AutoLanguage::Spanish;
+
 struct LexiconEntry {
     std::string_view word;
     int frequency;
@@ -298,7 +300,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
 {
     if (!profile_.includes(AutoLanguage::German))
         return {std::u32string(word), AutoLanguage::German, 0};
-    auto de = render(german_, word, final);
+    // Keep the digraph positions available until both spellings are checked.
+    auto de = render(german_, word, false);
     if (word.size() > 1 && std::all_of(word.begin(), word.end(), [](char32_t c) {
             return lowerLatin(c) != c;
         })) {
@@ -318,9 +321,15 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     // that exact spelling. Absence favours preserving the user's original keys.
     if ((de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
         const auto spelling = unicode::toUtf8(lower(de));
-        if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling))
-            de = word;
+        if (!std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
+            if (profile_.policy == AutoPolicy::European && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos)
+                de = german_.withLiteralSs();
+            else
+                de = word;
+        }
     }
+    if (final)
+        german_.reset();
     const int score = germanFrequency(de);
     return {std::move(de), AutoLanguage::German, score};
 }
@@ -421,6 +430,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
+    const auto hasContext = [&](AutoLanguage language) {
+        return context_ == language || (prefix && language == AutoLanguage::French)
+            || (context_ == frenchOrSpanish
+                && (language == AutoLanguage::French || language == AutoLanguage::Spanish));
+    };
     for (auto& entry : evidence) {
         if (!profile_.includes(entry.language))
             continue;
@@ -446,7 +460,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // English meme. A unigram preference cannot resolve that meaning.
             if (dialect == accent::Language::French && spelling == U"meme")
                 break;
-            const bool languageContext = context_ == entry.language || (prefix > 0 && dialect == accent::Language::French);
+            const bool languageContext = hasContext(entry.language);
             const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
             const bool rare = languageContext && accents.runnerUp == 0
                 && ((accents.accentScore >= 275 && accents.rawScore == 0)
@@ -489,9 +503,18 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         }
     }
     const bool agreesWithContext = strongestRaw->language == context_ && strongestRaw->literal >= 450;
-    const auto literalLanguage = strongestRaw->literal >= 330
+    auto literalLanguage = strongestRaw->literal >= 330
         && (strongestRaw->literal >= runnerUpRaw + 55 || agreesWithContext)
         ? strongestRaw->language : AutoLanguage::Literal;
+    // A word shared by French and Spanish can rule out English and German
+    // without deciding between the two. Retain an established language or
+    // let both compete on the next token, including the usual tie veto.
+    const auto& [en, de, fr, es] = evidence;
+    if (profile_.policy == AutoPolicy::European && literalLanguage == AutoLanguage::Literal
+        && std::min(fr.literal, es.literal) >= std::max({450, en.literal + 55, de.literal + 55})) {
+        literalLanguage = context_ == AutoLanguage::French || context_ == AutoLanguage::Spanish
+            ? context_ : frenchOrSpanish;
+    }
     Candidate best;
     int bestConversion = 0;
     int runnerUpConversion = 0;
@@ -505,8 +528,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             || (entry.language == AutoLanguage::German && candidate.score < 300))
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
-        const bool languageContext = context_ == entry.language
-            || (prefix > 0 && entry.language == AutoLanguage::French);
+        const bool languageContext = hasContext(entry.language);
         if (!languageContext && context_ == AutoLanguage::English && titleCase)
             continue;
         // Frequency alone cannot distinguish these valid plain spellings
@@ -540,7 +562,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         // resolve a cognate. The local restore threshold still protects homographs.
         const bool strongAccent = accentLanguage && profile_.policy == AutoPolicy::European
             && word.size() >= 6 && candidate.score >= entry.literal + 120;
-        const int contextBonus = strongAccent ? 100 : (accentLanguage ? 80 : 45);
+        const bool germanNoun = entry.language == AutoLanguage::German && titleCase
+            && !entry.foldedGerman && english == 0 && profile_.policy == AutoPolicy::European;
+        const int contextBonus = strongAccent ? 100 : (accentLanguage || germanNoun ? 80 : 45);
         const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
                                           : (entry.imperative ? 45 : 0);
         const int score = candidate.score + bonus;
