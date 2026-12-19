@@ -664,3 +664,7 @@
 
 - Parent `a4a201b9ccf6e22b13a12c658512a5bcd6f27827`. Added 68 synthetic cases per stable European profile. Replaced an overlapping recovery word before freezing. Verified category consistency, no repeated full input within each new file and no matches against earlier TSV inputs. Retain all earlier files and targets.
 - Checked all 16 LF-normalized hashes and category counts. In scratch copies the new wrapper accepted CRLF, rejected truncated, changed and incomplete data and rejected a duplicate manifest entry. Development-only integration returned 1 for two failures out of four. No replay of the new inputs yet. Next use only development data for noun and verb discrimination and lock before comparison. Arch private build pending.
+
+## 2026-12-19 — R01 Arch frontend build dependency
+
+- Parent `572235cb8e8b7964926533d69db6971d9a4072a5`. The [a4a201b Arch comparison](https://github.com/peteVo/schnellerTyp-e/actions/runs/50498206241/job/155815440035) stopped before testing the private frontend. `GLIB_GENMARSHAL-NOTFOUND: command not found` exited 127. [Arch glib2-devel file list](https://archlinux.org/packages/core/x86_64/glib2-devel/files/) provides the generator. Added it with a preflight only to the container step for the private comparison. Workflow YAML and all 29 Linux shell steps parsed. Verify the hosted build and the resulting traces.

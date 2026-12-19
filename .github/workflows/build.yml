@@ -275,7 +275,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pacman -S --noconfirm --needed extra-cmake-modules
+          pacman -S --noconfirm --needed extra-cmake-modules glib2-devel
+          command -v glib-genmarshal
           # Keep the private build and compositor under the unprivileged probe user.
           install -d -o pkgbuild /home/pkgbuild/gtk-source
           tar -C build/fcitx5-gtk-src -cf - . | runuser -u pkgbuild -- tar -C /home/pkgbuild/gtk-source -xf -
