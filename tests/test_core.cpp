@@ -521,6 +521,23 @@ void testCombinedProfiles()
           U"Una reflexion. Los comites. ", *french);
     check("Spanish mode leaves French context alone", U"Une reflexion. Il sera ici. ",
           U"Une reflexion. Il sera ici. ", *spanish);
+    check("Spanish connector in French mode", U"Pero en general. Mas de tres. ",
+          U"Pero en general. Mas de tres. ", *french);
+    check("French connector in Spanish mode", U"Et la region. Par la television. ",
+          U"Et la region. Par la television. ", *spanish);
+    check("Spanish switch with clear evidence", U"Et la seccion. Par la cancion. ",
+          U"Et la sección. Par la canción. ", *spanish);
+    check("French switch with clear evidence", U"Pero en securite. Mas de sante. ",
+          U"Pero en sécurité. Mas de santé. ", *french);
+    check("Repeated connector cannot extend phrase", U"Pero en la general. ",
+          U"Pero en la général. ", *french);
+    check("Foreign phrase ends at punctuation", U"Dans la reflexion. Dans la. Reflexion. ",
+          U"Dans la reflexion. Dans la. Reflexión. ", *spanish);
+    check("Foreign connector expires after one word", U"Dans la zone una region. ",
+          U"Dans la zone una región. ", *spanish);
+    typeKeys(*spanish, U"Dans la ");
+    spanish->reset();
+    checkTrue("Reset forgets a disabled phrase", typeKeys(*spanish, U"reflexion ") == U"reflexión ");
     check("French mode resumes after switching", U"Una reflexion. Une reflexion. ",
           U"Una reflexion. Une réflexion. ", *french);
     check("Spanish mode resumes after switching", U"Une reflexion. Una reflexion. ",

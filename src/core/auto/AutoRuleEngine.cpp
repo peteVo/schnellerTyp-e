@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <string_view>
 #include <vector>
 
@@ -547,6 +548,15 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             return Cue::DisabledFrench;
         if (es >= threshold)
             return Cue::DisabledSpanish;
+        // A short shared word can interrupt a phrase in a disabled language.
+        // Carry only a category for one more word. Never chain weak evidence.
+        if (!raw_.empty() && raw_.size() <= 3 && std::min(fr, es) >= 500 && std::abs(fr - es) < 55
+            && !unicode::isAsciiUpper(raw_.front())) {
+            if (spanish && cue_ == Cue::DisabledFrench)
+                return Cue::FrenchPhrase;
+            if (french && cue_ == Cue::DisabledSpanish)
+                return Cue::SpanishPhrase;
+        }
         if (!profile_.includes(AutoLanguage::German)) {
             const int german = frequency(kGermanWords, raw_);
             if (german >= threshold)
@@ -592,9 +602,15 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
     return Cue::None;
 }
 
-bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word) const
+bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, int score) const
 {
     switch (cue_) {
+    // A phrase is weaker evidence than the immediately preceding word.
+    // A clear lead for the enabled spelling still permits a language switch.
+    case Cue::FrenchPhrase:
+        return foldedScore(accent::Language::French, word) >= std::max(450, score - 55);
+    case Cue::SpanishPhrase:
+        return foldedScore(accent::Language::Spanish, word) >= std::max(450, score - 55);
     case Cue::DisabledFrench:
         return foldedScore(accent::Language::French, word) >= 300;
     case Cue::DisabledSpanish:
@@ -843,7 +859,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     }
     if (bestConversion >= runnerUpConversion + 55) {
         // Only abstain if the current word is also attested in that language.
-        if (!prefix && keepDisabledSpelling(word))
+        if (!prefix && keepDisabledSpelling(word, best.score))
             return {raw_, literalLanguage, strongestRaw->literal};
         best.text.insert(0, token.substr(0, prefix));
         best.text += token.substr(last + 1);

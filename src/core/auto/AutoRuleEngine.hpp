@@ -48,10 +48,11 @@ private:
     enum class Cue {
         None, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchDeterminer,
         SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
-        DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective
+        DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
+        FrenchPhrase, SpanishPhrase
     };
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
-    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word) const;
+    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, int score) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);
     EngineResult finishWord(const KeyEvent& event);
