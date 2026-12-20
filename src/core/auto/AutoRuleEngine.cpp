@@ -77,7 +77,7 @@ int foldedScore(accent::Language language, std::u32string_view word)
     return std::max(forms.rawScore, forms.accentScore);
 }
 
-int germanFrequency(std::u32string_view word)
+int germanFrequency(std::u32string_view word, bool linkingS)
 {
     if (const int direct = frequency(kGermanWords, word))
         return direct;
@@ -87,13 +87,32 @@ int germanFrequency(std::u32string_view word)
     for (std::size_t split = 3; split + 3 <= word.size(); ++split) {
         const auto head = word.substr(0, split);
         const auto tail = word.substr(split);
-        const int left = std::max(frequency(kGermanWords, head),
-                                  frequency(kGermanWords, std::u32string(head) + U"en"));
         const int right = frequency(kGermanWords, tail);
-        if (left >= 350 && right >= 350)
+        if (right < 350)
+            continue;
+        int left = std::max(frequency(kGermanWords, head),
+                            frequency(kGermanWords, std::u32string(head) + U"en"));
+        // A linking s need not belong to either noun (Frühling + s + Rolle).
+        if (linkingS && head.size() >= 5 && head.ends_with(U's'))
+            left = std::max(left, frequency(kGermanWords, head.substr(0, head.size() - 1)));
+        if (left >= 350)
             compound = std::max(compound, std::min(left, right) - 40);
     }
     return compound;
+}
+
+int germanInflection(std::u32string_view word)
+{
+    // At most one adjective ending or genitive s. An inflected compound
+    // must pay both the compound and inflection penalties.
+    for (const std::u32string_view suffix : {U"e", U"em", U"en", U"er", U"es", U"s"}) {
+        if (word.ends_with(suffix)) {
+            const int stem = germanFrequency(word.substr(0, word.size() - suffix.size()), true);
+            if (stem >= 350)
+                return stem - 40;
+        }
+    }
+    return 0;
 }
 
 bool wordCharacter(char32_t c)
@@ -402,7 +421,13 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     }
     if (final)
         german_.reset();
-    const int score = germanFrequency(de);
+    const bool derived = profile_.policy == AutoPolicy::European && context_ == AutoLanguage::German
+        && word.size() >= 7 && de != word && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
+        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)
+        && !frequency(kEnglishWords, word) && !frequency(kGermanWords, word);
+    int score = germanFrequency(de, derived);
+    if (!score && derived)
+        score = germanInflection(de);
     return {std::move(de), AutoLanguage::German, score};
 }
 

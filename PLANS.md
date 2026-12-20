@@ -10,7 +10,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 
 - [x] Freeze 192 additional passages before evaluating coverage of less frequent words. Check distinct inputs and counts against all earlier groups.
 - [x] Measure cross-language screening on development data. In round thirteen, the engine gained 12 French and 13 Spanish word restorations in both pairwise and European modes without additional literal changes.
-- [ ] Check German digraph coverage independently and evaluate the locked policies on all 24 files and the published test partitions. Keep every existing target.
+- [x] Check German digraph coverage independently. In round fourteen, parsing linking s and inflections gained 15 German words in German/English and 13 in European on UD development with unchanged literal counts.
+- [ ] Evaluate the locked policies on all 24 files and the published test partitions. Keep every existing target.
 
 ## Priorities and dependency graph
 

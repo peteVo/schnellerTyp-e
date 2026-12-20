@@ -98,7 +98,14 @@ Each key has just one spelling across the checked source lists. Existing
 spelling choices take precedence, and the same score margin still applies.
 Unknown names and specialized terms may be missing from the source lists.
 
-In German/English and European modes, an unattested sharp S does not
+In German/English and European modes, German context can support an
+umlaut in a compound with a linking `s` or a word with an adjective or
+genitive ending. This requires at least seven input letters, lowercase
+or initial capital, and no plain entry in the English or German frequency
+tables. The engine checks both parts of a compound separately and reduces
+its score again when it also removes an ending to look up the stem.
+
+An unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized
 noun and both its -e and -en forms. German rendering respects the

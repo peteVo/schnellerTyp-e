@@ -395,7 +395,20 @@ void testGermanEnglish()
           U"Die Russen. Die Flossen. Die Geschosse. ", *engine);
     check("German sharp s without competing family", U"Die Strassen. Der Fuss. ",
           U"Die Straßen. Der Fuß. ", *engine);
+    check("German compound linking s", U"Die Fruehlingsrolle. Die Ausstellungsraeume. ",
+          U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
+    check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
+    check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
+    check("German derived spellings need context", U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ",
+          U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ", *engine);
+    check("German mixed case stays literal", U"Die FruehlingsRolle. ", U"Die FruehlingsRolle. ", *engine);
+    check("German compound needs both parts", U"Die Fruehlingsxyz. Die Xyzsraeume. ",
+          U"Die Fruehlingsxyz. Die Xyzsraeume. ", *engine);
+    engine->applyOptions({{"literalWords", "Fruehlingsrolle"}});
+    check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
+    engine->applyOptions({});
     engine->applyOptions({{"umlauts", "false"}});
+    check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
@@ -461,6 +474,7 @@ void testCombinedProfiles()
     check("European preserve French homograph", U"Il faut tuer le temps. ",
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
+    check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
     check("European German casing", U"Es floss. Ein Floss. ", U"Es floss. Ein Floß. ", *western);
     check("European context across cognates", U"El plan de la region. Une radio de la region. ",
           U"El plan de la región. Une radio de la région. ", *western);
