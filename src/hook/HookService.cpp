@@ -223,10 +223,7 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
             WCHAR text[4]{};
             const int count = ToUnicodeEx(vk, native.scanCode, state, text, 4, 4,
                                           GetKeyboardLayout(target.thread));
-            if (count == 1 && text[0] >= 0x20) {
-                key.kind = KeyKind::Character;
-                key.character = text[0];
-            }
+            translateWindowsText(key, text, count);
             break;
         }
         }
@@ -243,6 +240,21 @@ bool HookService::dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data
 }
 
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+void HookService::translateWindowsText(KeyEvent& key, const wchar_t* text, int count) noexcept
+{
+    // ToUnicodeEx counts UTF-16 units. Only model a single complete
+    // scalar so a supplementary character can queue behind a pending edit.
+    if (count == 1 && text[0] >= 0x20 && (text[0] < 0xd800 || text[0] > 0xdfff)) {
+        key.character = text[0];
+    } else if (count == 2 && text[0] >= 0xd800 && text[0] <= 0xdbff
+               && text[1] >= 0xdc00 && text[1] <= 0xdfff) {
+        key.character = 0x10000 + ((text[0] - 0xd800) << 10) + (text[1] - 0xdc00);
+    } else {
+        return;
+    }
+    key.kind = KeyKind::Character;
+}
+
 bool HookService::selectWindowsTarget(windows::FocusTarget target, bool processAllowed, bool controlAllowed)
 {
     // Restrict scratch capture before chord tracking or delayed pass-through.

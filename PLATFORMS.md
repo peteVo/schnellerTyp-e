@@ -56,6 +56,12 @@ exercise the actual engine and queue with two simulated targets. They also
 check a password-style change in place and the return of tagged Backspace
 and Unicode events. No worker thread sends input during this test.
 
+The layout translator accepts a complete UTF-16 surrogate pair returned
+by one key as a single character. It leaves isolated surrogates, dead
+keys and multiple characters returned together to Windows. A queued
+supplementary character produces two tagged Unicode presses. Deleting
+a combining sequence still depends on how the editor handles Backspace.
+
 Queued navigation, Tab and Enter retain the scan code, extended-key flag
 and original Shift state. If Shift changes before delivery, the hook drops
 the command and pending edits for that context. This prevents a delayed

@@ -225,6 +225,40 @@ struct WindowsDeliveryReplay {
         check("inaccessible process cannot inherit queued edits",
               !service.selectWindowsTarget(other, false, true) && idle());
         check("missing focus cannot accept input", !service.selectWindowsTarget({}, true, true) && idle());
+        const auto fromLayout = [](const wchar_t* text, int count) {
+            KeyEvent key;
+            HookService::translateWindowsText(key, text, count);
+            return key;
+        };
+        const auto emoji = fromLayout(L"😀", 2);
+        check("one layout scalar can span two units", emoji.kind == KeyKind::Character && emoji.character == U'😀');
+        check("dead keys, controls, lone surrogates and multiple scalars stay with Windows",
+              fromLayout(L"^", -1).kind == KeyKind::Other && fromLayout(L"", 0).kind == KeyKind::Other
+              && fromLayout(L"\t", 1).kind == KeyKind::Other && fromLayout(L"😀", 1).kind == KeyKind::Other
+              && fromLayout(L"\xdc00", 1).kind == KeyKind::Other && fromLayout(L"\xd800z", 2).kind == KeyKind::Other
+              && fromLayout(L"ab", 2).kind == KeyKind::Other);
+        check("supplementary character follows the replacement in the same target",
+              service.selectWindowsTarget(editor, true, true) && !typeA() && typeA()
+              && press(emoji, generation()) && service.queue_.size() == 2
+              && service.queue_.back().text == U"😀" && service.queue_.back().backspaces == 0
+              && service.syntheticPending_.load() == 4);
+        service.queue_.clear();
+        check("both surrogate packets drain before the next physical key",
+              taggedPair(VK_BACK) && taggedPair(VK_PACKET) && taggedPair(VK_PACKET)
+              && service.syntheticPending_.load() == 1 && taggedPair(VK_PACKET) && idle() && !typeA());
+        // The mark closes an invalid Telex syllable. Restore raw "aae"
+        // with its mark, then leave cluster deletion to the editor.
+        check("decomposed text and one Backspace remain in order",
+              typeA() && press(fromLayout(L"e", 1), generation()) && press(fromLayout(L"\u0301", 1), generation())
+              && press(KeyEvent::of(KeyKind::Backspace), generation()) && service.queue_.size() == 4
+              && service.queue_[1].text == U"e" && service.queue_[2].backspaces == 2
+              && service.queue_[2].text == U"aae\u0301"
+              && service.queue_.back().backspaces == 1 && service.queue_.back().text.empty()
+              && service.syntheticPending_.load() == 10);
+        check("canceling a mixed burst retires every UTF-16 unit",
+              press(emoji, generation()) && service.syntheticPending_.load() == 12
+              && service.selectWindowsTarget(other, true, true) && idle());
+        service.resetEngineState();
         check("same-window change of control retires the pending edit",
               service.selectWindowsTarget(editor, true, true) && !typeA() && typeA()
               && service.selectWindowsTarget({1, 9, 3, 4}, true, true) && idle() && !typeA());

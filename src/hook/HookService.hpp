@@ -165,6 +165,7 @@ public:
 private:
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
     friend struct WindowsDeliveryReplay;
+    static void translateWindowsText(KeyEvent& key, const wchar_t* text, int count) noexcept;
     bool selectWindowsTarget(windows::FocusTarget target, bool processAllowed, bool controlAllowed);
     bool processWindowsKey(const KeyEvent& key, std::uint64_t generation, std::wstring_view image,
                            std::uint16_t scanCode, bool extended);
