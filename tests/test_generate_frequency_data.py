@@ -40,6 +40,13 @@ class AccentEntryTests(unittest.TestCase):
         self.assertEqual(context_entries("es", set(), lists, scores.get),
                          [("camara", "cámara", 225), ("sillon", "sillón", 225)])
 
+    def test_long_context_still_requires_a_unique_key_in_every_list(self):
+        scores = {"évitées": 200, "évider": 224, "évidées": 199, "entamés": 221,
+                  "épuisés": 220, "epuises": 1, "épuisée": 201, "opérées": 202}
+        lists = {"fr": scores, "en": ["entames"], "es": ["epuiseé"]}
+        self.assertEqual(context_entries("fr", {"operees"}, lists, scores.get),
+                         [("evitees", "évitées", 200)])
+
     def test_long_supplement_keeps_short_floor_and_raw_competition(self):
         scores = {"fruit": 400, "frôler": 274, "célèbre": 250,
                   "celebre": 240, "éclairage": 249, "village": 300}

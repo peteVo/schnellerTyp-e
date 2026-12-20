@@ -117,8 +117,12 @@ This can miss an intended accent at the start of a sentence.
 For less frequent French and Spanish words the pairwise and European
 automatic profiles can consult a separate vocabulary after a matching
 language cue. Only lowercase ASCII words of six or more letters qualify.
-Each key has just one spelling across the checked source lists. Existing
-spelling choices take precedence, and the same score margin still applies.
+Each key has just one spelling across the checked source lists. Below
+2.25 Zipf, the vocabulary requires at least seven letters and 2.00 Zipf.
+Only a specific language cue or a French elision can then remove the
+default score for an unknown word. A shared French/Spanish article
+alone in European mode is insufficient. Existing spelling choices take
+precedence, and the same margin against competing spellings applies.
 Unknown names and specialized terms may be missing from the source lists.
 
 In German/English and European modes, German context can support an

@@ -610,6 +610,21 @@ void testCombinedProfiles()
           U"Necesito una espátula. Otra orquídea. ", *spanish);
     check("Rare spelling after English", U"Please save abecedaire. ", U"Please save abecedaire. ", *french);
     check("Spanish rare technical", U"Una espatula.py ", U"Una espatula.py ", *spanish);
+    check("French long unopposed word", U"Une flanerie. ", U"Une flânerie. ", *french);
+    check("Spanish long unopposed word", U"Una conserjeria. ", U"Una conserjería. ", *spanish);
+    check("French uncommon name and file", U"Une Flanerie. Une flanerie.pdf ",
+          U"Une Flanerie. Une flanerie.pdf ", *french);
+    check("Spanish uncommon word after English", U"Save conserjeria here. ",
+          U"Save conserjeria here. ", *spanish);
+    check("European uncommon words across a switch", U"Une flanerie. Una conserjeria. ",
+          U"Une flânerie. Una conserjería. ", *western);
+    check("Shared article alone cannot infer a rare language", U"La flanerie. La conserjeria. ",
+          U"La flanerie. La conserjeria. ", *western);
+    st::CompositionSession uncommon(registry.create("auto-fr-en"));
+    for (const auto c : std::u32string_view(U"une flanerie"))
+        uncommon.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("French uncommon word Escape",
+              uncommon.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"flanerie");
     check("French explicit accent as evidence", U"Une étude precise ", U"Une étude précise ", *french);
     check("Spanish explicit accent as evidence", U"Compré otra cámara fotografica ",
           U"Compré otra cámara fotográfica ", *spanish);

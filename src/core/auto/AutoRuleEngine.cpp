@@ -675,6 +675,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool imperative = false;
         bool verifiedVerb = false;
         bool contractedNoun = false;
+        bool unopposed = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
@@ -719,6 +720,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && word.size() >= 6 && word == spelling;
             auto accents = accent::lookup(dialect, word, includeContext);
             entry.literal = accents.rawScore;
+            // The context table excludes all competing spellings in all
+            // five lists. For its rarest words require a specific language,
+            // not just an article shared by French and Spanish.
+            entry.unopposed = accents.contextOnly && (context_ == entry.language || prefix != 0);
             // The French loanword mème can coexist with même and the literal
             // English meme. A unigram preference cannot resolve that meaning.
             if (dialect == accent::Language::French && spelling == U"meme")
@@ -872,7 +877,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         if (entry.foldedGerman && ((english >= 400 && context_ != AutoLanguage::German)
                                    || (english >= 275 && context_ == AutoLanguage::English)))
             continue;
-        int rawScore = 260;
+        // Use the ordinary unknown-word floor unless the full lists
+        // have already ruled out a competing spelling in this context.
+        int rawScore = entry.unopposed ? 0 : 260;
         for (const auto& other : evidence)
             if (&other != &entry || !(entry.foldedGerman || entry.verifiedVerb))
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));

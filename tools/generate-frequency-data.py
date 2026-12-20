@@ -49,7 +49,7 @@ ACCENT_SUPPLEMENT_CAP = 12_000
 ACCENT_SUPPLEMENT_MIN_SCORE = 275
 LONG_ACCENT_MIN_SCORE = 250
 LONG_ACCENT_MIN_LENGTH = 7
-CONTEXT_CAP = 3_000
+CONTEXT_CAP = 6_000
 GERMAN_CONTEXT_CAP = 6_000
 CONTEXT_FOLDS = {**ACCENT_FOLDS, "de": str.maketrans({"ß": "ss", "ä": "ae", "ö": "oe", "ü": "ue"})}
 CONTEXT_SOURCES = {
@@ -167,9 +167,13 @@ def context_entries(lang: str, existing: set[str], lists: dict[str, Iterable[str
         for candidate in candidates:
             word = unicodedata.normalize("NFC", candidate.lower())
             forms.pop(word.translate(fold) if fold else word, None)
-    minimum = LONG_ACCENT_MIN_SCORE if lang == "de" else 225
     cap = GERMAN_CONTEXT_CAP if lang == "de" else CONTEXT_CAP
-    ranked = [(key, word, score) for key, word in forms.items() if (score := frequency(word)) >= minimum]
+    ranked = []
+    for key, word in forms.items():
+        minimum = LONG_ACCENT_MIN_SCORE if lang == "de" else (200 if len(key) >= LONG_ACCENT_MIN_LENGTH else 225)
+        score = frequency(word)
+        if score >= minimum:
+            ranked.append((key, word, score))
     ranked.sort(key=lambda item: (-item[2], item[0]))
     return sorted(ranked[:cap])
 

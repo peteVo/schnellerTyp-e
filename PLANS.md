@@ -29,6 +29,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Freeze 54 German and European passages covering compounds, inflections, ambiguous digraphs, names and switches.
 - [x] Check independent spelling and frequency evidence for German umlauts. Round nineteen gained five German restorations on development data in both stable European-token profiles with German support. All previous dictionaries reproduced unchanged.
 - [x] Replay all 42 evaluation files and the public test partitions after locking the supplement. Ten additional exact passages, no losses and 12 more German words restored on public test in each mode.
+- [x] Evaluate rarer French and Spanish vocabulary with a specific language cue. Round twenty gained 13 and nine restorations on development text, 13 and eight in European, without further literal changes.
+- [ ] Check the locked vocabulary on all 42 files and separate public test partitions. Review cost, desktop results and remaining blockers.
 
 ## Priorities and dependency graph
 
