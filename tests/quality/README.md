@@ -210,3 +210,19 @@ five groups.
 | `vocabulary-es.tsv` | 20 | 8 | 8 | 6 | 6 | `7e383006c85865980f50216f5740c090dbebb587d1182e1b3b63c66460f5a818` |
 | `vocabulary-de.tsv` | 20 | 8 | 8 | 6 | 6 | `ea8a3567d7f5d144532051044263c0cb2d94a1d26e40714615bd2b15164c409d` |
 | `vocabulary-european.tsv` | 20 | 8 | 8 | 6 | 6 | `9a48c6052976f92a567eea7a97d2be0f9623de23b3bb0299eb1e3515e6041247` |
+
+## Cross-language boundaries
+
+These 140 synthetic passages put additional weight on preserving text in
+disabled languages. The European set combines languages and includes
+literal Telex input. Whole inputs are distinct after case folding and NFC
+normalization. Individual words may overlap. The sets were frozen before
+implementing further disabled-language checks. Keep the existing thresholds
+and report these small stress tests separately.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `borders-de.tsv` | 12 | 4 | 4 | 12 | 4 | `42ffc2e5949f6b7267400b451b390786b21a9b4d8b05a57839037df33ec614d2` |
+| `borders-es.tsv` | 12 | 4 | 4 | 12 | 4 | `00181299e4affb9e7e923809f4676a239514ce9f76dcd10ce34a82f4b112088d` |
+| `borders-european.tsv` | 12 | 4 | 4 | 8 | 4 | `5da8aba6a1d9e1090aa73bb53da25a268724c3b1dc5f1df618822b4c5e8dd09a` |
+| `borders-fr.tsv` | 12 | 4 | 4 | 12 | 4 | `5fe52e2dbde2b7114ef738be59910966b9057b3d5df27426cf356ef42e6694e5` |

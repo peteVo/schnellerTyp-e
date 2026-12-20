@@ -13,6 +13,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check German digraph coverage independently. In round fourteen, parsing linking s and inflections gained 15 German words in German/English and 13 in European on UD development with unchanged literal counts.
 - [x] Evaluate the locked policies on all 24 files and the published test partitions. At 37658f1 five more passages are exact. Only 4/24 files passed.
 - [ ] Confirm both GTK entry points with separate rapid and Spanish backlogs. Keep the existing default, installed and unmodified source comparisons.
+- [x] Freeze 140 further cross-language passages with emphasis on disabled languages. Verify all 28 manifest rows and distinct new inputs before evaluating the candidate.
+- [ ] Check whether a disabled language can prevent incorrect German, French or Spanish changes using two adjacent words. Keep all existing gates.
 
 ## Priorities and dependency graph
 

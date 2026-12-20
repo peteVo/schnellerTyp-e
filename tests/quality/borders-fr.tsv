@@ -1,0 +1,36 @@
+positive	Les élèves ont ferme la fenêtre.	Les élèves ont fermé la fenêtre.
+positive	Notre medecin consulte le jeudi.	Notre médecin consulte le jeudi.
+positive	Une bouteille d'eau minerale.	Une bouteille d'eau minérale.
+positive	Le signal est tres faible.	Le signal est très faible.
+positive	Je reviens du marche couvert.	Je reviens du marché couvert.
+positive	Les règles de securite sont claires.	Les règles de sécurité sont claires.
+positive	La livraison est arrivee hier.	La livraison est arrivée hier.
+positive	Une clef pour le batiment.	Une clef pour le bâtiment.
+positive	Le vent se leve enfin.	Le vent se lève enfin.
+positive	Nous avons termine la visite.	Nous avons terminé la visite.
+positive	Un disque leger et plat.	Un disque léger et plat.
+positive	Ce projet est deja finance.	Ce projet est déjà financé.
+literal	They are all going upstairs.	They are all going upstairs.
+literal	Open the user guide on the right.	Open the user guide on the right.
+literal	Read alles.config before staging.	Read alles.config before staging.
+literal	Use /var/lib/registre/cle.txt here.	Use /var/lib/registre/cle.txt here.
+ambiguous	Votre liste reste ouverte.	Votre liste reste ouverte.
+ambiguous	Paul porte une chemise blanche.	Paul porte une chemise blanche.
+ambiguous	Le soleil brille sur le port.	Le soleil brille sur le port.
+ambiguous	Le gardien ferme la salle.	Le gardien ferme la salle.
+disabled	Wir haben alles bestellt.	Wir haben alles bestellt.
+disabled	Sie arbeitet jeden Tag.	Sie arbeitet jeden Tag.
+disabled	Jetzt stehen alle bereit.	Jetzt stehen alle bereit.
+disabled	Das war eine solide Leistung.	Das war eine solide Leistung.
+disabled	Dort ist meine neue Schule.	Dort ist meine neue Schule.
+disabled	Wir treffen uns alle morgen.	Wir treffen uns alle morgen.
+disabled	Die Zeitung meldet einen Unfall.	Die Zeitung meldet einen Unfall.
+disabled	Der Bus kommt fast immer.	Der Bus kommt fast immer.
+disabled	Una ventana da al patio.	Una ventana da al patio.
+disabled	En general hace calor.	En general hace calor.
+disabled	Los cambios siguen en curso.	Los cambios siguen en curso.
+disabled	Tengo una tarjeta de transporte.	Tengo una tarjeta de transporte.
+recovery	epuisement	epuisement
+recovery	precisement	precisement
+recovery	photogene	photogene
+recovery	societes	societes
