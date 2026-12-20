@@ -480,12 +480,29 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
     // and the enabled language's literal score. Compare accented forms too.
     const bool french = profile_.includes(AutoLanguage::French);
     const bool spanish = profile_.includes(AutoLanguage::Spanish);
-    if (french != spanish && candidate.text == raw_) {
-        const auto enabled = french ? accent::Language::French : accent::Language::Spanish;
-        const auto disabled = french ? accent::Language::Spanish : accent::Language::French;
-        const int foreign = foldedScore(disabled, raw_);
-        if (foreign >= 450 && foreign >= candidate.score + 100 && foreign >= foldedScore(enabled, raw_) + 100)
-            return french ? Cue::DisabledSpanish : Cue::DisabledFrench;
+    if (!(french && spanish) && candidate.text == raw_) {
+        const int fr = foldedScore(accent::Language::French, raw_);
+        const int es = foldedScore(accent::Language::Spanish, raw_);
+        const int enabled = std::max({candidate.score, french ? fr : 0, spanish ? es : 0});
+        const int threshold = std::max(450, enabled + 100);
+        if (fr >= threshold && es >= threshold)
+            return Cue::DisabledFrenchOrSpanish;
+        if (fr >= threshold)
+            return Cue::DisabledFrench;
+        if (es >= threshold)
+            return Cue::DisabledSpanish;
+        if (!profile_.includes(AutoLanguage::German)) {
+            const int german = frequency(kGermanWords, raw_);
+            if (german >= threshold)
+                return Cue::DisabledGerman;
+            // A German adjective may have the same fold as an accented
+            // French word. Protect only a following capitalized noun.
+            if (cue_ == Cue::DisabledGerman && german >= 300 && raw_.size() >= 4
+                && !unicode::isAsciiUpper(raw_.front())
+                && (raw_.ends_with(U'e') || raw_.ends_with(U"en") || raw_.ends_with(U"em")
+                    || raw_.ends_with(U"er") || raw_.ends_with(U"es")))
+                return Cue::GermanAdjective;
+        }
     }
     if (candidate.text.size() > 5)
         return Cue::None;
@@ -513,6 +530,25 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             return Cue::SpanishModifier;
     }
     return Cue::None;
+}
+
+bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word) const
+{
+    switch (cue_) {
+    case Cue::DisabledFrench:
+        return foldedScore(accent::Language::French, word) >= 300;
+    case Cue::DisabledSpanish:
+        return foldedScore(accent::Language::Spanish, word) >= 300;
+    case Cue::DisabledFrenchOrSpanish:
+        return foldedScore(accent::Language::French, word) >= 300
+            || foldedScore(accent::Language::Spanish, word) >= 300;
+    case Cue::DisabledGerman:
+        return frequency(kGermanWords, word) >= 300;
+    case Cue::GermanAdjective:
+        return unicode::isAsciiUpper(word.front()) && frequency(kGermanWords, word) >= 300;
+    default:
+        return false;
+    }
 }
 
 AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
@@ -741,8 +777,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     }
     if (bestConversion >= runnerUpConversion + 55) {
         // Only abstain if the current word is also attested in that language.
-        if (!prefix && ((cue_ == Cue::DisabledFrench && foldedScore(accent::Language::French, word) >= 300)
-                        || (cue_ == Cue::DisabledSpanish && foldedScore(accent::Language::Spanish, word) >= 300)))
+        if (!prefix && keepDisabledSpelling(word))
             return {raw_, literalLanguage, strongestRaw->literal};
         best.text.insert(0, token.substr(0, prefix));
         best.text += token.substr(last + 1);

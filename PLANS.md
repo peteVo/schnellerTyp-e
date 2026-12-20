@@ -14,7 +14,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Evaluate the locked policies on all 24 files and the published test partitions. At 37658f1 five more passages are exact. Only 4/24 files passed.
 - [ ] Confirm both GTK entry points with separate rapid and Spanish backlogs. Keep the existing default, installed and unmodified source comparisons.
 - [x] Freeze 140 further cross-language passages with emphasis on disabled languages. Verify all 28 manifest rows and distinct new inputs before evaluating the candidate.
-- [ ] Check whether a disabled language can prevent incorrect German, French or Spanish changes using two adjacent words. Keep all existing gates.
+- [x] Check whether a disabled language can prevent incorrect German, French or Spanish changes using adjacent words. Round fifteen prevented 23 unintended changes in UD development at unchanged restoration counts.
+- [ ] Replay all 28 files and the published test partitions against the locked change. Keep all existing gates.
 
 ## Priorities and dependency graph
 

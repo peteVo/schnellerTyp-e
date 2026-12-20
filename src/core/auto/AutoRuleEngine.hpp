@@ -47,9 +47,11 @@ private:
     Candidate chooseEuropean(bool final);
     enum class Cue {
         None, FrenchSubject, FrenchAuxiliary, FrenchDeterminer,
-        SharedArticle, SpanishDeterminer, SpanishModifier, DisabledFrench, DisabledSpanish
+        SharedArticle, SpanishDeterminer, SpanishModifier,
+        DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective
     };
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
+    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);
     EngineResult finishWord(const KeyEvent& event);

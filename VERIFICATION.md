@@ -1167,8 +1167,8 @@ above supersedes the Linux local build/callback status:
 
 ## Limits
 
-Automatic selection uses offline word frequencies and one committed word of
-language context. No general language-detection accuracy percentage has been
+Automatic selection uses offline word frequencies and short-lived
+language and grammar cues. No general language-detection accuracy percentage has been
 measured. The samples above do not establish compatibility with every editor,
 browser, keyboard layout, elevated window, game or remote desktop client.
 Common English words are protected in a fresh or English context; strong

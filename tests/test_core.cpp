@@ -374,6 +374,12 @@ void testGermanEnglish()
           U"MÖCHTE Für Straße STRASSE ", *engine);
     check("auto-de-en/disabled languages", U"heens nuawx ww etudiant manana ",
           U"heens nuawx ww etudiant manana ", *engine);
+    check("German mode preserves French after strong cue", U"Le gouvernement russe. Une grosse pierre. ",
+          U"Le gouvernement russe. Une grosse pierre. ", *engine);
+    check("German mode returns to German", U"Une grosse pierre. Eine grosse Stadt. ",
+          U"Une grosse pierre. Eine große Stadt. ", *engine);
+    check("German mode ignores foreign cue after reset", U"Une. Grosse Stadt. ",
+          U"Une. Große Stadt. ", *engine);
     check("auto-de-en/technical literals",
           U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
           U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
@@ -495,6 +501,16 @@ void testCombinedProfiles()
     spanish->reset();
     checkTrue("auto-es-en/focus reset drops option context", typeKeys(*spanish, U"manana ") == U"mañana ");
     auto french = registry.create("auto-fr-en");
+    check("French mode keeps German quantifier", U"Wenn alle gehen. Nur alles zusammen. ",
+          U"Wenn alle gehen. Nur alles zusammen. ", *french);
+    check("French mode keeps German adjective", U"Eine geniale Idee. ", U"Eine geniale Idee. ", *french);
+    check("German adjective cue expires at sentence end", U"Eine geniale Idee. Idee fixe. ",
+          U"Eine geniale Idee. Idée fixe. ", *french);
+    typeKeys(*french, U"Eine geniale ");
+    french->reset();
+    checkTrue("German adjective cue clears on focus", typeKeys(*french, U"Idee ") == U"Idée ");
+    check("French mode resumes French", U"Wenn alle gehen. Il est alle au parc. ",
+          U"Wenn alle gehen. Il est allé au parc. ", *french);
     check("auto-fr-en/keeps context across opening guillemet",
           U"Le texte contient « DEPART ». ", U"Le texte contient « DÉPART ». ", *french);
     check("auto-fr-en/ambiguous cross-language spelling",

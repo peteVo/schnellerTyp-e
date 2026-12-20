@@ -55,8 +55,9 @@ Use existing pinned wordfreq generator pattern; verify redistribution license/at
 
 ## Stable Automatic selection in the 0.7.0 candidate
 
-The French, Spanish and European profiles retain a language category and
-a short-lived grammatical cue. They never revisit a committed word. In
+European Automatic and the three corresponding pairwise profiles retain a
+language category and a short-lived grammatical cue. They never revisit
+a committed word. In
 European mode, a strong French/Spanish tie can preserve an established
 language or let both compete on the next word. A common word such as
 `plan` can carry established context across a close tie with English
@@ -64,12 +65,15 @@ without independently choosing French or Spanish. An existing accented
 spelling can supply evidence without changing the displayed text. A reset
 discards both categories.
 
-French/English and Spanish/English can also abstain when the previous
-unchanged word strongly favors the other language and the current word
-also occurs in that language. For instance, French/English can preserve
+French/English, Spanish/English and German/English can also abstain when
+the previous unchanged word strongly favors a disabled language and
+the current word also occurs in that language. French/English can preserve
 the Spanish phrase `una reflexion` while still composing `une réflexion`.
-The disabled language never supplies output. The cue expires at the next
-word or reset. This cannot identify an isolated word's language reliably.
+The disabled language never supplies output. The cue normally expires
+at the next word. An attested German adjective form can extend it to
+one following capitalized word in the German dictionary. This keeps
+`Eine geniale Idee` literal in French/English. A sentence boundary or
+focus reset clears the cue. No previous text is stored in the cue.
 
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
