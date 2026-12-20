@@ -1,0 +1,24 @@
+positive	Le train est entre en gare. Please wait here.	Le train est entré en gare. Please wait here.
+positive	Das Kind schlaeft schon. Close the door.	Das Kind schläft schon. Close the door.
+positive	El gato se escapo ayer. Il est ici.	El gato se escapó ayer. Il est ici.
+positive	Le billet est paye. Wir gehen jetzt.	Le billet est payé. Wir gehen jetzt.
+positive	Se anuncio la fecha. Mark the date.	Se anunció la fecha. Mark the date.
+positive	Er faehrt nach Berlin. El tren sale pronto.	Er fährt nach Berlin. El tren sale pronto.
+positive	Le projet est accepte. Vamos a empezar.	Le projet est accepté. Vamos a empezar.
+positive	El motor se apago. Restart the car.	El motor se apagó. Restart the car.
+positive	Son nom est note ici. Read this page.	Son nom est noté ici. Read this page.
+positive	Se encontro la llave. La porte est ouverte.	Se encontró la llave. La porte est ouverte.
+literal	Read the book in the morning.	Read the book in the morning.
+literal	Das Skript liegt in /opt/termino hier.	Das Skript liegt in /opt/termino hier.
+literal	The file is called entree.json today.	The file is called entree.json today.
+ambiguous	Ce service est libre. It is free.	Ce service est libre. It is free.
+ambiguous	Elle fixe le cadre au mur.	Elle fixe le cadre au mur.
+ambiguous	Yo termino a las ocho.	Yo termino a las ocho.
+ambiguous	Die Mannschaft schoss drei Tore.	Die Mannschaft schoss drei Tore.
+ambiguous	El puente sigue abierto.	El puente sigue abierto.
+disabled	Lan ddang naaus cowm truwa.	Lan ddang naaus cowm truwa.
+disabled	Chungs ta seex ddi.	Chungs ta seex ddi.
+disabled	Hoom qua tooi ngur.	Hoom qua tooi ngur.
+recovery	valide	valide
+recovery	escapo	escapo
+recovery	faehrt	faehrt

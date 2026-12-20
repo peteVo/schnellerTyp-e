@@ -15,7 +15,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [ ] Confirm both GTK entry points with separate rapid and Spanish backlogs. Keep the existing default, installed and unmodified source comparisons.
 - [x] Freeze 140 further cross-language passages with emphasis on disabled languages. Verify all 28 manifest rows and distinct new inputs before evaluating the candidate.
 - [x] Check whether a disabled language can prevent incorrect German, French or Spanish changes using adjacent words. Round fifteen prevented 23 unintended changes in UD development at unchanged restoration counts.
-- [ ] Replay all 28 files and the published test partitions against the locked change. Keep all existing gates.
+- [x] Replay all 28 files and the published test partitions against 04bb6e2. Eight more passages exact without regressions and 23 fewer unintended German changes in French/English. Five of 28 files passed.
+- [x] Freeze 96 independent verb-form cases before testing agreement and inflection evidence.
+- [ ] Measure additional grammatical cues in French, Spanish and European Automatic. Keep the existing thresholds for all 32 files.
 
 ## Priorities and dependency graph
 

@@ -226,3 +226,19 @@ and report these small stress tests separately.
 | `borders-es.tsv` | 12 | 4 | 4 | 12 | 4 | `00181299e4affb9e7e923809f4676a239514ce9f76dcd10ce34a82f4b112088d` |
 | `borders-european.tsv` | 12 | 4 | 4 | 8 | 4 | `5da8aba6a1d9e1090aa73bb53da25a268724c3b1dc5f1df618822b4c5e8dd09a` |
 | `borders-fr.tsv` | 12 | 4 | 4 | 12 | 4 | `5fe52e2dbde2b7114ef738be59910966b9057b3d5df27426cf356ef42e6694e5` |
+
+## Verb forms
+
+These four synthetic evaluations cover participles, present and past
+forms, competing adjectives, language switches, technical text and Escape.
+They were written before implementing the new verb policy. Individual
+words and constructions can overlap other groups. Report passages as
+exact matches only, including ambiguous readings where both spellings
+are possible at the point of commitment.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `verbs-de.tsv` | 10 | 3 | 5 | 3 | 3 | `d0433772dc3db6d2b7616b175e3b2c4d598700702c807743569693802082a5b1` |
+| `verbs-es.tsv` | 10 | 3 | 5 | 3 | 3 | `cc84bca89bd5d09348a28e011b901d40fe58d84d585b73fb643140234315dcec` |
+| `verbs-european.tsv` | 10 | 3 | 5 | 3 | 3 | `181e285ab200e6fc2628874d75d2b5d14da34d60f0d9fefec437f3466e2a8faa` |
+| `verbs-fr.tsv` | 10 | 3 | 5 | 3 | 3 | `af2ab4fae310141581bb3b8fc8a83e697f653528dd9265b5b4ecdf02884ec8fe` |
