@@ -258,8 +258,11 @@ bool spanishNominal(const accent::Candidates& forms)
 // The plural must win on its own, including against alternative accents.
 bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const accent::Candidates& forms)
 {
-    if (word.size() < 4 || forms.accentScore < 325 || forms.accentScore < forms.rawScore + 55
-        || std::u32string_view(U"aeo").find(word.back()) == std::u32string_view::npos)
+    if (word.size() < 4 || forms.accentScore < 325 || forms.accentScore < forms.rawScore + 55)
+        return false;
+    if (dialect == accent::Language::Spanish && std::u32string_view(U"aeo").find(word.back()) == std::u32string_view::npos)
+        return false;
+    if (dialect == accent::Language::French && std::u32string_view(U"sxz").find(word.back()) != std::u32string_view::npos)
         return false;
     const auto plural = accent::lookup(dialect, std::u32string(word) + U's');
     return plural.confident() && plural.accented.ends_with('s')
@@ -573,6 +576,8 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
     if (candidate.text.size() > 5)
         return Cue::None;
     const auto word = lower(candidate.text);
+    if (cue_ == Cue::FrenchSubject && (word == U"le" || word == U"la"))
+        return Cue::FrenchObject;
     if ((word == U"la" || word == U"un")
         && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
         return Cue::SharedArticle;
@@ -586,12 +591,19 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
-        if (word == U"le" || word == U"une" || word == U"ce" || word == U"cette")
+        if (word == U"le")
+            return Cue::FrenchArticle;
+        if (word == U"une" || word == U"ce" || word == U"cette")
             return Cue::FrenchDeterminer;
+        if ((word == U"du" && context_ != AutoLanguage::German) || word == U"au")
+            return Cue::FrenchContraction;
     }
     if (profile_.includes(AutoLanguage::Spanish)) {
         if (word == U"se")
             return Cue::SpanishReflexive;
+        if ((word == U"del" || word == U"al")
+            && !(context_ == AutoLanguage::English && unicode::isAsciiUpper(candidate.text.front())))
+            return Cue::SpanishContraction;
         if (word == U"el" || word == U"una" || word == U"los" || word == U"las"
             || word == U"unos" || word == U"unas")
             return Cue::SpanishDeterminer;
@@ -660,9 +672,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool grammatical = false;
         bool imperative = false;
         bool verifiedVerb = false;
+        bool contractedNoun = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
+    const auto& [en, de, fr, es] = evidence;
     const auto hasContext = [&](AutoLanguage language) {
         return context_ == language || (prefix && language == AutoLanguage::French)
             || (context_ == frenchOrSpanish
@@ -704,7 +718,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             const bool inflection = languageContext && dialect == accent::Language::French
                 && accents.accentScore >= 325 && frenchUnaccentedEnding(accents);
             const bool verb = dialect == accent::Language::French && prefix == 0
-                && (cue_ == Cue::FrenchSubject || cue_ == Cue::FrenchAuxiliary)
+                && (cue_ == Cue::FrenchSubject || cue_ == Cue::FrenchObject || cue_ == Cue::FrenchAuxiliary)
                 && frenchVerb(accents, cue_ == Cue::FrenchAuxiliary);
             // After avoir a regular -er verb takes the past participle.
             // Verify the infinitive independently of the surface form.
@@ -721,10 +735,29 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
                 && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
                 && languageContext && spanishNominal(accents);
+            if (!prefix && word == spelling) {
+                // Contracted articles provide noun evidence only if the
+                // accented stem is independently supported by its plural.
+                if (languageContext && dialect == accent::Language::Spanish && cue_ == Cue::SpanishContraction
+                    && spanishNominal(accents))
+                    nominal = hasRegularPlural(dialect, word, accents);
+                if (languageContext && dialect == accent::Language::French && cue_ == Cue::FrenchDeterminer
+                    && accents.accented.ends_with("é") && accents.runnerUpSpelling.ends_with('e'))
+                    nominal = hasRegularPlural(dialect, word, accents);
+                // French du can also be the German pronoun. Only let the
+                // next noun resolve a tie if it clearly outranks German.
+                if (dialect == accent::Language::French && cue_ == Cue::FrenchContraction
+                    && (languageContext || (context_ == AutoLanguage::Literal
+                        && accents.accentScore >= de.literal + 100))
+                    && !accents.runnerUp && hasRegularPlural(dialect, word, accents)) {
+                    entry.contractedNoun = true;
+                    nominal = true;
+                }
+            }
             if (languageContext && profile_.policy == AutoPolicy::European && !prefix
                 && !unicode::isAsciiUpper(word.front()) && !accents.confident()) {
                 if (dialect == accent::Language::French
-                    && (cue_ == Cue::FrenchDeterminer || cue_ == Cue::SharedArticle)
+                    && (cue_ == Cue::FrenchDeterminer || cue_ == Cue::FrenchArticle || cue_ == Cue::SharedArticle)
                     && accents.accented.ends_with('e') && accents.runnerUpSpelling.ends_with("é"))
                     nominal = hasRegularPlural(dialect, spelling, accents);
                 if (dialect == accent::Language::Spanish && !nominal
@@ -771,7 +804,6 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     // A common cognate such as "plan" can preserve existing context even
     // when it is also common in English. Without context let both languages
     // compete only if they clearly outrank English and German.
-    const auto& [en, de, fr, es] = evidence;
     const int shared = std::min(fr.literal, es.literal);
     if (profile_.policy == AutoPolicy::European && literalLanguage == AutoLanguage::Literal && shared >= 450) {
         const bool established = context_ == AutoLanguage::French || context_ == AutoLanguage::Spanish;
@@ -793,7 +825,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             || (entry.language == AutoLanguage::German && candidate.score < 300))
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
-        const bool languageContext = hasContext(entry.language);
+        const bool languageContext = hasContext(entry.language) || entry.contractedNoun;
         // After a shared article, break a near tie (0.1 Zipf) in favor
         // of a common literal spelling in the competing language.
         if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && cue_ == Cue::SharedArticle) {

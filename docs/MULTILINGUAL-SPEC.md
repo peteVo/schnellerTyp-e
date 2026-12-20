@@ -89,6 +89,14 @@ past in `-ó` can win over a first-person present in `-o` or a competing
 noun. The matching `-ar` infinitive and `-aron` plural must also occur in
 the dictionary. Both checks are limited to lowercase words in context.
 
+After `il` or `elle`, the object pronouns `le` and `la` can carry
+present-tense evidence to the next word. An independently attested
+regular plural can instead support a noun after a French determiner
+or the contractions `du`, `au`, `del` and `al`. In European mode
+the French reading of `du` can compete with the German pronoun.
+Established German context prevents the extra French cue. A capitalized
+`Al` or `Del` following English gets no extra Spanish cue.
+
 Spanish uses determiner, vowel and stress evidence. It checks for competing
 ordinary verbs before using early stress as extra evidence. A competing
 French participle can lose to a noun after an article if the regular

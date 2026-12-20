@@ -562,6 +562,24 @@ void testCombinedProfiles()
     check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
           U"El término es nuevo. Yo termino pronto. ", *spanish);
     check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
+    check("French nominal competing with a present verb", U"Ce procede. Il procede. ",
+          U"Ce procédé. Il procède. ", *french);
+    check("European contracted French article", U"Du president. Du diocese. ",
+          U"Du président. Du diocèse. ", *western);
+    check("German pronoun before borrowed word", U"Willst du cafe? ", U"Willst du cafe? ", *western);
+    check("English name before literal", U"Ask Al area code. ", U"Ask Al area code. ", *spanish);
+    check("French object pronoun before present", U"Il le declare. Elle la cree. ",
+          U"Il le déclare. Elle la crée. ", *french);
+    check("Spanish contracted articles", U"Del publico. Al limite. Al angulo. ",
+          U"Del público. Al límite. Al ángulo. ", *spanish);
+    check("European contracted Spanish article", U"Del principe. Del area. ",
+          U"Del príncipe. Del área. ", *western);
+    check("English and technical tokens near articles", U"Ask Al tomorrow. El valor del area.csv ",
+          U"Ask Al tomorrow. El valor del area.csv ", *spanish);
+    check("Spanish article ends at punctuation", U"Al. angulo ", U"Al. angulo ", *spanish);
+    typeKeys(*spanish, U"al ");
+    spanish->reset();
+    checkTrue("Spanish article ends at focus reset", typeKeys(*spanish, U"angulo ") == U"angulo ");
     check("French rare in context", U"Voici un abecedaire. Une eclaircie. ",
           U"Voici un abécédaire. Une éclaircie. ", *french);
     check("Spanish rare in context", U"Necesito una espatula. Otra orquidea. ",

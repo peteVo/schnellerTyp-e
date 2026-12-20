@@ -24,7 +24,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure a bounded disabled-language veto on development text. With three preceding words, round seventeen prevented 44 changes in disabled languages with no restoration losses.
 - [x] Compare the locked phrase policy on all 36 files and separate public test partitions. Three more exact phrases and eight fewer unwanted changes. Only 7/36 files passed at 5958342.
 - [x] Freeze 72 new passages about articles, contractions and mixed-language nouns before checking plural evidence.
-- [ ] Measure the new noun hypothesis on development text and retain the original independent gates.
+- [x] Measure the new noun hypothesis on development text. Round eighteen gained two French and four Spanish words in pairwise modes, four and six in European without additional unintended changes.
+- [ ] Replay all 40 independent and development files and compare the public test partitions after locking the rule.
 
 ## Priorities and dependency graph
 
