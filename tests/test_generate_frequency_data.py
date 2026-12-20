@@ -13,6 +13,18 @@ context_entries = generator["context_entries"]
 
 
 class AccentEntryTests(unittest.TestCase):
+    def test_german_context_requires_two_sources_and_no_competing_key(self):
+        words = ["fähiger", "löschen", "süßlich", "nützliche", "größer", "spätere", "spaetere",
+                 "hölzern", "höflich", "gehörig", "zügiger", "kühlend", "kühn"]
+        spelling = ["FA\u0308HIGER", "süßlich", "nützliche", "größer", "spätere",
+                    "hölzern", "hoelzern", "höflich", "gehörig", "zügiger", "kühlend", "kühn"]
+        for source in (spelling, list(reversed(spelling))):
+            lists = {"de": words, "en": ["hoeflich"], "fr": ["gehoerig"], "es": ["zuegiger"]}
+            self.assertEqual(context_entries("de", {"kühlend"}, lists, lambda _: 250, source),
+                             [("faehiger", "fähiger", 250), ("nuetzliche", "nützliche", 250)])
+            self.assertFalse(context_entries("de", set(), lists, lambda _: 249, source))
+            self.assertFalse(context_entries("de", set(), lists, lambda _: 300))
+
     def test_context_excludes_even_weak_competitors_and_preserves_primary_keys(self):
         samples = ["étoile", "E\u0301TOILE", "brûlée", "brûleé", "brûlée", "alliée", "alliee",
                    "filtré", "mûender", "gelées", "variété", "façade", "parlé", "é" * 33]

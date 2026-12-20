@@ -27,7 +27,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure the new noun hypothesis on development text. Round eighteen gained two French and four Spanish words in pairwise modes, four and six in European without additional unintended changes.
 - [x] Replay all 40 independent and development files and compare the public test partitions after locking the rule. One Spanish positive gained and no losses. 9/40 files passed at 7ee1712.
 - [x] Freeze 54 German and European passages covering compounds, inflections, ambiguous digraphs, names and switches.
-- [ ] Check whether independent spelling and frequency sources can safely extend German umlaut coverage. Preserve all earlier dictionaries and compare all 42 files.
+- [x] Check independent spelling and frequency evidence for German umlauts. Round nineteen gained five German restorations on development data in both stable European-token profiles with German support. All previous dictionaries reproduced unchanged.
+- [ ] Replay all 42 evaluation files and the public test partitions after locking the supplement.
 
 ## Priorities and dependency graph
 

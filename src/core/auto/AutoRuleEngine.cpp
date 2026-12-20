@@ -22,6 +22,7 @@ struct LexiconEntry {
 // The frequency tables have their own CC BY-SA 4.0 attribution. The engine
 // code is MIT; see data/NOTICE-wordfreq.md and tools/generate-frequency-data.py.
 #include "core/auto/FrequencyData.inc"
+#include "core/auto/data/GermanContext.inc"
 #include "core/auto/data/GermanSharpS.inc"
 
 char32_t lowerLatin(char32_t c)
@@ -669,6 +670,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         int literal = 0;
         Candidate conversion{};
         bool foldedGerman = false;
+        bool germanSupplement = false;
         bool grammatical = false;
         bool imperative = false;
         bool verifiedVerb = false;
@@ -696,6 +698,17 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             entry.conversion = germanCandidate(word, final);
             entry.foldedGerman = entry.conversion.text != word
                 && frequencyKey(entry.conversion.text) == frequencyKey(word);
+            // Only corroborate an umlaut the configured German engine
+            // already rendered. A rare word cannot start German context.
+            if (profile_.policy == AutoPolicy::European && context_ == AutoLanguage::German
+                && entry.conversion.score < 300 && word.size() >= 7 && !entry.literal
+                && entry.conversion.text != word && !entry.foldedGerman
+                && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
+                if (const int score = frequency(kGermanContextWords, entry.conversion.text)) {
+                    entry.conversion.score = score;
+                    entry.germanSupplement = true;
+                }
+            }
             break;
         case AutoLanguage::French:
         case AutoLanguage::Spanish: {
@@ -822,7 +835,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     for (auto& entry : evidence) {
         auto& candidate = entry.conversion;
         if (candidate.text.empty() || candidate.text == word
-            || (entry.language == AutoLanguage::German && candidate.score < 300))
+            || (entry.language == AutoLanguage::German && candidate.score < 300 && !entry.germanSupplement))
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
         const bool languageContext = hasContext(entry.language) || entry.contractedNoun;
@@ -869,7 +882,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             && word.size() >= 6 && candidate.score >= entry.literal + 120;
         const bool germanNoun = entry.language == AutoLanguage::German && titleCase
             && !entry.foldedGerman && english == 0 && profile_.policy == AutoPolicy::European;
-        const int contextBonus = strongAccent ? 100 : (accentLanguage || germanNoun ? 80 : 45);
+        const int contextBonus = strongAccent ? 100 : (accentLanguage || germanNoun || entry.germanSupplement ? 80 : 45);
         const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
                                           : (entry.imperative ? 45 : 0);
         const int score = candidate.score + bonus;

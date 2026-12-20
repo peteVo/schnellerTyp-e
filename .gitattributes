@@ -2,3 +2,4 @@
 /src/core/auto/FrequencyData.inc text eol=lf
 /src/core/accent/FrequencyData.inc text eol=lf
 /src/core/auto/data/GermanSharpS.inc text eol=lf
+/src/core/auto/data/GermanContext.inc text eol=lf

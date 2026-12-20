@@ -16,8 +16,10 @@ A third table identifies 36 competing noun spellings. Each has a
 same-case plain spelling in a family with both `-e` and `-en` forms,
 such as `Russe` and `Russen`. A single match does not establish a family.
 The source is a Scrabble-oriented wordlist. Its README
-says it is incomplete and contains mistakes. This data is used only for
-presence checks on sharp-S candidates. It is not a universal German
+says it is incomplete and contains mistakes. The same pinned source
+also verifies umlaut spellings and excludes competing digraphs in the
+[German context table](NOTICE-wordfreq.md#german-context-table).
+It is not a universal German
 spellchecker and does not guarantee coverage of Swiss spelling.
 
 Rebuild with `python tools/generate-german-spelling.py`; the pinned source is

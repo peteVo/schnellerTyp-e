@@ -128,6 +128,15 @@ or initial capital, and no plain entry in the English or German frequency
 tables. The engine checks both parts of a compound separately and reduces
 its score again when it also removes an ending to look up the stem.
 
+The same profiles can corroborate an infrequent umlaut in established
+German context. The spelling must occur both in wordfreq and in a
+separate German spelling list. A competing digraph spelling, an
+alternate French or Spanish fold or an English or Vietnamese entry
+excludes that key. The supplement has no sharp-S entries. It can only
+support a spelling already produced with the current German options.
+It cannot establish context by itself. The ordinary winning margin,
+literal overrides and protection of technical tokens still apply.
+
 An unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized

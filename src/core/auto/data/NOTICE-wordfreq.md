@@ -94,3 +94,24 @@ interpreter used to run `python tools/generate-frequency-data.py`. Use
 files byte-for-byte and `python tests/test_generate_frequency_data.py` to run
 the synthetic grouping fixtures. The runtime uses the generated files offline.
 
+## German context table
+
+`GermanContext.inc` is a separate adaptation of Robyn Speer's
+[wordfreq 3.1.1](https://github.com/rspeer/wordfreq), distributed under
+[CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt). It contains infrequent German
+umlaut spellings with Zipf scores multiplied by 100 and rounded. The
+German source is `large_de.msgpack.gz`, SHA-256
+`8ef04d3f4a28fb48d800d25fa80a96d90a5f80c8496c9a453f99f887c6ad3c12`.
+The original English, German and Vietnamese data and hashes remain in
+`FrequencyData.inc`. French and Spanish source hashes appear above.
+
+The generator retains at most 6,000 forms scoring at least 2.50 Zipf
+and having a digraph spelling of 7–32 letters. It excludes primary
+German entries, ss and sharp S, competing German forms and collisions
+with the four other full lists. The matching spelling must occur in the
+[pinned CC0 word list](NOTICE-german-spelling.md), with no competing
+spelling there either. Supply that file under
+`build/german-spelling-source/words` and use the same wordfreq environment.
+Run `python tools/generate-frequency-data.py --german-context --check`
+to compare this table byte for byte. Omit `--check` to regenerate it.
+

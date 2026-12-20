@@ -5,6 +5,8 @@ Install build tooling only: python -m pip install --target build/wordfreq-tools 
 Run with Python's module path set to build/wordfreq-tools, or let this script
 use that target directory automatically. Pass --check to compare the generated
 tables byte-for-byte with the committed files without writing anything.
+Use --german-context to build or check the additional German table
+separately. It also needs the pinned source for generate-german-spelling.py.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import argparse
 import hashlib
 import json
 import math
+import runpy
 import sys
 import unicodedata
 from collections.abc import Callable, Iterable
@@ -26,6 +29,7 @@ VERSION = "3.1.1"
 TABLES = (("English", "en", 30_000), ("German", "de", 40_000), ("Vietnamese", "vi", 15_000))
 OUTPUT = ROOT / "src" / "core" / "auto" / "FrequencyData.inc"
 ACCENT_OUTPUT = ROOT / "src" / "core" / "accent" / "FrequencyData.inc"
+GERMAN_CONTEXT_OUTPUT = ROOT / "src" / "core" / "auto" / "data" / "GermanContext.inc"
 ACCENT_TABLES = (
     ("French", "fr", 30_000, "6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b"),
     ("Spanish", "es", 30_000, "14f326b4f68d517f9b8b99c1e26ef56a508d2dc8d0ee7a9e6e8732ddab1aa65e"),
@@ -46,6 +50,7 @@ ACCENT_SUPPLEMENT_MIN_SCORE = 275
 LONG_ACCENT_MIN_SCORE = 250
 LONG_ACCENT_MIN_LENGTH = 7
 CONTEXT_CAP = 3_000
+GERMAN_CONTEXT_CAP = 6_000
 CONTEXT_FOLDS = {**ACCENT_FOLDS, "de": str.maketrans({"ß": "ss", "ä": "ae", "ö": "oe", "ü": "ue"})}
 CONTEXT_SOURCES = {
     "en": "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c",
@@ -129,18 +134,32 @@ def accent_entries(lang: str, candidates: Iterable[str], frequency: Callable[[st
 
 
 def context_entries(lang: str, existing: set[str], lists: dict[str, Iterable[str]],
-                    frequency: Callable[[str], int]) -> list[tuple[str, str, int]]:
+                    frequency: Callable[[str], int], spellings: Iterable[str] = ()) -> list[tuple[str, str, int]]:
     """Keep only accented keys with a single spelling across the complete source lists."""
     forms: dict[str, str] = {}
     for candidate in lists[lang]:
         word = unicodedata.normalize("NFC", candidate.lower())
-        key = word.translate(ACCENT_FOLDS[lang])
+        key = word.translate(CONTEXT_FOLDS[lang])
         if (6 <= len(key) <= MAX_FOLDED_LENGTH and key.isascii() and key.isalpha()
                 and key not in existing):
             # A second spelling vetoes the key regardless of score or input order.
             if forms.setdefault(key, word) != word:
                 forms[key] = ""
     forms = {key: word for key, word in forms.items() if word and word != key}
+    if lang == "de":
+        # Require the rendered umlaut spelling in both independent lists.
+        # An alternative in either list vetoes the entire digraph key.
+        attested = set()
+        for spelling in spellings:
+            word = unicodedata.normalize("NFC", spelling.strip().lower())
+            key = word.translate(CONTEXT_FOLDS["de"])
+            if forms.get(key) == word:
+                attested.add(word)
+            else:
+                forms.pop(key, None)
+        forms = {key: word for key, word in forms.items()
+                 if len(key) >= LONG_ACCENT_MIN_LENGTH and word in attested and word not in existing
+                 and "ss" not in key and "ß" not in word}
     for other, candidates in lists.items():
         if other == lang:
             continue
@@ -148,9 +167,40 @@ def context_entries(lang: str, existing: set[str], lists: dict[str, Iterable[str
         for candidate in candidates:
             word = unicodedata.normalize("NFC", candidate.lower())
             forms.pop(word.translate(fold) if fold else word, None)
-    ranked = [(key, word, score) for key, word in forms.items() if (score := frequency(word)) >= 225]
+    minimum = LONG_ACCENT_MIN_SCORE if lang == "de" else 225
+    cap = GERMAN_CONTEXT_CAP if lang == "de" else CONTEXT_CAP
+    ranked = [(key, word, score) for key, word in forms.items() if (score := frequency(word)) >= minimum]
     ranked.sort(key=lambda item: (-item[2], item[0]))
-    return sorted(ranked[:CONTEXT_CAP])
+    return sorted(ranked[:cap])
+
+
+def german_context_table(wordfreq) -> str:
+    source = runpy.run_path(str(ROOT / "tools/generate-german-spelling.py"))
+    data = source["DEFAULT_SOURCE"].read_bytes()
+    if hashlib.sha256(data).hexdigest() != source["SOURCE_SHA256"]:
+        raise SystemExit("Unexpected German spelling source SHA-256")
+    hashes = {**CONTEXT_SOURCES, **{lang: digest for _, lang, _, digest in ACCENT_TABLES}}
+    for lang, expected in hashes.items():
+        if source_digest(wordfreq, lang) != expected:
+            raise SystemExit(f"Unexpected {lang} source SHA-256, expected {expected}")
+    limit = next(cap for _, lang, cap in TABLES if lang == "de")
+    existing = {word for word, _ in words_for(wordfreq, "de", limit)}
+    lists = {code: wordfreq.iter_wordlist(code) for code in hashes}
+    entries = context_entries("de", existing, lists,
+                              lambda word: math.floor(wordfreq.zipf_frequency(word, "de") * 100 + 0.5),
+                              data.decode("utf-8").splitlines())
+    if not entries:
+        raise SystemExit("No German context entries")
+    lines = [
+        "// Generated by tools/generate-frequency-data.py --german-context.",
+        "// Robyn Speer, wordfreq 3.1.1, CC BY-SA 4.0. Filtered with enz/german-wordlist (CC0).",
+        "// See NOTICE-wordfreq.md and NOTICE-german-spelling.md for source hashes and licenses.",
+        f"constexpr std::array<LexiconEntry, {len(entries)}> kGermanContextWords{{{{",
+    ]
+    for _, word, score in sorted(entries, key=lambda row: row[1].encode("utf-8")):
+        lines.append(f'    {{"{word}", {score}}},')
+    print(f"German: {len(entries)} context-only rows")
+    return "\n".join(lines + ["}};", ""])
 
 
 def legacy_tables(wordfreq) -> str:
@@ -218,7 +268,9 @@ def accent_tables(wordfreq) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Compare the generated bytes with both checked-in tables")
+    parser.add_argument("--check", action="store_true", help="Compare generated bytes without writing")
+    parser.add_argument("--german-context", action="store_true",
+                        help="Generate only the German supplement using the pinned CC0 spelling source")
     args = parser.parse_args()
     if TOOLS.is_dir():
         sys.path.insert(0, str(TOOLS))
@@ -235,7 +287,9 @@ def main() -> None:
         raise SystemExit(f"Expected wordfreq=={VERSION}, found wordfreq=={installed_version}")
 
     mismatch = False
-    for output, rendered in ((OUTPUT, legacy_tables(wordfreq)), (ACCENT_OUTPUT, accent_tables(wordfreq))):
+    tables = ([(GERMAN_CONTEXT_OUTPUT, german_context_table(wordfreq))] if args.german_context
+              else [(OUTPUT, legacy_tables(wordfreq)), (ACCENT_OUTPUT, accent_tables(wordfreq))])
+    for output, rendered in tables:
         data = rendered.encode("utf-8")
         if args.check:
             if not output.is_file() or output.read_bytes() != data:

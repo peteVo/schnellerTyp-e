@@ -405,6 +405,14 @@ void testGermanEnglish()
           U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
     check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
     check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
+    check("German infrequent umlauts", U"Mein Lebensgefaehrte. Ich veraendere mich. ",
+          U"Mein Lebensgefährte. Ich verändere mich. ", *engine);
+    check("German infrequent noun", U"Die Pensionaere warten. ", U"Die Pensionäre warten. ", *engine);
+    check("German supplemental guards", U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ",
+          U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ", *engine);
+    typeKeys(*engine, U"Die ");
+    engine->reset();
+    checkTrue("German supplemental focus reset", typeKeys(*engine, U"Pensionaere ") == U"Pensionaere ");
     check("German derived spellings need context", U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ",
           U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ", *engine);
     check("German mixed case stays literal", U"Die FruehlingsRolle. ", U"Die FruehlingsRolle. ", *engine);
@@ -412,8 +420,11 @@ void testGermanEnglish()
           U"Die Fruehlingsxyz. Die Xyzsraeume. ", *engine);
     engine->applyOptions({{"literalWords", "Fruehlingsrolle"}});
     check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
+    engine->applyOptions({{"literalWords", "pensionaere"}});
+    check("German supplement respects personal literals", U"Die Pensionaere ", U"Die Pensionaere ", *engine);
     engine->applyOptions({});
     engine->applyOptions({{"umlauts", "false"}});
+    check("German supplement respects options", U"Die Pensionaere. ", U"Die Pensionaere. ", *engine);
     check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
@@ -423,6 +434,15 @@ void testGermanEnglish()
     engine->applyOptions({});
 
     st::CompositionSession composition(std::move(engine));
+    for (const auto letter : std::u32string_view(U"Die"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
+    for (const auto letter : std::u32string_view(U"Pensionaere"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Escape));
+    const auto recovered = composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
+    checkTrue("Escape restores a German supplemental word", recovered.commit && recovered.text == U"Pensionaere ");
+    composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
     auto altGr = st::KeyEvent::character_(U'@');
@@ -481,6 +501,10 @@ void testCombinedProfiles()
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German context supplement", U"Die Pensionaere. Das ist unpersoenlich. ",
+          U"Die Pensionäre. Das ist unpersönlich. ", *western);
+    check("European supplement needs German context", U"Voici Pensionaere. Los Pensionaere. ",
+          U"Voici Pensionaere. Los Pensionaere. ", *western);
     check("European German casing", U"Es floss. Ein Floss. ", U"Es floss. Ein Floß. ", *western);
     check("European context across cognates", U"El plan de la region. Une radio de la region. ",
           U"El plan de la región. Une radio de la région. ", *western);
