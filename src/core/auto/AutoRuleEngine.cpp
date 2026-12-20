@@ -550,13 +550,15 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         case AutoLanguage::Spanish: {
             const auto dialect = entry.language == AutoLanguage::French
                 ? accent::Language::French : accent::Language::Spanish;
-            auto accents = accent::lookup(dialect, word);
+            const bool languageContext = hasContext(entry.language);
+            const bool includeContext = languageContext && profile_.policy == AutoPolicy::European
+                && word.size() >= 6 && word == spelling;
+            auto accents = accent::lookup(dialect, word, includeContext);
             entry.literal = accents.rawScore;
             // The French loanword mème can coexist with même and the literal
             // English meme. A unigram preference cannot resolve that meaning.
             if (dialect == accent::Language::French && spelling == U"meme")
                 break;
-            const bool languageContext = hasContext(entry.language);
             const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
             const bool rare = languageContext && accents.runnerUp == 0
                 && ((accents.accentScore >= 275 && accents.rawScore == 0)
@@ -599,8 +601,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
                 && accents.runnerUp == 0 && evidence.front().literal == 0;
             entry.grammatical = verb || nominal || entry.participle;
-            if (accents.confident() || rare || inflection || entry.grammatical || entry.imperative
-                || vowels || contextual)
+            if (accents.confident() || accents.contextOnly || rare || inflection
+                || entry.grammatical || entry.imperative || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
             break;
         }

@@ -91,6 +91,13 @@ in one language and a possible
 accent in the other. When the evidence is nearly tied, keep the literal.
 This can miss an intended accent at the start of a sentence.
 
+For less frequent French and Spanish words the pairwise and European
+automatic profiles can consult a separate vocabulary after a matching
+language cue. Only lowercase ASCII words of six or more letters qualify.
+Each key has just one spelling across the checked source lists. Existing
+spelling choices take precedence, and the same score margin still applies.
+Unknown names and specialized terms may be missing from the source lists.
+
 In German/English and European modes, an unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized

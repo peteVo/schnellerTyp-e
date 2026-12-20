@@ -540,6 +540,24 @@ void testCombinedProfiles()
           U"Pour connaître son nom. ", *french);
     check("Spanish long contextual spelling", U"Tengo dolor de estomago. ",
           U"Tengo dolor de estómago. ", *spanish);
+    check("French low frequency after determiner", U"Une exoplanete. ", U"Une exoplanète. ", *french);
+    check("Spanish low frequency after determiner", U"Una emanacion. ", U"Una emanación. ", *spanish);
+    check("European low frequency after language switch", U"Une exoplanete. Una vocalizacion. ",
+          U"Une exoplanète. Una vocalización. ", *western);
+    check("No low frequency without context", U"exoplanete. emanacion. ",
+          U"exoplanete. emanacion. ", *western);
+    check("No low frequency across languages", U"Une emanacion. Una exoplanete. ",
+          U"Une emanacion. Una exoplanete. ", *western);
+    check("Low frequency disabled language", U"Una vocalizacion. ", U"Una vocalizacion. ", *french);
+    check("Low frequency names and files", U"Une Exoplanete. Una emanaCion. Una emanacion.py ",
+          U"Une Exoplanete. Una emanaCion. Una emanacion.py ", *western);
+    typeKeys(*french, U"Une ");
+    french->reset();
+    checkTrue("Low frequency focus reset", typeKeys(*french, U"exoplanete ") == U"exoplanete ");
+    st::CompositionSession literal(registry.create("auto-es-en"));
+    for (const auto c : std::u32string_view(U"una emanacion"))
+        literal.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("Low frequency Escape", literal.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"emanacion");
     check("Spanish present verb", U"Ella formula preguntas. Yo publico libros. ",
           U"Ella formula preguntas. Yo publico libros. ", *spanish);
     check("French nominal supported by plural", U"Cette depense augmente. Une depense. ",

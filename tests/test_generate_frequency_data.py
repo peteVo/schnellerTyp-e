@@ -7,10 +7,27 @@ from pathlib import Path
 
 
 GENERATOR = Path(__file__).resolve().parents[1] / "tools" / "generate-frequency-data.py"
-accent_entries = runpy.run_path(str(GENERATOR))["accent_entries"]
+generator = runpy.run_path(str(GENERATOR))
+accent_entries = generator["accent_entries"]
+context_entries = generator["context_entries"]
 
 
 class AccentEntryTests(unittest.TestCase):
+    def test_context_excludes_even_weak_competitors_and_preserves_primary_keys(self):
+        samples = ["étoile", "E\u0301TOILE", "brûlée", "brûleé", "brûlée", "alliée", "alliee",
+                   "filtré", "mûender", "gelées", "variété", "façade", "parlé", "é" * 33]
+        for candidates in (samples, reversed(samples)):
+            lists = {"fr": candidates, "es": ["gelees"], "de": ["münder"],
+                     "vi": ["facade"], "en": ["variete"]}
+            self.assertEqual(context_entries("fr", {"filtre"}, lists, lambda _: 225),
+                             [("etoile", "étoile", 225)])
+
+    def test_context_checks_folded_alternatives_and_frequency_floor(self):
+        lists = {"es": ["cámara", "azúcar", "sillón", "mármol"], "fr": ["câmera", "marmôl"]}
+        scores = {"cámara": 225, "azúcar": 224, "sillón": 225, "mármol": 226}
+        self.assertEqual(context_entries("es", set(), lists, scores.get),
+                         [("camara", "cámara", 225), ("sillon", "sillón", 225)])
+
     def test_long_supplement_keeps_short_floor_and_raw_competition(self):
         scores = {"fruit": 400, "frôler": 274, "célèbre": 250,
                   "celebre": 240, "éclairage": 249, "village": 300}
