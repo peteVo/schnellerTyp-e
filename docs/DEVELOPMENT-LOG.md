@@ -868,3 +868,10 @@
 
 - Parent `6ea2bd07c684ed6b97f4081269f69edd21fecc3e`. Added 104 original travel and everyday conversation scenarios. Replaced eight input overlaps before any evaluation. Verified distinct raw inputs against all previous TSV files, category consistency, digests and totals for 46 files and 6,415 cases. Python 19/19. No policy or threshold changes.
 - Next compare the locked engine with 5b782af and inspect the private GTK forwarded Tab checks on Ubuntu and Arch. Installed delivery, language quality and deferred owner tests remain open.
+
+## 2026-12-21 — R11 round twenty-one and Arch forwarded Tab replay
+
+- Parent `c881e47341397d06133fe437bef871c134887641`. The round twenty baseline gained four exact passages on the new group over 5b782af. Across 6,415 there were 275 positive misses, 23 ambiguity failures and ten disabled-language failures. 12/46 passed, exit 1. See [conversation results](../VERIFICATION.md#new-conversation-passages).
+- Five new checks failed before the respective changes. French passive decisions now verify an accented stem against its matching infinitive, feminine and plural. After il or elle, se can carry the present-tense cue. For Spanish se, a strong regular infinitive and participle can corroborate an otherwise weak third-person past that outranks its plain form. Verified competing plain verbs and filenames.
+- Release MinGW Werror 16/16, engine 358/358, Python 19/19. Three R00 pairs showed highest median p99 6.5 µs and the one known European checksum difference. Development positives still 144/152, 150/157, 151/151 and 102/105, French exit 1. UD development with three preceding words gained nine French and one Spanish restoration each in pairwise and European modes, all other native counts unchanged.
+- Both Arch runs at 6ea2bd0 passed 207/207 with six forwarded Tabs each. [Branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696796952/job/156436355043) and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696804086/job/156436378104). Next inspect Ubuntu and the new revision, compare the locked policy, package and review. Stock GTK, language thresholds and owner checks remain open.

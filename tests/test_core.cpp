@@ -653,6 +653,22 @@ void testCombinedProfiles()
           U"El traslado es gratis. Se llama traslado.csv ", *spanish);
     check("Spanish verb technical suffix", U"Se traslado.json ", U"Se traslado.json ", *spanish);
     check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
+    check("French passive with accented stem", U"Le plan est realise. Le colis est prepare. ",
+          U"Le plan est réalisé. Le colis est préparé. ", *french);
+    check("French present with accented stem", U"Elle realise un film. Il prepare un repas. ",
+          U"Elle réalise un film. Il prépare un repas. ", *french);
+    check("French reflexive present", U"Elle se reveille. Il se prepare. ",
+          U"Elle se réveille. Il se prépare. ", *french);
+    check("European reflexive subject", U"Elle se prepare. Espero que se prepare. ",
+          U"Elle se prépare. Espero que se prepare. ", *western);
+    check("French passive technical suffix", U"Le fichier est realise.md ",
+          U"Le fichier est realise.md ", *french);
+    check("Spanish reflexive with participle evidence", U"Se separo del grupo. ",
+          U"Se separó del grupo. ", *spanish);
+    check("Spanish first person and file", U"Yo separo las cajas. Se separo.txt ",
+          U"Yo separo las cajas. Se separo.txt ", *spanish);
+    check("European switch between verb families", U"Il est prepare. Se separo del grupo. ",
+          U"Il est préparé. Se separó del grupo. ", *western);
     check("French passive expires", U"Il est. publie ", U"Il est. publie ", *french);
     check("European passive and reflexive past", U"Il est situe ici. Se traslado ayer. ",
           U"Il est situé ici. Se trasladó ayer. ", *western);

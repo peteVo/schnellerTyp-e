@@ -198,38 +198,59 @@ bool frenchVerb(accent::Candidates& forms, bool participle)
     return true;
 }
 
-bool frenchPassive(std::u32string_view word, const accent::Candidates& forms)
+bool frenchPassive(std::u32string_view word, accent::Candidates& forms)
 {
     // Être also takes adjectives. Keep a stronger plain spelling and require
     // independent feminine and plural forms of a regular participle.
     constexpr auto language = accent::Language::French;
-    if (!word.ends_with(U'e') || forms.accentScore < std::max(350, forms.rawScore)
-        || forms.runnerUp || forms.accented != unicode::toUtf8(word.substr(0, word.size() - 1)) + "é"
-        || accent::lookup(language, std::u32string(word) + U'r').rawScore < 350)
+    if (!word.ends_with(U'e'))
         return false;
+    auto past = forms;
+    if (past.runnerUp && !frenchVerb(past, true))
+        return false;
+    if (past.accentScore < std::max(350, past.rawScore) || !past.accented.ends_with("é"))
+        return false;
+    // A stem can carry its own accent. Verify the exact infinitive and
+    // both agreement forms before changing the winning spelling.
+    const auto infinitive = accent::lookup(language, std::u32string(word) + U'r');
+    auto stem = past.accented;
+    stem.remove_suffix(std::string_view("é").size());
+    if (stem == unicode::toUtf8(word.substr(0, word.size() - 1))) {
+        if (infinitive.rawScore < 350)
+            return false;
+    } else if (infinitive.accentScore < 350 || !infinitive.accented.ends_with("er")
+               || infinitive.accented.substr(0, infinitive.accented.size() - 2) != stem) {
+        return false;
+    }
     for (const char suffix : {'e', 's'}) {
         const auto other = accent::lookup(language, std::u32string(word) + static_cast<char32_t>(suffix));
         if (other.accentScore < 325 || !other.accented.ends_with(suffix)
-            || other.accented.substr(0, other.accented.size() - 1) != forms.accented)
+            || other.accented.substr(0, other.accented.size() - 1) != past.accented)
             return false;
     }
+    forms = past;
     return true;
 }
 
 bool spanishPreterite(std::u32string_view word, accent::Candidates& forms)
 {
     // After se, prefer an attested third person over a first person or
-    // competing noun only for a regular -ar verb with a matching plural.
+    // competing noun only for a regular -ar verb with independent evidence.
     constexpr auto language = accent::Language::Spanish;
     if (!word.ends_with(U'o') || (!forms.accented.ends_with("ó") && !forms.runnerUpSpelling.ends_with("ó")))
         return false;
     const auto stem = std::u32string(word.substr(0, word.size() - 1));
-    if (accent::lookup(language, stem + U"ar").rawScore < 350
-        || accent::lookup(language, stem + U"aron").rawScore < 325)
+    const int infinitive = accent::lookup(language, stem + U"ar").rawScore;
+    if (infinitive < 350)
         return false;
     const auto past = unicode::toUtf8(stem) + "ó";
+    // Without a strong preterite plural, require both a common infinitive
+    // and participle. Never displace a stronger literal with this evidence.
+    if (forms.accentScore < 350 || accent::lookup(language, stem + U"aron").rawScore < 325)
+        return forms.accented == past && forms.accentScore >= 325 && forms.accentScore > forms.rawScore
+            && infinitive >= 400 && accent::lookup(language, stem + U"ado").rawScore >= 400;
     if (forms.accented == past)
-        return forms.accentScore >= 350;
+        return true;
     if (forms.runnerUpSpelling != past || forms.runnerUp < 350)
         return false;
     std::swap(forms.accented, forms.runnerUpSpelling);
@@ -577,7 +598,7 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
     if (candidate.text.size() > 5)
         return Cue::None;
     const auto word = lower(candidate.text);
-    if (cue_ == Cue::FrenchSubject && (word == U"le" || word == U"la"))
+    if (cue_ == Cue::FrenchSubject && (word == U"le" || word == U"la" || word == U"se"))
         return Cue::FrenchObject;
     if ((word == U"la" || word == U"un")
         && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))

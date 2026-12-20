@@ -2,6 +2,23 @@
 
 ## December 21 follow-up
 
+### New conversation passages
+
+At `c881e47`, the [104 new passages](tests/quality/README.md#travel-and-everyday-conversation)
+scored as follows on the locked round twenty engine. All four files
+preserved all four literal, four ambiguous, four disabled-language and
+two Escape cases. The new tests do not replace any earlier file.
+
+| Profile | Positive | Exact conversion precision | File |
+|---|---:|---:|---|
+| French/English | 9/12 | 9/9 | Below target |
+| Spanish/English | 11/12 | 11/11 | Below target |
+| German/English | 12/12 | 12/12 | Passed |
+| European | 12/12 | 12/12 | Passed |
+
+Across 6,415 cases, 217 gained and two regressed compared with `5b782af`.
+12/46 files passed, including 9/42 independent files. Exit 1.
+
 ### Round twenty
 
 At `6227ef4`, the MinGW core and both Windows desktop builds returned

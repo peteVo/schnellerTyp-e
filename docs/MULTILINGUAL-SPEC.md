@@ -83,13 +83,16 @@ French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
 After a form of être, the additional regular participle check requires
-a matching infinitive, feminine and plural. A more frequent plain form
-prevents that inference. After Spanish `se`, an attested third-person
+a matching infinitive, feminine and plural. Any accent on the stem must
+match across all three forms. A more frequent plain form prevents that
+inference. After Spanish `se`, an attested third-person
 past in `-ó` can win over a first-person present in `-o` or a competing
-noun. The matching `-ar` infinitive and `-aron` plural must also occur in
-the dictionary. Both checks are limited to lowercase words in context.
+noun when supported by the matching `-ar` infinitive and `-aron` plural.
+A frequent infinitive and `-ado` participle can also support a less
+common past tense if it already outranks the plain spelling and other
+accented forms. Both checks are limited to lowercase words in context.
 
-After `il` or `elle`, the object pronouns `le` and `la` can carry
+After `il` or `elle`, the pronouns `le`, `la` and `se` can carry
 present-tense evidence to the next word. An independently attested
 regular plural can instead support a noun after a French determiner
 or the contractions `du`, `au`, `del` and `al`. In European mode

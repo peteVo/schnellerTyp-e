@@ -9,7 +9,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 ## December 21 follow-up
 
 - [x] Freeze 104 new travel and conversation passages after round twenty. Validate every manifest and check for duplicate input strings before the first replay.
-- [ ] Report all 46 files and inspect explicit forwarded key delivery on both hosted Linux distributions.
+- [x] Report all 46 files. The first replay at c881e47 passed 12/46, including 9/42 independent files.
+- [x] Verify French verb stems and Spanish participles on development data. Round twenty-one gained nine French and one Spanish restoration in both pairwise and combined modes without further unwanted edits.
+- [ ] Replay the locked policy on all 46 files and public test partitions. Inspect installed and private hosted GTK results, both candidate builds and draft PR.
 
 ## December 20 follow-up
 
