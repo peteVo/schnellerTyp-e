@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("auto-fr-en", "auto-es-en", "auto-de-en", "auto-european")
 GROUPS = ("retro", "holdout-070", "round4", "transfer", "switch", "vocabulary", "borders", "verbs",
-          "phrases", "articles")
+          "phrases", "articles", "umlauts")
 CATEGORIES = ("positive", "literal", "ambiguous", "disabled", "recovery")
 
 
@@ -21,7 +21,8 @@ def verified_cases(root):
     index = (root / "README.md").read_text(encoding="utf-8").splitlines()
     cases = []
     for group in GROUPS:
-        for mode in PROFILES:
+        profiles = ("auto-de-en", "auto-european") if group == "umlauts" else PROFILES
+        for mode in profiles:
             path = root / f"{group}-{mode.split('-')[1]}.tsv"
             data = path.read_bytes().replace(b"\r\n", b"\n")
             counts = Counter(line.partition("\t")[0] for line in data.decode("utf-8").splitlines()

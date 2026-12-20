@@ -2,6 +2,28 @@
 
 ## December 20 follow-up
 
+### Round eighteen
+
+At `7ee1712` all 40 language reports and diagnostics were identical
+on the MinGW core, MinGW desktop and MSVC desktop builds. The strict
+runner exited 1 with 9/40 files passing, including 6/36 independent
+files. Compared with `5958342` the Spanish holdout-070 positives rose
+to 145/158 with precision 145/148. There were no losses. Across all
+6,257 passages, 194 gained and two regressed compared with `5b782af`.
+There were 287 positive misses, 22 ambiguous and ten disabled-language
+failures. Every literal and recovery row passed.
+
+| Set | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| articles FR | 7/10 | 3/3 | 4/4 | 4/4 | 2/2 | 7/7 |
+| articles ES | 9/10 | 3/3 | 4/4 | 4/4 | 2/2 | 9/9 |
+| articles DE | 4/4 | 2/2 | 2/2 | 2/2 | 2/2 | 4/4 |
+| articles European | 6/6 | 2/2 | 2/2 | 2/2 | 2/2 | 6/6 |
+
+Using the same three prior words as round seventeen on the public
+test partitions, Spanish restorations increased to 570/822 in Spanish
+mode and 567/822 in European. All other native counts were unchanged.
+
 ### Round seventeen
 
 At `5958342`, the [frozen phrase tests](tests/quality/README.md#shared-words-in-phrases)

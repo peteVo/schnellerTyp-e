@@ -272,3 +272,15 @@ thresholds as the other groups.
 | `articles-es.tsv` | 10 | 3 | 4 | 4 | 2 | `7d77e53b0d930fc8eb1ea3503a796fb66ccf4484917d9f6da964541f054f4758` |
 | `articles-european.tsv` | 6 | 2 | 2 | 2 | 2 | `5b6a736f7cd5c308d5a66a95f8bc89f5e93af4edbd839947eac1f19417f484f1` |
 | `articles-fr.tsv` | 10 | 3 | 4 | 4 | 2 | `065d02c2105113356875dc3aa3fb4a49533a2d1834961226222b17beedd2fc3f` |
+
+## German umlauts
+
+The German/English and European profiles have additional
+original checks for digraphs, inflections, compounds, international
+names, optional Swiss ss spellings and switches. These passages were
+frozen before generating any supplemental German entries.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `umlauts-de.tsv` | 12 | 4 | 4 | 4 | 3 | `e58729a0e06820f50bf5700315b227af1e74c952559fb5299a33f9cc50a60c85` |
+| `umlauts-european.tsv` | 12 | 4 | 4 | 4 | 3 | `a29d8714eb9ba987ffcd03c1c7a7736ad689432ae496ce0b9c87dbc298638b53` |

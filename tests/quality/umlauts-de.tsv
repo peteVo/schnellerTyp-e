@@ -1,0 +1,27 @@
+positive	Ein sonniger Fruehlingstag im April.	Ein sonniger Frühlingstag im April.
+positive	Das ist eine unglueckliche Kombination.	Das ist eine unglückliche Kombination.
+positive	Eine gruendliche Untersuchung fehlt noch.	Eine gründliche Untersuchung fehlt noch.
+positive	Die Naehmaschine steht am Fenster.	Die Nähmaschine steht am Fenster.
+positive	Die Schuelerzeitung erscheint morgen.	Die Schülerzeitung erscheint morgen.
+positive	Das ist ein typischer Anfaengerfehler.	Das ist ein typischer Anfängerfehler.
+positive	Das Fuehrungszeugnis ist da.	Das Führungszeugnis ist da.
+positive	Die Veraenderungen waren sichtbar.	Die Veränderungen waren sichtbar.
+positive	Wir muessen die Preise erhoehen.	Wir müssen die Preise erhöhen.
+positive	Sie war ploetzlich verschwunden.	Sie war plötzlich verschwunden.
+positive	Ein laengerer Aufenthalt lohnt sich.	Ein längerer Aufenthalt lohnt sich.
+positive	Er hat eine glaenzende Idee.	Er hat eine glänzende Idee.
+literal	The blue queue has two items.	The blue queue has two items.
+literal	Der Pfad lautet /opt/fruehlingstag/log hier.	Der Pfad lautet /opt/fruehlingstag/log hier.
+literal	Read the file gruendlich.csv first.	Read the file gruendlich.csv first.
+literal	Dr Mueller joined the meeting yesterday.	Dr Mueller joined the meeting yesterday.
+ambiguous	Ein echter Bauer aus der Gegend.	Ein echter Bauer aus der Gegend.
+ambiguous	Die neue Mauer ist hoch.	Die neue Mauer ist hoch.
+ambiguous	Die Leute gehen heute essen.	Die Leute gehen heute essen.
+ambiguous	Er sass dort und ass sein Brot.	Er sass dort und ass sein Brot.
+disabled	La famille vient de France.	La famille vient de France.
+disabled	El aire de la sierra es fresco.	El aire de la sierra es fresco.
+disabled	Une longue promenade au soleil.	Une longue promenade au soleil.
+disabled	La propuesta fue aceptada ayer.	La propuesta fue aceptada ayer.
+recovery	befoerderung	befoerderung
+recovery	geraeuschlos	geraeuschlos
+recovery	fuehrerschein	fuehrerschein
