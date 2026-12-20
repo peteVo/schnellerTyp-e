@@ -1,0 +1,12 @@
+positive	Die Farbe des Gebaeudes ist hell.	Die Farbe des Gebäudes ist hell.
+positive	Ich gehe zum Baecker an der Ecke.	Ich gehe zum Bäcker an der Ecke.
+positive	Wir gehen zur Bruecke am Fluss.	Wir gehen zur Brücke am Fluss.
+positive	Er spricht mit dem Kuenstler.	Er spricht mit dem Künstler.
+literal	The file is saved as bruecke.txt here.	The file is saved as bruecke.txt here.
+literal	Print the document before the meeting.	Print the document before the meeting.
+ambiguous	Das Schloss der Stadt ist alt.	Das Schloss der Stadt ist alt.
+ambiguous	Das Ende des Weges ist nah.	Das Ende des Weges ist nah.
+disabled	La carta del hotel es breve.	La carta del hotel es breve.
+disabled	Le repas du soir est bon.	Le repas du soir est bon.
+recovery	maerchenbuch	maerchenbuch
+recovery	baeckerei	baeckerei

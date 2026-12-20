@@ -258,3 +258,17 @@ failure on another set.
 | `phrases-es.tsv` | 8 | 3 | 3 | 12 | 3 | `d89f391f84f1765c1b1450898f764477df209d17de340487d3243a3f392cf350` |
 | `phrases-european.tsv` | 6 | 2 | 2 | 4 | 2 | `85c73e265780e928351b8895ec4850a2478f72342412d92c4a9fc8be614dc13e` |
 | `phrases-fr.tsv` | 8 | 3 | 3 | 12 | 3 | `91b9163eef59b1ea0a90794ce34c054a18344cd8b3e25bc2a158dac8a1bb4769` |
+
+## Articles and nouns
+
+The following original passages cover nouns after contracted articles,
+language switches and competing plain forms. They were frozen before
+implementing the noun experiment. Score each separately with the same
+thresholds as the other groups.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `articles-de.tsv` | 4 | 2 | 2 | 2 | 2 | `81dd5ee31ddc51d7bcc4bbac3e43c08ee87fc2feee5f86bf521ef6a998a49a13` |
+| `articles-es.tsv` | 10 | 3 | 4 | 4 | 2 | `7d77e53b0d930fc8eb1ea3503a796fb66ccf4484917d9f6da964541f054f4758` |
+| `articles-european.tsv` | 6 | 2 | 2 | 2 | 2 | `5b6a736f7cd5c308d5a66a95f8bc89f5e93af4edbd839947eac1f19417f484f1` |
+| `articles-fr.tsv` | 10 | 3 | 4 | 4 | 2 | `065d02c2105113356875dc3aa3fb4a49533a2d1834961226222b17beedd2fc3f` |

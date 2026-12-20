@@ -72,8 +72,12 @@ the Spanish phrase `una reflexion` while still composing `une réflexion`.
 The disabled language never supplies output. The cue normally expires
 at the next word. An attested German adjective form can extend it to
 one following capitalized word in the German dictionary. This keeps
-`Eine geniale Idee` literal in French/English. A sentence boundary or
-focus reset clears the cue. No previous text is stored in the cue.
+`Eine geniale Idee` literal in French/English. A short common French
+and Spanish word can carry an unambiguous disabled-language cue one
+word further. For instance, Spanish/English keeps `dans la region`
+literal. A stronger competing spelling can still win. Consecutive
+shared words cannot extend the cue again. A sentence boundary or focus
+reset clears it. No previous text is stored in the cue.
 
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also

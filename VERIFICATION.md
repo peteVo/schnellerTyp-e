@@ -2,6 +2,32 @@
 
 ## December 20 follow-up
 
+### Round seventeen
+
+At `5958342`, the [frozen phrase tests](tests/quality/README.md#shared-words-in-phrases)
+and earlier groups gave 7/36 strict passes, exit 1. Four independent
+files passed, all German. Against `aebbaec` on 6,185 passages, three
+disabled phrases became exact, with no losses. The earlier switch FR
+set reached 12/12 disabled and 11/11 precision. Borders ES reached
+10/12 disabled and 11/13 precision. There were 284 positive misses,
+22 ambiguous and ten disabled, with all literal and recovery rows exact.
+
+| Set | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| phrases FR | 7/8 | 3/3 | 3/3 | 10/12 | 3/3 | 7/9 |
+| phrases ES | 5/8 | 3/3 | 3/3 | 11/12 | 3/3 | 5/6 |
+| phrases DE | 6/6 | 2/2 | 2/2 | 4/4 | 2/2 | 6/6 |
+| phrases European | 5/6 | 2/2 | 2/2 | 4/4 | 2/2 | 5/5 |
+
+Use the [published word test](#alternative-language-models) with
+`--history 3` on both revisions to measure the longer cue. Each replay
+starts from reset and accepts at most three preceding raw words before
+the scored word. In French mode the count of unintended changes to
+Spanish fell from 24 to 23 of 9,169. In Spanish mode changes to French
+fell from 32 to 25 of 6,512. Restorations held at 641/1,016 French,
+569/822 Spanish and 949/1,118 German in pairwise modes. European had
+627, 566 and 941 respectively. Other native counts were unchanged.
+
 ### Rounds fifteen and sixteen
 
 At `e2d73b8`, the [strict runner](tools/verify-automatic-quality.py)

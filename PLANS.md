@@ -22,7 +22,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure and reduce repeated ASCII lookup work without changing any of the 6,095 results. See [nine paired runs](VERIFICATION.md#dictionary-lookup-cost).
 - [x] Test longer histories and switching on development text. Reject the extra English edits from forced routing. Freeze 90 new phrase cases and retain all earlier files.
 - [x] Measure a bounded disabled-language veto on development text. With three preceding words, round seventeen prevented 44 changes in disabled languages with no restoration losses.
-- [ ] Compare the locked phrase policy on all 36 files and separate public test partitions.
+- [x] Compare the locked phrase policy on all 36 files and separate public test partitions. Three more exact phrases and eight fewer unwanted changes. Only 7/36 files passed at 5958342.
+- [x] Freeze 72 new passages about articles, contractions and mixed-language nouns before checking plural evidence.
+- [ ] Measure the new noun hypothesis on development text and retain the original independent gates.
 
 ## Priorities and dependency graph
 
@@ -39,7 +41,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 6/32 strict files passed at e2d73b8, including 3/28 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 7/36 strict files passed at 5958342, including 4/32 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
