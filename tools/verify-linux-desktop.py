@@ -48,6 +48,11 @@ def wait_for(read, predicate=bool, timeout=15):
     raise RuntimeError(f"Timed out waiting for expected state; last observation: {last!r}")
 
 
+def require_empty_password(snapshot):
+    if snapshot.get("focus") != "password" or snapshot.get("password") != "" or snapshot.get("second") != "":
+        raise RuntimeError("Scratch password transition did not leave both fields clear with password focus")
+
+
 def wait_for_browser_debugger(process, profile, log):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -186,7 +191,7 @@ Layout=
 
     def clear(expected_focus=None):
         focused = None
-        if client == "gtk-wayland":
+        if client in ("gtk-wayland", "qt-wayland", "qt-xwayland"):
             focused = wait_for(state, lambda value: value.get("focus") in ("normal", "second", "password"))["focus"]
         if expected_focus and focused != expected_focus:
             raise RuntimeError("Lost scratch focus before clearing")
@@ -515,7 +520,30 @@ Layout=
                     check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
                 break
 
-            if password_repeats:
+            if password_repeats and name == "qt-wayland":
+                if engine == "addon":
+                    set_mode("Automatic (Vietnamese + English)")
+                for attempt in range(1, password_repeats + 1):
+                    # Mirror the failing VI + EN transition in a fresh private session.
+                    # Keep the original delays after Backspace and Tab. Check the
+                    # destination before typing, even if the compositor acknowledged Tab.
+                    wait_for(state, lambda value: value["focus"] == "normal")
+                    key("Tab")
+                    wait_for(state, lambda value: value["focus"] == "second")
+                    type_text("nuawx ")
+                    check(f"Qt source before clear {attempt}", "second", "nữa ", "nuawx ")
+                    send({"key": "a", "ctrl": True})
+                    key("BackSpace")
+                    key("Tab")
+                    require_empty_password(state())
+                    type_text("heens nuawx")
+                    check(f"Qt password transition {attempt}", "password", "heens nuawx")
+                    check(f"Qt source stays clear {attempt}", "second", "")
+                    clear("password")
+                    for field in ("second", "normal"):
+                        send({"key": "Tab", "shift": True})
+                        wait_for(state, lambda value: value["focus"] == field)
+            elif password_repeats:
                 if not browser:
                     raise RuntimeError("Password comparison requires a Chromium client")
                 for attempt in range(password_repeats):
@@ -616,6 +644,7 @@ Layout=
                     check("VI + EN next field composes independently", "second", "nữa ")
                     clear()
                     key("Tab")
+                    require_empty_password(state())
                     type_text("heens nuawx")
                     check("VI + EN synthetic password stays literal", "password", "heens nuawx")
                     clear()
@@ -694,6 +723,7 @@ Layout=
                 type_text("tooi ")
                 check("second field is independent", "second", "tôi ", "tooi ")
                 key("Tab")
+                wait_for(state, lambda value: value["focus"] == "password")
                 type_text("hoom nuawx")
                 check("password bypass", "password", "hoom nuawx")
                 for field in ("second", "normal"):

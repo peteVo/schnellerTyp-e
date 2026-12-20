@@ -11,6 +11,15 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class EditorLifetimeTest(unittest.TestCase):
+    def test_password_transition_requires_confirmed_clear_and_focus(self):
+        cleared = {"focus": "password", "second": "", "password": ""}
+        desktop["require_empty_password"](cleared)
+        for stale in ({"focus": "none"}, {"focus": "second"}, {"second": "x"}, {"password": "x"}):
+            with self.subTest(stale=stale), self.assertRaises(RuntimeError):
+                desktop["require_empty_password"](cleared | stale)
+        with self.assertRaises(RuntimeError):
+            desktop["require_empty_password"]({"focus": "password"})
+
     def test_running_editor(self):
         process, path = Mock(), Mock()
         process.poll.return_value = None

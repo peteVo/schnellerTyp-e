@@ -28,7 +28,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay all 40 independent and development files and compare the public test partitions after locking the rule. One Spanish positive gained and no losses. 9/40 files passed at 7ee1712.
 - [x] Freeze 54 German and European passages covering compounds, inflections, ambiguous digraphs, names and switches.
 - [x] Check independent spelling and frequency evidence for German umlauts. Round nineteen gained five German restorations on development data in both stable European-token profiles with German support. All previous dictionaries reproduced unchanged.
-- [ ] Replay all 42 evaluation files and the public test partitions after locking the supplement.
+- [x] Replay all 42 evaluation files and the public test partitions after locking the supplement. Ten additional exact passages, no losses and 12 more German words restored on public test in each mode.
 
 ## Priorities and dependency graph
 
@@ -45,7 +45,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 9/40 strict files passed at 7ee1712, including 6/36 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 10/42 strict files passed at 95e798b, including 7/38 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
@@ -64,7 +64,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 ## R01 — reproducible bug triage before cosmetic masking
 - [x] Add an isolated queued Tab comparison with separate checks for the original field, empty destination, independent typing and return to the original field. Run it alongside the existing GTK controls.
 - [x] Detect a scratch editor exit before sending further input or trusting a cached snapshot. Verify the abort and clean-exit paths without a live desktop.
-- [ ] Inspect the additional Qt Wayland control using plain Fcitx and compare with the original required matrix.
+- [x] Inspect the additional Qt Wayland control using plain Fcitx and compare with the original required matrix. Both controls passed on 7ee1712. The PR matrix lost four characters of synthetic password input on Qt Wayland.
+- [ ] Compare the same Qt clear and password transition in isolated addon and plain Fcitx sessions. Confirm actual password focus before typing.
 - [x] Isolate dispatch ordering from version differences using matched unmodified and serialized 5.1.8 modules. Verify the loaded module in each private Ubuntu client. Both unmodified builds failed. Keep the installed frontend gate open.
 - [x] Check the same serialized dispatch on Arch with the original installed comparisons still enabled. The 059851c branch passed 24/24 rapid, 24/24 Spanish and 103/103 profiles with sync unset.
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.

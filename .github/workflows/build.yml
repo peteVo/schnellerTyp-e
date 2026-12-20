@@ -112,6 +112,12 @@ jobs:
       - name: Compare Qt Wayland key repeat and pause with plain Fcitx
         if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --engine keyboard --trace-input
+      - name: Repeat Qt Wayland clear and password transition with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --password-repeats 15 --trace-input
+      - name: Repeat Qt Wayland clear and password transition with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --engine keyboard --password-repeats 15 --trace-input
       - name: Repeat GTK Wayland scenarios independently
         if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input

@@ -2,6 +2,30 @@
 
 ## December 20 follow-up
 
+### Round nineteen
+
+At `95e798b`, 10/42 strict files passed, including 7/38 independent
+files. Exit 1. Across 6,311 passages the runner reported 278 positive
+misses, 23 ambiguity failures and ten disabled-language failures.
+All literal and recovery rows passed. Compared with `5b782af` on
+these same inputs, 206 passages improved and two regressed.
+
+Relative to `7ee1712` ten more passages were exact and none regressed.
+In holdout-070 German, positives rose to 149/160 with 149/150 precision.
+European reached 85/108 with 85/109 precision. German vocabulary
+reached 20/20 positives and 20/20 precision.
+
+| Set | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| umlauts DE | 11/12 | 4/4 | 3/4 | 4/4 | 3/3 | 11/12 |
+| umlauts European | 12/12 | 4/4 | 4/4 | 4/4 | 3/3 | 12/12 |
+
+With three prior words on the separate public test partitions,
+German restorations increased by 12 in each mode to 961/1,118
+in German/English and 953/1,118 in European. Unintended changes
+on the 10,358 German literals stayed at seven and eleven respectively.
+All other native counts were unchanged.
+
 ### Round eighteen
 
 At `7ee1712` all 40 language reports and diagnostics were identical

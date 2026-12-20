@@ -51,7 +51,8 @@ int main(int argc, char **argv)
         QJsonObject state{{"normal", normal.text()}, {"second", second.text()},
                           {"normalPreedit", normal.preedit},
                           {"password", password.text()},
-                          {"focus", normal.hasFocus() ? "normal" : second.hasFocus() ? "second" : "password"}};
+                          {"focus", normal.hasFocus() ? "normal" : second.hasFocus() ? "second"
+                                    : password.hasFocus() ? "password" : "none"}};
         const auto position = normal.mapTo(&window, QPoint(0, 0));
         state.insert(QStringLiteral("normalRect"), QJsonObject{{"x", position.x()}, {"y", position.y()},
                      {"width", normal.width()}, {"height", normal.height()}});
