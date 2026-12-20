@@ -1,5 +1,48 @@
 # Verification
 
+## December 20 follow-up
+
+**Release blocked.** Both hosted Arch clients duplicated the first
+letter of the replacement at `37658f1`. Both Ubuntu clients lost text.
+The [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50605543688)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50605547909)
+each passed six of eight jobs. The installed asynchronous GTK 3
+module produced `hhôm ` on Arch and shortened `manana@example.org`
+to `@example.org` and `mana@example.org` on Ubuntu. The Ubuntu PR also
+produced `hômhôm `. The unmodified 5.1.8 build failed on both Ubuntu
+runners. The private serialized build passed 175/175 on all four runners.
+
+### Rounds thirteen and fourteen
+
+The [strict runner](tools/verify-automatic-quality.py) verified all 24
+files and exited 1 on both `b180901` and `37658f1`. Five of 5,859
+passages became exact and none regressed. Among 290 remaining misses,
+263 involve positive conversions, 22 ambiguous forms and five disabled
+languages. All literal and Escape recovery cases passed. Three development
+files and one of the twenty independent files passed every target.
+
+The following four sets were frozen at `14a1045` before either change.
+Neither round changed these scores.
+
+| Vocabulary | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| French | 18/20 | 8/8 | 8/8 | 6/6 | 6/6 | 18/18 |
+| Spanish | 17/20 | 8/8 | 8/8 | 6/6 | 6/6 | 17/18 |
+| German | 19/20 | 8/8 | 8/8 | 6/6 | 6/6 | 19/19 |
+| European | 16/20 | 8/8 | 8/8 | 6/6 | 6/6 | 16/17 |
+
+On the [earlier sets](#december-19-follow-up), holdout-070 Spanish
+rose from 143 to 144/158 with precision 144/147 at `7e600da`. German
+rose from 137 to 141/160 with precision 141/142 at `37658f1`. Other
+scores held. French development still missed its target at 144/152.
+
+On the [separate published word test](#alternative-language-models),
+pairwise French rose from 626 to 630/1,016 and Spanish from 564 to
+566/822. German rose from 939 to 949/1,118. European rose from 594 to
+598, 558 to 560 and 935 to 941 on those same partitions. All sixteen
+native counts of unintended literal edits held steady. Word tests and
+passage evaluations have different units and remain separate.
+
 ## December 19 follow-up
 
 **Release blocked.** The installed GTK 3 client still loses or duplicates

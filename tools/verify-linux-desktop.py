@@ -802,6 +802,7 @@ Layout=
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
                 "gtk_comparison": comparison or "installed",
+                "gtk_disable_snooper": env.get("FCITX_DISABLE_SNOOPER", "unset"),
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,

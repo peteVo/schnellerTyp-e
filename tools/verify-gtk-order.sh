@@ -27,6 +27,11 @@ grep -q '^"fcitx" ' "$work/immodules.cache"
 
 compare() {
     local label=$1 output result=0
+    local marker='GTK3 async serialized dispatch active'
+    case "$label" in
+        filter-*) marker+=' (filter)' ;;
+        snooper-*) marker+=' (snooper)' ;;
+    esac
     shift
     echo "Private asynchronous GTK 3 dispatch ($revision, $variant): $label"
     env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE \
@@ -34,7 +39,7 @@ compare() {
         python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" --clients gtk-wayland \
         --trace-input "$@" | tee "$work/$label.log" || result=1
     output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/$label.log")
-    if [[ $variant == serialized ]] && ! grep -Fq 'GTK3 async serialized dispatch active' "$output/gtk-wayland.log"; then
+    if [[ $variant == serialized ]] && ! grep -Fq "$marker" "$output/gtk-wayland.log"; then
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
     fi
@@ -46,5 +51,20 @@ compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-cl
 compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
 if [[ $variant == serialized ]]; then
     compare profiles --standalone --automatic-profiles || status=1
+    # Keep the default matrix. Exercise both entry points independently in
+    # fresh editor processes and require a marker from the actual callback.
+    for route in filter snooper; do
+        (
+            if [[ $route == filter ]]; then
+                export FCITX_DISABLE_SNOOPER=1
+            else
+                export FCITX_DISABLE_SNOOPER=0 IBUS_DISABLE_SNOOPER=0 FCITX_NO_SNOOPER_APPS='^$'
+            fi
+            failed=0
+            compare "$route-rapid" --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 || failed=1
+            compare "$route-spanish" --gtk-delivery-repeats 2 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || failed=1
+            exit "$failed"
+        ) || status=1
+    done
 fi
 exit "$status"

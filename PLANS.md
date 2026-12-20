@@ -11,7 +11,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Freeze 192 additional passages before evaluating coverage of less frequent words. Check distinct inputs and counts against all earlier groups.
 - [x] Measure cross-language screening on development data. In round thirteen, the engine gained 12 French and 13 Spanish word restorations in both pairwise and European modes without additional literal changes.
 - [x] Check German digraph coverage independently. In round fourteen, parsing linking s and inflections gained 15 German words in German/English and 13 in European on UD development with unchanged literal counts.
-- [ ] Evaluate the locked policies on all 24 files and the published test partitions. Keep every existing target.
+- [x] Evaluate the locked policies on all 24 files and the published test partitions. At 37658f1 five more passages are exact. Only 4/24 files passed.
+- [ ] Confirm both GTK entry points with separate rapid and Spanish backlogs. Keep the existing default, installed and unmodified source comparisons.
 
 ## Priorities and dependency graph
 
@@ -28,7 +29,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 175/175 on Ubuntu and Arch at e9e7333. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 3/20 strict files passed at 07075a3. All 16 independent evaluations missed at least one target |
+| R11 | Language correctness and technical literals | R01,R05 | 4/24 strict files passed at 37658f1. Only the new German set passed all independent targets |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
