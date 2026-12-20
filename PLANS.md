@@ -20,6 +20,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure additional grammatical cues in French, Spanish and European Automatic. Round sixteen added 24 French and 16 Spanish restorations on development text for both the pairwise and combined European modes.
 - [x] Compare the locked change on all 32 files and the published test partitions. Twelve more exact passages, no losses and 6/32 strict files passed. Keep the existing thresholds.
 - [x] Measure and reduce repeated ASCII lookup work without changing any of the 6,095 results. See [nine paired runs](VERIFICATION.md#dictionary-lookup-cost).
+- [x] Test longer histories and switching on development text. Reject the extra English edits from forced routing. Freeze 90 new phrase cases and retain all earlier files.
+- [ ] Measure a bounded disabled-language veto on development text, then compare the locked policy on all 36 files and separate public test partitions.
 
 ## Priorities and dependency graph
 

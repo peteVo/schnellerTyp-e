@@ -22,6 +22,12 @@ class ContextTest(unittest.TestCase):
             ("", "Deux", "Deux"), ("Deux", "AUTRES", "AUTRES"), ("", "Lune", "Lune"),
         ])
 
+    def test_history_is_causal_and_drops_at_gaps(self):
+        samples = list(context.pairs("# text = Il a reçu un colis ! La fin\n# text = Bonjour\n".encode(), "fr"))
+        self.assertEqual(list(context.windows(samples, 1)), samples)
+        self.assertEqual([p for p, _, _ in context.windows(samples, 2)],
+                         ["", "Il", "Il a", "a recu", "recu un", "", "La", ""])
+
     def test_language_specific_folds(self):
         self.assertEqual(context.fold("grüße", "de"), "gruesse")
         self.assertEqual(context.fold("pingüino", "es"), "pinguino")

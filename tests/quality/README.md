@@ -242,3 +242,19 @@ are possible at the point of commitment.
 | `verbs-es.tsv` | 10 | 3 | 5 | 3 | 3 | `cc84bca89bd5d09348a28e011b901d40fe58d84d585b73fb643140234315dcec` |
 | `verbs-european.tsv` | 10 | 3 | 5 | 3 | 3 | `181e285ab200e6fc2628874d75d2b5d14da34d60f0d9fefec437f3466e2a8faa` |
 | `verbs-fr.tsv` | 10 | 3 | 5 | 3 | 3 | `af2ab4fae310141581bb3b8fc8a83e697f653528dd9265b5b4ecdf02884ec8fe` |
+
+## Shared words in phrases
+
+These original passages test short words shared by several languages,
+especially in disabled-language phrases. They include actual changes of
+language, ordinary literal text and current-word Escape. The four files
+were frozen before extending the negative evidence used by the engine.
+Score them separately. Passing a small group cannot compensate for a
+failure on another set.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `phrases-de.tsv` | 6 | 2 | 2 | 4 | 2 | `41d188499acd47d2d33892e115306c12c1bdf87f05f3f575664d878a24d6a25f` |
+| `phrases-es.tsv` | 8 | 3 | 3 | 12 | 3 | `d89f391f84f1765c1b1450898f764477df209d17de340487d3243a3f392cf350` |
+| `phrases-european.tsv` | 6 | 2 | 2 | 4 | 2 | `85c73e265780e928351b8895ec4850a2478f72342412d92c4a9fc8be614dc13e` |
+| `phrases-fr.tsv` | 8 | 3 | 3 | 12 | 3 | `91b9163eef59b1ea0a90794ce34c054a18344cd8b3e25bc2a158dac8a1bb4769` |

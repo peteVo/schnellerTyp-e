@@ -3,7 +3,7 @@
 """Offline UD experiment. Print aggregate counts only. No runtime model is written."""
 
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -43,6 +43,16 @@ def pairs(data, language):
                 continue
             yield previous, raw, word
             previous = raw
+
+
+def windows(samples, size):
+    """Keep up to size preceding raw words. Never cross a gap or sentence boundary."""
+    history = deque(maxlen=size)
+    for previous, raw, target in samples:
+        if not previous:
+            history.clear()
+        yield " ".join(history), raw, target
+        history.append(raw)
 
 
 def verified_samples(directory, lang, split):
@@ -128,7 +138,7 @@ def evaluate(mode, language, samples, model, observed, safe):
     scores = [[0, 0] for _ in range(4)]
     for prev, raw, target in samples:
         baseline = observed[prev, raw, target]
-        pair = contexts.get((prev, raw))
+        pair = contexts.get((prev.rpartition(" ")[2], raw))
         backoff = pair or words.get(raw, baseline)
         guarded = baseline
         if (baseline == raw and raw.islower() and len(raw) >= 4
@@ -147,10 +157,13 @@ def main():
     parser.add_argument("runner", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("split", choices=("dev", "test"))
+    parser.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
+                        help="raw words before each native prediction (default 1). The pair model still sees one.")
     args = parser.parse_args()
     runner = args.runner.resolve(strict=True)
     training = {l: verified_samples(args.directory, l, "train") for l in LANGUAGES}
-    validation = {l: verified_samples(args.directory, l, args.split) for l in LANGUAGES}
+    validation = {l: list(windows(verified_samples(args.directory, l, args.split), args.history))
+                  for l in LANGUAGES}
     safe = unopposed(training)
     print("profile language positives literals native_hit changed pair_hit changed backoff_hit changed guarded_hit changed")
     for lang in (*LANGUAGES[:-1], "european"):
