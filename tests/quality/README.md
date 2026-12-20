@@ -284,3 +284,19 @@ frozen before generating any supplemental German entries.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `umlauts-de.tsv` | 12 | 4 | 4 | 4 | 3 | `e58729a0e06820f50bf5700315b227af1e74c952559fb5299a33f9cc50a60c85` |
 | `umlauts-european.tsv` | 12 | 4 | 4 | 4 | 3 | `a29d8714eb9ba987ffcd03c1c7a7736ad689432ae496ce0b9c87dbc298638b53` |
+
+## Travel and everyday conversation
+
+These original passages were written after round twenty and frozen
+before the first replay. The four profiles have distinct inputs, including
+mixed-language directions, everyday sentences, technical literals, plain
+spellings, disabled languages and Escape. None of the 104 input strings
+occurs in an earlier TSV in this directory. Vocabulary can overlap.
+Keep the four reports separate from the earlier evaluations.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `travel-de.tsv` | 12 | 4 | 4 | 4 | 2 | `4a91d58a3aca6635fd02d62c24860e53ed9afd3c0c9abd6d8ab30023f671d087` |
+| `travel-es.tsv` | 12 | 4 | 4 | 4 | 2 | `30d4d60f63b5b3f345715c78711ae34f482f6aa9155420d76ea05e81a6aca75e` |
+| `travel-european.tsv` | 12 | 4 | 4 | 4 | 2 | `3d7d20f9c6c1830631dd7fec155553243780c0ca6577067e134bd03d9be4b1e1` |
+| `travel-fr.tsv` | 12 | 4 | 4 | 4 | 2 | `147f1b4d280ad85fc3738019ec6b7488d435d35407958f210ce8d47a325eeb45` |

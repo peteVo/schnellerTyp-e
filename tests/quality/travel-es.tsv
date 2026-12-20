@@ -1,0 +1,26 @@
+positive	El avion sale al amanecer.	El avión sale al amanecer.
+positive	Una lampara ilumina el patio.	Una lámpara ilumina el patio.
+positive	El tecnico revisa los frenos.	El técnico revisa los frenos.
+positive	El tren llego con retraso.	El tren llegó con retraso.
+positive	La comision prepara un informe.	La comisión prepara un informe.
+positive	Nos vemos el proximo martes.	Nos vemos el próximo martes.
+positive	El taller de ceramica abre temprano.	El taller de cerámica abre temprano.
+positive	La estacion central tiene dos salidas.	La estación central tiene dos salidas.
+positive	El sabado visitamos la isla.	El sábado visitamos la isla.
+positive	El colegio organiza una excursion.	El colegio organiza una excursión.
+positive	Una senora espera en la esquina.	Una señora espera en la esquina.
+positive	Hay un semaforo nuevo. Turn left there.	Hay un semáforo nuevo. Turn left there.
+literal	The public garden has a new entrance.	The public garden has a new entrance.
+literal	Guarda el archivo estacion-02.csv	Guarda el archivo estacion-02.csv
+literal	Please check https://avion.example/tecnico	Please check https://avion.example/tecnico
+literal	Un niño juega en el jardín.	Un niño juega en el jardín.
+ambiguous	La sabia conoce el camino.	La sabia conoce el camino.
+ambiguous	El vino de la casa es bueno.	El vino de la casa es bueno.
+ambiguous	Yo practico con mi equipo.	Yo practico con mi equipo.
+ambiguous	Ella calcula el costo por hora.	Ella calcula el costo por hora.
+disabled	Le bateau rentre au port ce soir.	Le bateau rentre au port ce soir.
+disabled	Wir fahren mit der Faehre.	Wir fahren mit der Faehre.
+disabled	Une ecole ouvre ses portes.	Une ecole ouvre ses portes.
+disabled	Der Arzt ist heute hier.	Der Arzt ist heute hier.
+recovery	helicoptero	helicoptero
+recovery	ventilacion	ventilacion

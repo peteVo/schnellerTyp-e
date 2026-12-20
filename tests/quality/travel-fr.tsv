@@ -1,0 +1,26 @@
+positive	Le car s'est arrete devant la mairie.	Le car s'est arrêté devant la mairie.
+positive	Une fine poussiere recouvre les meubles.	Une fine poussière recouvre les meubles.
+positive	La route cotiere est encore ouverte.	La route côtière est encore ouverte.
+positive	Ils ont installe les chaises sur la terrasse.	Ils ont installé les chaises sur la terrasse.
+positive	Cette eolienne tourne sans bruit.	Cette éolienne tourne sans bruit.
+positive	La bibliothecaire classe les revues.	La bibliothécaire classe les revues.
+positive	Les infirmieres arrivent avant midi.	Les infirmières arrivent avant midi.
+positive	Nous avons traverse le vieux pont.	Nous avons traversé le vieux pont.
+positive	Son frere construit une cabane.	Son frère construit une cabane.
+positive	Le randonneur verifie les sangles.	Le randonneur vérifie les sangles.
+positive	La lampe eclaire le chemin.	La lampe éclaire le chemin.
+positive	Elle a deplace son bureau. Call her later.	Elle a déplacé son bureau. Call her later.
+literal	Please reserve two window seats for Friday.	Please reserve two window seats for Friday.
+literal	Le fichier ete_2025.svg est prêt.	Le fichier ete_2025.svg est prêt.
+literal	The path is /srv/cafe/equipe.tar.gz	The path is /srv/cafe/equipe.tar.gz
+literal	Un reçu pour la fête des voisins.	Un reçu pour la fête des voisins.
+ambiguous	Je parle de la cote du livre.	Je parle de la cote du livre.
+ambiguous	Le marin compte les tours de garde.	Le marin compte les tours de garde.
+ambiguous	Elle porte le panier en silence.	Elle porte le panier en silence.
+ambiguous	Le pilote coupe le moteur.	Le pilote coupe le moteur.
+disabled	Das Boot liegt am Ufer.	Das Boot liegt am Ufer.
+disabled	Hoy tenemos una reunion de trabajo.	Hoy tenemos una reunion de trabajo.
+disabled	Die Tueren bleiben geschlossen.	Die Tueren bleiben geschlossen.
+disabled	Vamos a visitar la fabrica.	Vamos a visitar la fabrica.
+recovery	cotiere	cotiere
+recovery	randonnee	randonnee
