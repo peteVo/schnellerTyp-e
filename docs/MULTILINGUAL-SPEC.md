@@ -78,6 +78,13 @@ focus reset clears the cue. No previous text is stored in the cue.
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
+After a form of être, the additional regular participle check requires
+a matching infinitive, feminine and plural. A more frequent plain form
+prevents that inference. After Spanish `se`, an attested third-person
+past in `-ó` can win over a first-person present in `-o` or a competing
+noun. The matching `-ar` infinitive and `-aron` plural must also occur in
+the dictionary. Both checks are limited to lowercase words in context.
+
 Spanish uses determiner, vowel and stress evidence. It checks for competing
 ordinary verbs before using early stress as extra evidence. A competing
 French participle can lose to a noun after an article if the regular

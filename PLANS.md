@@ -12,12 +12,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure cross-language screening on development data. In round thirteen, the engine gained 12 French and 13 Spanish word restorations in both pairwise and European modes without additional literal changes.
 - [x] Check German digraph coverage independently. In round fourteen, parsing linking s and inflections gained 15 German words in German/English and 13 in European on UD development with unchanged literal counts.
 - [x] Evaluate the locked policies on all 24 files and the published test partitions. At 37658f1 five more passages are exact. Only 4/24 files passed.
-- [ ] Confirm both GTK entry points with separate rapid and Spanish backlogs. Keep the existing default, installed and unmodified source comparisons.
+- [x] Confirm both GTK entry points with separate rapid and Spanish backlogs. All four private runs at 63633ca passed 207/207, including dedicated filter and snooper checks. The installed gate remains blocked.
 - [x] Freeze 140 further cross-language passages with emphasis on disabled languages. Verify all 28 manifest rows and distinct new inputs before evaluating the candidate.
 - [x] Check whether a disabled language can prevent incorrect German, French or Spanish changes using adjacent words. Round fifteen prevented 23 unintended changes in UD development at unchanged restoration counts.
 - [x] Replay all 28 files and the published test partitions against 04bb6e2. Eight more passages exact without regressions and 23 fewer unintended German changes in French/English. Five of 28 files passed.
 - [x] Freeze 96 independent verb-form cases before testing agreement and inflection evidence.
-- [ ] Measure additional grammatical cues in French, Spanish and European Automatic. Keep the existing thresholds for all 32 files.
+- [x] Measure additional grammatical cues in French, Spanish and European Automatic. Round sixteen added 24 French and 16 Spanish restorations on development text for both the pairwise and combined European modes.
+- [ ] Compare the locked change on all 32 files and the published test partitions. Keep the existing thresholds.
 
 ## Priorities and dependency graph
 

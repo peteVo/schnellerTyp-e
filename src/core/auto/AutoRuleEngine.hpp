@@ -46,8 +46,8 @@ private:
     Candidate chooseVietnameseFirst(std::u32string_view word, bool final);
     Candidate chooseEuropean(bool final);
     enum class Cue {
-        None, FrenchSubject, FrenchAuxiliary, FrenchDeterminer,
-        SharedArticle, SpanishDeterminer, SpanishModifier,
+        None, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchDeterminer,
+        SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
         DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective
     };
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;

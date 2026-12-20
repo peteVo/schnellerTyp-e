@@ -566,6 +566,25 @@ void testCombinedProfiles()
           U"Ils ont gagné. Nous avons visité le port. ", *french);
     check("French regular present", U"Elle gagne. Il visite le port. ",
           U"Elle gagne. Il visite le port. ", *french);
+    check("French passive with agreement", U"Le texte est publie. Le port est situe ici. ",
+          U"Le texte est publié. Le port est situé ici. ", *french);
+    check("French active present without auxiliary", U"Il publie un article. ", U"Il publie un article. ", *french);
+    check("French adjective and technical", U"Il est calme. Le fichier est publie.txt ",
+          U"Il est calme. Le fichier est publie.txt ", *french);
+    check("Spanish reflexive past", U"Se traslado a Madrid. Se coloco una placa. ",
+          U"Se trasladó a Madrid. Se colocó una placa. ", *spanish);
+    check("Spanish preterite competition", U"Se publico el informe. Yo publico libros. ",
+          U"Se publicó el informe. Yo publico libros. ", *spanish);
+    check("Spanish unrelated noun", U"El traslado es gratis. Se llama traslado.csv ",
+          U"El traslado es gratis. Se llama traslado.csv ", *spanish);
+    check("Spanish verb technical suffix", U"Se traslado.json ", U"Se traslado.json ", *spanish);
+    check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
+    check("French passive expires", U"Il est. publie ", U"Il est. publie ", *french);
+    check("European passive and reflexive past", U"Il est situe ici. Se traslado ayer. ",
+          U"Il est situé ici. Se trasladó ayer. ", *western);
+    typeKeys(*spanish, U"Se ");
+    spanish->reset();
+    checkTrue("Spanish reflexive focus reset", typeKeys(*spanish, U"traslado ") == U"traslado ");
     check("French long contextual spelling", U"Pour connaitre son nom. ",
           U"Pour connaître son nom. ", *french);
     check("Spanish long contextual spelling", U"Tengo dolor de estomago. ",

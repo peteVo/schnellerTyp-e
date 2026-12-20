@@ -179,6 +179,45 @@ bool frenchVerb(accent::Candidates& forms, bool participle)
     return true;
 }
 
+bool frenchPassive(std::u32string_view word, const accent::Candidates& forms)
+{
+    // Être also takes adjectives. Keep a stronger plain spelling and require
+    // independent feminine and plural forms of a regular participle.
+    constexpr auto language = accent::Language::French;
+    if (!word.ends_with(U'e') || forms.accentScore < std::max(350, forms.rawScore)
+        || forms.runnerUp || forms.accented != unicode::toUtf8(word.substr(0, word.size() - 1)) + "é"
+        || accent::lookup(language, std::u32string(word) + U'r').rawScore < 350)
+        return false;
+    for (const char suffix : {'e', 's'}) {
+        const auto other = accent::lookup(language, std::u32string(word) + static_cast<char32_t>(suffix));
+        if (other.accentScore < 325 || !other.accented.ends_with(suffix)
+            || other.accented.substr(0, other.accented.size() - 1) != forms.accented)
+            return false;
+    }
+    return true;
+}
+
+bool spanishPreterite(std::u32string_view word, accent::Candidates& forms)
+{
+    // After se, prefer an attested third person over a first person or
+    // competing noun only for a regular -ar verb with a matching plural.
+    constexpr auto language = accent::Language::Spanish;
+    if (!word.ends_with(U'o') || (!forms.accented.ends_with("ó") && !forms.runnerUpSpelling.ends_with("ó")))
+        return false;
+    const auto stem = std::u32string(word.substr(0, word.size() - 1));
+    if (accent::lookup(language, stem + U"ar").rawScore < 350
+        || accent::lookup(language, stem + U"aron").rawScore < 325)
+        return false;
+    const auto past = unicode::toUtf8(stem) + "ó";
+    if (forms.accented == past)
+        return forms.accentScore >= 350;
+    if (forms.runnerUpSpelling != past || forms.runnerUp < 350)
+        return false;
+    std::swap(forms.accented, forms.runnerUpSpelling);
+    std::swap(forms.accentScore, forms.runnerUp);
+    return true;
+}
+
 bool spanishNominal(const accent::Candidates& forms)
 {
     // A determiner favours initial or internal stress over a competing
@@ -515,6 +554,8 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         // subjects. In particular "on" is also an English preposition.
         if (word == U"il" || word == U"elle")
             return Cue::FrenchSubject;
+        if (word == U"est" || word == U"était" || word == U"été" || word == U"fut")
+            return Cue::FrenchPassive;
         if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
@@ -522,6 +563,8 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             return Cue::FrenchDeterminer;
     }
     if (profile_.includes(AutoLanguage::Spanish)) {
+        if (word == U"se")
+            return Cue::SpanishReflexive;
         if (word == U"el" || word == U"una" || word == U"los" || word == U"las"
             || word == U"unos" || word == U"unas")
             return Cue::SpanishDeterminer;
@@ -583,7 +626,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool foldedGerman = false;
         bool grammatical = false;
         bool imperative = false;
-        bool participle = false;
+        bool verifiedVerb = false;
     };
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
@@ -632,10 +675,16 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && frenchVerb(accents, cue_ == Cue::FrenchAuxiliary);
             // After avoir a regular -er verb takes the past participle.
             // Verify the infinitive independently of the surface form.
-            entry.participle = dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
+            entry.verifiedVerb = dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
                 && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
                 && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
                 && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
+            if (languageContext && !prefix && word.size() >= 5 && word == spelling) {
+                if (cue_ == Cue::FrenchPassive && dialect == accent::Language::French)
+                    entry.verifiedVerb = frenchPassive(word, accents);
+                if (cue_ == Cue::SpanishReflexive && dialect == accent::Language::Spanish)
+                    entry.verifiedVerb = spanishPreterite(word, accents);
+            }
             bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
                 && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
                 && languageContext && spanishNominal(accents);
@@ -661,7 +710,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
                 && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
                 && accents.runnerUp == 0 && evidence.front().literal == 0;
-            entry.grammatical = verb || nominal || entry.participle;
+            entry.grammatical = verb || nominal || entry.verifiedVerb;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
@@ -747,9 +796,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             continue;
         int rawScore = 260;
         for (const auto& other : evidence)
-            if (&other != &entry || !(entry.foldedGerman || entry.participle))
+            if (&other != &entry || !(entry.foldedGerman || entry.verifiedVerb))
                 rawScore = std::max(rawScore, other.literal + (context_ == other.language ? 45 : 0));
-        // A verified participle can outrank its corresponding present tense.
+        // A verified verb form can outrank its corresponding present tense.
         // Other languages still compete even when that spelling is ruled out.
         const bool strongAccent = accentLanguage && profile_.policy == AutoPolicy::European
             && word.size() >= 6 && candidate.score >= entry.literal + 120;
