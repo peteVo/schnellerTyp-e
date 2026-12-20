@@ -43,6 +43,15 @@ compare() {
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
     fi
+    if [[ $variant == serialized && $label == focus ]]; then
+        local forwarded
+        forwarded=$(grep -Fc 'GTK3 async serialized forwarded Tab (' "$output/gtk-wayland.log" || true)
+        echo "Forwarded Tab presses dispatched inline: $forwarded"
+        if [[ $forwarded != 6 ]]; then
+            echo "Expected one forwarded Tab per queued focus transition" >&2
+            return 1
+        fi
+    fi
     return "$result"
 }
 status=0

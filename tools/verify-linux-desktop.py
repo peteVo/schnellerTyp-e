@@ -20,6 +20,13 @@ import urllib.request
 SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
+def require_desktop(sway, fcitx):
+    for service, name in ((sway, "sway"), (fcitx, "fcitx5")):
+        status = service.poll()
+        if status is not None:
+            raise RuntimeError(f"Private {name} exited with status {status}. See {name}.log")
+
+
 def require_editor(process, client):
     status = process.poll()
     if status is not None:
@@ -171,6 +178,7 @@ Layout=
                            "event": event, **details})
 
     def send(command):
+        require_desktop(sway, fcitx)
         require_editor(application, client)
         action = next(iter(command))
         trace("send", action=action, length=len(command["text"]) if action == "text" else None)
@@ -283,12 +291,19 @@ Layout=
                 def evaluate(expression):
                     return cdp("Runtime.evaluate", {"expression": expression, "returnByValue": True})["result"].get("value")
 
-                def state():
+                def read_state():
                     return evaluate("Object.fromEntries(['normal','second','password'].map(id=>[id,document.getElementById(id).value]).concat([['focus',document.activeElement.id],['cursor',document.getElementById('normal').selectionStart]]))")
                 evaluate("document.getElementById('normal').focus()")
             else:
-                def state():
+                def read_state():
                     return editor_snapshot(application, name, state_file)
+
+            def state():
+                require_desktop(sway, fcitx)
+                snapshot = read_state()
+                require_desktop(sway, fcitx)
+                return snapshot
+
             wait_for(state, lambda s: s and s.get("focus") == "normal")
             if comparison:
                 # Check the scratch child only. Do not retain process maps or host paths.
@@ -836,8 +851,7 @@ Layout=
                 application.terminate()
                 application.wait(timeout=5)
             time.sleep(0.3)
-        if sway.poll() is not None:
-            raise RuntimeError("Test compositor exited unexpectedly")
+        require_desktop(sway, fcitx)
     except Exception as error:
         results.append({"passed": False, "error": str(error)})
         raise

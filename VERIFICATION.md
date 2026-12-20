@@ -1,5 +1,48 @@
 # Verification
 
+## December 21 follow-up
+
+### Round twenty
+
+At `6227ef4`, the MinGW core and both Windows desktop builds returned
+identical reports and diagnostics for all 42 files. The strict runner
+exited 1. Ten files passed, including seven of 38 independent groups.
+Across 6,311 passages there were 271 positive misses, 23 ambiguity
+failures and ten disabled-language failures. Literal and Escape recovery
+rows all passed. Relative to `5b782af` there were 213 gains and two
+losses. The two remaining regressions involve the English and French
+spellings of trainee and a Spanish accent on a French noun after a
+shared article.
+
+All seven gains over round nineteen came from holdout-070, with no
+new losses. French reached 137/160 positives with precision 137/139,
+Spanish 146/158 with 146/149 and European 87/108 with 87/110.
+German remained at 149/160 with 149/150. The separate public tests
+with three preceding words showed two more French and two more
+Spanish restorations in both pairwise and European modes. All
+unintended edit counts stayed unchanged.
+
+### GTK focus and forwarded keys
+
+At `6227ef4` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50668170416/job/156345935528)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50668174888/job/156345950552)
+both passed seven of eight jobs. The installed GTK module returned
+`@example.org` or `m@example.org` for the synthetic address. The PR
+also retained the selection marker. Both original desktop matrices and
+the new Qt Wayland comparisons passed. Passing later comparisons cannot
+explain the [earlier missing Qt input](https://github.com/peteVo/schnellerTyp-e/actions/runs/50665463377/job/156337514324).
+
+The [earlier private GTK test](https://github.com/peteVo/schnellerTyp-e/actions/runs/50666644017/job/156341197649)
+committed the source word but left the focused destination empty.
+The trace showed an extra Tab press with the ignored flag. Fcitx can
+[emit forwarded keys while finishing a batched reply](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/fcitx-gclient/fcitxgclient.c).
+The [second dispatch path](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L1299-L1306)
+still queued that event with GDK. The private comparison now checks
+the original context before unpacking replies and dispatches explicitly
+forwarded keys while that request is active. The focus run requires
+six forwarded Tabs in addition to the existing 24 text checks.
+This tests an ordering hypothesis. The installed client remains unchanged.
+
 ## December 20 follow-up
 
 ### Round nineteen

@@ -11,6 +11,18 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class EditorLifetimeTest(unittest.TestCase):
+    def test_scratch_services_must_still_be_running(self):
+        sway, fcitx = Mock(), Mock()
+        sway.poll.return_value = fcitx.poll.return_value = None
+        desktop["require_desktop"](sway, fcitx)
+        for process, name in ((sway, "sway"), (fcitx, "fcitx5")):
+            for status in (0, -11):
+                with self.subTest(name=name, status=status):
+                    process.poll.return_value = status
+                    with self.assertRaisesRegex(RuntimeError, f"{name} exited with status {status}"):
+                        desktop["require_desktop"](sway, fcitx)
+            process.poll.return_value = None
+
     def test_password_transition_requires_confirmed_clear_and_focus(self):
         cleared = {"focus": "password", "second": "", "password": ""}
         desktop["require_empty_password"](cleared)
