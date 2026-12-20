@@ -99,6 +99,7 @@ jobs:
       - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
       - run: python3 tests/test_generate_frequency_data.py
       - run: python3 tests/test_word_context.py
+      - run: python3 tests/test_linux_desktop.py
       - name: Install desktop verification dependencies
         run: >-
           sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
@@ -108,6 +109,9 @@ jobs:
       - name: Verify supported desktop clients
         id: desktop-clients
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles --trace-input
+      - name: Compare Qt Wayland key repeat and pause with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --engine keyboard --trace-input
       - name: Repeat GTK Wayland scenarios independently
         if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input

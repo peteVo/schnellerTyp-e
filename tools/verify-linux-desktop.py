@@ -20,6 +20,20 @@ import urllib.request
 SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
+def require_editor(process, client):
+    status = process.poll()
+    if status is not None:
+        raise RuntimeError(f"{client} scratch editor exited with status {status}. See {client}.log")
+
+
+def editor_snapshot(process, client, path):
+    # A probe may leave a perfectly valid final snapshot after a crash.
+    require_editor(process, client)
+    snapshot = json.loads(path.read_text())
+    require_editor(process, client)
+    return snapshot
+
+
 def wait_for(read, predicate=bool, timeout=15):
     deadline = time.monotonic() + timeout
     last = None
@@ -152,6 +166,7 @@ Layout=
                            "event": event, **details})
 
     def send(command):
+        require_editor(application, client)
         action = next(iter(command))
         trace("send", action=action, length=len(command["text"]) if action == "text" else None)
         command["delayMs"] = key_delay_ms
@@ -268,7 +283,7 @@ Layout=
                 evaluate("document.getElementById('normal').focus()")
             else:
                 def state():
-                    return json.loads(state_file.read_text())
+                    return editor_snapshot(application, name, state_file)
             wait_for(state, lambda s: s and s.get("focus") == "normal")
             if comparison:
                 # Check the scratch child only. Do not retain process maps or host paths.
@@ -781,6 +796,7 @@ Layout=
                     (output / "diagnostics.json").write_text(json.dumps(report, indent=2))
                     results.append({"client": name, "engine": engine, "check": "diagnostic export excludes learned word", "passed": True})
                     print(f"PASS {name}: diagnostic export excludes learned word", flush=True)
+            require_editor(application, client)
             if connection:
                 connection.close()
             run("swaymsg", "kill")

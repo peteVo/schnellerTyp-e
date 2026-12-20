@@ -59,6 +59,8 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## R01 — reproducible bug triage before cosmetic masking
 - [x] Add an isolated queued Tab comparison with separate checks for the original field, empty destination, independent typing and return to the original field. Run it alongside the existing GTK controls.
+- [x] Detect a scratch editor exit before sending further input or trusting a cached snapshot. Verify the abort and clean-exit paths without a live desktop.
+- [ ] Inspect the additional Qt Wayland control using plain Fcitx and compare with the original required matrix.
 - [x] Isolate dispatch ordering from version differences using matched unmodified and serialized 5.1.8 modules. Verify the loaded module in each private Ubuntu client. Both unmodified builds failed. Keep the installed frontend gate open.
 - [x] Check the same serialized dispatch on Arch with the original installed comparisons still enabled. The 059851c branch passed 24/24 rapid, 24/24 Spanish and 103/103 profiles with sync unset.
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.
