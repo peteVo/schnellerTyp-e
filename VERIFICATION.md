@@ -2,6 +2,79 @@
 
 ## December 20 follow-up
 
+### Rounds fifteen and sixteen
+
+At `e2d73b8`, the [strict runner](tools/verify-automatic-quality.py)
+verified all 32 hashes and counts, passed 6/32 files and exited 1.
+Only three of the 28 independent files passed every threshold, all
+German. Relative to `5b782af` on the same 6,095 passages, 186 became
+exact and two regressed. French retained `trainee` where `traînée`
+was expected. European changed French `Un indice` to Spanish `Un índice`.
+Of 310 misses, 279 were positive conversions, 22 ambiguous forms and
+nine disabled languages. Every literal and Escape recovery case passed.
+These are whole-passage results, including switches within a sentence.
+
+| Set | Positive | Literal | Ambiguous | Disabled | Recovery | Exact conversion precision |
+|---|---:|---:|---:|---:|---:|---:|
+| borders FR | 9/12 | 4/4 | 4/4 | 11/12 | 4/4 | 9/11 |
+| borders ES | 11/12 | 4/4 | 4/4 | 9/12 | 4/4 | 11/14 |
+| borders DE | 12/12 | 4/4 | 4/4 | 11/12 | 4/4 | 12/13 |
+| borders European | 11/12 | 4/4 | 4/4 | 8/8 | 4/4 | 11/11 |
+| verbs FR | 3/10 | 3/3 | 5/5 | 3/3 | 3/3 | 3/3 |
+| verbs ES | 7/10 | 3/3 | 5/5 | 3/3 | 3/3 | 7/7 |
+| verbs DE | 10/10 | 3/3 | 5/5 | 3/3 | 3/3 | 10/10 |
+| verbs European | 5/10 | 3/3 | 5/5 | 3/3 | 3/3 | 5/5 |
+
+After freezing the boundary sets at `bcb6d8a`, round fifteen protected
+eight more disabled-language passages with no losses. Seven were on
+the new sets and one was on switch DE, now 6/6 disabled and 12/12
+precision. After freezing the verb sets at `b245015`, round sixteen
+restored twelve more passages without a loss. Eight were on the new
+sets. The other four increased round4 positives to 111/160 FR, 126/160 ES
+and 100/150 European, with precision 111/120, 126/129 and 100/147.
+All earlier hashes and targets remain unchanged.
+
+On the separate published word test, French/English changed 13 of
+11,476 German words instead of 36. It restored 633/1,016 French words
+and Spanish/English restored 567/822 Spanish words. European restored
+601/1,016 and 561/822 respectively. Other native counts were unchanged
+from round fourteen. This two-word experiment cannot measure the
+longer German adjective cue, which has separate engine tests.
+
+### Dictionary lookup cost
+
+Alternating the same [typing benchmark](tools/benchmark-typing.cpp)
+between `e2d73b8` and the ASCII lookup optimization gave the following
+medians over nine runs per build. Each run replayed 348,400 events
+in a MinGW Release build. All output checksums matched between these
+two builds. The [separate comparison with R00](#december-19-follow-up)
+has a known European difference. Timings are in microseconds per key.
+
+| Profile | p50 before → after | p95 before → after | p99 before → after |
+|---|---:|---:|---:|
+| French/English | 0.5 → 0.3 | 1.1 → 0.8 | 1.7 → 1.2 |
+| Spanish/English | 0.5 → 0.3 | 1.1 → 0.7 | 1.7 → 1.3 |
+| German/English | 1.0 → 0.7 | 3.1 → 2.3 | 4.5 → 3.4 |
+| European | 1.4 → 1.1 | 3.9 → 2.9 | 5.8 → 4.4 |
+| Automatic | 1.2 → 1.0 | 3.9 → 3.2 | 5.7 → 4.6 |
+| Vietnamese/English | 0.6 → 0.6 | 1.7 → 1.6 | 2.5 → 2.3 |
+
+### Both GTK input paths
+
+At `63633ca`, the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50630155539)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50630163062)
+passed seven of eight jobs each. All four serialized builds passed
+**207/207** with synchronous mode unset. Each retained the original
+175 checks and added eight rapid and eight Spanish assertions for each
+of the GTK filter and snooper routes. The harness requires the dispatched
+event's route in the callback marker. The private module requests
+surrounding text after the previous shortcut finishes and rechecks focus
+after the editor callback. The installed Ubuntu clients returned
+`manaexample.org` and `manan@example.org` for `manana@example.org`.
+Unmodified 5.1.8 returned `mana@example.org` and `@example.org`.
+
+### Earlier delivery and vocabulary measurements
+
 **Release blocked.** Both hosted Arch clients duplicated the first
 letter of the replacement at `37658f1`. Both Ubuntu clients lost text.
 The [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50605543688)

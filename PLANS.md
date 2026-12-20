@@ -18,7 +18,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay all 28 files and the published test partitions against 04bb6e2. Eight more passages exact without regressions and 23 fewer unintended German changes in French/English. Five of 28 files passed.
 - [x] Freeze 96 independent verb-form cases before testing agreement and inflection evidence.
 - [x] Measure additional grammatical cues in French, Spanish and European Automatic. Round sixteen added 24 French and 16 Spanish restorations on development text for both the pairwise and combined European modes.
-- [ ] Compare the locked change on all 32 files and the published test partitions. Keep the existing thresholds.
+- [x] Compare the locked change on all 32 files and the published test partitions. Twelve more exact passages, no losses and 6/32 strict files passed. Keep the existing thresholds.
+- [x] Measure and reduce repeated ASCII lookup work without changing any of the 6,095 results. See [nine paired runs](VERIFICATION.md#dictionary-lookup-cost).
 
 ## Priorities and dependency graph
 
@@ -34,8 +35,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R07 | Application profiles and configuration integrity | R06 | Application reload, target switches and sensitive transitions replayed against the real queue. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 175/175 on Ubuntu and Arch at e9e7333. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 4/24 strict files passed at 37658f1. Only the new German set passed all independent targets |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
+| R11 | Language correctness and technical literals | R01,R05 | 6/32 strict files passed at e2d73b8, including 3/28 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

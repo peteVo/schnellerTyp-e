@@ -25,13 +25,15 @@ struct LexiconEntry {
 
 char32_t lowerLatin(char32_t c)
 {
+    if (c < 0x80)
+        return unicode::toLowerAscii(c);
     if (const auto letter = vn::decompose(c))
         return vn::compose(letter->letter.base, letter->letter.mark, letter->tone, false);
     if (c == U'ẞ')
         return U'ß';
     if (c >= U'À' && c <= U'Þ' && c != U'×')
         return c + 32;
-    return unicode::toLowerAscii(c);
+    return c;
 }
 
 std::u32string lower(std::u32string_view word)
@@ -46,7 +48,9 @@ std::u32string lower(std::u32string_view word)
 std::u32string frequencyKey(std::u32string_view word)
 {
     std::u32string result;
-    for (const char32_t c : lower(word)) {
+    result.reserve(word.size());
+    for (const auto character : word) {
+        const auto c = lowerLatin(character);
         if (c == U'ß')
             result += U"ss";
         else
@@ -68,6 +72,19 @@ int frequencyByKey(const std::array<LexiconEntry, N>& dictionary, std::string_vi
 template<std::size_t N>
 int frequency(const std::array<LexiconEntry, N>& dictionary, std::u32string_view word)
 {
+    // Most input prefixes already fit the UTF-8 key buffer as ASCII.
+    // Fall back to the full Unicode fold for sharp S and marked letters.
+    std::array<char, accent::MaxWordLength> key;
+    if (word.size() <= key.size()) {
+        std::size_t n = 0;
+        for (const auto c : word) {
+            if (c >= 0x80)
+                break;
+            key[n++] = static_cast<char>(unicode::toLowerAscii(c));
+        }
+        if (n == word.size())
+            return frequencyByKey(dictionary, std::string_view(key.data(), n));
+    }
     return frequencyByKey(dictionary, unicode::toUtf8(frequencyKey(word)));
 }
 
