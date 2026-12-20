@@ -1,0 +1,48 @@
+positive	Le geologue examine le cristal. The sample is dry.	Le géologue examine le cristal. The sample is dry.
+positive	El medico revisa el informe. Please wait outside.	El médico revisa el informe. Please wait outside.
+positive	Die Fluesse sind breit. The coast is near.	Die Flüsse sind breit. The coast is near.
+positive	Une ephemeride indique les phases de la lune.	Une éphéméride indique les phases de la lune.
+positive	Hay un murcielago en la cueva.	Hay un murciélago en la cueva.
+positive	Der Leuchtturm steht an der Kueste.	Der Leuchtturm steht an der Küste.
+positive	Cette mosaique couvre le mur.	Cette mosaïque couvre le mur.
+positive	El deposito contiene agua limpia.	El depósito contiene agua limpia.
+positive	Die Raeder drehen sich im Wind.	Die Räder drehen sich im Wind.
+positive	Le jardinier replante des geraniums.	Le jardinier replante des géraniums.
+positive	Las montanas rodean el lago.	Las montañas rodean el lago.
+positive	Das Buecherregal ist aus Holz.	Das Bücherregal ist aus Holz.
+positive	La peniche remonte le canal.	La péniche remonte le canal.
+positive	El telefono suena dos veces.	El teléfono suena dos veces.
+positive	Die Fussgaenger gehen nach links.	Die Fußgänger gehen nach links.
+positive	Les legumes arrivent du marché.	Les légumes arrivent du marché.
+positive	El kilometro final parece largo.	El kilómetro final parece largo.
+positive	Die Faehre startet am Montag.	Die Fähre startet am Montag.
+positive	Une legende accompagne la carte. El mapa indica el oceano.	Une légende accompagne la carte. El mapa indica el océano.
+positive	El barco sigue el rio. Die Tueren sind offen.	El barco sigue el río. Die Türen sind offen.
+literal	La variable geologue_id reste fixe.	La variable geologue_id reste fixe.
+literal	Use the command --numero today.	Use the command --numero today.
+literal	El enlace apunta a /srv/telefono/info ahora.	El enlace apunta a /srv/telefono/info ahora.
+literal	Write to service@kueste.example for help.	Write to service@kueste.example for help.
+literal	Der Code lautet BAE_17.	Der Code lautet BAE_17.
+literal	The article contains five figures.	The article contains five figures.
+literal	Le café près du cinéma est fermé.	Le café près du cinéma est fermé.
+literal	Miércoles en Málaga.	Miércoles en Málaga.
+ambiguous	Un train arrive sur le quai.	Un train arrive sur le quai.
+ambiguous	La forma depende del material.	La forma depende del material.
+ambiguous	Das Schloss steht leer.	Das Schloss steht leer.
+ambiguous	La villa est encore vide.	La villa est encore vide.
+ambiguous	Mi hermana canta muy bien.	Mi hermana canta muy bien.
+ambiguous	Eine Reise beginnt am Bahnhof.	Eine Reise beginnt am Bahnhof.
+ambiguous	Le guide explique le plan.	Le guide explique le plan.
+ambiguous	El director firma el contrato.	El director firma el contrato.
+disabled	Anh ddang ddocj sachj.	Anh ddang ddocj sachj.
+disabled	Chungs tooi ddi hocj.	Chungs tooi ddi hocj.
+disabled	Hoom nay tooi owr nhaf.	Hoom nay tooi owr nhaf.
+disabled	Em ddang mowr cuwar.	Em ddang mowr cuwar.
+disabled	Ban ddax veef chuwa?	Ban ddax veef chuwa?
+disabled	Tooi muoons ddi booj.	Tooi muoons ddi booj.
+recovery	ephemeride	ephemeride
+recovery	geraniums	geraniums
+recovery	kilometro	kilometro
+recovery	montanas	montanas
+recovery	fussgaenger	fussgaenger
+recovery	kuestenort	kuestenort

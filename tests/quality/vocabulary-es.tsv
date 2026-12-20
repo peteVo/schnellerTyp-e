@@ -1,0 +1,48 @@
+positive	La brujula apunta al norte.	La brújula apunta al norte.
+positive	El termometro del muelle marca veinte grados.	El termómetro del muelle marca veinte grados.
+positive	La excursion termina al mediodía.	La excursión termina al mediodía.
+positive	Una cupula de cobre cubre la torre.	Una cúpula de cobre cubre la torre.
+positive	Las luciernagas iluminan el sendero.	Las luciérnagas iluminan el sendero.
+positive	El sistema requiere una actualizacion urgente.	El sistema requiere una actualización urgente.
+positive	Los estudiantes visitan el observatorio astronomico.	Los estudiantes visitan el observatorio astronómico.
+positive	La biblioteca conserva un catalogo antiguo.	La biblioteca conserva un catálogo antiguo.
+positive	Una helice mueve el aire caliente.	Una hélice mueve el aire caliente.
+positive	El semaforo cambia de color.	El semáforo cambia de color.
+positive	Mis vecinos preparan un te de manzanilla.	Mis vecinos preparan un té de manzanilla.
+positive	Los obreros revisan la tuberia principal.	Los obreros revisan la tubería principal.
+positive	La aldea celebra una tradicion local.	La aldea celebra una tradición local.
+positive	Mi hermana practica fotografia nocturna.	Mi hermana practica fotografía nocturna.
+positive	El oceano refleja la luz de la luna.	El océano refleja la luz de la luna.
+positive	La muestra contiene particulas de polvo.	La muestra contiene partículas de polvo.
+positive	La precipitacion aumenta durante el invierno.	La precipitación aumenta durante el invierno.
+positive	Su descripcion coincide con la imagen.	Su descripción coincide con la imagen.
+positive	El buzo observa un cardumen de atun.	El buzo observa un cardumen de atún.
+positive	Los relampagos anuncian la tormenta.	Los relámpagos anuncian la tormenta.
+literal	Read the file cupula.json today.	Read the file cupula.json today.
+literal	La clave catalogo_id debe quedar intacta.	La clave catalogo_id debe quedar intacta.
+literal	Send to equipo@fotografia.example tomorrow.	Send to equipo@fotografia.example tomorrow.
+literal	Edit /opt/actualizacion/data manually.	Edit /opt/actualizacion/data manually.
+literal	Guarda brujula88 en el registro.	Guarda brujula88 en el registro.
+literal	The old engine stopped at the station.	The old engine stopped at the station.
+literal	La cuestión quedó resuelta.	La cuestión quedó resuelta.
+literal	El pingüino nada junto al hielo.	El pingüino nada junto al hielo.
+ambiguous	El conductor mira la carretera.	El conductor mira la carretera.
+ambiguous	Ella prepara la comida en casa.	Ella prepara la comida en casa.
+ambiguous	Yo camino junto al puerto.	Yo camino junto al puerto.
+ambiguous	Mi padre trabaja en casa.	Mi padre trabaja en casa.
+ambiguous	La receta usa una taza de harina.	La receta usa una taza de harina.
+ambiguous	La pesca termina en abril.	La pesca termina en abril.
+ambiguous	El mapa muestra la capital.	El mapa muestra la capital.
+ambiguous	Yo estudio por la noche.	Yo estudio por la noche.
+disabled	Le batiment ferme le soir.	Le batiment ferme le soir.
+disabled	Der Loewe bleibt im Schatten.	Der Loewe bleibt im Schatten.
+disabled	La foret semble calme.	La foret semble calme.
+disabled	Le bateau traverse la riviere.	Le bateau traverse la riviere.
+disabled	Der Sturm bringt Kaelte.	Der Sturm bringt Kaelte.
+disabled	Une lumiere traverse le rideau.	Une lumiere traverse le rideau.
+recovery	precipitacion	precipitacion
+recovery	tuberia	tuberia
+recovery	relampagos	relampagos
+recovery	actualizacion	actualizacion
+recovery	fotografia	fotografia
+recovery	luciernagas	luciernagas

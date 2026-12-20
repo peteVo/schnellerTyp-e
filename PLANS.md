@@ -6,6 +6,11 @@
 
 Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then French and Spanish, followed by German and European Automatic. Investigate architectural changes when incremental scoring stalls. The owner authorized further R11 optimization beyond the original three rounds. Keep the existing thresholds and all frozen cases. Freeze new independent evaluation material before changing policy, tune only on development material and report every result separately. Defer physical and owner-dependent tests. No unattended live hook, merge or publication.
 
+## December 20 follow-up
+
+- [x] Freeze 192 additional passages before evaluating coverage of less frequent words. Check distinct inputs and counts against all earlier groups.
+- [ ] Measure cross-language screening on development data, then evaluate the locked policy on all 24 files and the published test partitions. Keep every existing target.
+
 ## Priorities and dependency graph
 
 | ID | Deliverable | Prerequisite | State |

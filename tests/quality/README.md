@@ -101,7 +101,7 @@ All thresholds still apply, including on the smaller categories.
 
 Run `python tools/verify-automatic-quality.py PATH_TO_RUNNER` with the
 built `schnellertype_automatic_quality_tests` executable. It checks the
-LF-normalized SHA-256 values and counts for all five groups before
+LF-normalized SHA-256 values and counts for all six groups before
 starting, reports all profiles and fails if any threshold is missed.
 
 | File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 |
@@ -193,3 +193,20 @@ scenario. Report separately because there is shared vocabulary.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `switch-de.tsv` | 12 | 6 | 12 | 6 | 4 | `54b9364b69c2cbb262f37a350929c9f32cd22a2bf1b44b3c7fe13a2bbe517261` |
 | `switch-european.tsv` | 12 | 6 | 12 | 6 | 4 | `efa71885a7931f9776e5e899118e6e84414bf676bfdd45a9e674606eb3ea2abe` |
+
+## Vocabulary coverage
+
+Four supplementary, synthetic sets exercise ordinary and specialized
+vocabulary in short sentences, ambiguous words, paths, email, disabled
+languages and Escape. Some positive inputs retain existing accents on
+surrounding words. Complete inputs do not repeat earlier files. Vocabulary
+can overlap. The sets were authored before querying the engine for these
+inputs. Score every passage exactly and report separately from the other
+five groups.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `vocabulary-fr.tsv` | 20 | 8 | 8 | 6 | 6 | `6b788985d8ff0ac840649e67611bc981e70e78bb1d0bead6b32875fffa1c295e` |
+| `vocabulary-es.tsv` | 20 | 8 | 8 | 6 | 6 | `7e383006c85865980f50216f5740c090dbebb587d1182e1b3b63c66460f5a818` |
+| `vocabulary-de.tsv` | 20 | 8 | 8 | 6 | 6 | `ea8a3567d7f5d144532051044263c0cb2d94a1d26e40714615bd2b15164c409d` |
+| `vocabulary-european.tsv` | 20 | 8 | 8 | 6 | 6 | `9a48c6052976f92a567eea7a97d2be0f9623de23b3bb0299eb1e3515e6041247` |

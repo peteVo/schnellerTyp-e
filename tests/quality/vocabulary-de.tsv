@@ -1,0 +1,48 @@
+positive	Die Bruecke verbindet zwei Inseln.	Die Brücke verbindet zwei Inseln.
+positive	Wir folgen dem Fussweg am See.	Wir folgen dem Fußweg am See.
+positive	Die Schuelerinnen warten am Eingang.	Die Schülerinnen warten am Eingang.
+positive	Der Kuehlschrank brummt leise.	Der Kühlschrank brummt leise.
+positive	Ein kleines Baechlein fließt vorbei.	Ein kleines Bächlein fließt vorbei.
+positive	Die Moewen kreisen am Hafen.	Die Möwen kreisen am Hafen.
+positive	Der Baecker holt das Brot aus dem Ofen.	Der Bäcker holt das Brot aus dem Ofen.
+positive	Wir besuchen eine Ausstellung über Voegel.	Wir besuchen eine Ausstellung über Vögel.
+positive	Die Daecher sind noch nass.	Die Dächer sind noch nass.
+positive	Der Zug hat zehn Minuten Verspaetung.	Der Zug hat zehn Minuten Verspätung.
+positive	Im Fruehling wachsen hier Tulpen.	Im Frühling wachsen hier Tulpen.
+positive	Die Baeume stehen am Weg.	Die Bäume stehen am Weg.
+positive	Eine Muehle liegt am Bach.	Eine Mühle liegt am Bach.
+positive	Der Fussballplatz ist leer.	Der Fußballplatz ist leer.
+positive	Die Tuerklinke wackelt.	Die Türklinke wackelt.
+positive	Die Buerste liegt im Schrank.	Die Bürste liegt im Schrank.
+positive	Das Gemuese kommt aus dem Garten.	Das Gemüse kommt aus dem Garten.
+positive	Der Bergfuehrer kennt den Weg.	Der Bergführer kennt den Weg.
+positive	Die Gluehbirne muss ersetzt werden.	Die Glühbirne muss ersetzt werden.
+positive	Mein Schluesselbund ist verschwunden.	Mein Schlüsselbund ist verschwunden.
+literal	Open the file bruecke.txt with an editor.	Open the file bruecke.txt with an editor.
+literal	Der Eintrag heißt schueler_id.	Der Eintrag heißt schueler_id.
+literal	The path is /srv/muehle/log today.	The path is /srv/muehle/log today.
+literal	Mail goes to info@gemuese.example now.	Mail goes to info@gemuese.example now.
+literal	Set the switch --fuer on startup.	Set the switch --fuer on startup.
+literal	The message reached the office.	The message reached the office.
+literal	Die Häuser sind weiß.	Die Häuser sind weiß.
+literal	Über dem See ziehen Wolken auf.	Über dem See ziehen Wolken auf.
+ambiguous	Das Feuer brennt im Ofen.	Das Feuer brennt im Ofen.
+ambiguous	Der neue Fahrer wartet hier.	Der neue Fahrer wartet hier.
+ambiguous	Das Essen steht bereit.	Das Essen steht bereit.
+ambiguous	Die Quelle ist klar.	Die Quelle ist klar.
+ambiguous	Der Koffer steht im Flur.	Der Koffer steht im Flur.
+ambiguous	Die Messe dauert zwei Tage.	Die Messe dauert zwei Tage.
+ambiguous	Ich lese eine lange Geschichte.	Ich lese eine lange Geschichte.
+ambiguous	Der Fluss ist im Winter kalt.	Der Fluss ist im Winter kalt.
+disabled	Le jardin est bien arrose.	Le jardin est bien arrose.
+disabled	El tren llega el miercoles.	El tren llega el miercoles.
+disabled	Le depart est proche.	Le depart est proche.
+disabled	Una lampara ilumina el suelo.	Una lampara ilumina el suelo.
+disabled	La reunion se termine tard.	La reunion se termine tard.
+disabled	Ella lleva una camara nueva.	Ella lleva una camara nueva.
+recovery	tuerklinke	tuerklinke
+recovery	gluehbirne	gluehbirne
+recovery	schluesselbund	schluesselbund
+recovery	kuehlschrank	kuehlschrank
+recovery	bergfuehrer	bergfuehrer
+recovery	fussweg	fussweg

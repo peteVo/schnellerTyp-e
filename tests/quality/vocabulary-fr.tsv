@@ -1,0 +1,48 @@
+positive	Le belvedere domine la vallée.	Le belvédère domine la vallée.
+positive	On observe une nebuleuse près de cette étoile.	On observe une nébuleuse près de cette étoile.
+positive	Les abeilles visitent les paquerettes du jardin.	Les abeilles visitent les pâquerettes du jardin.
+positive	Il faut surveiller la temperature du four.	Il faut surveiller la température du four.
+positive	Au fond du tiroir repose un repertoire jauni.	Au fond du tiroir repose un répertoire jauni.
+positive	Nous essayons un itineraire moins long.	Nous essayons un itinéraire moins long.
+positive	Le mecanicien range sa clé dans le coffre.	Le mécanicien range sa clé dans le coffre.
+positive	La secheresse a ralenti la croissance.	La sécheresse a ralenti la croissance.
+positive	La chercheuse décrit le phenomene en détail.	La chercheuse décrit le phénomène en détail.
+positive	Le generique commence dans le noir.	Le générique commence dans le noir.
+positive	Le douanier vérifie la provenance des epices.	Le douanier vérifie la provenance des épices.
+positive	Il retire les etiquettes de la boîte.	Il retire les étiquettes de la boîte.
+positive	Le train ralentit dans la montee.	Le train ralentit dans la montée.
+positive	Son grand-père porte des bretelles rayees.	Son grand-père porte des bretelles rayées.
+positive	Cette corde a une elasticite remarquable.	Cette corde a une élasticité remarquable.
+positive	Le laboratoire examine des echantillons de roche.	Le laboratoire examine des échantillons de roche.
+positive	Elle dessine le perimetre du champ.	Elle dessine le périmètre du champ.
+positive	La cave abrite un vieux congelateur.	La cave abrite un vieux congélateur.
+positive	Les élèves parlent de la biodiversite locale.	Les élèves parlent de la biodiversité locale.
+positive	Ce livre décrit la metamorphose du papillon.	Ce livre décrit la métamorphose du papillon.
+literal	Fetch the file nebuleuse.bin in the morning.	Fetch the file nebuleuse.bin in the morning.
+literal	The key generique_header is internal.	The key generique_header is internal.
+literal	Mail to archives@repertoire.example today.	Mail to archives@repertoire.example today.
+literal	On utilise /var/lib/epices/data pour le test.	On utilise /var/lib/epices/data pour le test.
+literal	Conserver elasticite42 sans changement.	Conserver elasticite42 sans changement.
+literal	The telescope needs a new lens.	The telescope needs a new lens.
+literal	La mesure vaut 18 °C.	La mesure vaut 18 °C.
+literal	Une rivière coule près de la forêt.	Une rivière coule près de la forêt.
+ambiguous	La plante verte reste sur le balcon.	La plante verte reste sur le balcon.
+ambiguous	Elle ferme le coffre en silence.	Elle ferme le coffre en silence.
+ambiguous	Cette annonce semble correcte.	Cette annonce semble correcte.
+ambiguous	Notre association finance un projet.	Notre association finance un projet.
+ambiguous	Le patron commande les fournitures.	Le patron commande les fournitures.
+ambiguous	Il termine le travail avec soin.	Il termine le travail avec soin.
+ambiguous	Le livre contient une carte.	Le livre contient une carte.
+ambiguous	La formule reste valable.	La formule reste valable.
+disabled	La vegetacion cubre la roca.	La vegetacion cubre la roca.
+disabled	El arbol crece junto al muro.	El arbol crece junto al muro.
+disabled	Diese Bruecke ist alt.	Diese Bruecke ist alt.
+disabled	El oceano parece tranquilo.	El oceano parece tranquilo.
+disabled	La estacion central abre tarde.	La estacion central abre tarde.
+disabled	Der Bahnhof hat fuenf Gleise.	Der Bahnhof hat fuenf Gleise.
+recovery	metamorphose	metamorphose
+recovery	elasticite	elasticite
+recovery	secheresse	secheresse
+recovery	generique	generique
+recovery	biodiversite	biodiversite
+recovery	belvedere	belvedere
