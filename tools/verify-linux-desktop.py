@@ -61,18 +61,28 @@ def require_empty_password(snapshot):
         raise RuntimeError("Scratch password transition did not leave both fields clear with password focus")
 
 
-def require_clear_before_preedit(trace):
+def require_clear_before_preedit(trace, *, expected_length=1):
     """Check editor callbacks for a single queued replacement, in delivery order."""
     cleared = False
+    composing = 0
     for kind, length in re.findall(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", trace, re.M):
+        size = int(length)
+        # A late reset can erase the preedit even after the selection was
+        # cleared in time. Don't let a subsequent token satisfy this check.
+        if composing and (kind == "edit" or not size):
+            break
         if kind == "edit":
-            if int(length):
+            if size:
                 raise RuntimeError("GTK inserted text before the replacement preedit")
             cleared = True
-        elif int(length):
+        elif size:
             if not cleared:
                 raise RuntimeError("GTK started replacement preedit before clearing the selection")
-            return
+            composing = size
+            if composing >= expected_length:
+                return
+    if composing:
+        raise RuntimeError(f"GTK replacement preedit ended at {composing} of {expected_length} characters")
     raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
@@ -529,13 +539,17 @@ Layout=
                             if split:
                                 send({"text": raw[:split]})
                         type_text(raw[split:])
-                        check(f"Spanish technical tokens after clear {attempt}", "normal",
-                              SPANISH_TECHNICAL + " ` `+ ", raw)
-                        if offset is not None:
-                            with trace_path.open("rb") as log:
-                                log.seek(offset)
-                                require_clear_before_preedit(log.read().decode(errors="replace"))
-                            print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
+                        try:
+                            check(f"Spanish technical tokens after clear {attempt}", "normal",
+                                  SPANISH_TECHNICAL + " ` `+ ", raw)
+                        finally:
+                            # Diagnose ordering on a failed exact check too.
+                            if offset is not None:
+                                with trace_path.open("rb") as log:
+                                    log.seek(offset)
+                                    require_clear_before_preedit(log.read().decode(errors="replace"),
+                                                                 expected_length=len(raw.partition(" ")[0]))
+                                print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
                         set_mode("es")

@@ -918,3 +918,9 @@
 - MinGW ZIP 45,438,246 bytes SHA-256 `d6d2c65aaad4ebfaed4bc5bfc233678e7ef871ffda3dec857139c74cb23a75bc`. MSVC ZIP 50,653,432 bytes SHA-256 `54f19dfdacdc77358948088e6ebd3f824adf3f7a4acf12a3dc0f30f501304e46`.
 - Four new short-word TSVs each cover 10 positive, four literal, six ambiguous, four disabled and two recovery cases. Removed three duplicate inputs before evaluation. No repeated inputs within the new group or against earlier files. Verified categories and checksums for 50 files and 6,519 passages, Python 24/24. No policy change or replay of the new inputs before their freeze.
 - Next assess the frozen baseline, then evaluate short-word evidence on public development text. Inspect pending Ubuntu and Arch traces, including the installed Arch failure on the push. GTK delivery and language targets remain blockers. Physical checks deferred.
+
+## 2026-12-21 — R01 and R10 trace the complete replacement
+
+- Parent `cd0272d9091f8185e46c8f82e010e2971bff12ce` on feat/retro-workstation. [First short-word baseline](../VERIFICATION.md#short-word-baseline) 13/50, exit 1. The full comparison with 5b782af gained 223 passages and lost two. Held-out material remains separate.
+- On 791f2db the installed Arch push duplicated the first letter in `hhôm `, while the PR passed. Both private comparisons passed 207/207. The [Ubuntu 15fa338 trace](../VERIFICATION.md#replacement-preedit-after-a-timely-clear) also showed preedit loss after GTK had already cleared the field. Added checks in tools/verify-linux-desktop.py and tests/test_linux_desktop.py. No wait, retry, sync-mode change or system install.
+- Python 27/27. Offline replay of retained synthetic traces detected two additional interruptions and all previously identified late clears. All 240 serialized and 56 synchronous traces passed. Next inspect hosted comparisons and continue language development. Installed GTK and strict language gates remain open.

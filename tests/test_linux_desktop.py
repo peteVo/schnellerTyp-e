@@ -23,6 +23,23 @@ class ReplacementOrderTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "before clearing"):
             desktop["require_clear_before_preedit"](self.compose + self.clear + self.compose)
 
+    def test_address_can_arrive_in_batches(self):
+        desktop["require_clear_before_preedit"](
+            self.clear + self.compose + "scratch-preedit 23 normal length=7\n"
+            "scratch-preedit 24 normal length=18\nscratch-preedit 25 normal length=0\n",
+            expected_length=18)
+
+    def test_reset_or_commit_after_at_cannot_be_hidden_by_the_next_word(self):
+        for event in ("scratch-preedit 24 normal length=0", "scratch-edit 24 normal length=7 cursor=7"):
+            trace = (self.clear + self.compose + "scratch-preedit 23 normal length=7\n"
+                     + event + "\nscratch-preedit 25 normal length=18\n")
+            with self.subTest(event=event), self.assertRaisesRegex(RuntimeError, "ended at 7 of 18"):
+                desktop["require_clear_before_preedit"](trace, expected_length=18)
+
+    def test_truncated_trace_is_not_a_complete_address(self):
+        with self.assertRaisesRegex(RuntimeError, "ended at 1 of 18"):
+            desktop["require_clear_before_preedit"](self.clear + self.compose, expected_length=18)
+
     def test_nonempty_edit_is_not_a_clear(self):
         with self.assertRaisesRegex(RuntimeError, "inserted text"):
             desktop["require_clear_before_preedit"]("scratch-edit 20 normal length=4\n" + self.compose)

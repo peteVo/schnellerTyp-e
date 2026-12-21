@@ -2,6 +2,38 @@
 
 ## December 21 follow-up
 
+### Replacement preedit after a timely clear
+
+On the [unmodified GTK 5.1.8 comparison](https://github.com/peteVo/schnellerTyp-e/actions/runs/50763965574/job/156649983363)
+at `15fa338`, trace `gs7jp2m1` shows an additional failure mode.
+GTK received @ at 1213492434 µs, replayed Backspace at 1213493817
+and reported an empty field at 1213493999. Preedit went from one to
+seven characters before dropping to zero at 1213495203 with no
+intervening document insertion. Only `example.org` survived. A timely
+clear alone cannot prove that the queued input reached the document.
+
+The queued Spanish addon comparison now requires uninterrupted preedit
+through the first address in addition to the existing clear order and
+exact document checks. It permits batched callbacks. A reset or document
+edit before the address reaches 18 characters fails even if the next
+word reaches that length. The trace is checked on timeout too.
+
+Across retained synthetic backlog traces, the extra check identified
+two interruptions after a timely clear, one at four characters on an
+installed module and one at seven on the unmodified build. Existing
+order checks caught 28 late clears on installed modules and 15 on
+unmodified builds. Twelve installed trials, 240 private serialized and
+56 synchronous trials passed both trace checks. These are diagnostic
+samples from multiple commits, not an estimate of failure rates.
+
+### Short-word baseline
+
+At `cd0272d` the runner verified 50 manifests and passed 13 files,
+including ten of 46 independent files. Exit 1. The four new reports
+had 1/10 French, 0/10 Spanish, 10/10 German and 4/10 European positives.
+All 64 new literal, ambiguous, disabled and recovery rows passed.
+There were no changes on these 104 new cases compared with `5b782af`.
+
 ### Round twenty-five
 
 At `791f2db` the strict runner exited 1, with 12/46 files passing
