@@ -2,6 +2,31 @@
 
 ## December 21 follow-up
 
+### Short-word development
+
+The prior three-word replay missed 602 French prepositions typed as
+`a` and 149 Spanish occurrences of `más` on development text. A single
+word can also be the verb `a`, the English article or the conjunction
+`mas`. The first experiment reused the existing grammatical cue. It
+mistook the noun in `Cet été a été sec` for a verb and changed a quoted
+Spanish label. A separate direct-adjacency check fixed both and lets
+the longer-lived grammar tests keep their original behavior.
+
+On the public development partitions the revised rule gained five French
+and 19 Spanish restorations in both pairwise and European, with no change
+to the aggregate count of plain-word edits. Authored development scores
+were unchanged, including French at 144/152.
+
+For a separate diagnostic, select every lowercase folded `a` and `mas`
+from the four UD **training** partitions with the same three preceding
+words. Across 7,724 French, 7,095 Spanish, 3,572 English and 17 German
+occurrences, French/English restored 48 and Spanish/English 134.
+European restored 45 French and 134 Spanish. Two French and five Spanish
+source spellings no longer matched in each enabled mode. All seven
+count as mismatches even where the source appears to omit an accent.
+No English, German or disabled-language token in this slice was edited.
+These diagnostics are separate from the independent gate.
+
 ### Replacement preedit after a timely clear
 
 On the [unmodified GTK 5.1.8 comparison](https://github.com/peteVo/schnellerTyp-e/actions/runs/50763965574/job/156649983363)

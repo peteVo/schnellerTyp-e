@@ -52,6 +52,8 @@ private:
         FrenchPhrase, SpanishPhrase, GermanPhrase, GermanConnector,
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
+    enum class FunctionCue { None, FrenchPreposition, SpanishDegree };
+    [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
     [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, int score) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
@@ -76,6 +78,7 @@ private:
     std::u32string emitted_;
     AutoLanguage context_ = AutoLanguage::Literal;
     Cue cue_ = Cue::None;
+    FunctionCue functionCue_ = FunctionCue::None;
     bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;

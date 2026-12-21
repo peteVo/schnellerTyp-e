@@ -617,6 +617,46 @@ void testCombinedProfiles()
     check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
           U"El término es nuevo. Yo termino pronto. ", *spanish);
     check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
+    check("French location after a verb", U"Elle est a Brest. Nous sommes a bord. ",
+          U"Elle est à Brest. Nous sommes à bord. ", *french);
+    check("European French preposition", U"Ils sont a table. Il est a Nice. ",
+          U"Ils sont à table. Il est à Nice. ", *western);
+    check("French auxiliary and English article", U"Il a fini. Buy a ticket. EST a ",
+          U"Il a fini. Buy a ticket. EST a ", *french);
+    check("French location technical forms", U"Elle est a.py Il est a@b.fr ",
+          U"Elle est a.py Il est a@b.fr ", *french);
+    check("Spanish comparative", U"Es mucho mas barato. El mas grande. ",
+          U"Es mucho más barato. El más grande. ", *spanish);
+    check("European Spanish degree", U"Las mas caras. Mucho mas tarde. ",
+          U"Las más caras. Mucho más tarde. ", *western);
+    check("Spanish conjunction and technical forms", U"Quise ir, mas no pude. El mas.log ",
+          U"Quise ir, mas no pude. El mas.log ", *spanish);
+    check("European French farmhouse and Spanish name", U"Un mas en Provence. El Mas. ",
+          U"Un mas en Provence. El Mas. ", *western);
+    check("French summer noun", U"Cet été a été sec. ", U"Cet été a été sec. ", *french);
+    check("French quoted label", U"Le code est « a ». ", U"Le code est « a ». ", *french);
+    check("Spanish quoted label", U"El « mas » del poema. ", U"El « mas » del poema. ", *spanish);
+    check("Spanish quantity after preposition", U"Viene con mas agua. Sale sin mas. ",
+          U"Viene con más agua. Sale sin más. ", *spanish);
+    check("Spanish phrase in French mode", U"Viene con mas agua. ", U"Viene con mas agua. ", *french);
+    check("Spanish direct input", U"El más bajo. Mucho más. ", U"El más bajo. Mucho más. ", *spanish);
+    check("Spanish abbreviation and extra space", U"EL mas. El  mas. ", U"EL mas. El  mas. ", *spanish);
+    check("Longer tokens supersede the short preview", U"Elle est avec lui. El maestro. ",
+          U"Elle est avec lui. El maestro. ", *western);
+    auto literals = registry.create("auto-european");
+    literals->applyOptions({{"literalWords", "a,mas"}});
+    check("Short personal literals", U"Elle est a Brest. El mas grande. ",
+          U"Elle est a Brest. El mas grande. ", *literals);
+    st::CompositionSession degree(registry.create("auto-es-en"));
+    for (const auto c : std::u32string_view(U"Mucho mas"))
+        degree.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("Spanish degree Escape", degree.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"mas");
+    typeKeys(*french, U"Elle est ");
+    french->reset();
+    checkTrue("French location ends on reset", typeKeys(*french, U"a ") == U"a ");
+    typeKeys(*spanish, U"Mucho ");
+    spanish->reset();
+    checkTrue("Spanish degree ends on reset", typeKeys(*spanish, U"mas ") == U"mas ");
     check("French nominal competing with a present verb", U"Ce procede. Il procede. ",
           U"Ce procédé. Il procède. ", *french);
     check("European contracted French article", U"Du president. Du diocese. ",

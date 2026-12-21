@@ -65,6 +65,17 @@ without independently choosing French or Spanish. An existing accented
 spelling can supply evidence without changing the displayed text. A reset
 discards both categories.
 
+Very short words have a separate cue that expires at a second space,
+quotation mark or other boundary. In established French, a lowercase
+finite form of être can support `à` over the verb `a`. The participle
+`été` can also mean summer and does not provide that cue. In Spanish,
+a determiner, degree word or preposition such as `sin` can support
+comparative `más` over the conjunction `mas`. Shared articles alone
+are insufficient. Both inferences require lowercase input, a leading
+accented dictionary spelling and the usual competition against other
+languages. A longer token replaces the provisional preview. Personal
+literals, technical tokens and Escape still take priority.
+
 French/English, Spanish/English and German/English can also abstain when
 the previous unchanged word strongly favors a disabled language and
 the current word also occurs in that language. French/English can preserve

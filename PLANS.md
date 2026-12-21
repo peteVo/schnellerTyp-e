@@ -25,7 +25,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Verify both Windows kits on 791f2db, including the 46 original reports, staged and extracted packages and synthetic capture tests.
 - [x] Replay all 50 reports at cd0272d and compare with 5b782af. The strict gate still fails with 13/50 files passing.
 - [x] Reproduce preedit loss after a timely GTK clear and require uninterrupted preedit through the address in the traced comparison.
-- [ ] Inspect pending hosted results and investigate competing short words on development material only.
+- [x] Investigate French prepositions and Spanish degree words on development material. Check names, quotations, recovery, technical text and language switches.
+- [ ] Inspect remaining hosted results, round twenty-six strict reports, public test partitions and both candidate builds. Update draft #9.
 
 ## December 20 follow-up
 

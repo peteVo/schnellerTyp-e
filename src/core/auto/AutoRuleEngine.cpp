@@ -271,6 +271,12 @@ bool spanishPreterite(std::u32string_view word, accent::Candidates& forms)
     return true;
 }
 
+bool spanishDeterminer(std::u32string_view word)
+{
+    return word == U"el" || word == U"una" || word == U"los" || word == U"las"
+        || word == U"unos" || word == U"unas";
+}
+
 bool spanishNominal(const accent::Candidates& forms)
 {
     // A determiner favours initial or internal stress over a competing
@@ -440,6 +446,7 @@ AutoRuleEngine::AutoRuleEngine(const AutomaticProfile& profile)
 
 void AutoRuleEngine::clearWord() noexcept
 {
+    functionCue_ = FunctionCue::None;
     raw_.clear();
     emitted_.clear();
     literal_ = false;
@@ -679,14 +686,35 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         if ((word == U"del" || word == U"al")
             && !(context_ == AutoLanguage::English && unicode::isAsciiUpper(candidate.text.front())))
             return Cue::SpanishContraction;
-        if (word == U"el" || word == U"una" || word == U"los" || word == U"las"
-            || word == U"unos" || word == U"unas")
+        if (spanishDeterminer(word))
             return Cue::SpanishDeterminer;
         if (word == U"mi" || word == U"tu" || word == U"su" || word == U"este"
             || word == U"esta" || word == U"ese" || word == U"esa")
             return Cue::SpanishModifier;
     }
     return Cue::None;
+}
+
+AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& candidate) const
+{
+    if (profile_.policy != AutoPolicy::European || literal_ || candidate.text.size() > 8)
+        return FunctionCue::None;
+    const auto& word = candidate.text;
+    // Only finite forms in an established French phrase. The participle
+    // été also means summer and can itself be the subject of avoir.
+    if (candidate.language == AutoLanguage::French && context_ == AutoLanguage::French
+        && (word == U"est" || word == U"était" || word == U"sera" || word == U"suis"
+            || word == U"sommes" || word == U"êtes" || word == U"sont" || word == U"étaient"
+            || word == U"seront"))
+        return FunctionCue::FrenchPreposition;
+    if (candidate.language == AutoLanguage::Spanish && word.size() >= 2
+        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
+        const auto normalized = lower(word);
+        if (normalized == U"mucho" || normalized == U"bastante" || normalized == U"algo"
+            || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized))
+            return FunctionCue::SpanishDegree;
+    }
+    return FunctionCue::None;
 }
 
 bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, int score) const
@@ -884,7 +912,14 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
                 && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
                 && accents.runnerUp == 0 && evidence.front().literal == 0;
-            entry.grammatical = verb || nominal || entry.verifiedVerb || entry.nounFamily;
+            // In an established phrase, distinguish the preposition from
+            // avoir and the comparative from the conjunction. A shared
+            // article alone cannot rule out a French noun or a switch.
+            const bool functionWord = !prefix && context_ == entry.language
+                && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
+                && ((functionCue_ == FunctionCue::FrenchPreposition && word == U"a")
+                    || (functionCue_ == FunctionCue::SpanishDegree && word == U"mas"));
+            entry.grammatical = verb || nominal || entry.verifiedVerb || entry.nounFamily || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
@@ -1173,6 +1208,9 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
         && std::u32string_view(U"«“„").find(event.character) != std::u32string_view::npos;
     const bool sentenceBoundary = event.character == U'.' || event.character == U'!'
         || event.character == U'?' || (profile_.usesEuropeanTokens() && raw_.ends_with(U'.'));
+    // Short function words need direct adjacency. Do not carry their
+    // grammatical hint across a quote or a second separator.
+    const auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
     if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
         cue_ = space && !sentenceBoundary ? nextCue(candidate) : Cue::None;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
@@ -1182,6 +1220,7 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
         candidate.text.push_back(delimiter);
         auto result = replace(std::move(candidate.text), delimiter);
         clearWord();
+        functionCue_ = adjacent;
         return result;
     }
     clearWord();
