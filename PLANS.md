@@ -20,7 +20,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Confirm delivery order on 2f10718, check both Windows kits and report the remaining release gates on draft #9. All four private comparisons passed. Installed GTK failed on both Ubuntu jobs and the Arch push.
 - [x] Investigate European routing through the individual pairwise engines. Reject regressions on switches. Test a one-word German cue on development passages and 19,928 synthetic English transitions.
 - [x] Inspect round twenty-four, both Windows packages, hosted checks and PR. Updated draft #9. Both runs passed seven jobs, with Ubuntu GTK still failing.
-- [ ] Inspect locked round twenty-five against the same 46 files and public partitions. Verify Windows packages, CI and draft #9.
+- [x] Compare round twenty-five on the same 46 files and public partitions. Two additional passages were exact. One more Spanish restoration on each public test replay.
+- [x] Freeze 104 short-word scenarios across the four profiles after round twenty-five. Verify distinct inputs and all 50 manifests before running the new group.
+- [x] Verify both Windows kits on 791f2db, including the 46 original reports, staged and extracted packages and synthetic capture tests.
+- [ ] Inspect hosted checks for 791f2db and the new group. Replay all 50 reports and investigate competing short words on development material only.
 
 ## December 20 follow-up
 

@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("auto-fr-en", "auto-es-en", "auto-de-en", "auto-european")
 GROUPS = ("retro", "holdout-070", "round4", "transfer", "switch", "vocabulary", "borders", "verbs",
-          "phrases", "articles", "umlauts", "travel")
+          "phrases", "articles", "umlauts", "travel", "short")
 CATEGORIES = ("positive", "literal", "ambiguous", "disabled", "recovery")
 
 

@@ -300,3 +300,20 @@ Keep the four reports separate from the earlier evaluations.
 | `travel-es.tsv` | 12 | 4 | 4 | 4 | 2 | `30d4d60f63b5b3f345715c78711ae34f482f6aa9155420d76ea05e81a6aca75e` |
 | `travel-european.tsv` | 12 | 4 | 4 | 4 | 2 | `3d7d20f9c6c1830631dd7fec155553243780c0ca6577067e134bd03d9be4b1e1` |
 | `travel-fr.tsv` | 12 | 4 | 4 | 4 | 2 | `147f1b4d280ad85fc3738019ec6b7488d435d35407958f210ce8d47a325eeb45` |
+
+## Short words in everyday sentences
+
+These 104 original scenarios were written after round twenty-five.
+They include French and Spanish function words with competing meanings,
+German digraphs, mixed sentences, technical text, disabled languages
+and recovery. No complete input string repeats within the group or
+in any earlier TSV here. Vocabulary and constructions can overlap.
+The hashes were frozen before the first replay. Keep the four reports
+separate and do not use them to select rules.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `short-de.tsv` | 10 | 4 | 6 | 4 | 2 | `24ef588ef7c15d687da25f0c64e3680086ac4b3c20d3a4e50554c7c67d45cfd6` |
+| `short-es.tsv` | 10 | 4 | 6 | 4 | 2 | `927b38609b67bf982777e8786116f7bcc776e6eab4a67fa5a27e46c11d0639bd` |
+| `short-european.tsv` | 10 | 4 | 6 | 4 | 2 | `7bd84fc38cd079efa62a98df847cce4a52f5d85f6112b0badfed121d43044a56` |
+| `short-fr.tsv` | 10 | 4 | 6 | 4 | 2 | `41f6de62dfe01f6bc021824d57825afb409d2ae5e775f0c90ff6cf33e8aac622` |

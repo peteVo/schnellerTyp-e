@@ -2,6 +2,23 @@
 
 ## December 21 follow-up
 
+### Round twenty-five
+
+At `791f2db` the strict runner exited 1, with 12/46 files passing
+including 9/42 independent. Compared with `15fa338`, two more passages
+were exact with no losses. Round4 French reached 113/160 positives,
+113/122 conversion precision. Round4 European reached 101/150 positives,
+101/147 conversion precision. There were 269 positive misses, 23 ambiguity
+failures and ten disabled-language failures. Literal and Escape rows passed.
+
+On the public development partitions, the three-word replay gained five
+French and nine Spanish restorations in the pairwise profiles and six
+French and eight Spanish in European. On the separate public test partitions
+only Spanish improved, to 573/822 in Spanish/English and 570/822 in
+European. No additional changes to plain words in either aggregate.
+The [short-word group](tests/quality/README.md#short-words-in-everyday-sentences)
+was authored later and is excluded from all results above.
+
 ### Round twenty-four
 
 At `15fa338` all 46 frozen reports matched the previous passage
