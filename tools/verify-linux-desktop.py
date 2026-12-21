@@ -57,8 +57,14 @@ def wait_for(read, predicate=bool, timeout=15):
 
 
 def require_empty_password(snapshot):
-    if snapshot.get("focus") != "password" or snapshot.get("password") != "" or snapshot.get("second") != "":
-        raise RuntimeError("Scratch password transition did not leave both fields clear with password focus")
+    focus = snapshot.get("focus")
+    if focus not in ("normal", "second", "password", "none"):
+        focus = "unknown"
+    second_empty = snapshot.get("second") == ""
+    password_empty = snapshot.get("password") == ""
+    if focus != "password" or not second_empty or not password_empty:
+        raise RuntimeError(f"Scratch password transition failed: focus={focus} "
+                           f"second_empty={second_empty} password_empty={password_empty}")
 
 
 def require_clear_before_preedit(trace, *, expected_length=1):
@@ -297,6 +303,8 @@ Layout=
                     command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
+                if trace_input and name == "qt-wayland":
+                    command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
             application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")

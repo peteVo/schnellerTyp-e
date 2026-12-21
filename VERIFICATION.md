@@ -2,6 +2,57 @@
 
 ## December 21 follow-up
 
+### Qt focus snapshots
+
+The [cd0272d push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50767915501/job/156663120555)
+stopped at the password precondition on trial five with the addon
+and trial two with plain Fcitx. Neither trial sent the dummy password.
+The last recorded events in `2orjy7ez` and `flc6hgqx` were compositor
+acknowledgements of Tab. The failure message did not distinguish an
+incorrect focus from a nonempty field. Both [PR controls](https://github.com/peteVo/schnellerTyp-e/actions/runs/50767924940/job/156663150334)
+passed. The cause on the affected runner remains unknown.
+
+The Qt probe previously published only on a 30 ms timer. A local
+offscreen test checked its state 10 ms after startup and then after
+processing queued focus notifications between three scratch fields.
+The parent had no initial snapshot at that point. With publication
+queued after each focus change, the initial read and 15 cycles passed.
+This tests the observer separately from Wayland. The hosted timing,
+source and target checks and exact password assertion remain unchanged.
+In automatic traced Qt Wayland tests the editor reports a monotonic
+timestamp, the field name and two empty flags on focus changes.
+The new trace is disabled in manual mode.
+
+### Round twenty-six
+
+At `06bfe48` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50769394141)
+passed seven of eight jobs and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50769401595)
+passed six. Ubuntu's installed GTK module delivered `mañana@example.org`
+and `example.org` respectively. Both traces show replacement preedit
+before the selection cleared. The Arch PR also duplicated input as
+`hohôm `. Both Ubuntu desktop matrices passed 424/424, including the
+original Qt dummy field. The separate Qt repeats passed 15/15 with
+each engine on each runner. All four private comparisons passed 207/207.
+The installed async path remains a release blocker.
+
+The strict gate passed 13/50 files, including 10/46 independent,
+exit 1. Six more passages were exact with no losses from `cd0272d`.
+On round4, French reached 115/160 and European 102/150. On short,
+Spanish reached 2/10 and European 5/10. Other passage scores held.
+The public test partitions gained one French restoration in French/English
+and four Spanish restorations in both enabled profiles. No increase
+in the number of changes to plain words on these partitions.
+
+Against `5b782af` on all 6,519 passages, 229 became exact and two
+regressed. Of 321 misses, 288 concern positive conversions, 23 ambiguity
+and ten disabled languages. All literal and recovery rows passed.
+Of 182 missed French/English and Spanish/English positives, 104 had
+an attested plain competitor and 64 had multiple accented candidates
+for the single missed word. Seven lacked the expected dictionary form.
+The remaining seven involved a competing change, an unintended edit,
+a sole accent candidate or multiple words. Expanding vocabulary alone
+cannot address the bulk of these errors.
+
 ### Short-word development
 
 The prior three-word replay missed 602 French prepositions typed as

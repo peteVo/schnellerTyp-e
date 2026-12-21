@@ -73,6 +73,15 @@ class EditorLifetimeTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             desktop["require_empty_password"]({"focus": "password"})
 
+    def test_password_transition_reports_only_focus_and_clear_flags(self):
+        state = {"focus": "second", "second": "private source", "password": ""}
+        with self.assertRaisesRegex(RuntimeError, "focus=second second_empty=False password_empty=True") as result:
+            desktop["require_empty_password"](state)
+        self.assertNotIn("private source", str(result.exception))
+        with self.assertRaisesRegex(RuntimeError, "focus=unknown second_empty=True password_empty=False") as result:
+            desktop["require_empty_password"]({"focus": "private focus", "second": "", "password": "private input"})
+        self.assertNotIn("private", str(result.exception))
+
     def test_running_editor(self):
         process, path = Mock(), Mock()
         process.poll.return_value = None

@@ -9,6 +9,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <chrono>
+#include <cstdio>
 
 class Field final : public QLineEdit {
 public:
@@ -45,9 +47,10 @@ int main(int argc, char **argv)
     window.resize(760, 220);
     window.show();
     normal.setFocus();
-    QTimer timer;
     QByteArray lastSnapshot;
-    QObject::connect(&timer, &QTimer::timeout, [&] {
+    const bool traceFocus = argc == 2 && qEnvironmentVariableIsSet("SCHNELLERTYPE_TRACE_SCRATCH_FOCUS");
+    QTimer timer;
+    const auto publish = [&] {
         QJsonObject state{{"normal", normal.text()}, {"second", second.text()},
                           {"normalPreedit", normal.preedit},
                           {"password", password.text()},
@@ -65,7 +68,22 @@ int main(int argc, char **argv)
             if (file.open(QIODevice::WriteOnly) && file.write(snapshot) == snapshot.size() && file.commit())
                 lastSnapshot = snapshot;
         }
-    });
+    };
+    QObject::connect(&timer, &QTimer::timeout, publish);
+    // A Tab can arrive just after the periodic snapshot. Publish the new
+    // target as soon as the focus event has finished. Keep the timer for
+    // ordinary text, caret and preedit changes.
+    QObject::connect(&app, &QApplication::focusChanged, &timer, publish, Qt::QueuedConnection);
+    if (traceFocus) {
+        QObject::connect(&app, &QApplication::focusChanged, &timer, [&](QWidget*, QWidget* target) {
+            const auto time = std::chrono::steady_clock::now().time_since_epoch();
+            const auto us = std::chrono::duration_cast<std::chrono::microseconds>(time).count();
+            const auto* name = target == &normal ? "normal" : target == &second ? "second"
+                             : target == &password ? "password" : "none";
+            std::fprintf(stderr, "scratch-focus %lld %s second_empty=%d password_empty=%d\n",
+                         static_cast<long long>(us), name, second.text().isEmpty(), password.text().isEmpty());
+        });
+    }
     timer.start(30);
     return app.exec();
 }

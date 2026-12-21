@@ -26,7 +26,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay all 50 reports at cd0272d and compare with 5b782af. The strict gate still fails with 13/50 files passing.
 - [x] Reproduce preedit loss after a timely GTK clear and require uninterrupted preedit through the address in the traced comparison.
 - [x] Investigate French prepositions and Spanish degree words on development material. Check names, quotations, recovery, technical text and language switches.
-- [ ] Inspect remaining hosted results, round twenty-six strict reports, public test partitions and both candidate builds. Update draft #9.
+- [x] Inspect remaining hosted results, round twenty-six strict reports, public test partitions and both candidate builds. Update draft #9. Six more passages were exact. Installed GTK failed on both Ubuntu jobs and the Arch PR.
+- [x] Reproduce a missing early Qt focus snapshot offscreen. Publish after focus changes and distinguish a stale target from uncleared fields without logging field contents.
+- [ ] Inspect the new Qt traces on hosted Linux and verify the exact candidate packages and remaining release gates.
 
 ## December 20 follow-up
 
