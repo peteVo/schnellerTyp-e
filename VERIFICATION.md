@@ -2,6 +2,38 @@
 
 ## December 21 follow-up
 
+### Round twenty-nine results
+
+At `54833fd` all 50 strict reports were unchanged from `3d26f79`.
+The separate three-word public test replay improved from 962 to 967
+of 1,118 German restorations in German/English and 958 to 963 in
+European. Edits to plain German stayed at seven and eleven respectively.
+No other public counts changed.
+
+### Round thirty development
+
+When only the disabled language recognizes a less frequent word, try
+preserving a common following plain word in that language. On the
+three-word development replay French/English edited 75 of 27,975
+Spanish words instead of 77. Spanish/English edited 50 of 24,036
+French words instead of 52. Other native counts held. On the training
+split, selecting contexts with a distinctive word scoring 3.75 to
+4.49 in the prior three words prevented 14 changes on 59,901 Spanish
+rows and 26 on 32,713 French rows. No other changes on this slice.
+
+An abrupt switch is harder. Pair every distinct development spelling
+and target also found by folded key in the disabled dictionary with
+three synthetic prefixes per mode. French/English used `Trabajan`,
+`viajan` and `escriben`. Spanish/English used `Cherchent`, `pensent`
+and `ecrivent`. This intentionally assigns competing expectations to
+identical prefixes. On 52,866 comparisons the initial phrase rule
+missed 110 previously correct accents. Requiring a common literal
+entry cut this to 19. Restricting the following word to lowercase
+cut it to 14. The last policy prevented 15 disabled-language changes
+and five other unwanted edits. No English changes. Prefer abstention
+on this ambiguity. Keep these constructed comparisons separate from
+the public and independent reports.
+
 ### Round twenty-eight results
 
 At `3d26f79`, round4 French reached 116/160, short French 2/10

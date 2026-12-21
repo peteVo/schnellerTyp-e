@@ -34,7 +34,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Evaluate short French participles and the next preposition, Spanish comparisons and negation. Check plain forms, language switches and technical suffixes on development material.
 - [x] Compare round twenty-eight against all frozen reports and public test partitions. Three more exact French passages and two additional Spanish restorations in each enabled profile. Both Windows packages verified.
 - [x] Test German compounds and protection of German text when disabled. Reject changes to an ambiguous name and a partial umlaut conversion. Check 151,248 synthetic switch cases.
-- [ ] Inspect hosted Linux comparisons on 3d26f79 and round twenty-nine. Verify all 50 reports, public partitions and both Windows kits at the locked revision and update draft #9.
+- [x] Inspect hosted comparisons on 3d26f79. Verify all 50 reports, public partitions and both Windows kits at round twenty-nine and update draft #9. Public German improved by five words in both profiles.
+- [x] Check whether distinctive words in disabled French and Spanish can protect common plain spellings. Measure abrupt language switches separately.
+- [ ] Inspect remaining hosted results, isolate the failed plain Qt transition at 3d26f79, compare round thirty and verify the next packages and draft #9.
 
 ## December 20 follow-up
 

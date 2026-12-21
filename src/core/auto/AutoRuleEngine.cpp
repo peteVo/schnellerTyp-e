@@ -689,6 +689,16 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             const int german = germanCueScore(raw_);
             if (german >= threshold)
                 return Cue::DisabledGerman;
+            // A less frequent word can still be distinctive if it appears
+            // in only one dictionary. Only protect common unchanged
+            // words after this cue and do not extend it again.
+            if (!enabled && !german && raw_.size() >= 4
+                && std::none_of(raw_.begin() + 1, raw_.end(), unicode::isAsciiUpper)) {
+                if (spanish && fr >= 375)
+                    return Cue::DistinctiveFrench;
+                if (french && es >= 375)
+                    return Cue::DistinctiveSpanish;
+            }
             // A German adjective may have the same fold as an accented
             // French word. Protect only a following capitalized noun.
             if (cue_ == Cue::DisabledGerman && german >= 300 && raw_.size() >= 4
@@ -817,6 +827,13 @@ bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, int score) c
             || forms.accentScore >= std::max(450, score - 55);
     };
     switch (cue_) {
+    case Cue::DistinctiveFrench:
+    case Cue::DistinctiveSpanish: {
+        const auto language = cue_ == Cue::DistinctiveFrench
+            ? accent::Language::French : accent::Language::Spanish;
+        return std::none_of(word.begin(), word.end(), unicode::isAsciiUpper)
+            && accent::lookup(language, word).rawScore >= std::max(500, score - 55);
+    }
     // A phrase is weaker evidence than the immediately preceding word.
     // A clear lead for the enabled spelling still permits a language switch.
     case Cue::FrenchPhrase:

@@ -588,6 +588,23 @@ void testCombinedProfiles()
           U"Una reflexion. Los comites. ", *french);
     check("Spanish mode leaves French context alone", U"Une reflexion. Il sera ici. ",
           U"Une reflexion. Il sera ici. ", *spanish);
+    check("Spanish verb outside French and English", U"Trabajan tres personas. Juegan tres partidos. ",
+          U"Trabajan tres personas. Juegan tres partidos. ", *french);
+    check("French verb outside Spanish and English", U"Ils ecrivent afin de comprendre. ",
+          U"Ils ecrivent afin de comprendre. ", *spanish);
+    check("Spanish evidence cannot force a spelling", U"Viajan securite. ",
+          U"Viajan sécurité. ", *french);
+    check("French evidence cannot force a spelling", U"Cherchent cancion. ",
+          U"Cherchent canción. ", *spanish);
+    check("Spanish verb cue ends at punctuation", U"Trabajan. Tres bien. ",
+          U"Trabajan. Très bien. ", *french);
+    check("Spanish mode accepts capitalized switch", U"Cherchent Sera posible. ",
+          U"Cherchent Será posible. ", *spanish);
+    check("French mode after a file", U"Trabajan.csv tres bien. ",
+          U"Trabajan.csv très bien. ", *french);
+    typeKeys(*french, U"Juegan ");
+    french->reset();
+    checkTrue("Reset forgets a distinctive verb", typeKeys(*french, U"tres ") == U"très ");
     check("Spanish connector in French mode", U"Pero en general. Mas de tres. ",
           U"Pero en general. Mas de tres. ", *french);
     check("French connector in Spanish mode", U"Et la region. Par la television. ",

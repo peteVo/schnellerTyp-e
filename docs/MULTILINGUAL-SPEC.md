@@ -96,6 +96,15 @@ with the enabled languages. A stronger competing spelling can still win. Consecu
 shared words cannot extend the cue again. A sentence boundary or focus
 reset clears it. No previous text is stored in the cue.
 
+In the French and Spanish pairwise modes, a less frequent word can
+also identify the other language if it has no competing entry in
+English, German or the enabled language. Require four or more letters,
+no internal capitals and a score of at least 3.75 Zipf. Protect only
+a following lowercase word with an unchanged spelling scoring at least
+5.00 Zipf and within 0.55 of the proposed conversion or stronger.
+This hint cannot propagate through a connector. An abrupt switch can
+still need an explicit accent when the next word has both readings.
+
 When German is disabled, compare the unchanged token with both the
 literal German dictionary entry and the key formed by folding `ae`,
 `oe` and `ue` to umlauts. A strong match can prevent an unwanted
