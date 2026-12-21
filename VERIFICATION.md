@@ -2,6 +2,49 @@
 
 ## December 21 follow-up
 
+### GTK selection and preedit order
+
+On the [Ubuntu push at 1db8ec2](https://github.com/peteVo/schnellerTyp-e/actions/runs/50697483724/job/156438534082)
+the installed module produced `mañana@example.org` from the literal
+`manana@example.org`. The scratch editor trace in `__o065ha` shows
+the original Backspace at 764143922 µs, preedit length six at
+764145407, replayed Backspace at 764145516, field length zero at
+764145670, field length six at 764145699 and the first @ at 764145961.
+The field already contained the composed word before @ arrived. The
+engine cannot recover a technical token across this commit boundary.
+In the private serialized comparison `c2vz23c_` the field reached zero
+at 799102587 before replacement preedit began at 799105755. Compare
+times only within each trace.
+
+The Spanish backlog probe now checks both exact output and the order
+of editor callbacks for each traced addon trial. It starts reading the
+log after confirming the committed marker, so a clear from an earlier
+trial cannot count. It requires an empty field before the first
+nonempty replacement preedit. A raw key press, compositor response
+or empty preedit alone cannot satisfy that condition. This check uses
+the existing private synthetic traces and adds no synchronization
+between the queued keys. The plain keyboard comparison has no addon
+preedit and retains its exact output assertion.
+
+### Round twenty-three
+
+At `2063783` the strict runner exited 1. Twelve of 46 files passed,
+including nine of 42 independent files. Spanish gained one more exact
+passage on holdout-070 (147/158 positives, 147/150 precision). No
+passage regressed from round twenty-two. Across 6,415 scenarios there
+were 271 positive misses, 23 ambiguity failures and ten disabled-language
+failures. Literal and Escape rows passed. Compared with `5b782af` the
+policy gained 221 passages and lost two.
+
+With three preceding words on the public test partitions, French
+restorations rose by four to 649/1,016 in French/English and 635/1,016
+in European. All other native counts stayed unchanged. The Spanish
+development improvement did not carry over to those test partitions.
+In three paired Windows benchmark runs the maximum median p99 was
+6.2 µs. Nine of eleven checksums matched R00. Compared with round
+twenty-two the only changed line was French/English. It now restores
+`a préparé` like European.
+
 ### Round twenty-two
 
 At `2445f37` all 46 reports and diagnostics matched round twenty-one

@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import select
 import shutil
@@ -58,6 +59,21 @@ def wait_for(read, predicate=bool, timeout=15):
 def require_empty_password(snapshot):
     if snapshot.get("focus") != "password" or snapshot.get("password") != "" or snapshot.get("second") != "":
         raise RuntimeError("Scratch password transition did not leave both fields clear with password focus")
+
+
+def require_clear_before_preedit(trace):
+    """Check editor callbacks for a single queued replacement, in delivery order."""
+    cleared = False
+    for kind, length in re.findall(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", trace, re.M):
+        if kind == "edit":
+            if int(length):
+                raise RuntimeError("GTK inserted text before the replacement preedit")
+            cleared = True
+        elif int(length):
+            if not cleared:
+                raise RuntimeError("GTK started replacement preedit before clearing the selection")
+            return
+    raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
 def wait_for_browser_debugger(process, profile, log):
@@ -501,6 +517,10 @@ Layout=
                             check("Spanish literal marker", "normal", "`'e ")
                         raw = SPANISH_TECHNICAL + " `` `+ "
                         split = raw.index("@") if gtk_delivery_backlog else 0
+                        # The marker is already committed. Exclude its setup
+                        # and earlier trials from the ordering assertion.
+                        trace_path = output / "gtk-wayland.log"
+                        offset = trace_path.stat().st_size if split and trace_input and engine == "addon" else None
                         # Replay 5a82ea1's clear without the later empty-field barrier.
                         # For backlog comparisons only, queue through the first word.
                         with delivery_window():
@@ -511,6 +531,11 @@ Layout=
                         type_text(raw[split:])
                         check(f"Spanish technical tokens after clear {attempt}", "normal",
                               SPANISH_TECHNICAL + " ` `+ ", raw)
+                        if offset is not None:
+                            with trace_path.open("rb") as log:
+                                log.seek(offset)
+                                require_clear_before_preedit(log.read().decode(errors="replace"))
+                            print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
                         set_mode("es")

@@ -15,7 +15,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check whether short shared words can protect plain spellings without requiring a trained model. Round twenty-two prevented five additional edits on development text with unchanged restoration counts.
 - [x] Verify both Windows kits and the locked round twenty-two results. Three fewer disabled-language changes on the public test partitions, no change on the 46 strict files. Updated draft #9.
 - [x] Check French auxiliary ties and Spanish singular/plural support on development text. Reject automatic ligatures because they break the preserved ambiguity contract.
-- [ ] Inspect the round twenty-three results, hosted GTK traces and draft PR. Keep both local Windows kits tied to the final source.
+- [x] Compare the locked round twenty-three policy. One more Spanish passage and four more French restorations in each mode on separate public test partitions. No losses. See VERIFICATION.md.
+- [x] Require deletion before the next preedit in traced GTK Spanish backlog comparisons. Verify against existing synthetic logs and isolated ordering tests.
+- [ ] Confirm delivery order in the new hosted runs, check both final Windows kits and report the remaining release gates on draft #9.
 
 ## December 20 follow-up
 
@@ -58,7 +60,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 12/46 strict files passed at 1db8ec2, including 9/42 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 12/46 strict files passed at 2063783, including 9/42 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

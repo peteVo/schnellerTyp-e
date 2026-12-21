@@ -10,6 +10,30 @@ from unittest.mock import Mock
 desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify-linux-desktop.py"))
 
 
+class ReplacementOrderTest(unittest.TestCase):
+    clear = "scratch-edit 21 normal length=0 cursor=0\n"
+    compose = "scratch-preedit 22 normal length=1\n"
+
+    def test_clear_precedes_new_word(self):
+        desktop["require_clear_before_preedit"](
+            "scratch-preedit 20 normal length=0\n" + self.clear + self.compose
+            + "scratch-edit 23 normal length=7 cursor=0\n")
+
+    def test_late_clear_fails_even_if_the_final_text_matches(self):
+        with self.assertRaisesRegex(RuntimeError, "before clearing"):
+            desktop["require_clear_before_preedit"](self.compose + self.clear + self.compose)
+
+    def test_nonempty_edit_is_not_a_clear(self):
+        with self.assertRaisesRegex(RuntimeError, "inserted text"):
+            desktop["require_clear_before_preedit"]("scratch-edit 20 normal length=4\n" + self.compose)
+
+    def test_require_both_callbacks_in_the_same_field(self):
+        for trace in ("", self.clear, self.clear.replace("normal", "second") + self.compose,
+                      self.clear + self.compose.replace("length=1", "length=0")):
+            with self.subTest(trace=trace), self.assertRaises(RuntimeError):
+                desktop["require_clear_before_preedit"](trace)
+
+
 class EditorLifetimeTest(unittest.TestCase):
     def test_scratch_services_must_still_be_running(self):
         sway, fcitx = Mock(), Mock()
