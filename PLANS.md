@@ -17,7 +17,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check French auxiliary ties and Spanish singular/plural support on development text. Reject automatic ligatures because they break the preserved ambiguity contract.
 - [x] Compare the locked round twenty-three policy. One more Spanish passage and four more French restorations in each mode on separate public test partitions. No losses. See VERIFICATION.md.
 - [x] Require deletion before the next preedit in traced GTK Spanish backlog comparisons. Verify against existing synthetic logs and isolated ordering tests.
-- [ ] Confirm delivery order in the new hosted runs, check both final Windows kits and report the remaining release gates on draft #9.
+- [x] Confirm delivery order on 2f10718, check both Windows kits and report the remaining release gates on draft #9. All four private comparisons passed. Installed GTK failed on both Ubuntu jobs and the Arch push.
+- [x] Investigate European routing through the individual pairwise engines. Reject regressions on switches. Test a one-word German cue on development passages and 19,928 synthetic English transitions.
+- [ ] Inspect independent round twenty-four results and the exact candidate packages, hosted checks and PR.
 
 ## December 20 follow-up
 

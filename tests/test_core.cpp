@@ -408,6 +408,17 @@ void testGermanEnglish()
     check("German infrequent umlauts", U"Mein Lebensgefaehrte. Ich veraendere mich. ",
           U"Mein Lebensgefährte. Ich verändere mich. ", *engine);
     check("German infrequent noun", U"Die Pensionaere warten. ", U"Die Pensionäre warten. ", *engine);
+    check("German short connector and uncommon word", U"Es war in ueberfuellten Hallen. ",
+          U"Es war in überfüllten Hallen. ", *engine);
+    check("German connector preserves English and names", U"Es war in gross numbers. Es war in Mueller. ",
+          U"Es war in gross numbers. Es war in Mueller. ", *engine);
+    check("German connector cannot chain", U"Es war in in ueberfuellten Hallen. ",
+          U"Es war in in ueberfuellten Hallen. ", *engine);
+    check("German connector needs previous German", U"Read in ueberfuellten files. ",
+          U"Read in ueberfuellten files. ", *engine);
+    typeKeys(*engine, U"Es war in ");
+    engine->reset();
+    checkTrue("German connector ends on reset", typeKeys(*engine, U"ueberfuellten ") == U"ueberfuellten ");
     check("German supplemental guards", U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ",
           U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ", *engine);
     typeKeys(*engine, U"Die ");
@@ -501,6 +512,12 @@ void testCombinedProfiles()
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German genitive after a shared article", U"Die Wahl des Kapitaens. ",
+          U"Die Wahl des Kapitäns. ", *western);
+    check("European German connector respects technical tokens", U"Die Wahl des Kapitaens.txt ",
+          U"Die Wahl des Kapitaens.txt ", *western);
+    check("European German connector does not force sharp S", U"Es war in gross numbers. ",
+          U"Es war in gross numbers. ", *western);
     check("European German context supplement", U"Die Pensionaere. Das ist unpersoenlich. ",
           U"Die Pensionäre. Das ist unpersönlich. ", *western);
     check("European supplement needs German context", U"Voici Pensionaere. Los Pensionaere. ",

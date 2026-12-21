@@ -2,6 +2,42 @@
 
 ## December 21 follow-up
 
+### Results with callback ordering checks
+
+At `2f10718` the [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50699750722)
+passed six of eight jobs and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50699758025)
+passed seven. The Ubuntu installed module lost the first six letters
+of the synthetic address in both runs. The push also returned `hhôm `
+on Ubuntu and `hohôm ` on Arch instead of `hôm `. Both Ubuntu desktop
+matrices passed 424 checks each. The private asynchronous comparison
+passed 207/207 on each of the four runners. Each included ten queued
+Spanish clear trials with confirmed deletion before preedit and six
+forwarded Tab presses in the focus comparison. The production gate
+remains open.
+
+### European language selection experiments
+
+An offline experiment selected a pairwise engine using the current
+word and up to three preceding words, with a weight of 0.7 per step
+back. It used the existing frequency tables and character trigrams
+for uncommon words. At a three-unit lead in log scores it gained eight
+European restorations on the public development partitions without
+losing an exact word. Starting each word immediately after three
+words from another language instead lost 1,151 correct conversions
+and introduced 89 unwanted edits. A conservative variant that could
+only replace abstentions and required a full Zipf unit over every
+plain spelling gained nothing at this margin. Neither model ships.
+
+Carrying German context through a tied short word gained two German
+restorations in German/English and five in European. But it also
+changed English words and names including `gross` and `Mueller`.
+The narrower rule requires an umlaut and retains competition from
+plain words. The comparison used 2,491 English digraph inputs drawn
+from the English frequency table and English development data with
+case variants, after each of four prefixes in both modes. All 19,928
+outputs matched the parent revision. This checks for new changes,
+not the correctness of all parent outputs.
+
 ### GTK selection and preedit order
 
 On the [Ubuntu push at 1db8ec2](https://github.com/peteVo/schnellerTyp-e/actions/runs/50697483724/job/156438534082)

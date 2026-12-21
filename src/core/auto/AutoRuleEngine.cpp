@@ -120,6 +120,12 @@ int germanFrequency(std::u32string_view word, bool linkingS)
     return compound;
 }
 
+bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
+{
+    return word.size() >= 7 && rendered != word && rendered.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
+        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
+}
+
 int germanInflection(std::u32string_view word)
 {
     // At most one adjective ending or genitive s. An inflected compound
@@ -523,9 +529,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     }
     if (final)
         german_.reset();
-    const bool derived = profile_.policy == AutoPolicy::European && context_ == AutoLanguage::German
-        && word.size() >= 7 && de != word && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
-        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)
+    const bool derived = profile_.policy == AutoPolicy::European
+        && (context_ == AutoLanguage::German || cue_ == Cue::GermanConnector)
+        && longUmlaut(word, de)
         && !frequency(kEnglishWords, word) && !frequency(kGermanWords, word);
     int score = germanFrequency(de, derived);
     if (!score && derived)
@@ -617,6 +623,15 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
                 && german + 55 >= enabled && !unicode::isAsciiUpper(raw_.front()))
                 return Cue::GermanPhrase;
         }
+    }
+    // A common connector such as "in" or "des" can tie another language.
+    // Preserve only a single hint, never a new German context of its own.
+    if (context_ == AutoLanguage::German && candidate.language == AutoLanguage::Literal
+        && candidate.text == raw_ && raw_.size() >= 2 && raw_.size() <= 3
+        && std::all_of(raw_.begin(), raw_.end(), [](char32_t c) { return c >= U'a' && c <= U'z'; })) {
+        const int german = frequency(kGermanWords, raw_);
+        if (german >= 600 && german + 55 > candidate.score)
+            return Cue::GermanConnector;
     }
     if (candidate.text.size() > 7)
         return Cue::None;
@@ -757,10 +772,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && frequencyKey(entry.conversion.text) == frequencyKey(word);
             // Only corroborate an umlaut the configured German engine
             // already rendered. A rare word cannot start German context.
-            if (profile_.policy == AutoPolicy::European && context_ == AutoLanguage::German
-                && entry.conversion.score < 300 && word.size() >= 7 && !entry.literal
-                && entry.conversion.text != word && !entry.foldedGerman
-                && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
+            if (profile_.policy == AutoPolicy::European
+                && (context_ == AutoLanguage::German || cue_ == Cue::GermanConnector)
+                && entry.conversion.score < 300 && !entry.literal && !entry.foldedGerman
+                && longUmlaut(word, entry.conversion.text)) {
                 if (const int score = frequency(kGermanContextWords, entry.conversion.text)) {
                     entry.conversion.score = score;
                     entry.germanSupplement = true;
@@ -909,7 +924,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         // only. Other words still have to establish their own language.
         const bool auxiliary = context_ == AutoLanguage::Literal && cue_ == Cue::FrenchAuxiliary
             && entry.language == AutoLanguage::French && entry.grammatical;
-        const bool languageContext = hasContext(entry.language) || entry.contractedNoun || auxiliary;
+        // A shared connector must not turn English "gross" into "groß"
+        // or change an attested name. Require an unopposed long umlaut.
+        const bool connector = cue_ == Cue::GermanConnector && entry.language == AutoLanguage::German
+            && !strongestRaw->literal && !entry.foldedGerman && longUmlaut(word, candidate.text);
+        const bool languageContext = hasContext(entry.language) || entry.contractedNoun || auxiliary || connector;
         // After a shared article, break a near tie (0.1 Zipf) in favor
         // of a common literal spelling in the competing language.
         if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && cue_ == Cue::SharedArticle) {

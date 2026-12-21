@@ -146,6 +146,13 @@ or initial capital, and no plain entry in the English or German frequency
 tables. The engine checks both parts of a compound separately and reduces
 its score again when it also removes an ending to look up the stem.
 
+After established German, a frequent lowercase word of two or three
+letters can tie another language. For example, `des` occurs in both
+French and German. For one following word only, the German reading
+can support a long umlaut spelling. A competing plain entry prevents
+the additional context bonus. The cue does not support a change from
+ss to sharp S alone and cannot extend itself across another tie.
+
 The same profiles can corroborate an infrequent umlaut in established
 German context. The spelling must occur both in wordfreq and in a
 separate German spelling list. A competing digraph spelling, an
