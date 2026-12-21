@@ -55,15 +55,33 @@ def windows(samples, size):
         history.append(raw)
 
 
-def verified_samples(directory, lang, split):
+def after_apostrophe(data, language):
+    """Keep only words immediately following a contraction or elision."""
+    for line in data.decode("utf-8").splitlines():
+        if not line.startswith("# text = "):
+            continue
+        words = line[9:].split()
+        for prefix, word in zip(words, words[1:]):
+            if not re.fullmatch(r"[^\W\d_]+['’][^\W\d_]+", prefix) or not word.isalpha():
+                continue
+            previous, raw = fold(prefix, language), fold(word, language)
+            if raw.isascii() and previous.replace("’", "'").isascii():
+                yield previous, raw, word
+
+
+def verified_data(directory, lang, split):
     name = f"{lang}-{split}.conllu"
     data = (directory / name).read_bytes()
     checksums = Path(__file__).with_name("word-context.sha256").read_text(encoding="ascii")
     if f"{sha256(data).hexdigest()} {name}" not in checksums.splitlines():
         raise ValueError(f"{name} does not match the pinned UD release")
-    samples = list(pairs(data, lang))
+    return data
+
+
+def verified_samples(directory, lang, split):
+    samples = list(pairs(verified_data(directory, lang, split), lang))
     if not samples:
-        raise ValueError(f"No surface words found in {name}")
+        raise ValueError(f"No surface words found in {lang}-{split}.conllu")
     return samples
 
 
@@ -157,10 +175,27 @@ def main():
     parser.add_argument("runner", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("split", choices=("dev", "test"))
-    parser.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
-                        help="raw words before each native prediction (default 1). The pair model still sees one.")
+    context = parser.add_mutually_exclusive_group()
+    context.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
+                         help="raw words before each native prediction (default 1). The pair model still sees one.")
+    context.add_argument("--after-apostrophe", action="store_true",
+                         help="separate native diagnostic for words after one token with an internal apostrophe")
     args = parser.parse_args()
     runner = args.runner.resolve(strict=True)
+    if args.after_apostrophe:
+        print("profile language positives literals native_hit changed")
+        for source in LANGUAGES:
+            data = verified_data(args.directory, source, args.split)
+            rows = list(after_apostrophe(data, source))
+            for mode in ("auto-fr-en", "auto-european"):
+                samples = rows if source in ("fr", "en") or mode == "auto-european" else [
+                    (p, r, r) for p, r, _ in rows]
+                observed = native(runner, mode, samples) if samples else {}
+                positives = sum(r != t for _, r, t in samples)
+                hits = sum(r != t and observed[p, r, t] == t for p, r, t in samples)
+                changed = sum(r == t and observed[p, r, t] != t for p, r, t in samples)
+                print(mode, source, positives, len(samples) - positives, hits, changed)
+        return
     training = {l: verified_samples(args.directory, l, "train") for l in LANGUAGES}
     validation = {l: list(windows(verified_samples(args.directory, l, args.split), args.history))
                   for l in LANGUAGES}

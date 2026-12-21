@@ -28,6 +28,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Investigate French prepositions and Spanish degree words on development material. Check names, quotations, recovery, technical text and language switches.
 - [x] Inspect remaining hosted results, round twenty-six strict reports, public test partitions and both candidate builds. Update draft #9. Six more passages were exact. Installed GTK failed on both Ubuntu jobs and the Arch PR.
 - [x] Reproduce a missing early Qt focus snapshot offscreen. Publish after focus changes and distinguish a stale target from uncleared fields without logging field contents.
+- [x] Check French grammar after straight and curly apostrophes in a separate diagnostic. Round twenty-seven restored ten more development words in each profile without changing additional plain words.
+- [ ] Compare the locked round twenty-seven policy with all 50 reports, the public test partitions and the separate apostrophe diagnostic.
 - [ ] Inspect the new Qt traces on hosted Linux and verify the exact candidate packages and remaining release gates.
 
 ## December 20 follow-up
@@ -71,7 +73,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 12/46 strict files passed at 2063783, including 9/42 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 13/50 strict files passed at 327afe0, including 10/46 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

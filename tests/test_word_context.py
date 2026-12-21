@@ -33,6 +33,16 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(context.fold("pingüino", "es"), "pinguino")
         self.assertEqual(context.fold("cœur", "fr"), "coeur")
 
+    def test_following_apostrophes_is_a_separate_slice(self):
+        data = ("# text = J'ai écouté qu’elle préfère voir l'été !\n"
+                "# text = Lui aussi. N'est-il jamais d'accord ?\n"
+                "# text = L'ami\n# text = va bien\n").encode()
+        self.assertEqual(list(context.after_apostrophe(data, "fr")), [
+            ("J'ai", "ecoute", "écouté"), ("qu’elle", "prefere", "préfère")])
+        self.assertIn(("", "ecoute", "écouté"), list(context.pairs(data, "fr")))
+        self.assertEqual(list(context.after_apostrophe(b"# text = don't forget\n", "en")),
+                         [("don't", "forget", "forget")])
+
     def test_support(self):
         self.assertIsNone(context.supported(Counter(a=1), 2))
         self.assertIsNone(context.supported(Counter(a=18, b=1), 2))

@@ -113,7 +113,12 @@ After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
 can carry present-tense evidence to the next word. After an established
 French word the auxiliary `a` can tie the English article. A verified
 participle can use the grammatical cue through that tie. Forms of
-avoir such as `avaient` and `aurait` also provide evidence. An independently attested
+avoir such as `avaient` and `aurait` also provide evidence. Some elisions
+carry the same cues through an internal straight or curly apostrophe.
+For example, `j’ai` can support a past participle, `qu'elle` a present
+tense and `s'est` a participle with agreement. The prefix and following
+form must be compatible. The engine preserves the apostrophe itself.
+An independently attested
 regular plural can instead support a noun after a French determiner
 or the contractions `du`, `au`, `del` and `al`. In European mode
 the French reading of `du` can compete with the German pronoun.

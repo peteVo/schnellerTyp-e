@@ -135,6 +135,16 @@ native quality executable used above. The comparison verifies the
 examples. It trains from the training partition only. Published texts
 may overlap the sources of the existing frequency tables.
 
+Use `--after-apostrophe` separately to test the word after one contraction
+or elision. The ordinary comparison drops the preceding token when it
+contains an apostrophe. This diagnostic instead accepts two alphabetic
+parts joined by one straight or curly apostrophe, immediately followed
+by an alphabetic word in the same sentence. It folds accents and keeps
+case and the original apostrophe. It reports native results for
+French/English and European only, counting just the following word.
+The same word occurrences can be in the ordinary comparison. Do not
+add the counts together or treat them as new independent passages.
+
 Each sample is a whitespace-delimited alphabetic word, in lower, title
 or upper case, with at most one preceding word. Skip mixed case and reset
 context at excluded tokens. German uses digraphs. Other languages use

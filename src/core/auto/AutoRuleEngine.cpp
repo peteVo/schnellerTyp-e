@@ -204,6 +204,13 @@ bool frenchVerb(accent::Candidates& forms, bool participle)
     return true;
 }
 
+bool frenchAuxiliary(std::u32string_view word)
+{
+    return word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
+        || word == U"avoir" || word == U"avais" || word == U"avaient" || word == U"aurait"
+        || word == U"aurais" || word == U"auront" || word == U"auriez";
+}
+
 bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool allowTie)
 {
     // Être also takes adjectives. Require independent feminine and plural
@@ -647,7 +654,7 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         if (german >= 600 && german + 55 > candidate.score)
             return Cue::GermanConnector;
     }
-    if (candidate.text.size() > 7)
+    if (candidate.text.size() > 12)
         return Cue::None;
     const auto word = lower(candidate.text);
     if (cue_ == Cue::FrenchSubject && (word == U"le" || word == U"la" || word == U"se"))
@@ -656,6 +663,26 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
         return Cue::SharedArticle;
     if (profile_.includes(AutoLanguage::French)) {
+        // An elided subject, object or negation can share the same token
+        // as the verb. Interpret only compatible pairs, never an arbitrary
+        // apostrophe suffix (English contractions and names included).
+        if (const auto start = accent::frenchElisionLength(word)) {
+            const auto part = std::u32string_view(word);
+            const auto prefix = part.substr(0, start - 1);
+            const auto tail = part.substr(start);
+            if ((prefix == U"s" && tail == U"il")
+                || ((prefix == U"qu" || prefix == U"lorsqu" || prefix == U"puisqu")
+                    && (tail == U"il" || tail == U"elle")))
+                return Cue::FrenchSubject;
+            if (prefix == U"j" && (tail == U"ai" || tail == U"avais" || tail == U"aurai" || tail == U"aurais"))
+                return Cue::FrenchAuxiliary;
+            if ((prefix == U"m" || prefix == U"t" || prefix == U"l" || prefix == U"n")
+                && (frenchAuxiliary(tail) || tail == U"a" || tail == U"ai" || tail == U"as"))
+                return Cue::FrenchAuxiliary;
+            if ((prefix == U"s" || prefix == U"n" || prefix == U"m" || prefix == U"t")
+                && (tail == U"est" || tail == U"était"))
+                return Cue::FrenchContextPassive;
+        }
         // A relative subject can also precede a verb. In particular avoid
         // "on", which is also an English preposition.
         if (word == U"il" || word == U"elle" || word == U"qui")
@@ -668,9 +695,7 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             return Cue::FrenchContextPassive;
         if (passive)
             return Cue::FrenchPassive;
-        if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
-            || word == U"avoir" || word == U"avais" || word == U"avaient" || word == U"aurait"
-            || word == U"aurais" || word == U"auront" || word == U"auriez"
+        if (frenchAuxiliary(word)
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
         if (word == U"le")

@@ -735,6 +735,26 @@ void testCombinedProfiles()
           U"Ils avaient préparé le repas. Il aurait publié le livre. ", *french);
     check("French infinitive auxiliary", U"Pour avoir visite le port. ",
           U"Pour avoir visité le port. ", *french);
+    check("French elided subject before avoir", U"J'ai prepare un dessert. J’avais visite le pays. ",
+          U"J'ai préparé un dessert. J’avais visité le pays. ", *french);
+    check("European elided French object", U"On l'a presente. Ils m’ont invite. ",
+          U"On l'a présenté. Ils m’ont invité. ", *western);
+    check("French conjunction before a subject", U"Je sais qu'elle prepare le repas. Lorsqu’il decide. ",
+          U"Je sais qu'elle prépare le repas. Lorsqu’il décide. ", *french);
+    check("French elided reflexive", U"Il s'est prepare. Le texte n’est publie que lundi. ",
+          U"Il s'est préparé. Le texte n’est publié que lundi. ", *western);
+    check("French elision technical suffix", U"J'ai prepare.json Ils l'ont invite.csv ",
+          U"J'ai prepare.json Ils l'ont invite.csv ", *french);
+    check("English contractions and French directions", U"Don't prepare. It'll take time. L'est ferme. ",
+          U"Don't prepare. It'll take time. L'est ferme. ", *western);
+    check("French elision boundary", U"J'ai. prepare ", U"J'ai. prepare ", *french);
+    check("French unrecognized pair", U"D'ai prepare. J'est prepare. ",
+          U"D'ai prepare. J'est prepare. ", *french);
+    check("Spanish mode ignores French elision", U"J'ai prepare un dessert. ",
+          U"J'ai prepare un dessert. ", *spanish);
+    typeKeys(*french, U"J'ai ");
+    french->reset();
+    checkTrue("Reset forgets elided auxiliary", typeKeys(*french, U"prepare ") == U"prepare ");
     check("French subject in a relative clause", U"Un ami qui prepare le repas. Le film qui se revele. ",
           U"Un ami qui prépare le repas. Le film qui se révèle. ", *french);
     check("European relative clause", U"Une lampe qui eclaire. ", U"Une lampe qui éclaire. ", *western);
