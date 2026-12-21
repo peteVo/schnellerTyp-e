@@ -32,7 +32,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Compare the locked round twenty-seven policy with all 50 reports, the public test partitions and the separate apostrophe diagnostic. One more exact passage and eight more restorations per mode in the diagnostic.
 - [x] Inspect the new Qt traces on hosted Linux and verify both Windows packages. All 60 Qt focus transitions at 327afe0 preceded dummy input. Installed GTK failed on both Ubuntu jobs.
 - [x] Evaluate short French participles and the next preposition, Spanish comparisons and negation. Check plain forms, language switches and technical suffixes on development material.
-- [ ] Compare round twenty-eight against all frozen reports and public test partitions. Inspect hosted logs and package evidence. Keep installed GTK and language gates open until verified.
+- [x] Compare round twenty-eight against all frozen reports and public test partitions. Three more exact French passages and two additional Spanish restorations in each enabled profile. Both Windows packages verified.
+- [x] Test German compounds and protection of German text when disabled. Reject changes to an ambiguous name and a partial umlaut conversion. Check 151,248 synthetic switch cases.
+- [ ] Inspect hosted Linux comparisons on 3d26f79 and round twenty-nine. Verify all 50 reports, public partitions and both Windows kits at the locked revision and update draft #9.
 
 ## December 20 follow-up
 

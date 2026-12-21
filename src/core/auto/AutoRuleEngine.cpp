@@ -120,6 +120,41 @@ int germanFrequency(std::u32string_view word, bool linkingS)
     return compound;
 }
 
+bool germanParts(std::u32string_view word)
+{
+    // Both components must stand on their own. Never infer a missing
+    // ending or linking letter when accepting weaker evidence.
+    for (std::size_t split = 4; split + 4 <= word.size(); ++split)
+        if (frequency(kGermanWords, word.substr(0, split)) >= 320
+            && frequency(kGermanWords, word.substr(split)) >= 320)
+            return true;
+    return false;
+}
+
+// Compare the typed word with a German lookup key even when German is
+// disabled. This evidence may only protect the next literal spelling.
+int germanCueScore(std::u32string_view word)
+{
+    const int plain = frequency(kGermanWords, word);
+    if (word.size() < 3 || word.size() > accent::MaxWordLength)
+        return plain;
+    std::array<char32_t, accent::MaxWordLength> key;
+    std::size_t n = 0;
+    for (const auto c : word) {
+        const auto letter = unicode::toLowerAscii(c);
+        if (n && letter == U'e') {
+            auto& previous = key[n - 1];
+            if (previous == U'a' || previous == U'o' || previous == U'u') {
+                previous = previous == U'a' ? U'ä' : previous == U'o' ? U'ö' : U'ü';
+                continue;
+            }
+        }
+        key[n++] = letter;
+    }
+    return n == word.size() ? plain
+        : std::max(plain, frequency(kGermanWords, std::u32string_view(key.data(), n)));
+}
+
 bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
 {
     return word.size() >= 7 && rendered != word && rendered.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
@@ -573,6 +608,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     int score = germanFrequency(de, derived);
     if (!score && derived)
         score = germanInflection(de);
+    // Only reach the conversion floor for an otherwise unknown compound
+    // with an unopposed split. An ambiguous ss can give a partial edit.
+    if (!score && derived && de.size() >= 9 && lower(word).find(U"ss") == std::u32string::npos
+        && germanParts(de) && !germanParts(word))
+        score = 300;
     return {std::move(de), AutoLanguage::German, score};
 }
 
@@ -646,7 +686,7 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
                 return Cue::SpanishPhrase;
         }
         if (!profile_.includes(AutoLanguage::German)) {
-            const int german = frequency(kGermanWords, raw_);
+            const int german = germanCueScore(raw_);
             if (german >= threshold)
                 return Cue::DisabledGerman;
             // A German adjective may have the same fold as an accented

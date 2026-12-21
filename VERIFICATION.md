@@ -2,6 +2,39 @@
 
 ## December 21 follow-up
 
+### Round twenty-eight results
+
+At `3d26f79`, round4 French reached 116/160, short French 2/10
+and verbs French 6/10. No losses. Of 6,519 passages, 233 improved
+and two regressed against `5b782af`. The 317 misses included 284
+positives, 23 ambiguity errors and ten disabled-language changes.
+The gate still returned 1 with 13/50 strict files passing, including
+ten of 46 independent files. All literal and recovery rows passed.
+
+On the three-word public test replay Spanish/English improved to
+579/822 and European Spanish to 576/822, two more restorations each.
+All other counts held, including the separate apostrophe comparison.
+
+### German compound and switch development
+
+On the three-word development replay both enabled profiles restored
+four more German words. The first attempt also changed a place name
+in a synthetic switch and produced a partial umlaut edit on a German
+training word with `ss`. Rejecting competing plain splits and `ss`
+removed both changes. For each of six German prefixes, the two modes
+then agreed with the parent on the following word in 2,491 English,
+7,549 French and 2,564 Spanish cases per mode. These samples combine
+development words and dictionary entries containing a German digraph.
+They are switch controls, separate from the independent gate.
+
+Among 15,693 German training words containing a vowel digraph there
+were 93 more restorations per mode without other changes. On a
+separate check for a preceding digraph, comparing the German spelling
+when German is disabled prevented 23 unintended French and one
+Spanish edit across 29,655 German training rows. No changes on the
+French, Spanish or English training controls. On development text
+French/English changed 15 of 8,946 German words, down from 19.
+
 ### Round twenty-seven
 
 At `cfe5d9f`, the French travel group gained one positive, reaching

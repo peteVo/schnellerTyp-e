@@ -96,6 +96,11 @@ with the enabled languages. A stronger competing spelling can still win. Consecu
 shared words cannot extend the cue again. A sentence boundary or focus
 reset clears it. No previous text is stored in the cue.
 
+When German is disabled, compare the unchanged token with both the
+literal German dictionary entry and the key formed by folding `ae`,
+`oe` and `ue` to umlauts. A strong match can prevent an unwanted
+accent on a following German word. It cannot emit German text.
+
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
@@ -173,6 +178,13 @@ genitive ending. This requires at least seven input letters, lowercase
 or initial capital, and no plain entry in the English or German frequency
 tables. The engine checks both parts of a compound separately and reduces
 its score again when it also removes an ending to look up the stem.
+
+If these checks find no spelling, an umlaut compound of at least nine
+rendered letters can reach the minimum conversion score in German
+context. Both components must have at least four letters and separate
+entries scoring at least 3.20 Zipf. The same split test on the raw
+word vetoes the fallback if any split succeeds. Words containing
+`ss` are excluded from this extra check to avoid partial changes.
 
 After established German, a frequent lowercase word of two or three
 letters can tie another language. For example, `des` occurs in both

@@ -403,6 +403,18 @@ void testGermanEnglish()
           U"Die Straßen. Der Fuß. ", *engine);
     check("German compound linking s", U"Die Fruehlingsrolle. Die Ausstellungsraeume. ",
           U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
+    check("German compound with less frequent second part", U"Die Kirchtuerme. Die Gartenabfaelle. ",
+          U"Die Kirchtürme. Die Gartenabfälle. ", *engine);
+    check("German compound with less frequent first part", U"Der Duenenpark. ",
+          U"Der Dünenpark. ", *engine);
+    check("German component guards", U"Open Duenenpark. Die DuenenPark. Der Duenenpark.exe ",
+          U"Open Duenenpark. Die DuenenPark. Der Duenenpark.exe ", *engine);
+    check("German incomplete components", U"Der Duenenxyz. Die Xyzabfaelle. ",
+          U"Der Duenenxyz. Die Xyzabfaelle. ", *engine);
+    check("German competing plain compound", U"Die Caesaraugusta. ",
+          U"Die Caesaraugusta. ", *engine);
+    check("German weak compound with ambiguous ss", U"Die Gefaesswaende. ",
+          U"Die Gefaesswaende. ", *engine);
     check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
     check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
     check("German infrequent umlauts", U"Mein Lebensgefaehrte. Ich veraendere mich. ",
@@ -512,6 +524,10 @@ void testCombinedProfiles()
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German component evidence", U"Der Duenenpark. Die Gartenabfaelle. ",
+          U"Der Dünenpark. Die Gartenabfälle. ", *western);
+    check("European compound after English", U"Open Gartenabfaelle. ",
+          U"Open Gartenabfaelle. ", *western);
     check("European German genitive after a shared article", U"Die Wahl des Kapitaens. ",
           U"Die Wahl des Kapitäns. ", *western);
     check("European German connector respects technical tokens", U"Die Wahl des Kapitaens.txt ",
@@ -544,6 +560,16 @@ void testCombinedProfiles()
     auto french = registry.create("auto-fr-en");
     check("French mode keeps German quantifier", U"Wenn alle gehen. Nur alles zusammen. ",
           U"Wenn alle gehen. Nur alles zusammen. ", *french);
+    check("French mode recognizes German digraph context", U"Fuer alle. Ueber fast alles. ",
+          U"Fuer alle. Ueber fast alles. ", *french);
+    check("French mode keeps German precomposed context", U"Für alle. Über fast alles. ",
+          U"Für alle. Über fast alles. ", *french);
+    check("French mode leaves German verb alone", U"Ich moechte alles sehen. ",
+          U"Ich moechte alles sehen. ", *french);
+    check("German digraph cannot select German", U"Fuer schoene Haeuser. ",
+          U"Fuer schoene Haeuser. ", *french);
+    check("French continues after a German cue", U"Fuer securite. Fuer. Idee fixe. ",
+          U"Fuer sécurité. Fuer. Idée fixe. ", *french);
     check("French mode keeps German adjective", U"Eine geniale Idee. ", U"Eine geniale Idee. ", *french);
     check("German adjective cue expires at sentence end", U"Eine geniale Idee. Idee fixe. ",
           U"Eine geniale Idee. Idée fixe. ", *french);
