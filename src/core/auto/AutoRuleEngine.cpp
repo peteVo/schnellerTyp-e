@@ -204,17 +204,18 @@ bool frenchVerb(accent::Candidates& forms, bool participle)
     return true;
 }
 
-bool frenchPassive(std::u32string_view word, accent::Candidates& forms)
+bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool allowTie)
 {
-    // Être also takes adjectives. Keep a stronger plain spelling and require
-    // independent feminine and plural forms of a regular participle.
+    // Être also takes adjectives. Require independent feminine and plural
+    // forms of a regular participle before using agreement as evidence.
     constexpr auto language = accent::Language::French;
     if (!word.ends_with(U'e'))
         return false;
     auto past = forms;
     if (past.runnerUp && !frenchVerb(past, true))
         return false;
-    if (past.accentScore < std::max(350, past.rawScore) || !past.accented.ends_with("é"))
+    const int margin = allowTie ? 30 : 0;
+    if (past.accentScore < std::max(350, past.rawScore - margin) || !past.accented.ends_with("é"))
         return false;
     // A stem can carry its own accent. Verify the exact infinitive and
     // both agreement forms before changing the winning spelling.
@@ -232,6 +233,12 @@ bool frenchPassive(std::u32string_view word, accent::Candidates& forms)
         const auto other = accent::lookup(language, std::u32string(word) + static_cast<char32_t>(suffix));
         if (other.accentScore < 325 || !other.accented.ends_with(suffix)
             || other.accented.substr(0, other.accented.size() - 1) != past.accented)
+            return false;
+        // A common present tense can narrowly outrank the participle.
+        // Break that tie only if both agreement forms win by a factor
+        // of two over every alternative (0.30 on the Zipf scale).
+        if (past.accentScore < past.rawScore
+            && other.accentScore < std::max(other.rawScore, other.runnerUp) + 30)
             return false;
     }
     forms = past;
@@ -646,7 +653,13 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         // "on", which is also an English preposition.
         if (word == U"il" || word == U"elle" || word == U"qui")
             return Cue::FrenchSubject;
-        if (word == U"est" || word == U"était" || word == U"été" || word == U"fut")
+        // A bare abbreviation or name like EST or Sera should not
+        // displace an English spelling. Only extend the rule inside
+        // a French phrase, and only for lowercase auxiliaries.
+        const bool passive = word == U"est" || word == U"était" || word == U"été" || word == U"fut";
+        if ((passive || word == U"sera") && candidate.text == word && context_ == AutoLanguage::French)
+            return Cue::FrenchContextPassive;
+        if (passive)
             return Cue::FrenchPassive;
         if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
             || word == U"avoir" || word == U"avais" || word == U"avaient" || word == U"aurait"
@@ -816,8 +829,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
                 && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
             if (languageContext && !prefix && word.size() >= 5 && word == spelling) {
-                if (cue_ == Cue::FrenchPassive && dialect == accent::Language::French)
-                    entry.verifiedVerb = frenchPassive(word, accents);
+                if ((cue_ == Cue::FrenchPassive || cue_ == Cue::FrenchContextPassive)
+                    && dialect == accent::Language::French)
+                    entry.verifiedVerb = frenchPassive(word, accents, cue_ == Cue::FrenchContextPassive);
                 if (cue_ == Cue::SpanishReflexive && dialect == accent::Language::Spanish)
                     entry.verifiedVerb = spanishPreterite(word, accents);
             }

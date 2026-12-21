@@ -47,6 +47,14 @@ class AccentEntryTests(unittest.TestCase):
         self.assertEqual(context_entries("fr", {"operees"}, lists, scores.get),
                          [("evitees", "évitées", 200)])
 
+    def test_rare_long_spanish_words_require_an_unopposed_spelling(self):
+        scores = {"polinización": 175, "prescripción": 174, "fricción": 199, "recuperará": 199,
+                  "demolición": 189, "demolicion": 1, "dispersión": 182, "concesión": 180}
+        lists = {"es": scores, "en": ["dispersion"], "fr": ["concesiôn"]}
+        self.assertEqual(context_entries("es", set(), lists, scores.get),
+                         [("polinizacion", "polinización", 175)])
+        self.assertEqual(context_entries("fr", set(), {"fr": ["éparpillés"]}, lambda _: 190), [])
+
     def test_long_supplement_keeps_short_floor_and_raw_competition(self):
         scores = {"fruit": 400, "frôler": 274, "célèbre": 250,
                   "celebre": 240, "éclairage": 249, "village": 300}

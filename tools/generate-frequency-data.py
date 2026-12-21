@@ -170,7 +170,15 @@ def context_entries(lang: str, existing: set[str], lists: dict[str, Iterable[str
     cap = GERMAN_CONTEXT_CAP if lang == "de" else CONTEXT_CAP
     ranked = []
     for key, word in forms.items():
-        minimum = LONG_ACCENT_MIN_SCORE if lang == "de" else (200 if len(key) >= LONG_ACCENT_MIN_LENGTH else 225)
+        if lang == "de":
+            minimum = LONG_ACCENT_MIN_SCORE
+        # A rare past tense in -ó may lack its plain present-tense
+        # counterpart in the source list. Keep the higher floor for
+        # final stressed vowels even when no alternative was listed.
+        elif lang == "es" and len(key) >= 9 and word[-1] not in "áéíóú":
+            minimum = 175
+        else:
+            minimum = 200 if len(key) >= LONG_ACCENT_MIN_LENGTH else 225
         score = frequency(word)
         if score >= minimum:
             ranked.append((key, word, score))

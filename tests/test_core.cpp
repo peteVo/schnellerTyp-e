@@ -654,6 +654,13 @@ void testCombinedProfiles()
     check("Spanish rare technical", U"Una espatula.py ", U"Una espatula.py ", *spanish);
     check("French long unopposed word", U"Une flanerie. ", U"Une flânerie. ", *french);
     check("Spanish long unopposed word", U"Una conserjeria. ", U"Una conserjería. ", *spanish);
+    check("Spanish specialized terms", U"Un aerografo. Una aliteracion. ",
+          U"Un aerógrafo. Una aliteración. ", *spanish);
+    check("European specialized terms", U"Una astrofotografia. La astrofotografia. ",
+          U"Una astrofotografía. La astrofotografia. ", *western);
+    check("Spanish uncommon plain present", U"Yo acondiciono la sala. ", U"Yo acondiciono la sala. ", *spanish);
+    check("Spanish specialized terms in paths and names", U"Una aliteracion.csv Un Aerografo ",
+          U"Una aliteracion.csv Un Aerografo ", *spanish);
     check("French uncommon name and file", U"Une Flanerie. Une flanerie.pdf ",
           U"Une Flanerie. Une flanerie.pdf ", *french);
     check("Spanish uncommon word after English", U"Save conserjeria here. ",
@@ -707,6 +714,20 @@ void testCombinedProfiles()
           U"El traslado es gratis. Se llama traslado.csv ", *spanish);
     check("Spanish verb technical suffix", U"Se traslado.json ", U"Se traslado.json ", *spanish);
     check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
+    check("French passive with an ordinary present form", U"Le projet est confirme. Le prix est ajoute. ",
+          U"Le projet est confirmé. Le prix est ajouté. ", *french);
+    check("European passive with plural evidence", U"Il est considere. Le plan est confirme. ",
+          U"Il est considéré. Le plan est confirmé. ", *western);
+    check("French future passive", U"Le texte sera publie. Le film sera diffuse. ",
+          U"Le texte sera publié. Le film sera diffusé. ", *french);
+    check("French passive evidence expires", U"Il confirme. Il est. confirme.txt ",
+          U"Il confirme. Il est. confirme.txt ", *french);
+    check("French passive leaves common preposition", U"Le lac est entre deux villes. ",
+          U"Le lac est entre deux villes. ", *french);
+    check("English after abbreviation and name", U"EST cache. Sera observe. ",
+          U"EST cache. Sera observe. ", *french);
+    check("European English after abbreviation and name", U"EST cache. Sera observe. ",
+          U"EST cache. Sera observe. ", *western);
     check("French passive with accented stem", U"Le plan est realise. Le colis est prepare. ",
           U"Le plan est réalisé. Le colis est préparé. ", *french);
     check("French present with accented stem", U"Elle realise un film. Il prepare un repas. ",

@@ -2,6 +2,44 @@
 
 ## December 21 follow-up
 
+### Round twenty-four
+
+At `15fa338` all 46 frozen reports matched the previous passage
+results, with 12 passes and exit 1. The public German test partition
+with three preceding raw words gained one restoration in German/English
+(962/1,118) and five in European (958/1,118). Changes to plain German
+words held at seven and eleven respectively. All other native counts
+were unchanged. French stayed at 649/1,016 and 635/1,016 in pairwise
+and European. Spanish stayed at 572/822 and 569/822.
+
+The [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50763956573/job/156649950634)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50763965574/job/156649983363)
+each passed seven of eight jobs. Both Ubuntu runners passed 424 desktop
+checks and all four rapid password controls. After queued selection and
+clear, installed GTK kept only `@example.org` and `m@example.org`
+respectively. Both unmodified builds duplicated the first letter in
+`hhôm `. Both Arch jobs passed. The private frontend passed all 207
+checks in each of the four jobs, including six forwarded Tabs each.
+
+### French agreement and Spanish vocabulary
+
+On development data the first extension to French passive forms also
+changed English words after bare `est` or `sera`. With each prefix,
+the comparison used all 3,169 English dictionary words ending in e
+with at least five letters. The first attempt changed seven and 29
+respectively in both French/English and European. Requiring established
+French context and a lowercase auxiliary for the new inference matched
+the parent on all 12,676 comparisons. The existing passive check still
+applies without that extra context.
+
+The initial Spanish expansion changed `Yo acondiciono` to an incorrect
+third-person past tense. The revised generator retains the higher
+frequency floor for final stressed vowels. All 2,155 additional forms
+were tested after `Una`, alone, after `Save`, capitalized after `Una`
+and with a .pdf extension after `Una`. Both Spanish/English and European
+restored the first spelling and preserved the other four. These are
+dictionary consistency checks. They do not measure independent accuracy.
+
 ### Results with callback ordering checks
 
 At `2f10718` the [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50699750722)

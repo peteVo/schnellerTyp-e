@@ -87,8 +87,11 @@ set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
 After a form of être, the additional regular participle check requires
 a matching infinitive, feminine and plural. Any accent on the stem must
-match across all three forms. A more frequent plain form prevents that
-inference. After Spanish `se`, an attested third-person
+match across all three forms. An established French phrase followed by
+a lowercase auxiliary also allows the future `sera`. In that context,
+a plain form up to 0.30 Zipf more frequent can lose only if both
+agreement forms lead their alternatives by at least 0.30 each.
+After Spanish `se`, an attested third-person
 past in `-ó` can win over a first-person present in `-o` or a competing
 noun when supported by the matching `-ar` infinitive and `-aron` plural.
 A frequent infinitive and `-ado` participle can also support a less
@@ -132,7 +135,10 @@ For less frequent French and Spanish words the pairwise and European
 automatic profiles can consult a separate vocabulary after a matching
 language cue. Only lowercase ASCII words of six or more letters qualify.
 Each key has just one spelling across the checked source lists. Below
-2.25 Zipf, the vocabulary requires at least seven letters and 2.00 Zipf.
+2.25 Zipf, the vocabulary requires at least seven letters. Below
+2.00 Zipf, only Spanish words of nine or more letters scoring at
+least 1.75 qualify, excluding final accented vowels to avoid confusion
+with less frequent present-tense verbs.
 Only a specific language cue or a French elision can then remove the
 default score for an unknown word. A shared French/Spanish article
 alone in European mode is insufficient. Existing spelling choices take

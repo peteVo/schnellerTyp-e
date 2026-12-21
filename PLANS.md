@@ -19,7 +19,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Require deletion before the next preedit in traced GTK Spanish backlog comparisons. Verify against existing synthetic logs and isolated ordering tests.
 - [x] Confirm delivery order on 2f10718, check both Windows kits and report the remaining release gates on draft #9. All four private comparisons passed. Installed GTK failed on both Ubuntu jobs and the Arch push.
 - [x] Investigate European routing through the individual pairwise engines. Reject regressions on switches. Test a one-word German cue on development passages and 19,928 synthetic English transitions.
-- [ ] Inspect independent round twenty-four results and the exact candidate packages, hosted checks and PR.
+- [x] Inspect round twenty-four, both Windows packages, hosted checks and PR. Updated draft #9. Both runs passed seven jobs, with Ubuntu GTK still failing.
+- [ ] Inspect locked round twenty-five against the same 46 files and public partitions. Verify Windows packages, CI and draft #9.
 
 ## December 20 follow-up
 
@@ -145,6 +146,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [ ] If Linux runtime hardware unavailable on Windows, complete code/CI and handoff exact commands to owner. Preserve Linux v0.6.1 functionality and settings migration. No host configuration edits. Commit/push.
 
 ## R11 — quality improvement, not language expansion
+- [x] Check German connector evidence on frozen passages and public test partitions. Compare French agreement and unopposed Spanish vocabulary with English switches and technical forms before locking round twenty-five.
 - [x] Freeze 80 additional French and Spanish scenarios for disabled-language context before round eleven. Verify all 18 manifests without changing earlier corpora.
 - [x] Test one-word negative evidence in French/English and Spanish/English against development data and fixed regressions. Lock before replaying the independent sets.
 - [x] Check the locked pairwise change on all 18 files and external test partitions. Freeze 80 additional German and European inputs before the next experiment.

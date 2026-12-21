@@ -74,8 +74,9 @@ them to the supported letters and groups them by ASCII spelling. French `œ`
 and `æ` fold to `oe` and `ae`. Each group retains the attested plain spelling
 if present in the full frequency list and up to three accented spellings.
 Separate context tables retain up to 6,000 more accented forms per language.
-After folding, six-letter words require at least 2.25 Zipf and words
-of seven or more letters require at least 2.00 Zipf. The generator
+After folding, six-letter words require at least 2.25 Zipf. Longer
+words require at least 2.00 Zipf, except that Spanish words of nine
+or more letters without a final acute accent qualify at 1.75. The generator
 excludes all existing keys, alternate local spellings and collisions with
 the other full lists. It checks French and Spanish folds, German digraphs
 and exact English and Vietnamese spellings. The source hashes for those
