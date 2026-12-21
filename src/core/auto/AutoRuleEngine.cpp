@@ -593,6 +593,9 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
                 && (raw_.ends_with(U'e') || raw_.ends_with(U"en") || raw_.ends_with(U"em")
                     || raw_.ends_with(U"er") || raw_.ends_with(U"es")))
                 return Cue::GermanAdjective;
+            if (cue_ == Cue::DisabledGerman && !raw_.empty() && raw_.size() <= 4 && german >= 500
+                && german + 55 >= enabled && !unicode::isAsciiUpper(raw_.front()))
+                return Cue::GermanPhrase;
         }
     }
     if (candidate.text.size() > 5)
@@ -638,13 +641,22 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
 
 bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, int score) const
 {
+    // After a shared word, a dictionary entry for the exact plain form
+    // needs less support than a match that itself requires adding accents.
+    const auto phrase = [&](accent::Language language) {
+        const auto forms = accent::lookup(language, word);
+        return forms.rawScore >= std::max(375, score - 55)
+            || forms.accentScore >= std::max(450, score - 55);
+    };
     switch (cue_) {
     // A phrase is weaker evidence than the immediately preceding word.
     // A clear lead for the enabled spelling still permits a language switch.
     case Cue::FrenchPhrase:
-        return foldedScore(accent::Language::French, word) >= std::max(450, score - 55);
+        return phrase(accent::Language::French);
     case Cue::SpanishPhrase:
-        return foldedScore(accent::Language::Spanish, word) >= std::max(450, score - 55);
+        return phrase(accent::Language::Spanish);
+    case Cue::GermanPhrase:
+        return frequency(kGermanWords, word) >= std::max(450, score - 55);
     case Cue::DisabledFrench:
         return foldedScore(accent::Language::French, word) >= 300;
     case Cue::DisabledSpanish:

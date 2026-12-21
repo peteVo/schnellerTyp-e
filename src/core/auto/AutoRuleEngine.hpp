@@ -49,7 +49,7 @@ private:
         None, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchDeterminer,
         SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
         DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
-        FrenchPhrase, SpanishPhrase, FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
+        FrenchPhrase, SpanishPhrase, GermanPhrase, FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
     [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, int score) const;

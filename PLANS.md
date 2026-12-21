@@ -11,7 +11,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Freeze 104 new travel and conversation passages after round twenty. Validate every manifest and check for duplicate input strings before the first replay.
 - [x] Report all 46 files. The first replay at c881e47 passed 12/46, including 9/42 independent files.
 - [x] Verify French verb stems and Spanish participles on development data. Round twenty-one gained nine French and one Spanish restoration in both pairwise and combined modes without further unwanted edits.
-- [ ] Replay the locked policy on all 46 files and public test partitions. Inspect installed and private hosted GTK results, both candidate builds and draft PR.
+- [x] Replay round twenty-one on all 46 files and the public test partitions. Three more exact French passages without losses. Both candidate builds agreed.
+- [x] Check whether short shared words can protect plain spellings without requiring a trained model. Round twenty-two prevented five additional edits on development text with unchanged restoration counts.
+- [ ] Inspect independent round twenty-two results, hosted GTK traces and draft PR. Keep both local Windows kits tied to the final source.
 
 ## December 20 follow-up
 
@@ -54,7 +56,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 10/42 strict files passed at 6227ef4, including 7/38 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 12/46 strict files passed at 1db8ec2, including 9/42 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |
@@ -75,7 +77,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 - [x] Detect a scratch editor exit before sending further input or trusting a cached snapshot. Verify the abort and clean-exit paths without a live desktop.
 - [x] Inspect the additional Qt Wayland control using plain Fcitx and compare with the original required matrix. Both controls passed on 7ee1712. The PR matrix lost four characters of synthetic password input on Qt Wayland.
 - [x] Compare the same Qt clear and password transition in isolated addon and plain Fcitx sessions. Both runs at 6227ef4 passed 15/15 with each engine and confirmed actual focus. The earlier failure remains unexplained.
-- [ ] Check explicit forwarded Tab ordering on Ubuntu and Arch with the private GTK patch. Keep the installed frontend gate separate.
+- [x] Check explicit forwarded Tab ordering on Ubuntu and Arch with the private GTK patch. Six inline presses and 207/207 checks in each of four runs at 6ea2bd0. The installed frontend gate remains open.
 - [x] Isolate dispatch ordering from version differences using matched unmodified and serialized 5.1.8 modules. Verify the loaded module in each private Ubuntu client. Both unmodified builds failed. Keep the installed frontend gate open.
 - [x] Check the same serialized dispatch on Arch with the original installed comparisons still enabled. The 059851c branch passed 24/24 rapid, 24/24 Spanish and 103/103 profiles with sync unset.
 - [x] Read failed linux-v0.6.1 run 47366939084, linux-input-method job 145159171821, failure in Verify supported desktop clients after 20/20 native CTest. Last observed scratch output included literal technical tokens and second field "e étudiant "; determine exact client/scenario/expected and actual code points from logs/harness. Do not assume it is flaky or engine regression. Compare passing runs 47365269768/47365281551 on identical 5a82ea1 and tag event differences.

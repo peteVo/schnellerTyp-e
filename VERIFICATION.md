@@ -2,6 +2,35 @@
 
 ## December 21 follow-up
 
+### Round twenty-one
+
+At `1db8ec2` the three Windows builds agreed on all 46 reports and
+diagnostics. The strict runner exited 1. Of 6,415 passages, 272 positive,
+23 ambiguous and ten disabled-language cases failed. Literal and Escape
+recovery rows passed. Compared with `5b782af`, 220 became exact and
+two regressed. Neither regression was new in this round.
+
+French gained one positive on round4 (112/160) and two on the verbs
+file (5/10). No other passage changed status. Twelve files passed,
+including nine of 42 independent files. With three preceding words on
+the public test partitions, French gained two restorations in each mode
+(645/1,016 pairwise and 631/1,016 European). Unwanted changes to plain
+French stayed at three and five. Other native counts were unchanged.
+
+### Forwarded Tab comparison
+
+At `6ea2bd0` both Ubuntu jobs ([push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696796952/job/156436355169)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696804086/job/156436378043))
+and both Arch jobs ([push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696796952/job/156436355043)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50696804086/job/156436378104))
+passed all 207 serialized checks each. Each private editor logged six
+inline Tab presses in the focus comparison. This covers the separate
+forward-key signal while the client is processing a reply. All four
+private runs used asynchronous handling. On Ubuntu both installed and
+matched upstream modules still lost the beginning of the synthetic
+address. The PR upstream comparison also duplicated part of a word.
+Neither build installs the experimental module.
+
 ### New conversation passages
 
 At `c881e47`, the [104 new passages](tests/quality/README.md#travel-and-everyday-conversation)

@@ -75,7 +75,10 @@ one following capitalized word in the German dictionary. This keeps
 `Eine geniale Idee` literal in French/English. A short common French
 and Spanish word can carry an unambiguous disabled-language cue one
 word further. For instance, Spanish/English keeps `dans la region`
-literal. A stronger competing spelling can still win. Consecutive
+literal. An exact plain dictionary entry can support abstention at
+a lower frequency than a spelling needing accents. A short common
+German word such as `fast` can also carry a German cue if it competes
+with the enabled languages. A stronger competing spelling can still win. Consecutive
 shared words cannot extend the cue again. A sentence boundary or focus
 reset clears it. No previous text is stored in the cue.
 

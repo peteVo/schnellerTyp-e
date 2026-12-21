@@ -553,6 +553,20 @@ void testCombinedProfiles()
           U"Et la sección. Par la canción. ", *spanish);
     check("French switch with clear evidence", U"Pero en securite. Mas de sante. ",
           U"Pero en sécurité. Mas de santé. ", *french);
+    check("Spanish noun after a shared article", U"Busca un precedente. ",
+          U"Busca un precedente. ", *french);
+    check("French noun after a shared article", U"Elle cherche un indice. ",
+          U"Elle cherche un indice. ", *spanish);
+    check("Switch after a shared article", U"Avec un nino. ", U"Avec un niño. ", *spanish);
+    check("German adverb in French mode", U"Jetzt sind fast alle da. ",
+          U"Jetzt sind fast alle da. ", *french);
+    check("German pronoun in Spanish mode", U"Ob es daran liegt. ",
+          U"Ob es daran liegt. ", *spanish);
+    check("Switch after German adverb", U"Jetzt fast securite. ",
+          U"Jetzt fast sécurité. ", *french);
+    typeKeys(*french, U"Sind fast ");
+    french->reset();
+    checkTrue("Reset forgets a German connector", typeKeys(*french, U"alle ") == U"allé ");
     check("Repeated connector cannot extend phrase", U"Pero en la general. ",
           U"Pero en la général. ", *french);
     check("Foreign phrase ends at punctuation", U"Dans la reflexion. Dans la. Reflexion. ",
