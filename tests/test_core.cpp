@@ -621,12 +621,39 @@ void testCombinedProfiles()
           U"Elle est à Brest. Nous sommes à bord. ", *french);
     check("European French preposition", U"Ils sont a table. Il est a Nice. ",
           U"Ils sont à table. Il est à Nice. ", *western);
+    check("French preposition after a passive", U"Le port est situe a Brest. ",
+          U"Le port est situé à Brest. ", *french);
+    check("European preposition after a participle", U"Il est arrive a Paris. ",
+          U"Il est arrivé à Paris. ", *western);
+    check("French noun before avoir", U"La marche a lieu ici. Le comite a vote. ",
+          U"La marche a lieu ici. Le comité a voté. ", *french);
+    check("French participle followed by technical text", U"Il est arrive a.txt ",
+          U"Il est arrivé a.txt ", *french);
+    check("French short participle and direct accents", U"Elle a joue. Le marché a fermé. ",
+          U"Elle a joué. Le marché a fermé. ", *western);
+    check("English article and short homographs", U"Cast a vote. Pick a rate. Hold a pose. ",
+          U"Cast a vote. Pick a rate. Hold a pose. ", *western);
+    check("French short participle literal suffix", U"Il a vote.md ",
+          U"Il a vote.md ", *french);
+    check("French participle cue expires", U"Il est arrive. A vote. ",
+          U"Il est arrivé. A vote. ", *french);
     check("French auxiliary and English article", U"Il a fini. Buy a ticket. EST a ",
           U"Il a fini. Buy a ticket. EST a ", *french);
     check("French location technical forms", U"Elle est a.py Il est a@b.fr ",
           U"Elle est a.py Il est a@b.fr ", *french);
     check("Spanish comparative", U"Es mucho mas barato. El mas grande. ",
           U"Es mucho más barato. El más grande. ", *spanish);
+    check("Spanish copula and comparison", U"El viaje es mas largo. Fue mas tarde. ",
+          U"El viaje es más largo. Fue más tarde. ", *spanish);
+    check("European Spanish quantity", U"No hay nada mas. El libro es mas caro. ",
+          U"No hay nada más. El libro es más caro. ", *western);
+    check("French possessive and noun", U"Elle aime son mas. ", U"Elle aime son mas. ", *western);
+    check("Spanish degree longer word", U"No hay nada masivo. ",
+          U"No hay nada masivo. ", *spanish);
+    check("Spanish degree in disabled profile", U"No hay nada mas. ",
+          U"No hay nada mas. ", *french);
+    check("Spanish change of clause", U"Fue, mas no pudo. No hay nada mas.csv ",
+          U"Fue, mas no pudo. No hay nada mas.csv ", *spanish);
     check("European Spanish degree", U"Las mas caras. Mucho mas tarde. ",
           U"Las más caras. Mucho más tarde. ", *western);
     check("Spanish conjunction and technical forms", U"Quise ir, mas no pude. El mas.log ",

@@ -67,10 +67,13 @@ discards both categories.
 
 Very short words have a separate cue that expires at a second space,
 quotation mark or other boundary. In established French, a lowercase
-finite form of être can support `à` over the verb `a`. The participle
-`été` can also mean summer and does not provide that cue. In Spanish,
-a determiner, degree word or preposition such as `sin` can support
-comparative `más` over the conjunction `mas`. Shared articles alone
+finite form of être can support `à` over the verb `a`. A French word
+ending in `é` after an auxiliary can carry that cue, as in `est arrivé à`.
+This needs at least four letters to exclude `été`, which can also mean
+summer. In Spanish, a determiner, degree word, negation, form of ser
+or preposition such as `sin` can support comparative `más` over the
+conjunction `mas`. The shared forms `es`, `son` and `era` require
+prior Spanish context and lowercase input. Shared articles alone
 are insufficient. Both inferences require lowercase input, a leading
 accented dictionary spelling and the usual competition against other
 languages. A longer token replaces the provisional preview. Personal
@@ -96,12 +99,15 @@ reset clears it. No previous text is stored in the cue.
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
+For a four-letter verb after avoir, also require a matching feminine
+and plural participle before using this evidence. An English article
+alone cannot supply an auxiliary cue.
 After a form of être, the additional regular participle check requires
 a matching infinitive, feminine and plural. Any accent on the stem must
 match across all three forms. An established French phrase followed by
 a lowercase auxiliary also allows the future `sera`. In that context,
-a plain form up to 0.30 Zipf more frequent can lose only if both
-agreement forms lead their alternatives by at least 0.30 each.
+a plain form up to 0.55 Zipf more frequent can lose only if both
+agreement forms lead their alternatives by at least 0.20 each.
 After Spanish `se`, an attested third-person
 past in `-ó` can win over a first-person present in `-o` or a competing
 noun when supported by the matching `-ar` infinitive and `-aron` plural.

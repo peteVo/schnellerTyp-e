@@ -2,6 +2,39 @@
 
 ## December 21 follow-up
 
+### Round twenty-seven
+
+At `cfe5d9f`, the French travel group gained one positive, reaching
+10/12. No passages regressed against `327afe0`. The gate still returned
+1 with 13/50 files passing, ten of 46 independent. Against `5b782af`
+there were 230 improvements and two regressions across 6,519 passages.
+There were 287 missed positives, 23 ambiguity errors and ten changes
+in disabled languages. The ordinary three-word public report was unchanged.
+
+The separate `--after-apostrophe` diagnostic on the public test split
+improved from 31 to 39 of 54 French restorations in both enabled profiles.
+Both versions edited one of 272 plain French words and none of 265 English
+words. These counts can overlap the ordinary public comparison and
+do not contribute to any held-out passage score.
+
+### Round twenty-eight development
+
+Require the matching infinitive, feminine and plural after avoir for
+four-letter French participles. Compare agreement against the plain verb
+after être in established French. Carry evidence through a participle
+to the following preposition. Test Spanish comparisons after forms of
+ser and negative words, including conflicts with French and German.
+On the three-word development replay French/English gained 15 restorations,
+European gained 13 French ones and each Spanish profile gained six.
+There were no increases in plain-word edits.
+
+An additional training-split check compared lowercase `a` and `mas`
+plus words ending in `e` immediately after selected auxiliaries.
+Across 12,171 French and 7,351 Spanish rows this gained 94 and 33
+restorations respectively in pairwise mode, 91 and 32 in European.
+No other changes, including 4,298 English and 21 German controls.
+This is a targeted development check, separate from the independent gate.
+
 ### Qt focus snapshots
 
 The [cd0272d push](https://github.com/peteVo/schnellerTyp-e/actions/runs/50767915501/job/156663120555)
@@ -22,6 +55,19 @@ source and target checks and exact password assertion remain unchanged.
 In automatic traced Qt Wayland tests the editor reports a monotonic
 timestamp, the field name and two empty flags on focus changes.
 The new trace is disabled in manual mode.
+
+At `327afe0` both [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/50867337419/job/157004775826)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/50867348370/job/157004812401)
+passed the 424-check matrix and 15 extra Qt trials per engine.
+All 60 transitions to the password field with both fields empty
+preceded the first dummy text send by 118,917 to 120,072 µs.
+This verifies the order on those runs. Earlier intermittent Qt failures
+remain unexplained. Both workflows passed seven of eight jobs.
+Installed Ubuntu GTK lost the prefix of `manana@example.org` on both.
+Unmodified 5.1.8 returned `m@example.org` and `@example.org` respectively.
+The PR also reproduced `hôhôm ` on unmodified 5.1.8. All four private
+serialized comparisons passed 207/207 with six forwarded Tabs each in
+the focus test. Both Arch installed checks passed.
 
 ### Round twenty-six
 

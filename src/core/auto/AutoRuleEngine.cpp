@@ -211,6 +211,23 @@ bool frenchAuxiliary(std::u32string_view word)
         || word == U"aurais" || word == U"auront" || word == U"auriez";
 }
 
+bool shortFrenchParticiple(std::u32string_view word, const accent::Candidates& forms)
+{
+    // Four-letter words compete with common English words. Only give
+    // agreement evidence to regular verbs with the same stem throughout.
+    constexpr auto language = accent::Language::French;
+    if (word.size() != 4 || !word.ends_with(U'e') || forms.runnerUp || forms.accentScore < 350
+        || forms.accented != unicode::toUtf8(word.substr(0, 3)) + "é")
+        return false;
+    const auto stem = std::u32string(word);
+    const auto past = std::string(forms.accented);
+    const auto feminine = accent::lookup(language, stem + U'e');
+    const auto plural = accent::lookup(language, stem + U's');
+    return accent::lookup(language, stem + U'r').rawScore >= 350
+        && feminine.accentScore >= 325 && feminine.accented == past + "e"
+        && plural.accentScore >= 300 && plural.accented == past + "s";
+}
+
 bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool allowTie)
 {
     // Être also takes adjectives. Require independent feminine and plural
@@ -221,7 +238,7 @@ bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool all
     auto past = forms;
     if (past.runnerUp && !frenchVerb(past, true))
         return false;
-    const int margin = allowTie ? 30 : 0;
+    const int margin = allowTie ? 55 : 0;
     if (past.accentScore < std::max(350, past.rawScore - margin) || !past.accented.ends_with("é"))
         return false;
     // A stem can carry its own accent. Verify the exact infinitive and
@@ -241,11 +258,10 @@ bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool all
         if (other.accentScore < 325 || !other.accented.ends_with(suffix)
             || other.accented.substr(0, other.accented.size() - 1) != past.accented)
             return false;
-        // A common present tense can narrowly outrank the participle.
-        // Break that tie only if both agreement forms win by a factor
-        // of two over every alternative (0.30 on the Zipf scale).
+        // A common present tense can outrank the participle. Require
+        // both agreement forms to win independently by 0.20 Zipf.
         if (past.accentScore < past.rawScore
-            && other.accentScore < std::max(other.rawScore, other.runnerUp) + 30)
+            && other.accentScore < std::max(other.rawScore, other.runnerUp) + 20)
             return false;
     }
     forms = past;
@@ -722,9 +738,15 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
 
 AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& candidate) const
 {
-    if (profile_.policy != AutoPolicy::European || literal_ || candidate.text.size() > 8)
+    if (profile_.policy != AutoPolicy::European || literal_)
         return FunctionCue::None;
     const auto& word = candidate.text;
+    if (candidate.language == AutoLanguage::French && word.size() >= 4
+        && (cue_ == Cue::FrenchAuxiliary || cue_ == Cue::FrenchContextPassive)
+        && word.ends_with(U'é') && word == lower(word))
+        return FunctionCue::FrenchPreposition;
+    if (word.size() > 8)
+        return FunctionCue::None;
     // Only finite forms in an established French phrase. The participle
     // été also means summer and can itself be the subject of avoir.
     if (candidate.language == AutoLanguage::French && context_ == AutoLanguage::French
@@ -736,7 +758,10 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
         const auto normalized = lower(word);
         if (normalized == U"mucho" || normalized == U"bastante" || normalized == U"algo"
-            || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized))
+            || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized)
+            || normalized == U"nada" || normalized == U"nadie" || normalized == U"nunca"
+            || normalized == U"fue" || normalized == U"eran" || normalized == U"somos"
+            || (context_ == AutoLanguage::Spanish && (word == U"es" || word == U"son" || word == U"era")))
             return FunctionCue::SpanishDegree;
     }
     return FunctionCue::None;
@@ -810,7 +835,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool grammatical = false;
         bool imperative = false;
         bool verifiedVerb = false;
-        bool nounFamily = false;
+        bool agreement = false;
         bool contractedNoun = false;
         bool unopposed = false;
     };
@@ -881,6 +906,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
                 && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
                 && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
+            if (dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
+                && !prefix && word == spelling && shortFrenchParticiple(word, accents)) {
+                entry.verifiedVerb = true;
+                entry.agreement = true;
+            }
             if (languageContext && !prefix && word.size() >= 5 && word == spelling) {
                 if ((cue_ == Cue::FrenchPassive || cue_ == Cue::FrenchContextPassive)
                     && dialect == accent::Language::French)
@@ -894,9 +924,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             if (!prefix && word == spelling) {
                 // Keep the stricter rule below for contractions (Al, Del),
                 // which can also introduce names and English phrases.
-                entry.nounFamily = dialect == accent::Language::Spanish && context_ == AutoLanguage::Spanish
-                    && cue_ == Cue::SpanishDeterminer
-                    && spanishNounFamily(word, accents);
+                if (dialect == accent::Language::Spanish)
+                    entry.agreement = context_ == AutoLanguage::Spanish
+                        && cue_ == Cue::SpanishDeterminer && spanishNounFamily(word, accents);
                 // Contracted articles provide noun evidence only if the
                 // accented stem is independently supported by its plural.
                 if (languageContext && dialect == accent::Language::Spanish && cue_ == Cue::SpanishContraction
@@ -944,7 +974,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
                 && ((functionCue_ == FunctionCue::FrenchPreposition && word == U"a")
                     || (functionCue_ == FunctionCue::SpanishDegree && word == U"mas"));
-            entry.grammatical = verb || nominal || entry.verifiedVerb || entry.nounFamily || functionWord;
+            entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
@@ -1052,8 +1082,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
                                           : (entry.imperative ? 45 : 0);
         // Two independently attested numbers supply up to another factor
-        // of two in favour of a Spanish noun over a foreign homograph.
-        const int score = candidate.score + bonus + (entry.nounFamily ? 30 : 0);
+        // of two in favour of an inflection over a foreign homograph.
+        const int score = candidate.score + bonus + (entry.agreement ? 30 : 0);
         const int margin = accentLanguage && !languageContext && english >= 330 ? 80 : 65;
         if (score < rawScore + margin)
             continue;

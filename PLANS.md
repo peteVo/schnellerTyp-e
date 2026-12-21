@@ -29,8 +29,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect remaining hosted results, round twenty-six strict reports, public test partitions and both candidate builds. Update draft #9. Six more passages were exact. Installed GTK failed on both Ubuntu jobs and the Arch PR.
 - [x] Reproduce a missing early Qt focus snapshot offscreen. Publish after focus changes and distinguish a stale target from uncleared fields without logging field contents.
 - [x] Check French grammar after straight and curly apostrophes in a separate diagnostic. Round twenty-seven restored ten more development words in each profile without changing additional plain words.
-- [ ] Compare the locked round twenty-seven policy with all 50 reports, the public test partitions and the separate apostrophe diagnostic.
-- [ ] Inspect the new Qt traces on hosted Linux and verify the exact candidate packages and remaining release gates.
+- [x] Compare the locked round twenty-seven policy with all 50 reports, the public test partitions and the separate apostrophe diagnostic. One more exact passage and eight more restorations per mode in the diagnostic.
+- [x] Inspect the new Qt traces on hosted Linux and verify both Windows packages. All 60 Qt focus transitions at 327afe0 preceded dummy input. Installed GTK failed on both Ubuntu jobs.
+- [x] Evaluate short French participles and the next preposition, Spanish comparisons and negation. Check plain forms, language switches and technical suffixes on development material.
+- [ ] Compare round twenty-eight against all frozen reports and public test partitions. Inspect hosted logs and package evidence. Keep installed GTK and language gates open until verified.
 
 ## December 20 follow-up
 
