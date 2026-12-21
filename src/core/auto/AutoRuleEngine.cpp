@@ -278,6 +278,15 @@ bool spanishNominal(const accent::Candidates& forms)
 
 // Look for independent evidence of the same stem in a regular plural.
 // The plural must win on its own, including against alternative accents.
+bool matchingPlural(accent::Language dialect, std::u32string_view word, std::string_view accented,
+                    bool consonant)
+{
+    const auto plural = accent::lookup(dialect, std::u32string(word) + (consonant ? U"es" : U"s"));
+    const std::string_view suffix = consonant ? "es" : "s";
+    return plural.confident() && plural.accented.ends_with(suffix)
+        && plural.accented.substr(0, plural.accented.size() - suffix.size()) == accented;
+}
+
 bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const accent::Candidates& forms)
 {
     if (word.size() < 4 || forms.accentScore < 325 || forms.accentScore < forms.rawScore + 55)
@@ -286,9 +295,20 @@ bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const 
         return false;
     if (dialect == accent::Language::French && std::u32string_view(U"sxz").find(word.back()) != std::u32string_view::npos)
         return false;
-    const auto plural = accent::lookup(dialect, std::u32string(word) + U's');
-    return plural.confident() && plural.accented.ends_with('s')
-        && plural.accented.substr(0, plural.accented.size() - 1) == forms.accented;
+    return matchingPlural(dialect, word, forms.accented, false);
+}
+
+bool spanishNounFamily(std::u32string_view word, const accent::Candidates& forms)
+{
+    // Both numbers must favour the accent. Exclude competing inflections,
+    // stress shifts and verb endings that can also take a second-person s.
+    if (word.size() < 4 || forms.runnerUp || forms.accentScore < 350
+        || forms.accentScore < forms.rawScore + 30 || forms.accented.ends_with("ía"))
+        return false;
+    const bool consonant = std::u32string_view(U"lmnr").find(word.back()) != std::u32string_view::npos;
+    if (!consonant && !forms.accented.ends_with('a') && !forms.accented.ends_with('o'))
+        return false;
+    return matchingPlural(accent::Language::Spanish, word, forms.accented, consonant);
 }
 
 bool contextualSpelling(accent::Language dialect, std::u32string_view word,
@@ -598,7 +618,7 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
                 return Cue::GermanPhrase;
         }
     }
-    if (candidate.text.size() > 5)
+    if (candidate.text.size() > 7)
         return Cue::None;
     const auto word = lower(candidate.text);
     if (cue_ == Cue::FrenchSubject && (word == U"le" || word == U"la" || word == U"se"))
@@ -607,13 +627,15 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
         return Cue::SharedArticle;
     if (profile_.includes(AutoLanguage::French)) {
-        // Restrict the present-tense cue to explicit third-person singular
-        // subjects. In particular "on" is also an English preposition.
-        if (word == U"il" || word == U"elle")
+        // A relative subject can also precede a verb. In particular avoid
+        // "on", which is also an English preposition.
+        if (word == U"il" || word == U"elle" || word == U"qui")
             return Cue::FrenchSubject;
         if (word == U"est" || word == U"était" || word == U"été" || word == U"fut")
             return Cue::FrenchPassive;
         if (word == U"avons" || word == U"avez" || word == U"ont" || word == U"avait"
+            || word == U"avoir" || word == U"avais" || word == U"avaient" || word == U"aurait"
+            || word == U"aurais" || word == U"auront" || word == U"auriez"
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
         if (word == U"le")
@@ -707,6 +729,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         bool grammatical = false;
         bool imperative = false;
         bool verifiedVerb = false;
+        bool nounFamily = false;
         bool contractedNoun = false;
         bool unopposed = false;
     };
@@ -787,6 +810,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
                 && languageContext && spanishNominal(accents);
             if (!prefix && word == spelling) {
+                // Keep the stricter rule below for contractions (Al, Del),
+                // which can also introduce names and English phrases.
+                entry.nounFamily = dialect == accent::Language::Spanish && context_ == AutoLanguage::Spanish
+                    && cue_ == Cue::SpanishDeterminer
+                    && spanishNounFamily(word, accents);
                 // Contracted articles provide noun evidence only if the
                 // accented stem is independently supported by its plural.
                 if (languageContext && dialect == accent::Language::Spanish && cue_ == Cue::SpanishContraction
@@ -827,7 +855,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && spelling.ends_with(U"ez") && accents.accented.ends_with("ez")
                 && accents.accentScore >= 280 && accents.accentScore >= accents.rawScore + 120
                 && accents.runnerUp == 0 && evidence.front().literal == 0;
-            entry.grammatical = verb || nominal || entry.verifiedVerb;
+            entry.grammatical = verb || nominal || entry.verifiedVerb || entry.nounFamily;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
                 entry.conversion = {accent::matchCase(word, accents.accented), entry.language, accents.accentScore};
@@ -876,7 +904,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             || (entry.language == AutoLanguage::German && candidate.score < 300 && !entry.germanSupplement))
             continue;
         const bool accentLanguage = entry.language == AutoLanguage::French || entry.language == AutoLanguage::Spanish;
-        const bool languageContext = hasContext(entry.language) || entry.contractedNoun;
+        // In French/English the auxiliary "a" can tie the English article.
+        // Carry the grammatical cue through that tie for verified verbs
+        // only. Other words still have to establish their own language.
+        const bool auxiliary = context_ == AutoLanguage::Literal && cue_ == Cue::FrenchAuxiliary
+            && entry.language == AutoLanguage::French && entry.grammatical;
+        const bool languageContext = hasContext(entry.language) || entry.contractedNoun || auxiliary;
         // After a shared article, break a near tie (0.1 Zipf) in favor
         // of a common literal spelling in the competing language.
         if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && cue_ == Cue::SharedArticle) {
@@ -925,7 +958,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         const int contextBonus = strongAccent ? 100 : (accentLanguage || germanNoun || entry.germanSupplement ? 80 : 45);
         const int bonus = languageContext ? (entry.grammatical ? 120 : contextBonus)
                                           : (entry.imperative ? 45 : 0);
-        const int score = candidate.score + bonus;
+        // Two independently attested numbers supply up to another factor
+        // of two in favour of a Spanish noun over a foreign homograph.
+        const int score = candidate.score + bonus + (entry.nounFamily ? 30 : 0);
         const int margin = accentLanguage && !languageContext && english >= 330 ? 80 : 65;
         if (score < rawScore + margin)
             continue;

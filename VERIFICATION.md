@@ -2,6 +2,15 @@
 
 ## December 21 follow-up
 
+### Round twenty-two
+
+At `2445f37` all 46 reports and diagnostics matched round twenty-one
+byte for byte across the core and both Windows kits. The strict runner
+still exited 1. On the separate public test partitions with three words
+of history, unwanted edits to Spanish in French/English fell from 23
+to 22 of 9,169. Unwanted edits to French in Spanish/English fell from
+25 to 23 of 6,512. All other native counts were unchanged.
+
 ### Round twenty-one
 
 At `1db8ec2` the three Windows builds agreed on all 46 reports and

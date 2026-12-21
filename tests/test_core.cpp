@@ -615,6 +615,17 @@ void testCombinedProfiles()
     check("English and technical tokens near articles", U"Ask Al tomorrow. El valor del area.csv ",
           U"Ask Al tomorrow. El valor del area.csv ", *spanish);
     check("Spanish article ends at punctuation", U"Al. angulo ", U"Al. angulo ", *spanish);
+    check("French context alone cannot force a ligature", U"Mon coeur. Les oeuvres. L'oeil. ",
+          U"Mon coeur. Les oeuvres. L'oeil. ", *french);
+    check("French ligature in English and filenames", U"coeur. Read oeuvre. Le noeud.txt ",
+          U"coeur. Read oeuvre. Le noeud.txt ", *french);
+    check("French ligature avoids names", U"Mon Coeur. Le Phoenix. ", U"Mon Coeur. Le Phoenix. ", *french);
+    check("Spanish regular plural evidence", U"El album. El puno. ",
+          U"El álbum. El puño. ", *spanish);
+    check("European Spanish consonant plural", U"El album. ", U"El álbum. ", *western);
+    check("Spanish article and English album", U"An album. El album.jpg ",
+          U"An album. El album.jpg ", *spanish);
+    check("Spanish verb outside noun phrase", U"Yo publico. Yo animo. ", U"Yo publico. Yo animo. ", *spanish);
     typeKeys(*spanish, U"al ");
     spanish->reset();
     checkTrue("Spanish article ends at focus reset", typeKeys(*spanish, U"angulo ") == U"angulo ");
@@ -654,6 +665,18 @@ void testCombinedProfiles()
           U"Ils ont gagné. Nous avons visité le port. ", *french);
     check("French regular present", U"Elle gagne. Il visite le port. ",
           U"Elle gagne. Il visite le port. ", *french);
+    check("French past after an explicit subject", U"Il a prepare le repas. Elle a observe le ciel. ",
+          U"Il a préparé le repas. Elle a observé le ciel. ", *french);
+    check("French imperfect and conditional auxiliaries", U"Ils avaient prepare le repas. Il aurait publie le livre. ",
+          U"Ils avaient préparé le repas. Il aurait publié le livre. ", *french);
+    check("French infinitive auxiliary", U"Pour avoir visite le port. ",
+          U"Pour avoir visité le port. ", *french);
+    check("French subject in a relative clause", U"Un ami qui prepare le repas. Le film qui se revele. ",
+          U"Un ami qui prépare le repas. Le film qui se révèle. ", *french);
+    check("European relative clause", U"Une lampe qui eclaire. ", U"Une lampe qui éclaire. ", *western);
+    check("English article does not imply a French auxiliary",
+          U"Select a prepare option. Run a prepare script. ", U"Select a prepare option. Run a prepare script. ", *french);
+    check("French subject expires", U"Elle. A prepare file. ", U"Elle. A prepare file. ", *french);
     check("French passive with agreement", U"Le texte est publie. Le port est situe ici. ",
           U"Le texte est publié. Le port est situé ici. ", *french);
     check("French active present without auxiliary", U"Il publie un article. ", U"Il publie un article. ", *french);

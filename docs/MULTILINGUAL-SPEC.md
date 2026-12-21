@@ -95,8 +95,11 @@ A frequent infinitive and `-ado` participle can also support a less
 common past tense if it already outranks the plain spelling and other
 accented forms. Both checks are limited to lowercase words in context.
 
-After `il` or `elle`, the pronouns `le`, `la` and `se` can carry
-present-tense evidence to the next word. An independently attested
+After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
+can carry present-tense evidence to the next word. After an established
+French word the auxiliary `a` can tie the English article. A verified
+participle can use the grammatical cue through that tie. Forms of
+avoir such as `avaient` and `aurait` also provide evidence. An independently attested
 regular plural can instead support a noun after a French determiner
 or the contractions `du`, `au`, `del` and `al`. In European mode
 the French reading of `du` can compete with the German pronoun.
@@ -104,12 +107,17 @@ Established German context prevents the extra French cue. A capitalized
 `Al` or `Del` following English gets no extra Spanish cue.
 
 Spanish uses determiner, vowel and stress evidence. It checks for competing
-ordinary verbs before using early stress as extra evidence. A competing
+ordinary verbs before using early stress as extra evidence. After a
+Spanish determiner, a leading singular and a confident plural with
+identical stem and stress can together support the noun even when
+English has a competing spelling. This includes consonant plurals
+in `-es` such as `álbumes`. Shared articles and contractions get no
+additional support from this rule. A competing
 French participle can lose to a noun after an article if the regular
 plural independently supports the noun. Selected Spanish possessives
 and demonstratives can provide similar evidence. A contextual Spanish
 ñ can also use this check. Each plural must clear the ordinary confidence
-test and match the proposed singular exactly before its final s. These cues
+test and match the proposed singular exactly before its suffix. These cues
 cannot distinguish every switch of language, proper name or regional
 spelling. For example, French and Spanish can both start with the same
 ASCII words `La reunion`. The user must supply the accent when the intent

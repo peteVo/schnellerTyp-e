@@ -13,7 +13,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Verify French verb stems and Spanish participles on development data. Round twenty-one gained nine French and one Spanish restoration in both pairwise and combined modes without further unwanted edits.
 - [x] Replay round twenty-one on all 46 files and the public test partitions. Three more exact French passages without losses. Both candidate builds agreed.
 - [x] Check whether short shared words can protect plain spellings without requiring a trained model. Round twenty-two prevented five additional edits on development text with unchanged restoration counts.
-- [ ] Inspect independent round twenty-two results, hosted GTK traces and draft PR. Keep both local Windows kits tied to the final source.
+- [x] Verify both Windows kits and the locked round twenty-two results. Three fewer disabled-language changes on the public test partitions, no change on the 46 strict files. Updated draft #9.
+- [x] Check French auxiliary ties and Spanish singular/plural support on development text. Reject automatic ligatures because they break the preserved ambiguity contract.
+- [ ] Inspect the round twenty-three results, hosted GTK traces and draft PR. Keep both local Windows kits tied to the final source.
 
 ## December 20 follow-up
 
