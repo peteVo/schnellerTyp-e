@@ -727,6 +727,28 @@ void testCombinedProfiles()
           U"No hay nada masivo. ", *spanish);
     check("Spanish degree in disabled profile", U"No hay nada mas. ",
           U"No hay nada mas. ", *french);
+    check("French prepositional phrases", U"Par rapport a lui. Quant a nous. Contrairement a vous. ",
+          U"Par rapport à lui. Quant à nous. Contrairement à vous. ", *french);
+    check("European French prepositional phrases", U"Grâce a lui. Par rapport a toi. ",
+          U"Grâce à lui. Par rapport à toi. ", *western);
+    check("French report as subject", U"Le rapport a disparu. Un rapport a suivi. ",
+          U"Le rapport a disparu. Un rapport a suivi. ", *french);
+    check("French noun as subject", U"La grâce a disparu. ", U"La grâce a disparu. ", *french);
+    checkTrue("A capitalized name cannot turn avoir into a preposition",
+              typeKeys(*french, U"Heureusement Grace a dit oui. ").ends_with(U" a dit oui. "));
+    check("English question about a quant", U"Is quant a job? ", U"Is quant a job? ", *western);
+    check("French interrupted phrases", U"Par  rapport a. Par rapport  a. Quant a.txt ",
+          U"Par  rapport a. Par rapport  a. Quant a.txt ", *western);
+    check("Spanish repeated quantity", U"Cada vez mas alto. Una vez mas. Cuanto mas leo. ",
+          U"Cada vez más alto. Una vez más. Cuanto más leo. ", *spanish);
+    check("Spanish quantity with and without vez", U"Una mas. Otra mas. Una vez mas. ",
+          U"Una más. Otra más. Una vez más. ", *spanish);
+    check("European comparative agreement", U"Muchas mas cosas. Otros muchos mas. Otra vez mas. ",
+          U"Muchas más cosas. Otros muchos más. Otra vez más. ", *western);
+    check("Spanish interrupted comparative", U"Cada  vez mas. Cada vez mas.csv Otra vez Mas. ",
+          U"Cada  vez mas. Cada vez mas.csv Otra vez Mas. ", *spanish);
+    check("French and Spanish phrases disabled", U"Par rapport a. Cada vez mas. ",
+          U"Par rapport a. Cada vez mas. ", *registry.create("auto-de-en"));
     check("Spanish change of clause", U"Fue, mas no pudo. No hay nada mas.csv ",
           U"Fue, mas no pudo. No hay nada mas.csv ", *spanish);
     check("European Spanish degree", U"Las mas caras. Mucho mas tarde. ",
@@ -765,6 +787,12 @@ void testCombinedProfiles()
     typeKeys(*spanish, U"Mucho ");
     spanish->reset();
     checkTrue("Spanish degree ends on reset", typeKeys(*spanish, U"mas ") == U"mas ");
+    typeKeys(*spanish, U"Cada ");
+    spanish->reset();
+    check("Spanish count ends on reset", U"vez mas. ", U"vez mas. ", *spanish);
+    typeKeys(*french, U"Par ");
+    french->reset();
+    check("French prepositional phrase ends on reset", U"rapport a. ", U"rapport a. ", *french);
     check("French nominal competing with a present verb", U"Ce procede. Il procede. ",
           U"Ce procédé. Il procède. ", *french);
     check("European contracted French article", U"Du president. Du diocese. ",

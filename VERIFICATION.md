@@ -2,6 +2,28 @@
 
 ## December 22 follow-up
 
+### Round thirty-three development
+
+Use a short chain of grammatical cues for French prepositional phrases
+and Spanish comparisons. For example, distinguish `par rapport à` from
+`le rapport a`. Both `una más` and `una vez más` need to work. Only keep
+the cue across one ordinary space at each step. Keep no phrase text.
+The first attempt broke the shorter Spanish form and used an automatically
+accented title as evidence for the next French preposition. Tests now
+cover both paths, extra separators, file extensions, disabled profiles
+and reset during a phrase. Proper names can still be misaccented.
+
+On the three-word public development replay, French/English improved
+from 2,467 to 2,481 of 3,878. Spanish/English improved from 2,133 to
+2,137 of 2,909. European gained the same 14 and four respectively.
+Plain-word change counts remained at nine and 48 in the individual
+profiles and 14 and 55 in European. The separate training replay of
+lowercase folded `a` and `mas` included 7,724 French, 7,095 Spanish,
+3,572 English and 17 German occurrences. French gained 78 in the
+individual profile and 79 in European. Spanish gained 20 in each.
+Both Spanish-enabled modes also changed one unaccented `mas` after
+`Una vez`, counted as a loss. No other losses or disabled-language gains.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

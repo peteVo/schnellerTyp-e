@@ -50,7 +50,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Freeze four additional everyday writing files after round thirty-two. Check 54 hashes, row counts and duplicate inputs before running the new files.
 - [x] Run the four fresh files and all preserved reports across both kits and core. Update draft #9 with the results. All builds agree, 13/54 strict files passed.
 - [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
-- [ ] Verify the new assertion on hosted GTK. Check remaining Ubuntu evidence and measure additional preposition and degree cues independently on development data.
+- [x] Check 3c34789 on Ubuntu and verify the new assertion on both Arch runners. Test French prepositional phrases and Spanish quantities independently on development data.
+- [ ] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up

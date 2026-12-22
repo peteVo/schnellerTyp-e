@@ -53,7 +53,9 @@ private:
         DistinctiveFrench, DistinctiveSpanish,
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
-    enum class FunctionCue { None, FrenchPreposition, SpanishDegree };
+    enum class FunctionCue {
+        None, FrenchPar, FrenchPreposition, SpanishCount, SpanishCountOrDegree, SpanishDegree
+    };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
     [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, int score) const;

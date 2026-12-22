@@ -844,6 +844,22 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (profile_.policy != AutoPolicy::European || literal_)
         return FunctionCue::None;
     const auto& word = candidate.text;
+    // An isolated noun may be the subject of avoir. Remember the
+    // preposition for one space only, so "le rapport a" stays plain.
+    if (candidate.language == AutoLanguage::French && !word.empty()
+        && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
+        const auto normalized = lower(word);
+        if (normalized == U"par")
+            return FunctionCue::FrenchPar;
+        // An ASCII title can be a person's name, and after an article
+        // grâce can itself be the subject of the verb.
+        const bool preposition = normalized == U"grâce" && (word == raw_ || word == normalized)
+            && cue_ != Cue::SharedArticle && cue_ != Cue::FrenchDeterminer;
+        if ((functionCue_ == FunctionCue::FrenchPar && word == U"rapport")
+            || (normalized == U"quant" && context_ != AutoLanguage::English) || preposition
+            || normalized == U"contrairement" || normalized == U"conformément")
+            return FunctionCue::FrenchPreposition;
+    }
     if (candidate.language == AutoLanguage::French && context_ == AutoLanguage::French
         && cue_ != Cue::FrenchDeterminer && cue_ != Cue::FrenchArticle
         && cue_ != Cue::FrenchContraction && cue_ != Cue::SharedArticle
@@ -865,7 +881,17 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (candidate.language == AutoLanguage::Spanish && !word.empty()
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
         const auto normalized = lower(word);
-        if (normalized == U"mucho" || normalized == U"bastante" || normalized == U"algo"
+        if (normalized == U"cada")
+            return FunctionCue::SpanishCount;
+        // Both "una más" and "una vez más" are valid.
+        if (normalized == U"otra" || normalized == U"una")
+            return FunctionCue::SpanishCountOrDegree;
+        const bool count = functionCue_ == FunctionCue::SpanishCount
+            || functionCue_ == FunctionCue::SpanishCountOrDegree;
+        if ((count && word == U"vez")
+            || normalized == U"mucho" || normalized == U"mucha" || normalized == U"muchos" || normalized == U"muchas"
+            || normalized == U"cuanto" || normalized == U"cuanta" || normalized == U"cuantos" || normalized == U"cuantas"
+            || normalized == U"bastante" || normalized == U"algo"
             || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized)
             || normalized == U"nada" || normalized == U"nadie" || normalized == U"nunca"
             || normalized == U"hay" || normalized == U"lo"
@@ -1092,10 +1118,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // In an established phrase, distinguish the preposition from
             // avoir and the comparative from the conjunction. A shared
             // article alone cannot rule out a French noun or a switch.
+            const bool degree = functionCue_ == FunctionCue::SpanishDegree
+                || functionCue_ == FunctionCue::SpanishCountOrDegree;
             const bool functionWord = !prefix && context_ == entry.language
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
                 && ((functionCue_ == FunctionCue::FrenchPreposition && word == U"a")
-                    || (functionCue_ == FunctionCue::SpanishDegree && word == U"mas"));
+                    || (degree && word == U"mas"));
             entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
