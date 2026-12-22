@@ -48,7 +48,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check the locked grammar experiment on the public test partitions. Reject extra changes to literal words. Test German adjective endings and compounds on development data.
 - [x] Verify round thirty-two on all 50 passage files and public test partitions. Both Windows kits agreed. No change to either independent result.
 - [x] Freeze four additional everyday writing files after round thirty-two. Check 54 hashes, row counts and duplicate inputs before running the new files.
-- [ ] Run the four fresh files and all preserved reports, inspect remaining hosted GTK traces and update draft #9 with the results.
+- [x] Run the four fresh files and all preserved reports across both kits and core. Update draft #9 with the results. All builds agree, 13/54 strict files passed.
+- [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
+- [ ] Verify the new assertion on hosted GTK. Check remaining Ubuntu evidence and measure additional preposition and degree cues independently on development data.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up

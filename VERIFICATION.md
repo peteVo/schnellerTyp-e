@@ -2,6 +2,47 @@
 
 ## December 22 follow-up
 
+### Everyday writing results
+
+At `3c34789` the strict runner exited 1 on all three builds. It passed
+13/54 files, including 3/4 development and 10/50 independent. All earlier
+reports matched round thirty-two. The four new files added 1,665 scenarios.
+European reuses pairwise material, so these are not 1,665 distinct texts.
+
+| Daily file | Positive at 5b782af | Positive now | Exact-conversion precision | Ambiguity preserved |
+| --- | ---: | ---: | ---: | ---: |
+| French | 73/150 | 94/150 | 94/123 | 50/50 |
+| Spanish | 83/150 | 90/150 | 90/116 | 50/50 |
+| German | 138/150 | 145/150 | 145/150 | 46/50 |
+| European | 56/150 | 72/150 | 72/149 | 75/75 |
+
+Each new file passed 150/150 literal, 30/30 disabled and 30/30 recovery.
+Together they gained 51 positive and six ambiguous passages without losses
+against `5b782af`. Across all 8,184 cases, 294 improved and two regressed.
+The remaining 516 misses include 479 positive, 27 ambiguous and ten
+disabled-language cases. All thresholds still apply per file.
+
+### Selected replacement order
+
+At `4f17470` the Ubuntu [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51049516766/job/157617770710)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51049529388/job/157617812684)
+produced `hhôm ` and `hohôm ` respectively on installed GTK. Unmodified
+5.1.8 also duplicated input. Both builds failed Spanish delivery on both
+runners. All 60 additional Qt transitions were ordered. The four private
+GTK comparisons passed 207/207 each.
+
+For traced addon bursts with Ctrl+A and no Backspace, start reading the
+private GTK log after the committed marker. Require a selection notification
+starting at zero before nonempty preedit. Permit one optional deletion and
+one insertion of the expected length. The selection endpoints can change
+during notification, so separately require the exact final text as before.
+On archived traces through the Arch checks at `3c34789`, 1,058 successful
+replacements met this condition, including 667 with serialized dispatch.
+All 42 failures began composition before notification, 21 installed and
+21 unmodified. Only trials with matching marker and result counts and
+identifiable Ctrl+A events were included. This is a diagnostic guard.
+The installed module still needs a fix.
+
 ### Round thirty-two results
 
 At `4f17470`, both the original 50 strict reports and the public

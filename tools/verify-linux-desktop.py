@@ -101,6 +101,35 @@ def require_clear_before_preedit(trace, *, expected_length=1):
     raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
+def require_selected_replacement(trace, expected_length):
+    """Check a queued Ctrl+A and one word, without a Backspace in the burst."""
+    selection = composing = False
+    edits = []
+    for line in trace.splitlines():
+        if re.match(r"^scratch-selection \d+ normal start=0\b", line):
+            # The endpoints may still be changing during notify::selection-bound.
+            # This checks the notification order. The exact text check verifies
+            # that the whole marker disappeared.
+            selection = True
+            continue
+        event = re.match(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", line)
+        if not event:
+            continue
+        size = int(event[2])
+        if event[1] == "preedit" and size:
+            if not selection:
+                raise RuntimeError("GTK began composition before the selection notification")
+            if edits and edits[-1]:
+                raise RuntimeError("GTK restarted composition after the selected replacement")
+            composing = True
+        elif event[1] == "edit":
+            if size and not composing:
+                raise RuntimeError("GTK inserted text before composing the selected replacement")
+            edits.append(size)
+    if edits not in ([expected_length], [0, expected_length]):
+        raise RuntimeError(f"Expected a single GTK replacement of length {expected_length}, got edits {edits}")
+
+
 def wait_for_browser_debugger(process, profile, log):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -493,6 +522,20 @@ Layout=
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
             if gtk_delivery_repeats:
+                trace_path = output / "gtk-wayland.log"
+
+                def replacement_offset():
+                    # Exclude setup and earlier trials. Observe callbacks only
+                    # for traced bursts with the addon in the private editor.
+                    if gtk_delivery_backlog and trace_input and engine == "addon":
+                        return trace_path.stat().st_size
+                    return None
+
+                def replacement_trace(offset):
+                    with trace_path.open("rb") as log:
+                        log.seek(offset)
+                        return log.read().decode(errors="replace")
+
                 @contextmanager
                 def delivery_window():
                     wait_for(state, lambda value: value.get("focus") == "normal")
@@ -544,10 +587,7 @@ Layout=
                             check("Spanish literal marker", "normal", "`'e ")
                         raw = SPANISH_TECHNICAL + " `` `+ "
                         split = raw.index("@") if gtk_delivery_backlog else 0
-                        # The marker is already committed. Exclude its setup
-                        # and earlier trials from the ordering assertion.
-                        trace_path = output / "gtk-wayland.log"
-                        offset = trace_path.stat().st_size if split and trace_input and engine == "addon" else None
+                        offset = replacement_offset()
                         # Replay 5a82ea1's clear without the later empty-field barrier.
                         # For backlog comparisons only, queue through the first word.
                         with delivery_window():
@@ -562,10 +602,8 @@ Layout=
                         finally:
                             # Diagnose ordering on a failed exact check too.
                             if offset is not None:
-                                with trace_path.open("rb") as log:
-                                    log.seek(offset)
-                                    require_clear_before_preedit(log.read().decode(errors="replace"),
-                                                                 expected_length=len(raw.partition(" ")[0]))
+                                require_clear_before_preedit(replacement_trace(offset),
+                                                             expected_length=len(raw.partition(" ")[0]))
                                 print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
@@ -587,8 +625,14 @@ Layout=
                     marker = "replace 12345 "
                     type_text(marker)
                     check(f"Selection marker {attempt}", "normal", marker)
+                    offset = replacement_offset()
                     deliver({"key": "a", "ctrl": True}, {"text": "hoom "})
-                    check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
+                    try:
+                        check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
+                    finally:
+                        if offset is not None:
+                            require_selected_replacement(replacement_trace(offset), len("hôm "))
+                            print(f"GTK selection preceded single replacement {attempt}", flush=True)
                 break
 
             if password_repeats and name == "qt-wayland":

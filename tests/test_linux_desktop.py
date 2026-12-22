@@ -13,6 +13,26 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 class ReplacementOrderTest(unittest.TestCase):
     clear = "scratch-edit 21 normal length=0 cursor=0\n"
     compose = "scratch-preedit 22 normal length=1\n"
+    select = "scratch-selection 20 normal start=0 end=0\n"
+    commit = "scratch-edit 23 normal length=4 cursor=0\n"
+
+    def test_selection_before_one_replacement(self):
+        desktop["require_selected_replacement"](self.select + self.compose + self.clear + self.commit, 4)
+
+    def test_final_length_cannot_hide_late_selection(self):
+        for prefix in ("", self.select.replace("normal", "second"), self.select.replace("start=0", "start=14")):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(RuntimeError, "before the selection"):
+                desktop["require_selected_replacement"](prefix + self.compose + self.select + self.commit, 4)
+
+    def test_selection_requires_one_complete_insertion(self):
+        for edits in ("", self.commit * 2, self.commit + self.clear, self.commit.replace("length=4", "length=7"),
+                      self.commit.replace("length=4", "length=17") + self.clear + self.commit):
+            with self.subTest(edits=edits), self.assertRaisesRegex(RuntimeError, "single GTK replacement"):
+                desktop["require_selected_replacement"](self.select + self.compose + edits, 4)
+        with self.assertRaisesRegex(RuntimeError, "before composing"):
+            desktop["require_selected_replacement"](self.select + self.commit, 4)
+        with self.assertRaisesRegex(RuntimeError, "restarted"):
+            desktop["require_selected_replacement"](self.select + self.compose + self.commit + self.compose, 4)
 
     def test_clear_precedes_new_word(self):
         desktop["require_clear_before_preedit"](
