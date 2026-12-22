@@ -1,0 +1,412 @@
+# Original daily writing exercises frozen after round 32
+# category	typed text	expected text before final Space
+positive	La lampara sigue encendida.	La lámpara sigue encendida.
+positive	¿Cuantas sillas necesitamos?	¿Cuántas sillas necesitamos?
+positive	Deje el abrigo en la entrada.	Dejé el abrigo en la entrada.
+positive	El timbre dejo de sonar.	El timbre dejó de sonar.
+positive	La vecina adopto dos gatos.	La vecina adoptó dos gatos.
+positive	Mi hermano vive en Malaga.	Mi hermano vive en Málaga.
+positive	El nino busca sus zapatos.	El niño busca sus zapatos.
+positive	La cocina huele a limon.	La cocina huele a limón.
+positive	Hoy es miercoles.	Hoy es miércoles.
+positive	Maria vuelve despues de comer.	María vuelve después de comer.
+positive	Apaga la television, por favor.	Apaga la televisión, por favor.
+positive	¿Donde guardaste el jabon?	¿Dónde guardaste el jabón?
+positive	La habitacion tiene balcon.	La habitación tiene balcón.
+positive	El telefono esta en el sofa.	El teléfono está en el sofá.
+positive	Hemos perdido la llave del buzon.	Hemos perdido la llave del buzón.
+positive	La panaderia abre temprano.	La panadería abre temprano.
+positive	Un cafe con leche y azucar.	Un café con leche y azúcar.
+positive	La pina esta madura.	La piña está madura.
+positive	Puse las verduras en el cajon.	Puse las verduras en el cajón.
+positive	El menu incluye una bebida.	El menú incluye una bebida.
+positive	Anade una cucharada de aceite.	Añade una cucharada de aceite.
+positive	¿Te apetece un te?	¿Te apetece un té?
+positive	El arroz quedo muy seco.	El arroz quedó muy seco.
+positive	La sarten pesa demasiado.	La sartén pesa demasiado.
+positive	Queda un poco de jamon.	Queda un poco de jamón.
+positive	La sandia esta fria.	La sandía está fría.
+positive	El cocinero corto la cebolla.	El cocinero cortó la cebolla.
+positive	La receta lleva canela y anis.	La receta lleva canela y anís.
+positive	Compre un kilo de melocotones.	Compré un kilo de melocotones.
+positive	¡Que rica esta la sopa!	¡Qué rica está la sopa!
+positive	El tren llegara con retraso.	El tren llegará con retraso.
+positive	La proxima parada es Sevilla.	La próxima parada es Sevilla.
+positive	El autobus sale del anden nueve.	El autobús sale del andén nueve.
+positive	Los viajeros esperan en la estacion.	Los viajeros esperan en la estación.
+positive	El avion aterrizo sin problemas.	El avión aterrizó sin problemas.
+positive	Mi maleta pesa mas de quince kilos.	Mi maleta pesa más de quince kilos.
+positive	Nos veremos detras del hotel.	Nos veremos detrás del hotel.
+positive	El taxi cruzo el puente.	El taxi cruzó el puente.
+positive	El guia habla tres idiomas.	El guía habla tres idiomas.
+positive	¿Hay algun restaurante cerca?	¿Hay algún restaurante cerca?
+positive	La direccion figura en el mapa.	La dirección figura en el mapa.
+positive	El tunel esta cerrado.	El túnel está cerrado.
+positive	El semaforo cambio de color.	El semáforo cambió de color.
+positive	Dobla a la izquierda en la proxima calle.	Dobla a la izquierda en la próxima calle.
+positive	Los domingos hay menos trafico.	Los domingos hay menos tráfico.
+positive	Check the schedule. El ultimo barco sale tarde.	Check the schedule. El último barco sale tarde.
+positive	Save the date. El viaje sera en abril.	Save the date. El viaje será en abril.
+positive	Ask again. No se la hora exacta.	Ask again. No sé la hora exacta.
+positive	One more thing. Perdi mi billete.	One more thing. Perdí mi billete.
+positive	Send directions. Estamos en la plaza de Espana.	Send directions. Estamos en la plaza de España.
+positive	Una senal indica el camino.	Una señal indica el camino.
+positive	El sendero atraviesa la montana.	El sendero atraviesa la montaña.
+positive	El rio baja muy rapido.	El río baja muy rápido.
+positive	La playa esta llena de ninos.	La playa está llena de niños.
+positive	Se oyen pajaros en el bosque.	Se oyen pájaros en el bosque.
+positive	Los arboles dan sombra al patio.	Los árboles dan sombra al patio.
+positive	Las flores atraen a las abejas del jardin.	Las flores atraen a las abejas del jardín.
+positive	La lluvia llego por la noche.	La lluvia llegó por la noche.
+positive	Manana hara mas calor.	Mañana hará más calor.
+positive	El viento rompio una rama.	El viento rompió una rama.
+positive	La prevision anuncia nieve.	La previsión anuncia nieve.
+positive	La hierba crecio mucho este mes.	La hierba creció mucho este mes.
+positive	El aguila vuela sobre el valle.	El águila vuela sobre el valle.
+positive	Hay huellas de jabali en el barro.	Hay huellas de jabalí en el barro.
+positive	Alguien dejo abierta la verja.	Alguien dejó abierta la verja.
+positive	Los tomates necesitan mas agua.	Los tomates necesitan más agua.
+positive	El cesped esta recien cortado.	El césped está recién cortado.
+positive	La raiz levanto la acera.	La raíz levantó la acera.
+positive	El sol salio entre las nubes.	El sol salió entre las nubes.
+positive	La niebla cubrio la cima.	La niebla cubrió la cima.
+positive	La excursion empieza a las ocho.	La excursión empieza a las ocho.
+positive	La tienda de campana esta mojada.	La tienda de campaña está mojada.
+positive	Nos banamos en el lago.	Nos bañamos en el lago.
+positive	¿Quien trajo la brujula?	¿Quién trajo la brújula?
+positive	Volveremos antes del anochecer, quizas.	Volveremos antes del anochecer, quizás.
+positive	La reunion empieza en diez minutos.	La reunión empieza en diez minutos.
+positive	El acta recoge la decision final.	El acta recoge la decisión final.
+positive	La presidenta presento el informe.	La presidenta presentó el informe.
+positive	El comite aprobo las cuentas.	El comité aprobó las cuentas.
+positive	La inscripcion termina el jueves.	La inscripción termina el jueves.
+positive	Falta la firma del responsable tecnico.	Falta la firma del responsable técnico.
+positive	El envio incluye dos copias.	El envío incluye dos copias.
+positive	La solicitud esta en tramite.	La solicitud está en trámite.
+positive	El plazo se amplio una semana.	El plazo se amplió una semana.
+positive	Necesito el numero de referencia.	Necesito el número de referencia.
+positive	El recibo llego por correo.	El recibo llegó por correo.
+positive	La asociacion busca voluntarios.	La asociación busca voluntarios.
+positive	La oficina abrira al mediodia.	La oficina abrirá al mediodía.
+positive	¿Puedo pagar con tarjeta de credito?	¿Puedo pagar con tarjeta de crédito?
+positive	La devolucion tarda cinco dias.	La devolución tarda cinco días.
+positive	La biblioteca presto veinte libros.	La biblioteca prestó veinte libros.
+positive	El periodico publico una entrevista.	El periódico publicó una entrevista.
+positive	La novela tiene doce capitulos.	La novela tiene doce capítulos.
+positive	El titulo aparece en la portada.	El título aparece en la portada.
+positive	La pagina central esta en blanco.	La página central está en blanco.
+positive	La profesora explico el ejercicio.	La profesora explicó el ejercicio.
+positive	La leccion de hoy es muy corta.	La lección de hoy es muy corta.
+positive	El examen sera el sabado.	El examen será el sábado.
+positive	El lapiz se rompio.	El lápiz se rompió.
+positive	El alumno corrigio la respuesta.	El alumno corrigió la respuesta.
+positive	La funcion empieza a las siete.	La función empieza a las siete.
+positive	El publico pidio otra cancion.	El público pidió otra canción.
+positive	La actriz salio al escenario.	La actriz salió al escenario.
+positive	La musica del concierto se oye desde el puerto.	La música del concierto se oye desde el puerto.
+positive	La pelicula empieza con una escena de invierno.	La película empieza con una escena de invierno.
+positive	El museo ofrece una visita guiada en ingles.	El museo ofrece una visita guiada en inglés.
+positive	La coleccion incluye varias fotografias.	La colección incluye varias fotografías.
+positive	El pintor mezclo dos colores.	El pintor mezcló dos colores.
+positive	Me gustaria aprender a tocar el violin.	Me gustaría aprender a tocar el violín.
+positive	¿Conoces a algun musico local?	¿Conoces a algún músico local?
+positive	El taller necesita una maquina nueva.	El taller necesita una máquina nueva.
+positive	El martillo esta en la caja.	El martillo está en la caja.
+positive	El mecanico revisa el motor.	El mecánico revisa el motor.
+positive	El deposito esta casi vacio.	El depósito está casi vacío.
+positive	El cristal se rompio al caer.	El cristal se rompió al caer.
+positive	El cable electrico tiene un corte.	El cable eléctrico tiene un corte.
+positive	La bateria dura unas seis horas.	La batería dura unas seis horas.
+positive	La reparacion cuesta poco.	La reparación cuesta poco.
+positive	Hay que medir el diametro.	Hay que medir el diámetro.
+positive	La fabrica cerrara en agosto.	La fábrica cerrará en agosto.
+positive	Las ruedas giran mas despacio.	Las ruedas giran más despacio.
+positive	El tecnico ajusto la presion.	El técnico ajustó la presión.
+positive	La valvula gotea.	La válvula gotea.
+positive	El camion recoge los muebles.	El camión recoge los muebles.
+positive	El ascensor sube al decimo piso.	El ascensor sube al décimo piso.
+positive	La pared se seco durante la noche.	La pared se secó durante la noche.
+positive	El pintor cubrio el suelo.	El pintor cubrió el suelo.
+positive	Cambia la tuberia del bano.	Cambia la tubería del baño.
+positive	La instalacion requiere permiso.	La instalación requiere permiso.
+positive	La calefaccion funciona otra vez.	La calefacción funciona otra vez.
+positive	La contrasena caduca en un mes.	La contraseña caduca en un mes.
+positive	El archivo se guardo en la carpeta.	El archivo se guardó en la carpeta.
+positive	El boton azul abre el panel.	El botón azul abre el panel.
+positive	La aplicacion responde con lentitud.	La aplicación responde con lentitud.
+positive	El sistema mostro un aviso.	El sistema mostró un aviso.
+positive	La sesion termina en dos minutos.	La sesión termina en dos minutos.
+positive	La imagen perdio resolucion.	La imagen perdió resolución.
+positive	La conexion parece estable.	La conexión parece estable.
+positive	La pantalla cambio de tamano.	La pantalla cambió de tamaño.
+positive	La ultima version ya esta disponible.	La última versión ya está disponible.
+positive	ATENCION AL PUBLICO	ATENCIÓN AL PÚBLICO
+positive	PROHIBIDO EL PASO A VEHICULOS	PROHIBIDO EL PASO A VEHÍCULOS
+positive	INFORMACION TURISTICA	INFORMACIÓN TURÍSTICA
+positive	El cartel dice «salon principal».	El cartel dice «salón principal».
+positive	Ella contesto: «Si, claro».	Ella contestó: «Sí, claro».
+positive	Oscar celebra su cumpleanos.	Óscar celebra su cumpleaños.
+positive	El bebe por fin se durmio.	El bebé por fin se durmió.
+positive	Mi tia vendra el viernes.	Mi tía vendrá el viernes.
+positive	¡Feliz ano nuevo!	¡Feliz año nuevo!
+positive	¿Nos vemos manana por la tarde?	¿Nos vemos mañana por la tarde?
+literal	We left the spare chair by the lift.	We left the spare chair by the lift.
+literal	Is the blue folder on your desk?	Is the blue folder on your desk?
+literal	Please close the gate behind you.	Please close the gate behind you.
+literal	Take a short break after lunch.	Take a short break after lunch.
+literal	I need a quiet room for the call.	I need a quiet room for the call.
+literal	Someone rang the bell twice.	Someone rang the bell twice.
+literal	The paper curled at the edges.	The paper curled at the edges.
+literal	Bring the long cable and two clips.	Bring the long cable and two clips.
+literal	There is a queue at the front door.	There is a queue at the front door.
+literal	Her new jacket has deep pockets.	Her new jacket has deep pockets.
+literal	Both sides agreed on the schedule.	Both sides agreed on the schedule.
+literal	A quick glance will be enough.	A quick glance will be enough.
+literal	Is the coffee machine working?	Is the coffee machine working?
+literal	That looks like a useful clue.	That looks like a useful clue.
+literal	The map shows two possible routes.	The map shows two possible routes.
+literal	Could you review the last page?	Could you review the last page?
+literal	They moved the sofa into the hall.	They moved the sofa into the hall.
+literal	The last train left an hour ago.	The last train left an hour ago.
+literal	I will bring soup and bread.	I will bring soup and bread.
+literal	The books are in alphabetical order.	The books are in alphabetical order.
+literal	Put the tools back in the shed.	Put the tools back in the shed.
+literal	The window opens onto a small yard.	The window opens onto a small yard.
+literal	Please leave this line empty.	Please leave this line empty.
+literal	A second opinion might help.	A second opinion might help.
+literal	All orders go through the desk.	All orders go through the desk.
+literal	No reply has arrived yet.	No reply has arrived yet.
+literal	Click the link below the photo.	Click the link below the photo.
+literal	Are we meeting on Thursday?	Are we meeting on Thursday?
+literal	My bicycle needs a new chain.	My bicycle needs a new chain.
+literal	The lights stay on until midnight.	The lights stay on until midnight.
+literal	There was a sudden change of plan.	There was a sudden change of plan.
+literal	Every sample has a unique label.	Every sample has a unique label.
+literal	Nobody asked for an extra copy.	Nobody asked for an extra copy.
+literal	Take the first road on the right.	Take the first road on the right.
+literal	The hotel is close to the beach.	The hotel is close to the beach.
+literal	Open the case very slowly.	Open the case very slowly.
+literal	She sent an image of the damage.	She sent an image of the damage.
+literal	The survey covers three districts.	The survey covers three districts.
+literal	The yellow key is for the shed.	The yellow key is for the shed.
+literal	The ferry leaves at noon.	The ferry leaves at noon.
+literal	What time does the concert finish?	What time does the concert finish?
+literal	The guest list is on the fridge.	The guest list is on the fridge.
+literal	We missed the morning show.	We missed the morning show.
+literal	Alice sent a brief description.	Alice sent a brief description.
+literal	Call me before you turn the corner.	Call me before you turn the corner.
+literal	The garden gate needs a coat of paint.	The garden gate needs a coat of paint.
+literal	Check whether the package is empty.	Check whether the package is empty.
+literal	I can hear the birds outside.	I can hear the birds outside.
+literal	A light breeze kept the room cool.	A light breeze kept the room cool.
+literal	Make sure the volume stays low.	Make sure the volume stays low.
+literal	Cut along the dotted curve.	Cut along the dotted curve.
+literal	The main issue is the price.	The main issue is the price.
+literal	Do you have enough space to move?	Do you have enough space to move?
+literal	The office will reopen next week.	The office will reopen next week.
+literal	This box contains spare batteries.	This box contains spare batteries.
+literal	A few loose threads remain.	A few loose threads remain.
+literal	Remember to pack your boots.	Remember to pack your boots.
+literal	Our bus stops outside the library.	Our bus stops outside the library.
+literal	Try a different shade of blue.	Try a different shade of blue.
+literal	There is no need to hurry.	There is no need to hurry.
+literal	https://example.org/edit?mode=fr&mot=marche	https://example.org/edit?mode=fr&mot=marche
+literal	https://ejemplo.test/v2/manana/guia	https://ejemplo.test/v2/manana/guia
+literal	https://www.example.net/strasse/karte#plaene	https://www.example.net/strasse/karte#plaene
+literal	http://localhost:8042/de/pruefen	http://localhost:8042/de/pruefen
+literal	ftp://archive.example.com/ete/v1	ftp://archive.example.com/ete/v1
+literal	docs+ecole@example.org	docs+ecole@example.org
+literal	taller.nino@example.net	taller.nino@example.net
+literal	fuer-dich@example.test	fuer-dich@example.test
+literal	build_07@ci.example.org	build_07@ci.example.org
+literal	mailto:resume@work.example	mailto:resume@work.example
+literal	/tmp/atelier/facade.txt	/tmp/atelier/facade.txt
+literal	/var/lib/profiles/cafe.json	/var/lib/profiles/cafe.json
+literal	/home/demo/ausgabe/gruesse.md	/home/demo/ausgabe/gruesse.md
+literal	./data/fr/foret.csv	./data/fr/foret.csv
+literal	../docs/es/accion.rst	../docs/es/accion.rst
+literal	./out/taetig.log	./out/taetig.log
+literal	C:\Temp\Daten\buecher.ini	C:\Temp\Daten\buecher.ini
+literal	D:\Public\envio\ano.txt	D:\Public\envio\ano.txt
+literal	C:\Build\Test\idee.qml	C:\Build\Test\idee.qml
+literal	E:\Sandbox\apps\moeglich.exe	E:\Sandbox\apps\moeglich.exe
+literal	cache.ete.length	cache.ete.length
+literal	user.settings.espanol	user.settings.espanol
+literal	tools.groesse.calculate()	tools.groesse.calculate()
+literal	save_as_version_2	save_as_version_2
+literal	draft_resume_id	draft_resume_id
+literal	montana_azul	montana_azul
+literal	groesse_in_mm	groesse_in_mm
+literal	getMuenchenName()	getMuenchenName()
+literal	setAnneeActive(false)	setAnneeActive(false)
+literal	escribirManana()	escribirManana()
+literal	a[3] = 12	a[3] = 12
+literal	item->size()	item->size()
+literal	SELECT id FROM cafe_log	SELECT id FROM cafe_log
+literal	INSERT INTO etude_2026	INSERT INTO etude_2026
+literal	echo "name_42"	echo "name_42"
+literal	git switch topic/haeuser	git switch topic/haeuser
+literal	git show HEAD:notes/ete.md	git show HEAD:notes/ete.md
+literal	cmake --build out/release	cmake --build out/release
+literal	ctest --test-dir build/temp	ctest --test-dir build/temp
+literal	python -m json.tool profiles_fr.json	python -m json.tool profiles_fr.json
+literal	--locale=fr_FR	--locale=fr_FR
+literal	--name=manana	--name=manana
+literal	--output-dir=./neue_plaene	--output-dir=./neue_plaene
+literal	--file cafe.txt	--file cafe.txt
+literal	-DUSE_PREVIEW=OFF	-DUSE_PREVIEW=OFF
+literal	VAR_NAME=pruefung_24	VAR_NAME=pruefung_24
+literal	ES_TZ=UTC+1	ES_TZ=UTC+1
+literal	fr-CA, es-ES, de-AT	fr-CA, es-ES, de-AT
+literal	es_ES.UTF-8	es_ES.UTF-8
+literal	pt_BR.UTF-8	pt_BR.UTF-8
+literal	issue#712	issue#712
+literal	v0.7.0-rc.3	v0.7.0-rc.3
+literal	2027-01-04T08:03:05Z	2027-01-04T08:03:05Z
+literal	12:05:30 +0100	12:05:30 +0100
+literal	17.50 EUR	17.50 EUR
+literal	49.0 % of 256 MiB	49.0 % of 256 MiB
+literal	192.0.2.47:443	192.0.2.47:443
+literal	ff02::1	ff02::1
+literal	rgb(64, 82, 59)	rgb(64, 82, 59)
+literal	#A0B0C0	#A0B0C0
+literal	Plan-A_2027	Plan-A_2027
+literal	R2D4-LAB	R2D4-LAB
+literal	USB-C 3.2	USB-C 3.2
+literal	Qt6Core.dll	Qt6Core.dll
+literal	C++20 and UTF-8	C++20 and UTF-8
+literal	GNU/Linux x86_64	GNU/Linux x86_64
+literal	QList<QString>	QList<QString>
+literal	CONFIG_DEBUG_MODE	CONFIG_DEBUG_MODE
+literal	wordCount += 1	wordCount += 1
+literal	note[0].id	note[0].id
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+ambiguous	Mi gato duerme en el patio.	Mi gato duerme en el patio.
+ambiguous	Tu vecino viene en tren.	Tu vecino viene en tren.
+ambiguous	El jefe firma la carta.	El jefe firma la carta.
+ambiguous	Si llega tarde, esperamos.	Si llega tarde, esperamos.
+ambiguous	Te guardo una silla.	Te guardo una silla.
+ambiguous	Se vende una bicicleta.	Se vende una bicicleta.
+ambiguous	De momento todo va bien.	De momento todo va bien.
+ambiguous	Aun sin ayuda pudo salir.	Aun sin ayuda pudo salir.
+ambiguous	Solo falta una persona.	Solo falta una persona.
+ambiguous	Quiso venir, mas no pudo.	Quiso venir, mas no pudo.
+ambiguous	Esta tienda abre los lunes.	Esta tienda abre los lunes.
+ambiguous	Este reloj marca la hora.	Este reloj marca la hora.
+ambiguous	Estos libros son de segunda mano.	Estos libros son de segunda mano.
+ambiguous	Yo publico cada viernes.	Yo publico cada viernes.
+ambiguous	Yo termino a las cinco.	Yo termino a las cinco.
+ambiguous	Yo practico en casa.	Yo practico en casa.
+ambiguous	Yo deposito el dinero.	Yo deposito el dinero.
+ambiguous	Yo anuncio el resultado.	Yo anuncio el resultado.
+ambiguous	Yo compro fruta fresca.	Yo compro fruta fresca.
+ambiguous	Yo camino por el barrio.	Yo camino por el barrio.
+ambiguous	Yo paso por la puerta.	Yo paso por la puerta.
+ambiguous	La empresa fabrica cajas.	La empresa fabrica cajas.
+ambiguous	Ella formula una pregunta.	Ella formula una pregunta.
+ambiguous	El perro salta la cerca.	El perro salta la cerca.
+ambiguous	La calle conduce al centro.	La calle conduce al centro.
+ambiguous	La sabana africana es extensa.	La sabana africana es extensa.
+ambiguous	El barco lleva una vela.	El barco lleva una vela.
+ambiguous	El carro tiene cuatro ruedas.	El carro tiene cuatro ruedas.
+ambiguous	Se oye una campana.	Se oye una campana.
+ambiguous	El papa visita Roma.	El papa visita Roma.
+ambiguous	La papa se cocina con sal.	La papa se cocina con sal.
+ambiguous	El piso queda lejos.	El piso queda lejos.
+ambiguous	No limite el tiempo de lectura.	No limite el tiempo de lectura.
+ambiguous	Te pido que me dejes pasar.	Te pido que me dejes pasar.
+ambiguous	Mi amiga toca la guitarra.	Mi amiga toca la guitarra.
+ambiguous	Como fruta por la noche.	Como fruta por la noche.
+ambiguous	Cuando quieras, nos vamos.	Cuando quieras, nos vamos.
+ambiguous	Donde vivo hay pocas tiendas.	Donde vivo hay pocas tiendas.
+ambiguous	Quien llegue primero gana.	Quien llegue primero gana.
+ambiguous	Cuanto antes, mejor.	Cuanto antes, mejor.
+ambiguous	Read the formula aloud.	Read the formula aloud.
+ambiguous	The annual reunion is next month.	The annual reunion is next month.
+ambiguous	The public library opens late.	The public library opens late.
+ambiguous	The new album is on sale.	The new album is on sale.
+ambiguous	Please count the cards in my hand.	Please count the cards in my hand.
+ambiguous	The final balance is correct.	The final balance is correct.
+ambiguous	This area needs a fence.	This area needs a fence.
+ambiguous	A piano is in the studio.	A piano is in the studio.
+ambiguous	The project is in its final phase.	The project is in its final phase.
+ambiguous	Leave the menu on the table.	Leave the menu on the table.
+disabled	L'equipe a vote hier soir.	L'equipe a vote hier soir.
+disabled	Elle achete des legumes frais.	Elle achete des legumes frais.
+disabled	Les cuilleres sont dans le tiroir.	Les cuilleres sont dans le tiroir.
+disabled	Le dernier metro vient de partir.	Le dernier metro vient de partir.
+disabled	J'ai reserve deux billets.	J'ai reserve deux billets.
+disabled	Un aller simple pour Orleans.	Un aller simple pour Orleans.
+disabled	Le sol est encore gele.	Le sol est encore gele.
+disabled	Le brouillard s'epaissit.	Le brouillard s'epaissit.
+disabled	Elle envoie le formulaire signe.	Elle envoie le formulaire signe.
+disabled	Le theme du jour est le cinema.	Le theme du jour est le cinema.
+disabled	La couverture a change de couleur.	La couverture a change de couleur.
+disabled	Le cable est trop court.	Le cable est trop court.
+disabled	L'electricite est coupee.	L'electricite est coupee.
+disabled	La sauvegarde a echoue.	La sauvegarde a echoue.
+disabled	La ligne « etat » reste vide.	La ligne « etat » reste vide.
+disabled	Der Kuehlschrank brummt nachts.	Der Kuehlschrank brummt nachts.
+disabled	Das Handtuch fuehlt sich weich an.	Das Handtuch fuehlt sich weich an.
+disabled	Der Kaffee ist noch heiss.	Der Kaffee ist noch heiss.
+disabled	Die naechste Haltestelle ist am Markt.	Die naechste Haltestelle ist am Markt.
+disabled	Der Fussweg beginnt am Bahnhof.	Der Fussweg beginnt am Bahnhof.
+disabled	Der Wind blaest aus Westen.	Der Wind blaest aus Westen.
+disabled	Das Beet braucht Duenger.	Das Beet braucht Duenger.
+disabled	Wir hoeren das Rauschen der Wellen.	Wir hoeren das Rauschen der Wellen.
+disabled	Der Brief enthaelt eine Kopie.	Der Brief enthaelt eine Kopie.
+disabled	Die Pruefung findet im Juni statt.	Die Pruefung findet im Juni statt.
+disabled	Unser Chor uebt am Dienstag.	Unser Chor uebt am Dienstag.
+disabled	Der Motor laeuft ruhig.	Der Motor laeuft ruhig.
+disabled	Die Wand wird gruen gestrichen.	Die Wand wird gruen gestrichen.
+disabled	Die Aenderung ist gespeichert.	Die Aenderung ist gespeichert.
+disabled	Das Schild sagt „Eingang Sued“.	Das Schild sagt „Eingang Sued“.
+recovery	Key: lampara	Key: lampara
+recovery	Keep: Deje	Keep: Deje
+recovery	Label: dejo	Label: dejo
+recovery	Note: adopto	Note: adopto
+recovery	Entry: nino	Entry: nino
+recovery	Name: Maria	Name: Maria
+recovery	Key: habitacion	Key: habitacion
+recovery	Keep: telefono	Keep: telefono
+recovery	Label: panaderia	Label: panaderia
+recovery	Note: cafe	Note: cafe
+recovery	Entry: pina	Entry: pina
+recovery	Name: menu	Name: menu
+recovery	Key: Anade	Key: Anade
+recovery	Keep: quedo	Keep: quedo
+recovery	Label: sarten	Label: sarten
+recovery	Note: sandia	Note: sandia
+recovery	Entry: corto	Entry: corto
+recovery	Name: Compre	Name: Compre
+recovery	Key: esta	Key: esta
+recovery	Keep: llegara	Keep: llegara
+recovery	Label: proxima	Label: proxima
+recovery	Note: autobus	Note: autobus
+recovery	Entry: avion	Entry: avion
+recovery	Name: detras	Name: detras
+recovery	Key: cruzo	Key: cruzo
+recovery	Keep: guia	Keep: guia
+recovery	Label: algun	Label: algun
+recovery	Note: direccion	Note: direccion
+recovery	Entry: tunel	Entry: tunel
+recovery	Name: semaforo	Name: semaforo

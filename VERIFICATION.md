@@ -2,6 +2,15 @@
 
 ## December 22 follow-up
 
+### Round thirty-two results
+
+At `4f17470`, both the original 50 strict reports and the public
+three-word replay were unchanged from round thirty-one. No independent
+gain. The strict gate still exited 1. The [daily writing files](tests/quality/README.md#everyday-writing-after-round-thirty-two)
+were authored after that comparison. Verify their hashes, coverage
+and uniqueness with `python tests/test_quality_inputs.py` before using
+the full runner. This checks only inputs and cannot certify accuracy.
+
 ### Round thirty-two development
 
 After a German cue, check a lower-case adjective against its stem in

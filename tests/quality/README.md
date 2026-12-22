@@ -355,3 +355,31 @@ separate and do not use them to select rules.
 | `short-es.tsv` | 10 | 4 | 6 | 4 | 2 | `927b38609b67bf982777e8786116f7bcc776e6eab4a67fa5a27e46c11d0639bd` |
 | `short-european.tsv` | 10 | 4 | 6 | 4 | 2 | `7bd84fc38cd079efa62a98df847cce4a52f5d85f6112b0badfed121d43044a56` |
 | `short-fr.tsv` | 10 | 4 | 6 | 4 | 2 | `41f6de62dfe01f6bc021824d57825afb409d2ae5e775f0c90ff6cf33e8aac622` |
+
+## Everyday writing after round thirty-two
+
+The four `daily-*.tsv` files contain 1,665 original scenarios frozen after
+the first 32 rounds and before their first replay. No full input duplicates
+any earlier TSV or another row in its own file. Short sentences cover
+home, work, transport, food, public services and the arts. Inputs omit
+all target accents and use German digraphs. A single wrong word fails
+the whole case. Some words and constructions also occur in older sets.
+
+* Each pairwise file has 150 positive cases. European combines two of
+  these passages per case, sometimes with a short English transition.
+* The 150 shared literals include English prose, technical tokens and
+  ten pairs of composed and decomposed spellings. Ambiguity exercises
+  cover valid plain words, competing meanings and names.
+* Pairwise disabled cases reuse other languages' inputs. European uses
+  synthetic Vietnamese Telex. Recovery checks Escape on the last word.
+  Some ambiguity and recovery inputs are shared across profiles.
+
+Report each file separately, including every failure. Keep these four
+out of tuning. The 50 earlier reports and thresholds are unchanged.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `daily-de.tsv` | 150 | 150 | 50 | 30 | 30 | `a4998c25d93b11b0f396cfad3aa32a3570f4ac25e14cb3d41713208ca4c7ecec` |
+| `daily-es.tsv` | 150 | 150 | 50 | 30 | 30 | `84d4b13b9bb14a88b2a277f21e209fb59d884b7de1e745292eb749dc1ce31205` |
+| `daily-european.tsv` | 150 | 150 | 75 | 30 | 30 | `b56d3fa39a7a524e0f9db3cf27ed5a3abd7920a1ed0c1960aca7a31e772bcc49` |
+| `daily-fr.tsv` | 150 | 150 | 50 | 30 | 30 | `f4780523ef752c4e8288a060a2c658c77b5fa7d7d8099831044a1fbc522dca1c` |

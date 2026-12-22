@@ -99,6 +99,7 @@ jobs:
       - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
       - run: python3 tests/test_generate_frequency_data.py
       - run: python3 tests/test_word_context.py
+      - run: python3 tests/test_quality_inputs.py
       - run: python3 tests/test_linux_desktop.py
       - name: Install desktop verification dependencies
         run: >-

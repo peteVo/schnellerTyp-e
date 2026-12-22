@@ -1,0 +1,437 @@
+# Original daily writing exercises frozen after round 32
+# category	typed text	expected text before final Space
+positive	La fenetre donne sur la cour. Next: La lampara sigue encendida.	La fenêtre donne sur la cour. Next: La lámpara sigue encendida.
+positive	¿Cuantas sillas necesitamos? Der Schluessel steckt noch innen.	¿Cuántas sillas necesitamos? Der Schlüssel steckt noch innen.
+positive	Oeffne bitte das Fenster. Il a laisse son velo dehors.	Öffne bitte das Fenster. Il a laissé son vélo dehors.
+positive	L'equipe a vote hier soir. Der Kuehlschrank brummt nachts.	L'équipe a voté hier soir. Der Kühlschrank brummt nachts.
+positive	La vecina adopto dos gatos. Next: Lea rentre a pied.	La vecina adoptó dos gatos. Next: Léa rentre à pied.
+positive	Heute raeume ich den Keller auf. Mi hermano vive en Malaga.	Heute räume ich den Keller auf. Mi hermano vive en Málaga.
+positive	On ira apres le dejeuner. El nino busca sus zapatos.	On ira après le déjeuner. El niño busca sus zapatos.
+positive	La cocina huele a limon. Der Tisch ist zu gross.	La cocina huele a limón. Der Tisch ist zu groß.
+positive	Mein Bruder fruehstueckt am Fenster. Next: Le telephone est reste allume.	Mein Bruder frühstückt am Fenster. Next: Le téléphone est resté allumé.
+positive	Le chat dort pres du poele. Jule fuettert die Katze.	Le chat dort près du poêle. Jule füttert die Katze.
+positive	Apaga la television, por favor. Ou sont les cles du garage ?	Apaga la televisión, por favor. Où sont les clés du garage ?
+positive	Die Tuer faellt ins Schloss. ¿Donde guardaste el jabon?	Die Tür fällt ins Schloss. ¿Dónde guardaste el jabón?
+positive	Verifie la date limite. Next: La habitacion tiene balcon.	Vérifie la date limite. Next: La habitación tiene balcón.
+positive	El telefono esta en el sofa. Das Handtuch fuehlt sich weich an.	El teléfono está en el sofá. Das Handtuch fühlt sich weich an.
+positive	Hast du die Heizung hoeher gestellt? J'ai oublie le panier rouge.	Hast du die Heizung höher gestellt? J'ai oublié le panier rouge.
+positive	Les pates sont encore chaudes. Der Baecker verkauft frische Broetchen.	Les pâtes sont encore chaudes. Der Bäcker verkauft frische Brötchen.
+positive	Un cafe con leche y azucar. Next: Le cafe ferme a midi.	Un café con leche y azúcar. Next: Le café ferme à midi.
+positive	Ein Loeffel Zucker reicht. La pina esta madura.	Ein Löffel Zucker reicht. La piña está madura.
+positive	Un peu de creme suffit. Puse las verduras en el cajon.	Un peu de crème suffit. Puse las verduras en el cajón.
+positive	El menu incluye una bebida. Der Kaese kommt aus dem Allgaeu.	El menú incluye una bebida. Der Käse kommt aus dem Allgäu.
+positive	Schneide die Moehren in Scheiben. Next: Le diner attendra demain.	Schneide die Möhren in Scheiben. Next: Le dîner attendra demain.
+positive	Ce pot de miel coute cher. Das Gemuese schmeckt koestlich.	Ce pot de miel coûte cher. Das Gemüse schmeckt köstlich.
+positive	El arroz quedo muy seco. L'eau du robinet est fraiche.	El arroz quedó muy seco. L'eau du robinet est fraîche.
+positive	Der Kaffee ist noch heiss. La sarten pesa demasiado.	Der Kaffee ist noch heiß. La sartén pesa demasiado.
+positive	Le marche ouvre tot. Next: Queda un poco de jamon.	Le marché ouvre tôt. Next: Queda un poco de jamón.
+positive	La sandia esta fria. Der Fisch wird langsam gebraeunt.	La sandía está fría. Der Fisch wird langsam gebräunt.
+positive	Die Gaeste warten im Garten. Je prendrai une biere sans alcool.	Die Gäste warten im Garten. Je prendrai une bière sans alcool.
+positive	Une pincee de sel suffit. Zum Nachtisch gibt es suesse Birnen.	Une pincée de sel suffit. Zum Nachtisch gibt es süße Birnen.
+positive	Compre un kilo de melocotones. Next: Le beurre a fondu dans la poele.	Compré un kilo de melocotones. Next: Le beurre a fondu dans la poêle.
+positive	Die Glaeser stehen ganz oben. ¡Que rica esta la sopa!	Die Gläser stehen ganz oben. ¡Qué rica está la sopa!
+positive	Le train a change de voie. El tren llegara con retraso.	Le train a changé de voie. El tren llegará con retraso.
+positive	La proxima parada es Sevilla. Wir ueberqueren die Strasse.	La próxima parada es Sevilla. Wir überqueren die Straße.
+positive	Der Zug faehrt nach Koeln. Next: L'arret suivant est a gauche.	Der Zug fährt nach Köln. Next: L'arrêt suivant est à gauche.
+positive	Le dernier metro vient de partir. Die naechste Haltestelle ist am Markt.	Le dernier métro vient de partir. Die nächste Haltestelle ist am Markt.
+positive	El avion aterrizo sin problemas. La route est barree.	El avión aterrizó sin problemas. La route est barrée.
+positive	Die Bruecke ist gesperrt. Mi maleta pesa mas de quince kilos.	Die Brücke ist gesperrt. Mi maleta pesa más de quince kilos.
+positive	Il neige sur les Pyrenees. Next: Nos veremos detras del hotel.	Il neige sur les Pyrénées. Next: Nos veremos detrás del hotel.
+positive	El taxi cruzo el puente. Ist dieser Platz noch frei fuer mich?	El taxi cruzó el puente. Ist dieser Platz noch frei für mich?
+positive	Der Rueckweg dauert eine Stunde. La meteo annonce un orage.	Der Rückweg dauert eine Stunde. La météo annonce un orage.
+positive	Nous cherchons la sortie du musee. Der Flughafen liegt ausserhalb der Stadt.	Nous cherchons la sortie du musée. Der Flughafen liegt außerhalb der Stadt.
+positive	La direccion figura en el mapa. Next: Elle descend au deuxieme etage.	La dirección figura en el mapa. Next: Elle descend au deuxième étage.
+positive	Der Koffer passt nicht ins Gepaeckfach. El tunel esta cerrado.	Der Koffer passt nicht ins Gepäckfach. El túnel está cerrado.
+positive	La visite dure une demi-journee. El semaforo cambio de color.	La visite dure une demi-journée. El semáforo cambió de color.
+positive	Dobla a la izquierda en la proxima calle. Der Fussweg beginnt am Bahnhof.	Dobla a la izquierda en la próxima calle. Der Fußweg beginnt am Bahnhof.
+positive	Der Verkehr fliesst wieder. Next: Les passagers attendent a quai.	Der Verkehr fließt wieder. Next: Les passagers attendent à quai.
+positive	Find the address. Le batiment est jaune. Quick note. Der Zug hat Verspaetung.	Find the address. Le bâtiment est jaune. Quick note. Der Zug hat Verspätung.
+positive	Save the date. El viaje sera en abril. Send a note. Nous serons la bientot.	Save the date. El viaje será en abril. Send a note. Nous serons là bientôt.
+positive	One more stop. Der Anschluss faellt aus. Ask again. No se la hora exacta.	One more stop. Der Anschluss fällt aus. Ask again. No sé la hora exacta.
+positive	Reply here. Le colis a ete livre. Next: One more thing. Perdi mi billete.	Reply here. Le colis a été livré. Next: One more thing. Perdí mi billete.
+positive	Send directions. Estamos en la plaza de Espana. Take a seat. Wir begruessen die Reisegruppe.	Send directions. Estamos en la plaza de España. Take a seat. Wir begrüßen die Reisegruppe.
+positive	Die Kueste ist vom Turm aus sichtbar. L'affiche precise les horaires.	Die Küste ist vom Turm aus sichtbar. L'affiche précise les horaires.
+positive	Le depart est prevu vendredi. Im Tal bluehen die Obstbaeume.	Le départ est prévu vendredi. Im Tal blühen die Obstbäume.
+positive	El rio baja muy rapido. Next: Le controle commence a huit heures.	El río baja muy rápido. Next: Le contrôle commence à huit heures.
+positive	Der Wind blaest aus Westen. La playa esta llena de ninos.	Der Wind bläst aus Westen. La playa está llena de niños.
+positive	On a rate la correspondance. Se oyen pajaros en el bosque.	On a raté la correspondance. Se oyen pájaros en el bosque.
+positive	Los arboles dan sombra al patio. Das Wasser steigt ueber die Ufer.	Los árboles dan sombra al patio. Das Wasser steigt über die Ufer.
+positive	Die Voegel kehren im April zurueck. Next: Ils ont croise un herisson.	Die Vögel kehren im April zurück. Next: Ils ont croisé un hérisson.
+positive	Le sentier est etroit. Zwei Fuechse laufen am Waldrand.	Le sentier est étroit. Zwei Füchse laufen am Waldrand.
+positive	Manana hara mas calor. Le soleil se leve derriere la colline.	Mañana hará más calor. Le soleil se lève derrière la colline.
+positive	Die Bienen fliegen zur Wiese hinueber. El viento rompio una rama.	Die Bienen fliegen zur Wiese hinüber. El viento rompió una rama.
+positive	Qui a plante ces rosiers ? Next: La prevision anuncia nieve.	Qui a planté ces rosiers ? Next: La previsión anuncia nieve.
+positive	La hierba crecio mucho este mes. Wir pfluecken die Aepfel im Herbst.	La hierba creció mucho este mes. Wir pflücken die Äpfel im Herbst.
+positive	Der Rasenmaeher springt nicht an. La recolte commence en aout.	Der Rasenmäher springt nicht an. La récolte commence en août.
+positive	Le sol est encore gele. Das Beet braucht Duenger.	Le sol est encore gelé. Das Beet braucht Dünger.
+positive	Alguien dejo abierta la verja. Next: Des abeilles tournent autour du pecher.	Alguien dejó abierta la verja. Next: Des abeilles tournent autour du pêcher.
+positive	Das Gemuese waechst schneller als erwartet. Los tomates necesitan mas agua.	Das Gemüse wächst schneller als erwartet. Los tomates necesitan más agua.
+positive	Il faut arroser les semis regulierement. El cesped esta recien cortado.	Il faut arroser les semis régulièrement. El césped está recién cortado.
+positive	La raiz levanto la acera. Der Weg fuehrt durch eine Schlucht.	La raíz levantó la acera. Der Weg führt durch eine Schlucht.
+positive	Die Aussicht ist ueberwaeltigend. Next: Ces graines viennent du potager partage.	Die Aussicht ist überwältigend. Next: Ces graines viennent du potager partagé.
+positive	La fete des jardins cloture la saison. Der Gipfel ist nur zu Fuss erreichbar.	La fête des jardins clôture la saison. Der Gipfel ist nur zu Fuß erreichbar.
+positive	La excursion empieza a las ocho. Le vent a deplace le parasol.	La excursión empieza a las ocho. Le vent a déplacé le parasol.
+positive	Die Wolken ziehen ueber den Berg. La tienda de campana esta mojada.	Die Wolken ziehen über den Berg. La tienda de campaña está mojada.
+positive	La derniere feuille est tombee. Next: Nos banamos en el lago.	La dernière feuille est tombée. Next: Nos bañamos en el lago.
+positive	¿Quien trajo la brujula? Wir hoeren das Rauschen der Wellen.	¿Quién trajo la brújula? Wir hören das Rauschen der Wellen.
+positive	Die Nacht war ungewoehnlich kalt. Des hirondelles nichent sous le toit renove.	Die Nacht war ungewöhnlich kalt. Des hirondelles nichent sous le toit rénové.
+positive	Le nouveau reglement entre en vigueur. Der Ausschuss hat den Vorschlag begruesst.	Le nouveau règlement entre en vigueur. Der Ausschuss hat den Vorschlag begrüßt.
+positive	El acta recoge la decision final. Next: L'assemblee elit sa presidente.	El acta recoge la decisión final. Next: L'assemblée élit sa présidente.
+positive	Das Buero bleibt am Montag geschlossen. La presidenta presento el informe.	Das Büro bleibt am Montag geschlossen. La presidenta presentó el informe.
+positive	Le dossier necessite une signature. El comite aprobo las cuentas.	Le dossier nécessite une signature. El comité aprobó las cuentas.
+positive	La inscripcion termina el jueves. Die Gebuehr wird morgen abgebucht.	La inscripción termina el jueves. Die Gebühr wird morgen abgebucht.
+positive	Bitte bestaetigen Sie den Termin. Next: Le delai de reponse est court.	Bitte bestätigen Sie den Termin. Next: Le délai de réponse est court.
+positive	Une reunion est prevue mercredi. Die Frist endet am naechsten Freitag.	Une réunion est prévue mercredi. Die Frist endet am nächsten Freitag.
+positive	La solicitud esta en tramite. Nous avons recu votre lettre.	La solicitud está en trámite. Nous avons reçu votre lettre.
+positive	Der Brief enthaelt eine Kopie. El plazo se amplio una semana.	Der Brief enthält eine Kopie. El plazo se amplió una semana.
+positive	L'aide est versee chaque mois. Next: Necesito el numero de referencia.	L'aide est versée chaque mois. Next: Necesito el número de referencia.
+positive	El recibo llego por correo. Der Betrag wird zurueckerstattet.	El recibo llegó por correo. Der Betrag wird zurückerstattet.
+positive	Die Rechnung ist laengst bezahlt. On a reduit les frais.	Die Rechnung ist längst bezahlt. On a réduit les frais.
+positive	Il reclame une copie certifiee. Die Gemeinde veroeffentlicht den Bericht.	Il réclame une copie certifiée. Die Gemeinde veröffentlicht den Bericht.
+positive	¿Puedo pagar con tarjeta de credito? Next: La securite passe avant tout.	¿Puedo pagar con tarjeta de crédito? Next: La sécurité passe avant tout.
+positive	Die Abstimmung ist fuer heute geplant. La devolucion tarda cinco dias.	Die Abstimmung ist für heute geplant. La devolución tarda cinco días.
+positive	La bibliotheque cherche des benevoles. La biblioteca presto veinte libros.	La bibliothèque cherche des bénévoles. La biblioteca prestó veinte libros.
+positive	El periodico publico una entrevista. Die Schueler lesen eine Geschichte.	El periódico publicó una entrevista. Die Schüler lesen eine Geschichte.
+positive	Der Unterricht faellt heute aus. Next: Le professeur corrige la dictee.	Der Unterricht fällt heute aus. Next: Le professeur corrige la dictée.
+positive	Le theme du jour est le cinema. Die Pruefung findet im Juni statt.	Le thème du jour est le cinéma. Die Prüfung findet im Juni statt.
+positive	La pagina central esta en blanco. Qui connait la bonne reponse ?	La página central está en blanco. Qui connaît la bonne réponse ?
+positive	Der Aufsatz ist zu ausfuehrlich. La profesora explico el ejercicio.	Der Aufsatz ist zu ausführlich. La profesora explicó el ejercicio.
+positive	L'orchestre accorde les instruments a cordes. Next: La leccion de hoy es muy corta.	L'orchestre accorde les instruments à cordes. Next: La lección de hoy es muy corta.
+positive	El examen sera el sabado. Der Stundenplan hat sich geaendert.	El examen será el sábado. Der Stundenplan hat sich geändert.
+positive	Das Heft gehoert meiner Schwester. Le decor represente un phare.	Das Heft gehört meiner Schwester. Le décor représente un phare.
+positive	La scene est eclairee en rouge. Wir loesen das Raetsel gemeinsam.	La scène est éclairée en rouge. Wir lösen das Rätsel gemeinsam.
+positive	La funcion empieza a las siete. Next: Les comediens saluent la foule.	La función empieza a las siete. Next: Les comédiens saluent la foule.
+positive	Das Publikum wuenscht eine Zugabe. El publico pidio otra cancion.	Das Publikum wünscht eine Zugabe. El público pidió otra canción.
+positive	Je lis un roman policier francais. La actriz salio al escenario.	Je lis un roman policier français. La actriz salió al escenario.
+positive	La musica del concierto se oye desde el puerto. Unser Chor uebt am Dienstag.	La música del concierto se oye desde el puerto. Unser Chor übt am Dienstag.
+positive	Das Stueck dauert zwei Stunden. Next: L'auteur dedicace son dernier livre.	Das Stück dauert zwei Stunden. Next: L'auteur dédicace son dernier livre.
+positive	On ecrit le titre en majuscules. Die Kuenstlerin malt ein Portraet.	On écrit le titre en majuscules. Die Künstlerin malt ein Porträt.
+positive	La coleccion incluye varias fotografias. La premiere page est dechiree.	La colección incluye varias fotografías. La première page est déchirée.
+positive	Die Buecherei sucht Helfer. El pintor mezclo dos colores.	Die Bücherei sucht Helfer. El pintor mezcló dos colores.
+positive	Un dessin au crayon apparait en marge. Next: Me gustaria aprender a tocar el violin.	Un dessin au crayon apparaît en marge. Next: Me gustaría aprender a tocar el violín.
+positive	¿Conoces a algun musico local? Die Uebersetzung ist gelungen.	¿Conoces a algún músico local? Die Übersetzung ist gelungen.
+positive	Die Werkstatt benoetigt Ersatzteile. Rendez-vous a la mediatheque.	Die Werkstatt benötigt Ersatzteile. Rendez-vous à la médiathèque.
+positive	La salle est equipee de micros. Das Geraet ist ausgeschaltet.	La salle est équipée de micros. Das Gerät ist ausgeschaltet.
+positive	El mecanico revisa el motor. Next: Le casque reduit le bruit.	El mecánico revisa el motor. Next: Le casque réduit le bruit.
+positive	Der Motor laeuft ruhig. El deposito esta casi vacio.	Der Motor läuft ruhig. El depósito está casi vacío.
+positive	Debranche le chargeur avant de partir. El cristal se rompio al caer.	Débranche le chargeur avant de partir. El cristal se rompió al caer.
+positive	El cable electrico tiene un corte. Das Werkzeug liegt im Schliessfach.	El cable eléctrico tiene un corte. Das Werkzeug liegt im Schließfach.
+positive	Der Griff ist beschaedigt. Next: Un temoin clignote sur le tableau.	Der Griff ist beschädigt. Next: Un témoin clignote sur le tableau.
+positive	L'atelier prete une perceuse. Die Pumpe erzeugt genuegend Druck.	L'atelier prête une perceuse. Die Pumpe erzeugt genügend Druck.
+positive	Hay que medir el diametro. Le diametre du trou est correct.	Hay que medir el diámetro. Le diamètre du trou est correct.
+positive	Die Maschine laeuft rueckwaerts. La fabrica cerrara en agosto.	Die Maschine läuft rückwärts. La fábrica cerrará en agosto.
+positive	La vis est legerement tordue. Next: Las ruedas giran mas despacio.	La vis est légèrement tordue. Next: Las ruedas giran más despacio.
+positive	El tecnico ajusto la presion. Die Leitung fuehrt in den Keller.	El técnico ajustó la presión. Die Leitung führt in den Keller.
+positive	Das Dach muss erneuert werden, sobald es waermer ist. Une fuite a endommage le plafond.	Das Dach muss erneuert werden, sobald es wärmer ist. Une fuite a endommagé le plafond.
+positive	L'electricite est coupee. Die Wand wird gruen gestrichen.	L'électricité est coupée. Die Wand wird grün gestrichen.
+positive	El ascensor sube al decimo piso. Next: Nous remplacons les ampoules.	El ascensor sube al décimo piso. Next: Nous remplaçons les ampoules.
+positive	Der Aufzug bleibt im fuenften Stock stehen. La pared se seco durante la noche.	Der Aufzug bleibt im fünften Stock stehen. La pared se secó durante la noche.
+positive	Le plombier arrive a velo. El pintor cubrio el suelo.	Le plombier arrive à vélo. El pintor cubrió el suelo.
+positive	Cambia la tuberia del bano. Der Haendler liefert die Ware frei Haus.	Cambia la tubería del baño. Der Händler liefert die Ware frei Haus.
+positive	Die Kuehlung ist ausgefallen. Next: On a repare la serrure.	Die Kühlung ist ausgefallen. Next: On a réparé la serrure.
+positive	Il faut repeindre la facade. Die Heizkoerper bleiben kalt.	Il faut repeindre la façade. Die Heizkörper bleiben kalt.
+positive	La contrasena caduca en un mes. Le reseau fonctionne a nouveau.	La contraseña caduca en un mes. Le réseau fonctionne à nouveau.
+positive	Das Fenster zeigt die Groesse an. El archivo se guardo en la carpeta.	Das Fenster zeigt die Größe an. El archivo se guardó en la carpeta.
+positive	Le fichier compresse est trop volumineux. Next: El boton azul abre el panel.	Le fichier compressé est trop volumineux. Next: El botón azul abre el panel.
+positive	La aplicacion responde con lentitud. Die Aenderung ist gespeichert.	La aplicación responde con lentitud. Die Änderung ist gespeichert.
+positive	Das Netzwerk ist voruebergehend nicht erreichbar. Veuillez preciser votre prenom.	Das Netzwerk ist vorübergehend nicht erreichbar. Veuillez préciser votre prénom.
+positive	J'ai modifie les parametres. Die Nachricht wurde geloescht.	J'ai modifié les paramètres. Die Nachricht wurde gelöscht.
+positive	La imagen perdio resolucion. Next: L'acces reste limite.	La imagen perdió resolución. Next: L'accès reste limité.
+positive	Die Suche liefert fuenf Treffer. La conexion parece estable.	Die Suche liefert fünf Treffer. La conexión parece estable.
+positive	Cette fenetre affiche les resultats. La pantalla cambio de tamano.	Cette fenêtre affiche les résultats. La pantalla cambió de tamaño.
+positive	La ultima version ya esta disponible. Die Anzeige laesst sich vergroessern.	La última versión ya está disponible. Die Anzeige lässt sich vergrößern.
+positive	OEFFNUNGSZEITEN IM WINTER Next: SEANCE ANNULEE CE SOIR	ÖFFNUNGSZEITEN IM WINTER Next: SÉANCE ANNULÉE CE SOIR
+positive	DEFENSE DE FUMER NUR FUER MITGLIEDER	DÉFENSE DE FUMER NUR FÜR MITGLIEDER
+positive	INFORMACION TURISTICA OUVERTURE EXCEPTIONNELLE A NOEL	INFORMACIÓN TURÍSTICA OUVERTURE EXCEPTIONNELLE À NOËL
+positive	Das Schild sagt „Eingang Sued“. El cartel dice «salon principal».	Das Schild sagt „Eingang Süd“. El cartel dice «salón principal».
+positive	Il repond : « Ca depend. » Next: Ella contesto: «Si, claro».	Il répond : « Ça dépend. » Next: Ella contestó: «Sí, claro».
+positive	Oscar celebra su cumpleanos. Gruesse aus Nuernberg!	Óscar celebra su cumpleaños. Grüße aus Nürnberg!
+positive	Die Kinder freuen sich auf den Ausflug ins Gruene. On fete la naissance de Zoe.	Die Kinder freuen sich auf den Ausflug ins Grüne. On fête la naissance de Zoé.
+positive	Le bebe s'est endormi. Wir feiern Omas achtzigsten Geburtstag im Maerz.	Le bébé s'est endormi. Wir feiern Omas achtzigsten Geburtstag im März.
+positive	¡Feliz ano nuevo! Next: Bonne annee a tous !	¡Feliz año nuevo! Next: Bonne année à tous !
+positive	Wann sehen wir uns wieder in Duesseldorf? ¿Nos vemos manana por la tarde?	Wann sehen wir uns wieder in Düsseldorf? ¿Nos vemos mañana por la tarde?
+literal	We left the spare chair by the lift.	We left the spare chair by the lift.
+literal	Is the blue folder on your desk?	Is the blue folder on your desk?
+literal	Please close the gate behind you.	Please close the gate behind you.
+literal	Take a short break after lunch.	Take a short break after lunch.
+literal	I need a quiet room for the call.	I need a quiet room for the call.
+literal	Someone rang the bell twice.	Someone rang the bell twice.
+literal	The paper curled at the edges.	The paper curled at the edges.
+literal	Bring the long cable and two clips.	Bring the long cable and two clips.
+literal	There is a queue at the front door.	There is a queue at the front door.
+literal	Her new jacket has deep pockets.	Her new jacket has deep pockets.
+literal	Both sides agreed on the schedule.	Both sides agreed on the schedule.
+literal	A quick glance will be enough.	A quick glance will be enough.
+literal	Is the coffee machine working?	Is the coffee machine working?
+literal	That looks like a useful clue.	That looks like a useful clue.
+literal	The map shows two possible routes.	The map shows two possible routes.
+literal	Could you review the last page?	Could you review the last page?
+literal	They moved the sofa into the hall.	They moved the sofa into the hall.
+literal	The last train left an hour ago.	The last train left an hour ago.
+literal	I will bring soup and bread.	I will bring soup and bread.
+literal	The books are in alphabetical order.	The books are in alphabetical order.
+literal	Put the tools back in the shed.	Put the tools back in the shed.
+literal	The window opens onto a small yard.	The window opens onto a small yard.
+literal	Please leave this line empty.	Please leave this line empty.
+literal	A second opinion might help.	A second opinion might help.
+literal	All orders go through the desk.	All orders go through the desk.
+literal	No reply has arrived yet.	No reply has arrived yet.
+literal	Click the link below the photo.	Click the link below the photo.
+literal	Are we meeting on Thursday?	Are we meeting on Thursday?
+literal	My bicycle needs a new chain.	My bicycle needs a new chain.
+literal	The lights stay on until midnight.	The lights stay on until midnight.
+literal	There was a sudden change of plan.	There was a sudden change of plan.
+literal	Every sample has a unique label.	Every sample has a unique label.
+literal	Nobody asked for an extra copy.	Nobody asked for an extra copy.
+literal	Take the first road on the right.	Take the first road on the right.
+literal	The hotel is close to the beach.	The hotel is close to the beach.
+literal	Open the case very slowly.	Open the case very slowly.
+literal	She sent an image of the damage.	She sent an image of the damage.
+literal	The survey covers three districts.	The survey covers three districts.
+literal	The yellow key is for the shed.	The yellow key is for the shed.
+literal	The ferry leaves at noon.	The ferry leaves at noon.
+literal	What time does the concert finish?	What time does the concert finish?
+literal	The guest list is on the fridge.	The guest list is on the fridge.
+literal	We missed the morning show.	We missed the morning show.
+literal	Alice sent a brief description.	Alice sent a brief description.
+literal	Call me before you turn the corner.	Call me before you turn the corner.
+literal	The garden gate needs a coat of paint.	The garden gate needs a coat of paint.
+literal	Check whether the package is empty.	Check whether the package is empty.
+literal	I can hear the birds outside.	I can hear the birds outside.
+literal	A light breeze kept the room cool.	A light breeze kept the room cool.
+literal	Make sure the volume stays low.	Make sure the volume stays low.
+literal	Cut along the dotted curve.	Cut along the dotted curve.
+literal	The main issue is the price.	The main issue is the price.
+literal	Do you have enough space to move?	Do you have enough space to move?
+literal	The office will reopen next week.	The office will reopen next week.
+literal	This box contains spare batteries.	This box contains spare batteries.
+literal	A few loose threads remain.	A few loose threads remain.
+literal	Remember to pack your boots.	Remember to pack your boots.
+literal	Our bus stops outside the library.	Our bus stops outside the library.
+literal	Try a different shade of blue.	Try a different shade of blue.
+literal	There is no need to hurry.	There is no need to hurry.
+literal	https://example.org/edit?mode=fr&mot=marche	https://example.org/edit?mode=fr&mot=marche
+literal	https://ejemplo.test/v2/manana/guia	https://ejemplo.test/v2/manana/guia
+literal	https://www.example.net/strasse/karte#plaene	https://www.example.net/strasse/karte#plaene
+literal	http://localhost:8042/de/pruefen	http://localhost:8042/de/pruefen
+literal	ftp://archive.example.com/ete/v1	ftp://archive.example.com/ete/v1
+literal	docs+ecole@example.org	docs+ecole@example.org
+literal	taller.nino@example.net	taller.nino@example.net
+literal	fuer-dich@example.test	fuer-dich@example.test
+literal	build_07@ci.example.org	build_07@ci.example.org
+literal	mailto:resume@work.example	mailto:resume@work.example
+literal	/tmp/atelier/facade.txt	/tmp/atelier/facade.txt
+literal	/var/lib/profiles/cafe.json	/var/lib/profiles/cafe.json
+literal	/home/demo/ausgabe/gruesse.md	/home/demo/ausgabe/gruesse.md
+literal	./data/fr/foret.csv	./data/fr/foret.csv
+literal	../docs/es/accion.rst	../docs/es/accion.rst
+literal	./out/taetig.log	./out/taetig.log
+literal	C:\Temp\Daten\buecher.ini	C:\Temp\Daten\buecher.ini
+literal	D:\Public\envio\ano.txt	D:\Public\envio\ano.txt
+literal	C:\Build\Test\idee.qml	C:\Build\Test\idee.qml
+literal	E:\Sandbox\apps\moeglich.exe	E:\Sandbox\apps\moeglich.exe
+literal	cache.ete.length	cache.ete.length
+literal	user.settings.espanol	user.settings.espanol
+literal	tools.groesse.calculate()	tools.groesse.calculate()
+literal	save_as_version_2	save_as_version_2
+literal	draft_resume_id	draft_resume_id
+literal	montana_azul	montana_azul
+literal	groesse_in_mm	groesse_in_mm
+literal	getMuenchenName()	getMuenchenName()
+literal	setAnneeActive(false)	setAnneeActive(false)
+literal	escribirManana()	escribirManana()
+literal	a[3] = 12	a[3] = 12
+literal	item->size()	item->size()
+literal	SELECT id FROM cafe_log	SELECT id FROM cafe_log
+literal	INSERT INTO etude_2026	INSERT INTO etude_2026
+literal	echo "name_42"	echo "name_42"
+literal	git switch topic/haeuser	git switch topic/haeuser
+literal	git show HEAD:notes/ete.md	git show HEAD:notes/ete.md
+literal	cmake --build out/release	cmake --build out/release
+literal	ctest --test-dir build/temp	ctest --test-dir build/temp
+literal	python -m json.tool profiles_fr.json	python -m json.tool profiles_fr.json
+literal	--locale=fr_FR	--locale=fr_FR
+literal	--name=manana	--name=manana
+literal	--output-dir=./neue_plaene	--output-dir=./neue_plaene
+literal	--file cafe.txt	--file cafe.txt
+literal	-DUSE_PREVIEW=OFF	-DUSE_PREVIEW=OFF
+literal	VAR_NAME=pruefung_24	VAR_NAME=pruefung_24
+literal	ES_TZ=UTC+1	ES_TZ=UTC+1
+literal	fr-CA, es-ES, de-AT	fr-CA, es-ES, de-AT
+literal	es_ES.UTF-8	es_ES.UTF-8
+literal	pt_BR.UTF-8	pt_BR.UTF-8
+literal	issue#712	issue#712
+literal	v0.7.0-rc.3	v0.7.0-rc.3
+literal	2027-01-04T08:03:05Z	2027-01-04T08:03:05Z
+literal	12:05:30 +0100	12:05:30 +0100
+literal	17.50 EUR	17.50 EUR
+literal	49.0 % of 256 MiB	49.0 % of 256 MiB
+literal	192.0.2.47:443	192.0.2.47:443
+literal	ff02::1	ff02::1
+literal	rgb(64, 82, 59)	rgb(64, 82, 59)
+literal	#A0B0C0	#A0B0C0
+literal	Plan-A_2027	Plan-A_2027
+literal	R2D4-LAB	R2D4-LAB
+literal	USB-C 3.2	USB-C 3.2
+literal	Qt6Core.dll	Qt6Core.dll
+literal	C++20 and UTF-8	C++20 and UTF-8
+literal	GNU/Linux x86_64	GNU/Linux x86_64
+literal	QList<QString>	QList<QString>
+literal	CONFIG_DEBUG_MODE	CONFIG_DEBUG_MODE
+literal	wordCount += 1	wordCount += 1
+literal	note[0].id	note[0].id
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+ambiguous	La cote du terrain monte.	La cote du terrain monte.
+ambiguous	La tache sur le tapis part.	La tache sur le tapis part.
+ambiguous	Le mur est blanc.	Le mur est blanc.
+ambiguous	Le fruit est ferme.	Le fruit est ferme.
+ambiguous	Ce passage est dangereux.	Ce passage est dangereux.
+ambiguous	Il a un plan de secours.	Il a un plan de secours.
+ambiguous	Le chat se cache sous le lit.	Le chat se cache sous le lit.
+ambiguous	Ou bien on attend ici.	Ou bien on attend ici.
+ambiguous	Elle parle du livre.	Elle parle du livre.
+ambiguous	On joue dans le parc.	On joue dans le parc.
+ambiguous	Le train arrive en gare.	Le train arrive en gare.
+ambiguous	Le service ferme le mardi.	Le service ferme le mardi.
+ambiguous	Elle livre les repas.	Elle livre les repas.
+ambiguous	Paul change de chemise.	Paul change de chemise.
+ambiguous	Je passe par le jardin.	Je passe par le jardin.
+ambiguous	Il garde une place.	Il garde une place.
+ambiguous	Elle marche le long du canal.	Elle marche le long du canal.
+ambiguous	On range les cartons.	On range les cartons.
+ambiguous	Le public vote ce soir.	Le public vote ce soir.
+ambiguous	Un voisin porte un sac.	Un voisin porte un sac.
+ambiguous	La joue du petit est rouge.	La joue du petit est rouge.
+ambiguous	Il donne sa montre.	Il donne sa montre.
+ambiguous	Elle pose son chapeau.	Elle pose son chapeau.
+ambiguous	Un avocat coupe une pomme.	Un avocat coupe une pomme.
+ambiguous	La guerre des mots continue.	La guerre des mots continue.
+ambiguous	Mi gato duerme en el patio.	Mi gato duerme en el patio.
+ambiguous	Tu vecino viene en tren.	Tu vecino viene en tren.
+ambiguous	El jefe firma la carta.	El jefe firma la carta.
+ambiguous	Si llega tarde, esperamos.	Si llega tarde, esperamos.
+ambiguous	Te guardo una silla.	Te guardo una silla.
+ambiguous	Se vende una bicicleta.	Se vende una bicicleta.
+ambiguous	De momento todo va bien.	De momento todo va bien.
+ambiguous	Aun sin ayuda pudo salir.	Aun sin ayuda pudo salir.
+ambiguous	Solo falta una persona.	Solo falta una persona.
+ambiguous	Quiso venir, mas no pudo.	Quiso venir, mas no pudo.
+ambiguous	Esta tienda abre los lunes.	Esta tienda abre los lunes.
+ambiguous	Este reloj marca la hora.	Este reloj marca la hora.
+ambiguous	Estos libros son de segunda mano.	Estos libros son de segunda mano.
+ambiguous	Yo publico cada viernes.	Yo publico cada viernes.
+ambiguous	Yo termino a las cinco.	Yo termino a las cinco.
+ambiguous	Yo practico en casa.	Yo practico en casa.
+ambiguous	Yo deposito el dinero.	Yo deposito el dinero.
+ambiguous	Yo anuncio el resultado.	Yo anuncio el resultado.
+ambiguous	Yo compro fruta fresca.	Yo compro fruta fresca.
+ambiguous	Yo camino por el barrio.	Yo camino por el barrio.
+ambiguous	Yo paso por la puerta.	Yo paso por la puerta.
+ambiguous	La empresa fabrica cajas.	La empresa fabrica cajas.
+ambiguous	Ella formula una pregunta.	Ella formula una pregunta.
+ambiguous	El perro salta la cerca.	El perro salta la cerca.
+ambiguous	La calle conduce al centro.	La calle conduce al centro.
+ambiguous	Der Fluss trennt die beiden Orte.	Der Fluss trennt die beiden Orte.
+ambiguous	Die Masse ist klebrig.	Die Masse ist klebrig.
+ambiguous	Die Busse warten am Tor.	Die Busse warten am Tor.
+ambiguous	Das Schloss steht am See.	Das Schloss steht am See.
+ambiguous	Der Schuss fiel im Wald.	Der Schuss fiel im Wald.
+ambiguous	Die Klasse macht eine Pause.	Die Klasse macht eine Pause.
+ambiguous	Er musste sofort gehen.	Er musste sofort gehen.
+ambiguous	Ich muss ein Paket abholen.	Ich muss ein Paket abholen.
+ambiguous	Wir lassen den Wagen stehen.	Wir lassen den Wagen stehen.
+ambiguous	Sie wissen noch nichts davon.	Sie wissen noch nichts davon.
+ambiguous	Das Kind isst einen Apfel.	Das Kind isst einen Apfel.
+ambiguous	Der Pass liegt im Rucksack.	Der Pass liegt im Rucksack.
+ambiguous	Das Wasser floss bergab.	Das Wasser floss bergab.
+ambiguous	Der Ball schoss am Tor vorbei.	Der Ball schoss am Tor vorbei.
+ambiguous	Das Glas zersprang beim Aufprall.	Das Glas zersprang beim Aufprall.
+ambiguous	Die Kasse ist besetzt.	Die Kasse ist besetzt.
+ambiguous	Die Rasse ist selten.	Die Rasse ist selten.
+ambiguous	Der Professor stellt eine Frage.	Der Professor stellt eine Frage.
+ambiguous	Der Prozess beginnt am Donnerstag.	Der Prozess beginnt am Donnerstag.
+ambiguous	Sie hoffen auf besseres Wetter.	Sie hoffen auf besseres Wetter.
+ambiguous	Die Adresse stimmt genau.	Die Adresse stimmt genau.
+ambiguous	Der Kompass zeigt nach Norden.	Der Kompass zeigt nach Norden.
+ambiguous	Die Nuss fiel vom Baum.	Die Nuss fiel vom Baum.
+ambiguous	Das Fass ist leer.	Das Fass ist leer.
+ambiguous	Der Hass verschwand langsam.	Der Hass verschwand langsam.
+disabled	tooi ddi booj ra chowj	tooi ddi booj ra chowj
+disabled	hoom nay trowif ddepj	hoom nay trowif ddepj
+disabled	chij aays ddang ddocj sachs	chij aays ddang ddocj sachs
+disabled	anh trai uoongs caf phee	anh trai uoongs caf phee
+disabled	em bes ngur ngon	em bes ngur ngon
+disabled	chungs tooi gawpj nhau lucs truwa	chungs tooi gawpj nhau lucs truwa
+disabled	buooir sangs owr nhaf	buooir sangs owr nhaf
+disabled	nhuwngx boong hoa vangf	nhuwngx boong hoa vangf
+disabled	motj chieecs xe ddapj	motj chieecs xe ddapj
+disabled	buwcs thuw mowis	buwcs thuw mowis
+disabled	vieetj nam quee huowng	vieetj nam quee huowng
+disabled	chucs muwngf nawm mowis	chucs muwngf nawm mowis
+disabled	dduowngf phoos yeen tinhx	dduowngf phoos yeen tinhx
+disabled	tooi muoons hojc ddanf	tooi muoons hojc ddanf
+disabled	daoj nay banj cos khoer khoong	daoj nay banj cos khoer khoong
+disabled	cuoocj soongs ddepj	cuoocj soongs ddepj
+disabled	ddeens truowngf tuwf sowms	ddeens truowngf tuwf sowms
+disabled	trais caay tuowi	trais caay tuowi
+disabled	tooi thichs muaf hef	tooi thichs muaf hef
+disabled	nguowif banj cux	nguowif banj cux
+disabled	booj banf ghees	booj banf ghees
+disabled	ddocj baos buooir sangs	ddocj baos buooir sangs
+disabled	canhs ddoongf xanh	canhs ddoongf xanh
+disabled	nuowcs sooi rooif	nuowcs sooi rooif
+disabled	chungs ta ddi choowi	chungs ta ddi choowi
+disabled	hoom qua tooi ddeens thuw vieenj	hoom qua tooi ddeens thuw vieenj
+disabled	chuyeens tauf cuoois	chuyeens tauf cuoois
+disabled	mays tinhs xachs tay	mays tinhs xachs tay
+disabled	lamf vieecj taij nhaf	lamf vieecj taij nhaf
+disabled	carm own banj nhieeuf	carm own banj nhieeuf
+recovery	Key: fenetre	Key: fenetre
+recovery	Keep: preferes	Keep: preferes
+recovery	Label: laisse	Label: laisse
+recovery	Note: vote	Note: vote
+recovery	Entry: sonne	Entry: sonne
+recovery	Name: apres	Name: apres
+recovery	Key: demenage	Key: demenage
+recovery	Keep: telephone	Keep: telephone
+recovery	Label: pres	Label: pres
+recovery	Note: cles	Note: cles
+recovery	Key: lampara	Key: lampara
+recovery	Keep: Deje	Keep: Deje
+recovery	Label: dejo	Label: dejo
+recovery	Note: adopto	Note: adopto
+recovery	Entry: nino	Entry: nino
+recovery	Name: Maria	Name: Maria
+recovery	Key: habitacion	Key: habitacion
+recovery	Keep: telefono	Keep: telefono
+recovery	Label: panaderia	Label: panaderia
+recovery	Note: cafe	Note: cafe
+recovery	Key: Kuechenuhr	Key: Kuechenuhr
+recovery	Keep: Schluessel	Keep: Schluessel
+recovery	Label: Oeffne	Label: Oeffne
+recovery	Note: Kuehlschrank	Note: Kuehlschrank
+recovery	Entry: Waesche	Entry: Waesche
+recovery	Name: raeume	Name: raeume
+recovery	Key: Buecherregal	Key: Buecherregal
+recovery	Keep: fruehstueckt	Keep: fruehstueckt
+recovery	Label: fuettert	Label: fuettert
+recovery	Note: schlaeft	Note: schlaeft
