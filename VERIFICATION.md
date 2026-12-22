@@ -2,6 +2,40 @@
 
 ## December 22 follow-up
 
+### Round thirty-two development
+
+After a German cue, check a lower-case adjective against its stem in
+the supplemental spelling table, or a capitalized compound against one
+supplemental part and one common part. Reject competing English and
+plain German spellings and ambiguous `ss`. Keep the standard candidate
+competition and require the German engine to have rendered the umlaut.
+
+Both German/English and European gained three words on the three-word
+development replay. They gained 60 each on 15,693 German training words
+containing a vowel digraph. No other outputs changed on either replay,
+including the 25,709 English, French and Spanish training controls.
+With six German prefixes, each profile also matched the parent on
+14,946 English, 45,072 French and 15,354 Spanish switch comparisons
+using development and dictionary spellings with digraphs.
+
+### Grammatical context test results
+
+At `1f95ac9`, replaying the frozen offline experiment against the
+unchanged `b8052cd` engine gave the following deltas. The test split
+contributed 125,964 additional synthetic switch controls per mode.
+Neither method changed a miss to a different miss.
+
+| Mode | Grammar gains | Losses | Switch losses | Guarded gains | Losses | Switch losses |
+|---|---:|---:|---:|---:|---:|---:|
+| French/English | 67 | 2 | 126 | 9 | 0 | 0 |
+| Spanish/English | 19 | 2 | 3 | 8 | 1 | 0 |
+| German/English | 1 | 0 | 0 | 1 | 0 | 0 |
+| European | 90 | 4 | 129 | 18 | 1 | 0 |
+
+The guarded variant still changed a previously correct Spanish word
+and made unwanted changes in the development switches. Keep the
+comparison offline and the original passage thresholds unchanged.
+
 ### Round thirty-one results
 
 At `b8052cd` the native runner passed 13/50 strict files, 10/46

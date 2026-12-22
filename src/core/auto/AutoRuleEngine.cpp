@@ -161,6 +161,40 @@ bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
 }
 
+int germanContextScore(std::u32string_view word, std::u32string_view rendered)
+{
+    if (const int score = frequency(kGermanContextWords, rendered))
+        return score;
+    // The supplemental table rules out competing spellings for a whole
+    // word only. Recheck the new surface before using a shorter stem.
+    if (rendered.size() < 8 || lower(word).find(U"ss") != std::u32string::npos
+        || frequency(kEnglishWords, word) || germanParts(word))
+        return 0;
+    if (!unicode::isAsciiUpper(word.front())) {
+        for (const std::u32string_view suffix : {U"e", U"em", U"en", U"er", U"es"}) {
+            if (!rendered.ends_with(suffix))
+                continue;
+            const auto stem = rendered.substr(0, rendered.size() - suffix.size());
+            if (stem.ends_with(U"ig") || stem.ends_with(U"lich") || stem.ends_with(U"isch")
+                || stem.ends_with(U"bar"))
+                return frequency(kGermanContextWords, stem);
+        }
+        return 0;
+    }
+    // Accept a single rare noun component next to an independently
+    // attested common word. Never chain weak parts or invent a join.
+    int score = 0;
+    for (std::size_t split = 4; split + 4 <= rendered.size(); ++split) {
+        const auto left = rendered.substr(0, split);
+        const auto right = rendered.substr(split);
+        if (frequency(kGermanWords, left) >= 350)
+            score = std::max(score, frequency(kGermanContextWords, right));
+        if (frequency(kGermanWords, right) >= 350)
+            score = std::max(score, frequency(kGermanContextWords, left));
+    }
+    return score;
+}
+
 int germanInflection(std::u32string_view word)
 {
     // At most one adjective ending or genitive s. An inflected compound
@@ -950,7 +984,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && (context_ == AutoLanguage::German || cue_ == Cue::GermanConnector)
                 && entry.conversion.score < 300 && !entry.literal && !entry.foldedGerman
                 && longUmlaut(word, entry.conversion.text)) {
-                if (const int score = frequency(kGermanContextWords, entry.conversion.text)) {
+                if (const int score = germanContextScore(word, entry.conversion.text)) {
                     entry.conversion.score = score;
                     entry.germanSupplement = true;
                 }

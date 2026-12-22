@@ -994,3 +994,10 @@
 - Arch [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51047047536/job/157609359534) passed. Arch [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51047058227/job/157609396402) failed on installed GTK with `hômhôm `. Both private comparisons passed 207/207. Both Ubuntu jobs pending.
 - Added a reproducible [offline grammar experiment](../VERIFICATION.md#grammatical-context-experiment). Python 35/35, two identical development runs with `--grammar`, ordinary `--history 3` replay checked separately. Neither alternative meets the switch safeguards. No training data or model distributed.
 - Next verify the locked comparison on public test data, check German adjective and compound evidence and finish hosted audit. Installed GTK and strict language quality remain unresolved. No owner-dependent checks run.
+
+## 2026-12-22 — R11 round thirty-two
+
+- Parent `1f95ac9f149bccfca097fb94ec4a862d1c1d5527`, feat/retro-workstation. [Grammar test comparison](../VERIFICATION.md#grammatical-context-test-results) confirmed additional unwanted Spanish edits even with a dictionary veto. Runtime and evaluation corpora unchanged in that commit.
+- Four new tests reproduced missing umlauts after German cues. [Development and switch results](../VERIFICATION.md#round-thirty-two-development) include 150,744 unchanged switch outputs. MinGW Release Werror 16/16, core 483/483, Python 35/35. Three R00 pairs per mode, highest median p99 6.8 µs and nine matching checksums, same French/English and European differences.
+- At b8052cd all hosted jobs except Arch PR and the two pending Ubuntu jobs passed. The Arch PR installed trace showed preedit length three before selection notification. The field length reached 17 and then 7 after replacing 14 characters, producing `hômhôm `. Both private Arch jobs passed.
+- Next verify strict and public results, ordered selection evidence, packages and remaining [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/51048657844) and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51048665150) checks. No change to installed GTK or to the deferred owner checks.

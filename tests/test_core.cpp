@@ -417,6 +417,16 @@ void testGermanEnglish()
           U"Die Gefaesswaende. ", *engine);
     check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
     check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
+    check("German adjective with a rare stem", U"Eine fuehlbare Verbesserung. ",
+          U"Eine fühlbare Verbesserung. ", *engine);
+    check("German adjective with a rare inflection", U"Die abfaelligen Worte. ",
+          U"Die abfälligen Worte. ", *engine);
+    check("German compound with a rare noun", U"Die Waermepumpentechnik. ",
+          U"Die Wärmepumpentechnik. ", *engine);
+    check("German rare stem limits", U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ",
+          U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ", *engine);
+    check("German rare form stays literal in a path", U"Die Waermepumpentechnik.pdf ",
+          U"Die Waermepumpentechnik.pdf ", *engine);
     check("German infrequent umlauts", U"Mein Lebensgefaehrte. Ich veraendere mich. ",
           U"Mein Lebensgefährte. Ich verändere mich. ", *engine);
     check("German infrequent noun", U"Die Pensionaere warten. ", U"Die Pensionäre warten. ", *engine);
@@ -524,6 +534,14 @@ void testCombinedProfiles()
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German adjective with a rare stem", U"Die einsatzfaehige Gruppe. ",
+          U"Die einsatzfähige Gruppe. ", *western);
+    check("European German inflected stem", U"Die feinfühlige Person. Die feinfuehligen Kinder. ",
+          U"Die feinfühlige Person. Die feinfühligen Kinder. ", *western);
+    check("European German noun with a rare component", U"Die Luftwaermepumpen. ",
+          U"Die Luftwärmepumpen. ", *western);
+    check("European rare stem outside German", U"Read Waermepumpentechnik. Les Luftwaermepumpen. ",
+          U"Read Waermepumpentechnik. Les Luftwaermepumpen. ", *western);
     check("European German component evidence", U"Der Duenenpark. Die Gartenabfaelle. ",
           U"Der Dünenpark. Die Gartenabfälle. ", *western);
     check("European compound after English", U"Open Gartenabfaelle. ",

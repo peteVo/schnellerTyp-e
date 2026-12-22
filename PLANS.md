@@ -45,7 +45,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Test French verb families and coordinated Spanish quantities on development text. Check the effect of competing English homographs separately.
 - [x] Compare round thirty-one against all 50 files and the public test partitions. Four more exact passages, no losses. One additional plain Spanish word changed on the public replay in each enabled mode.
 - [x] Compare a causal grammar model and a dictionary guard on development data and 214,113 synthetic language switches per profile. Reject both for deployment.
-- [ ] Check the locked grammar experiment on the public test partitions. Investigate German morphology and inspect remaining hosted results at b8052cd.
+- [x] Check the locked grammar experiment on the public test partitions. Reject extra changes to literal words. Test German adjective endings and compounds on development data.
+- [ ] Verify round thirty-two on all 50 passage files and public test partitions. Check both Windows packages, hosted GTK traces and the draft PR.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up
