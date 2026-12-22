@@ -986,3 +986,11 @@
 - MinGW ZIP 45,450,186 bytes SHA-256 `7574fb5024516b7f5eec3cb2a09fe48f68546f34699d0ee4a31c829d54bbeb7f`. MSVC ZIP 50,666,276 bytes SHA-256 `e06e0d7955ea8e4e042ca1c2dbdf67d6220f4f76b5ed78ffd3204ed2b223461a`.
 - Five new tests exposed missing French and Spanish accents. [Development comparison](../VERIFICATION.md#round-thirty-one-development) covers training losses and English switches. MinGW Release Werror 16/16, core 474/474, Python 31/31. Three matched R00 pairs per mode, maximum median p99 6.4 µs. Nine checksums match, French/English and European retain the known differences.
 - Next compare all frozen results and public partitions, investigate grammatical categories, verify packages and CI and update draft #9. Installed GTK and strict language quality still block release. Owner checks deferred.
+
+## 2026-12-22 — R11 grammatical context comparison
+
+- Parent `b8052cdd8340a4c04369e51acc3dca371f8b5a9e`, feat/retro-workstation, draft #9 updated. [Round thirty-one results](../VERIFICATION.md#round-thirty-one-results) include the additional Spanish literal change. Strict exit 1. Core 16/16, MinGW and MSVC 29/29 and 25 synthetic queue repeats each, 427 checks per stage and extraction. Same 204 screenshots and 50 reports, 78 and 82 PE images, 18 simulated checks per scale per kit.
+- MinGW ZIP 45,452,978 bytes SHA-256 `1727efd79c4caca23dced36c97b26d27ff5b04d3032127285ea791dcc509ee40`. MSVC ZIP 50,668,938 bytes SHA-256 `eef6d972f8116c6cb07acb4e8a676816e6de8d23223e3a985d8a3d2383afd9e9`.
+- Arch [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51047047536/job/157609359534) passed. Arch [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51047058227/job/157609396402) failed on installed GTK with `hômhôm `. Both private comparisons passed 207/207. Both Ubuntu jobs pending.
+- Added a reproducible [offline grammar experiment](../VERIFICATION.md#grammatical-context-experiment). Python 35/35, two identical development runs with `--grammar`, ordinary `--history 3` replay checked separately. Neither alternative meets the switch safeguards. No training data or model distributed.
+- Next verify the locked comparison on public test data, check German adjective and compound evidence and finish hosted audit. Installed GTK and strict language quality remain unresolved. No owner-dependent checks run.

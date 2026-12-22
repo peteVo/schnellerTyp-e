@@ -43,7 +43,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Separate the plain Qt source clear from Tab and abort before typing on either stale observation. Test scratch publication and failure handling offscreen.
 - [x] Investigate a private GTK timeout after the editor reported an empty field. Publish the settled edit and trace slow or failed writes without changing the deadline.
 - [x] Test French verb families and coordinated Spanish quantities on development text. Check the effect of competing English homographs separately.
-- [ ] Compare the locked round thirty-one changes against all 50 files and the public test partitions. Keep exact counts for losses.
+- [x] Compare round thirty-one against all 50 files and the public test partitions. Four more exact passages, no losses. One additional plain Spanish word changed on the public replay in each enabled mode.
+- [x] Compare a causal grammar model and a dictionary guard on development data and 214,113 synthetic language switches per profile. Reject both for deployment.
+- [ ] Check the locked grammar experiment on the public test partitions. Investigate German morphology and inspect remaining hosted results at b8052cd.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up

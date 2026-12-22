@@ -177,6 +177,34 @@ The models use the enabled languages only. The fourth model also checks
 the remaining languages for contrary spellings. All three are experiments
 with no effect on user input, settings, runtime files or deployment.
 
+### Grammatical context and language switches
+
+Run `python tools/compare-word-context.py PATH_TO_RUNNER build/ud dev --grammar`
+with the same pinned partitions. Use `test` only after freezing the policy.
+This separate experiment only proposes changes to lowercase words the
+native engine left untouched. All tables are built in memory.
+
+* Infer the language from the current spelling and up to three prior
+  words. Discount history by 0.65 per step and require a lead of two
+  natural log units over every competing language. Abstain on English
+  or a disabled language.
+* Estimate each prior word's grammatical category from its most frequent
+  training tag, including verb form. Require at least two observations.
+  Never read evaluation tags. Look up the current spelling after the
+  preceding two categories, then just one if the pair lacks five examples.
+  Require at least five examples and 98% agreement on one restoration.
+* The guarded variant also abstains when any competing language has a
+  plain spelling in training or its main frequency table.
+
+For each mode and source the counts show newly exact words, newly
+incorrect words and changes between two incorrect spellings. The last
+three columns repeat these counts with the guard. Each comparison starts
+from the same native replay. It does not feed predictions into later
+words. The switch rows attach every unaccented literal in each source
+to a three-word prefix from each other source, cycling through prefixes
+in file order using the original word index. These are synthetic stress
+tests. Keep them separate from the original rows and passage gates.
+
 ## Disabled-language context
 
 These 80 original synthetic cases supplement the four existing groups.

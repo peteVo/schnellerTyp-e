@@ -2,6 +2,40 @@
 
 ## December 22 follow-up
 
+### Round thirty-one results
+
+At `b8052cd` the native runner passed 13/50 strict files, 10/46
+independent, exit 1. Four more passages were exact and none regressed
+from `f205d89`. Round4 reached 117/160 French and 103/150 European.
+Short Spanish reached 4/10. Against `5b782af` there were 237 gains and
+two losses. Of 313 misses, 280 were positive, 23 ambiguous and ten
+disabled. Literal and recovery cases all passed.
+
+On the three-word public test replay French reached 656/1,016 in
+French/English and 641/1,016 in European. Spanish reached 580/822
+in Spanish/English and 577/822 in European. One more Spanish literal
+changed in each, bringing the totals to 24 and 23. No other changes.
+
+### Grammatical context experiment
+
+The [offline comparison](tests/quality/README.md#grammatical-context-and-language-switches)
+estimates parts of speech from training data and considers an accent
+only when the native engine left a word as typed. The table shows
+additional exact words and losses on development text. Switch losses
+are additional unwanted edits in 214,113 separate synthetic controls
+per mode. Each comparison starts from the same `b8052cd` native result.
+
+| Mode | Grammar gains | Losses | Switch losses | Guarded gains | Losses | Switch losses |
+|---|---:|---:|---:|---:|---:|---:|
+| French/English | 248 | 3 | 135 | 28 | 2 | 4 |
+| Spanish/English | 74 | 2 | 5 | 21 | 1 | 0 |
+| German/English | 0 | 0 | 0 | 0 | 0 | 0 |
+| European | 333 | 4 | 154 | 50 | 2 | 4 |
+
+After a French phrase the model can change an English article to a
+French preposition. A dictionary veto avoids these switches but still
+confuses some present forms and participles. Neither model ships.
+
 ### Observed delivery at f205d89
 
 On the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/51043607218)

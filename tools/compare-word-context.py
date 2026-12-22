@@ -5,6 +5,7 @@
 import argparse
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -170,18 +171,156 @@ def evaluate(mode, language, samples, model, observed, safe):
     print(mode, language, *totals, *(f"{hit} {totals[1] - kept}" for hit, kept in scores))
 
 
+def word_tags(data, language):
+    """Estimate a tag from the raw spelling alone, using only training tokens."""
+    counts = defaultdict(Counter)
+    for line in data.decode("utf-8").splitlines():
+        fields = line.split("\t")
+        if len(fields) != 10 or not fields[0].isdigit() or not fields[1].isalpha():
+            continue
+        tag = fields[3]
+        if tag in ("AUX", "VERB"):
+            tag += next((s.partition("=")[2] for s in fields[5].split("|") if s.startswith("VerbForm=")), "")
+        counts[fold(fields[1].lower(), language)][tag] += 1
+    return {key: c.most_common(1)[0][0] for key, c in counts.items() if sum(c.values()) >= 2}
+
+
+def histories(words, tags):
+    if words and words[-1] in tags:
+        if len(words) >= 2 and words[-2] in tags:
+            yield tags[words[-2]], tags[words[-1]]
+        yield (tags[words[-1]],)
+
+
+class Grammar:
+    def __init__(self, data, language):
+        self.tags = word_tags(data, language)
+        self.frequency = Counter()
+        self.plain = set()
+        self.contexts = defaultdict(Counter)
+        for prefix, raw, target in windows(pairs(data, language), 3):
+            self.frequency[raw.lower()] += 1
+            if raw == target:
+                self.plain.add(raw.lower())
+            if raw.islower():
+                for history in histories(prefix.lower().split(), self.tags):
+                    self.contexts[history, raw][target] += 1
+        self.total = sum(self.frequency.values())
+
+    def score(self, words):
+        # Half a count per spelling with a common vocabulary size of
+        # 100,000. Discount each preceding word by another factor of 0.65.
+        return sum(0.65 ** i * math.log((self.frequency[w] + 0.5) / (self.total + 50000))
+                   for i, w in enumerate(reversed(words)))
+
+    def restore(self, words, raw):
+        for history in histories(words, self.tags):
+            counts = self.contexts.get((history, raw))
+            if counts and sum(counts.values()) >= 5:
+                # Do not back off past a supported but ambiguous context.
+                best, count = counts.most_common(1)[0]
+                if best != raw and count * 100 >= 98 * sum(counts.values()):
+                    return best
+                break
+        return None
+
+
+def grammar_prediction(models, prefix, raw):
+    """Propose a spelling without access to the source language or expected answer."""
+    if not prefix or not raw.islower():
+        return None
+    words = prefix.lower().split()
+    scores = {lang: model.score(words + [raw]) for lang, model in models.items()}
+    first, second = sorted(scores, key=scores.get, reverse=True)[:2]
+    if first == "en" or scores[first] - scores[second] < 2:
+        return None
+    corrected = models[first].restore(words, raw)
+    if not corrected:
+        return None
+    guarded = all(raw not in model.plain for lang, model in models.items() if lang != first)
+    return first, corrected, guarded
+
+
+def switch_controls(validation):
+    """Attach each plain word to a prefix from every other language."""
+    for source, samples in validation.items():
+        prefixes = [p for p, _, _ in samples if len(p.split()) == 3]
+        if not prefixes:
+            raise ValueError(f"No three-word prefixes for {source}")
+        for lang, rows in validation.items():
+            if source != lang:
+                for i, (_, raw, target) in enumerate(rows):
+                    if raw == target:
+                        yield lang, prefixes[i % len(prefixes)], raw, target
+
+
+def compare_grammar(runner, directory, split):
+    models = {}
+    root = Path(__file__).resolve().parents[1] / "src/core"
+    for lang, name in zip(LANGUAGES, ("French", "Spanish", "German", "English")):
+        model = Grammar(verified_data(directory, lang, "train"), lang)
+        path = root / ("accent" if lang in ("fr", "es") else "auto") / "FrequencyData.inc"
+        table = path.read_text(encoding="utf-8").split(f"k{name}Words" + "{{")[1].split("}};")[0]
+        plain = re.findall(r'\{"([a-z]+)"(?:sv, ""sv)?, \d+\}', table)
+        if not plain:
+            raise ValueError(f"No plain entries for {name}")
+        model.plain.update(plain)
+        models[lang] = model
+    validation = {l: list(windows(verified_samples(directory, l, split), 3)) for l in LANGUAGES}
+    original = ((l, *row) for l, rows in validation.items() for row in rows)
+    print("sample mode source rows gained lost still_wrong guarded_gained guarded_lost guarded_still_wrong")
+    for label, inputs in (("original", original), ("switch", switch_controls(validation))):
+        totals = Counter()
+        proposals = []
+        for source, prefix, raw, target in inputs:
+            totals[source] += 1
+            prediction = grammar_prediction(models, prefix, raw)
+            if prediction:
+                proposals.append((source, prefix, raw, target, *prediction))
+        for language in ("fr", "es", "de", "european"):
+            mode = "auto-european" if language == "european" else f"auto-{language}-en"
+            enabled = LANGUAGES if language == "european" else (language, "en")
+            # Include the ordinary rows in both runs for the checked native
+            # replay. Switch controls alone have no positive category.
+            cases = [(p, r, t if l in enabled else r) for l, rows in validation.items() for p, r, t in rows]
+            cases.extend((p, r, t if l in enabled else r) for l, p, r, t, lang, _, _ in proposals
+                         if lang in enabled)
+            observed = native(runner, mode, cases)
+            changes = defaultdict(Counter)
+            for source, prefix, raw, target, lang, proposal, guarded in proposals:
+                expected = target if source in enabled else raw
+                if lang not in enabled or observed[prefix, raw, expected] != raw:
+                    continue
+                if proposal == expected:
+                    outcome = "gain"
+                else:
+                    outcome = "loss" if raw == expected else "still_wrong"
+                changes[source][False, outcome] += 1
+                if guarded:
+                    changes[source][True, outcome] += 1
+            for source in LANGUAGES:
+                print(label, mode, source, totals[source],
+                      *(changes[source][g, result] for g in (False, True)
+                        for result in ("gain", "loss", "still_wrong")))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runner", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("split", choices=("dev", "test"))
     context = parser.add_mutually_exclusive_group()
+    context.add_argument("--grammar", action="store_true",
+                         help="measure native changes with training-only grammatical cues and switch controls")
     context.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
                          help="raw words before each native prediction (default 1). The pair model still sees one.")
     context.add_argument("--after-apostrophe", action="store_true",
                          help="separate native diagnostic for words after one token with an internal apostrophe")
     args = parser.parse_args()
     runner = args.runner.resolve(strict=True)
+    if args.grammar:
+        compare_grammar(runner, args.directory, args.split)
+        return
     if args.after_apostrophe:
         print("profile language positives literals native_hit changed")
         for source in LANGUAGES:

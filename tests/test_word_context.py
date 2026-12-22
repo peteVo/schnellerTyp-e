@@ -51,6 +51,48 @@ class ContextTest(unittest.TestCase):
         self.assertFalse(words)
         self.assertEqual(pairs, {("ce", "mot"): "mot"})
 
+    def test_tags_use_folds_ignore_ranges_and_require_repetition(self):
+        tagged = ("1\tétait\têtre\tAUX\t_\tTense=Imp|VerbForm=Fin\t0\troot\t_\t_\n"
+                  "2-3\taux\t_\t_\t_\t_\t_\t_\t_\t_\n")
+        self.assertEqual(context.word_tags(tagged.encode(), "fr"), {})
+        self.assertEqual(context.word_tags((tagged * 2).encode(), "fr"), {"etait": "AUXFin"})
+        tags = {"a": "DET", "b": "NOUN"}
+        self.assertEqual(list(context.histories(["a", "b"], tags)), [("DET", "NOUN"), ("NOUN",)])
+        self.assertEqual(list(context.histories(["a", "x"], tags)), [])
+
+    def test_grammar_does_not_override_an_ambiguous_pair(self):
+        model = context.Grammar(b"", "fr")
+        model.tags = {"ici": "ADV", "une": "DET"}
+        model.contexts[("DET",), "ecole"]["école"] = 100
+        specific = model.contexts[("ADV", "DET"), "ecole"]
+        specific["école"] = 4
+        self.assertEqual(model.restore(["ici", "une"], "ecole"), "école")
+        specific["ecole"] = 1
+        self.assertIsNone(model.restore(["ici", "une"], "ecole"))
+        specific["école"] = 49
+        self.assertEqual(model.restore(["ici", "une"], "ecole"), "école")
+
+    def test_grammar_language_margin_and_guard(self):
+        training = ("# text = une école\n1\tune\tun\tDET\t_\t_\t0\troot\t_\t_\n" * 5).encode()
+        french = context.Grammar(training, "fr")
+        english = context.Grammar(b"", "en")
+        models = {"fr": french, "en": english}
+        predict = context.grammar_prediction
+        self.assertEqual(predict(models, "une", "ecole"), ("fr", "école", True))
+        english.plain.add("ecole")
+        self.assertEqual(predict(models, "une", "ecole"), ("fr", "école", False))
+        self.assertIsNone(predict(models, "une", "Ecole"))
+        self.assertIsNone(predict(models, "", "ecole"))
+        self.assertIsNone(predict({"fr": french, "es": french}, "une", "ecole"))
+
+    def test_switches_only_attach_plain_words_to_foreign_prefixes(self):
+        samples = {"fr": [("un deux trois", "cafe", "café"), ("", "ici", "ici")],
+                   "en": [("one two three", "four", "four")]}
+        self.assertCountEqual(context.switch_controls(samples),
+                              [("fr", "one two three", "ici", "ici"), ("en", "un deux trois", "four", "four")])
+        with self.assertRaises(ValueError):
+            list(context.switch_controls({"fr": [("", "ici", "ici")]}))
+
     def test_safety_veto(self):
         samples = {"fr": [("", "etude", "étude"), ("", "resume", "résumé")] * 5}
         self.assertEqual(context.unopposed(samples), {"etude": "étude"})
