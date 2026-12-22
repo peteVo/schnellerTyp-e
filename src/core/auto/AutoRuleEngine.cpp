@@ -246,21 +246,40 @@ bool frenchAuxiliary(std::u32string_view word)
         || word == U"aurais" || word == U"auront" || word == U"auriez";
 }
 
-bool shortFrenchParticiple(std::u32string_view word, const accent::Candidates& forms)
+bool regularFrenchVerb(std::u32string_view word)
 {
-    // Four-letter words compete with common English words. Only give
-    // agreement evidence to regular verbs with the same stem throughout.
-    constexpr auto language = accent::Language::French;
-    if (word.size() != 4 || !word.ends_with(U'e') || forms.runnerUp || forms.accentScore < 350
-        || forms.accented != unicode::toUtf8(word.substr(0, 3)) + "é")
+    // Infinitives and plural present forms can introduce à. Require both
+    // forms and the corresponding participle to exclude nouns like dossier.
+    const auto suffix = word.ends_with(U"er") ? 2u : word.ends_with(U"ent") ? 3u : 0u;
+    if (!suffix || word.size() < suffix + 3 || word.size() > 15 || word != lower(word)
+        || frequency(kEnglishWords, word))
         return false;
+    const auto stem = std::u32string(word.substr(0, word.size() - suffix));
+    constexpr auto language = accent::Language::French;
+    return accent::lookup(language, stem + U"er").rawScore >= 350
+        && accent::lookup(language, stem + U"ent").rawScore >= 300
+        && accent::spellingScore(language, stem + U'é') >= 325;
+}
+
+bool frenchParticipleAgreement(std::u32string_view word, const accent::Candidates& forms)
+{
+    constexpr auto language = accent::Language::French;
     const auto stem = std::u32string(word);
     const auto past = std::string(forms.accented);
     const auto feminine = accent::lookup(language, stem + U'e');
     const auto plural = accent::lookup(language, stem + U's');
-    return accent::lookup(language, stem + U'r').rawScore >= 350
-        && feminine.accentScore >= 325 && feminine.accented == past + "e"
+    return feminine.accentScore >= 325 && feminine.accented == past + "e"
         && plural.accentScore >= 300 && plural.accented == past + "s";
+}
+
+bool shortFrenchParticiple(std::u32string_view word, const accent::Candidates& forms)
+{
+    // Four-letter words compete with common English words. Only give
+    // agreement evidence to regular verbs with the same stem throughout.
+    return word.size() == 4 && word.ends_with(U'e') && !forms.runnerUp && forms.accentScore >= 350
+        && forms.accented == unicode::toUtf8(word.substr(0, 3)) + "é"
+        && accent::lookup(accent::Language::French, std::u32string(word) + U'r').rawScore >= 350
+        && frenchParticipleAgreement(word, forms);
 }
 
 bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool allowTie)
@@ -791,6 +810,11 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (profile_.policy != AutoPolicy::European || literal_)
         return FunctionCue::None;
     const auto& word = candidate.text;
+    if (candidate.language == AutoLanguage::French && context_ == AutoLanguage::French
+        && cue_ != Cue::FrenchDeterminer && cue_ != Cue::FrenchArticle
+        && cue_ != Cue::FrenchContraction && cue_ != Cue::SharedArticle
+        && word == raw_ && regularFrenchVerb(word))
+        return FunctionCue::FrenchPreposition;
     if (candidate.language == AutoLanguage::French && word.size() >= 4
         && (cue_ == Cue::FrenchAuxiliary || cue_ == Cue::FrenchContextPassive)
         && word.ends_with(U'é') && word == lower(word))
@@ -804,12 +828,14 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
             || word == U"sommes" || word == U"êtes" || word == U"sont" || word == U"étaient"
             || word == U"seront"))
         return FunctionCue::FrenchPreposition;
-    if (candidate.language == AutoLanguage::Spanish && word.size() >= 2
+    if (candidate.language == AutoLanguage::Spanish && !word.empty()
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
         const auto normalized = lower(word);
         if (normalized == U"mucho" || normalized == U"bastante" || normalized == U"algo"
             || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized)
             || normalized == U"nada" || normalized == U"nadie" || normalized == U"nunca"
+            || normalized == U"hay" || normalized == U"lo"
+            || (context_ == AutoLanguage::Spanish && (word == U"o" || word == U"y" || word == U"de"))
             || normalized == U"fue" || normalized == U"eran" || normalized == U"somos"
             || (context_ == AutoLanguage::Spanish && (word == U"es" || word == U"son" || word == U"era")))
             return FunctionCue::SpanishDegree;
@@ -963,6 +989,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && prefix == 0 && word.size() >= 5 && spelling.ends_with(U'e')
                 && accents.accented.ends_with("é") && !accents.runnerUp && accents.accentScore >= 350
                 && accent::lookup(dialect, spelling + U'r').rawScore >= 350;
+            // A strong plain adjective can also follow a missing accent
+            // on the preposition (à double sens). Only break close ties.
+            if (entry.verifiedVerb && word == spelling && evidence.front().literal >= 400
+                && accents.accentScore + 55 >= accents.rawScore)
+                entry.agreement = frenchParticipleAgreement(word, accents);
             if (dialect == accent::Language::French && cue_ == Cue::FrenchAuxiliary
                 && !prefix && word == spelling && shortFrenchParticiple(word, accents)) {
                 entry.verifiedVerb = true;

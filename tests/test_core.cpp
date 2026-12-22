@@ -684,6 +684,20 @@ void testCombinedProfiles()
           U"Il a fini. Buy a ticket. EST a ", *french);
     check("French location technical forms", U"Elle est a.py Il est a@b.fr ",
           U"Elle est a.py Il est a@b.fr ", *french);
+    check("French preposition after an infinitive", U"Il faut penser a tout. ",
+          U"Il faut penser à tout. ", *french);
+    check("European French plural verb", U"Ils arrivent a temps. ",
+          U"Ils arrivent à temps. ", *western);
+    check("French noun before auxiliary", U"Le dossier a disparu. Le quartier a change. ",
+          U"Le dossier a disparu. Le quartier a changé. ", *french);
+    check("English nominal after article", U"We need a change. It was a double. ",
+          U"We need a change. It was a double. ", *western);
+    check("English homograph in a French phrase", U"Le verbe changer a deux sens. ",
+          U"Le verbe changer a deux sens. ", *french);
+    checkTrue("French ambiguous adjective stays plain",
+              typeKeys(*french, U"Un mot a double sens. ").ends_with(U" double sens. "));
+    check("English spelling and French technical tokens", U"Order a book. Ils arrivent a.zip ",
+          U"Order a book. Ils arrivent a.zip ", *western);
     check("Spanish comparative", U"Es mucho mas barato. El mas grande. ",
           U"Es mucho más barato. El más grande. ", *spanish);
     check("Spanish copula and comparison", U"El viaje es mas largo. Fue mas tarde. ",
@@ -708,6 +722,12 @@ void testCombinedProfiles()
     check("Spanish quoted label", U"El « mas » del poema. ", U"El « mas » del poema. ", *spanish);
     check("Spanish quantity after preposition", U"Viene con mas agua. Sale sin mas. ",
           U"Viene con más agua. Sale sin más. ", *spanish);
+    check("Spanish coordinated amount", U"Dos o mas libros. Cada vez hay mas y mas. ",
+          U"Dos o más libros. Cada vez hay más y más. ", *spanish);
+    check("European Spanish degree after coordination", U"Tres o mas. ",
+          U"Tres o más. ", *western);
+    check("French noun after de", U"Il parle de mas. ", U"Il parle de mas. ", *western);
+    check("Spanish alternatives in a path", U"Dos o mas.ini ", U"Dos o mas.ini ", *spanish);
     check("Spanish phrase in French mode", U"Viene con mas agua. ", U"Viene con mas agua. ", *french);
     check("Spanish direct input", U"El más bajo. Mucho más. ", U"El más bajo. Mucho más. ", *spanish);
     check("Spanish abbreviation and extra space", U"EL mas. El  mas. ", U"EL mas. El  mas. ", *spanish);

@@ -42,7 +42,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 
 - [x] Separate the plain Qt source clear from Tab and abort before typing on either stale observation. Test scratch publication and failure handling offscreen.
 - [x] Investigate a private GTK timeout after the editor reported an empty field. Publish the settled edit and trace slow or failed writes without changing the deadline.
-- [ ] Check the new GTK and Qt traces in both hosted runs, recheck both Windows packages and update draft #9. Keep the intermittent failures open until explained.
+- [x] Test French verb families and coordinated Spanish quantities on development text. Check the effect of competing English homographs separately.
+- [ ] Compare the locked round thirty-one changes against all 50 files and the public test partitions. Keep exact counts for losses.
+- [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up
 

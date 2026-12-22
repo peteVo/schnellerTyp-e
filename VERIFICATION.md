@@ -2,6 +2,53 @@
 
 ## December 22 follow-up
 
+### Observed delivery at f205d89
+
+On the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/51043607218)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51043620842),
+all 60 additional Qt transitions showed selection, clear and empty password
+focus before synthetic typing. Minimum gap from focus to send was 119 ms.
+All four private GTK jobs passed 207/207. Each of the 32 processes
+published the initial empty state. All 392 subsequent normal-field setup
+clears had an empty publication between start and acknowledgement by
+the verifier. Ten publications on the Arch branch runner took at least
+30 ms, the longest 87.5 ms. None crossed that threshold in the other
+three private comparisons. This does not explain the earlier timeout.
+
+Both Ubuntu jobs still failed queued input with the installed module and
+the unmodified 5.1.8 build. Both lost address characters after starting
+preedit too early. The plain keyboard and synchronous controls passed.
+
+### Round thirty-one development
+
+Test French prepositions after regular infinitives and plural verbs.
+Require a known infinitive, present plural and matching participle in a
+French phrase. Reuse feminine and plural agreement after avoir to
+distinguish a participle from an English homograph. A first version
+changed the adjective `double` in three training cases. Keep the
+agreement bonus only for a close competitor or stronger participle.
+In Spanish, check degree after `hay`, `lo` and the connecting words
+`o`, `y`, `de`. The last three require preceding Spanish evidence.
+
+For a switch diagnostic, combine all English dictionary words ending
+in `e` with eight English article prefixes. Also put the article after
+English words ending in `er` or `ent` with six prefixes each, including
+French ones. The first version changed 94 articles in French/English
+and 86 in European. Excluding attested English verbs and nouns from the
+new French cue removed all differences in 38,194 comparisons per mode.
+
+Against `f205d89` the three-word development replay gained nine French
+and 23 Spanish restorations in the respective pairwise profiles and
+European. No other word changed. A separate training diagnostic selects
+lowercase `a`, `mas` and words ending in `e` following forms of avoir.
+Among 10,078 French rows, 93 additional words were correct in French/English
+and 92 in European. Both changed the Latin phrase `a posteriori` after
+an infinitive. Among 7,331 Spanish rows, 118 additional words were correct
+in Spanish/English and 116 in European. Six source occurrences of plain
+`mas` changed in each, counted as errors. No changes in the 4,267 English
+or 20 German controls or in the disabled language. These diagnostics
+do not count toward the strict passage gate.
+
 ### Round thirty results
 
 At `f3b9961` the strict runner still exited 1 with 13/50 files passing,
