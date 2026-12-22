@@ -1,5 +1,43 @@
 # Verification
 
+## December 22 follow-up
+
+### Round thirty results
+
+At `f3b9961` the strict runner still exited 1 with 13/50 files passing,
+10/46 independent. Across 6,519 passages against `5b782af`, 233 became
+exact and two regressed. Neither the strict results nor the separate
+three-word public test counts changed from round twenty-nine. French
+restored 650/1,016, Spanish 579/822 and German 967/1,118. European
+restored 635, 576 and 963 respectively.
+
+### Scratch publication and input order
+
+The [plain Qt failure](https://github.com/peteVo/schnellerTyp-e/actions/runs/50870748725/job/157016638902)
+had a confirmed second field, then acknowledgements for select-all,
+Backspace and Tab. The last observation still showed the populated
+second field with focus. No dummy password was sent. The rapid comparison
+now checks for an empty source with focus **before** sending Tab, then
+checks the empty destination with focus. The trace records selection
+and clear events without their text.
+
+In the [private GTK run](https://github.com/peteVo/schnellerTyp-e/actions/runs/50874024727/job/157028064310)
+the fourth rapid trial timed out during setup. Backspace reached GTK at
+801603174 µs. Its edit callback reported zero length at 801606399 µs,
+but the verifier still saw four selected characters at the deadline.
+The cause is unknown. Of 207 private checks, 195 passed and 12 did
+not run after the setup error. The other three jobs passed 207 each.
+Installed GTK independently lost part of the address in both Ubuntu
+jobs and duplicated part of the replacement on push.
+
+The scratch probes now replace their temporary observations atomically
+without requesting durable storage on the UI thread. A failed write
+stops the probe. Traced writes taking at least 30 ms are reported.
+GTK schedules a sample after the clear callback returns so it can also
+observe any insertion in the same edit. The periodic sample, three-second
+deadline, backlog, preedit checks and exact text requirements remain.
+This only changes the observers. It cannot order input in installed GTK.
+
 ## December 21 follow-up
 
 ### Round twenty-nine results

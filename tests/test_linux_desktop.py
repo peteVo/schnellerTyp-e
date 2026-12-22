@@ -52,6 +52,30 @@ class ReplacementOrderTest(unittest.TestCase):
 
 
 class EditorLifetimeTest(unittest.TestCase):
+    def test_tab_only_after_verified_clear(self):
+        cleared = {"focus": "second", "second": "", "password": ""}
+        ready = cleared | {"focus": "password"}
+        key = Mock()
+        state = Mock(side_effect=[cleared, ready])
+        desktop["enter_empty_password"](state, key)
+        key.assert_called_once_with("Tab")
+        self.assertEqual(state.call_count, 2)
+        for stale in ({"focus": "none"}, {"focus": "password"}, {"second": "private source"},
+                      {"focus": "normal"}, {"password": "private dummy"}):
+            key.reset_mock()
+            with self.subTest(stale=stale), self.assertRaisesRegex(RuntimeError, "before Tab") as error:
+                desktop["enter_empty_password"](Mock(return_value=cleared | stale), key)
+            self.assertNotIn("private", str(error.exception))
+            key.assert_not_called()
+
+    def test_failed_tab_does_not_accept_stale_source(self):
+        key = Mock()
+        stale = Mock(return_value={"focus": "second", "second": "", "password": ""})
+        with self.assertRaisesRegex(RuntimeError, "focus=second"):
+            desktop["enter_empty_password"](stale, key)
+        key.assert_called_once_with("Tab")
+        self.assertEqual(stale.call_count, 2)
+
     def test_scratch_services_must_still_be_running(self):
         sway, fcitx = Mock(), Mock()
         sway.poll.return_value = fcitx.poll.return_value = None

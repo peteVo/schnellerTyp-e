@@ -5,11 +5,10 @@
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QInputMethodEvent>
-#include <QSaveFile>
+#include "linux_probe_snapshot.hpp"
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
-#include <chrono>
 #include <cstdio>
 
 class Field final : public QLineEdit {
@@ -63,10 +62,9 @@ int main(int argc, char **argv)
         state.insert(QStringLiteral("undoAvailable"), normal.isUndoAvailable());
         state.insert(QStringLiteral("redoAvailable"), normal.isRedoAvailable());
         const auto snapshot = QJsonDocument(state).toJson(QJsonDocument::Compact);
-        if (snapshot != lastSnapshot) {
-            QSaveFile file(QString::fromLocal8Bit(argv[1]));
-            if (file.open(QIODevice::WriteOnly) && file.write(snapshot) == snapshot.size() && file.commit())
-                lastSnapshot = snapshot;
+        if (!scratch::publish(argv[1], snapshot, lastSnapshot, traceFocus)) {
+            std::fprintf(stderr, "Scratch snapshot publication failed\n");
+            app.exit(1);
         }
     };
     QObject::connect(&timer, &QTimer::timeout, publish);
@@ -74,14 +72,27 @@ int main(int argc, char **argv)
     // target as soon as the focus event has finished. Keep the timer for
     // ordinary text, caret and preedit changes.
     QObject::connect(&app, &QApplication::focusChanged, &timer, publish, Qt::QueuedConnection);
+    // The automatic transition must observe the cleared source before Tab.
+    // Queue publication without retaining the signal's text argument.
+    if (argc == 2) {
+        QObject::connect(&second, &QLineEdit::textChanged, &timer, [&] {
+            if (second.text().isEmpty()) {
+                if (traceFocus)
+                    std::fprintf(stderr, "scratch-source %lld cleared\n", scratch::nowUs());
+                QTimer::singleShot(0, &timer, publish);
+            }
+        });
+    }
     if (traceFocus) {
+        QObject::connect(&second, &QLineEdit::selectionChanged, &timer, [&] {
+            if (second.hasSelectedText() && second.selectedText().size() == second.text().size())
+                std::fprintf(stderr, "scratch-source %lld selected\n", scratch::nowUs());
+        });
         QObject::connect(&app, &QApplication::focusChanged, &timer, [&](QWidget*, QWidget* target) {
-            const auto time = std::chrono::steady_clock::now().time_since_epoch();
-            const auto us = std::chrono::duration_cast<std::chrono::microseconds>(time).count();
             const auto* name = target == &normal ? "normal" : target == &second ? "second"
                              : target == &password ? "password" : "none";
             std::fprintf(stderr, "scratch-focus %lld %s second_empty=%d password_empty=%d\n",
-                         static_cast<long long>(us), name, second.text().isEmpty(), password.text().isEmpty());
+                         scratch::nowUs(), name, second.text().isEmpty(), password.text().isEmpty());
         });
     }
     timer.start(30);

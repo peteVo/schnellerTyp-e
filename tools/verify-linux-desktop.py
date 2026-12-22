@@ -56,15 +56,24 @@ def wait_for(read, predicate=bool, timeout=15):
     raise RuntimeError(f"Timed out waiting for expected state; last observation: {last!r}")
 
 
-def require_empty_password(snapshot):
+def require_empty_password(snapshot, *, before_tab=False):
     focus = snapshot.get("focus")
     if focus not in ("normal", "second", "password", "none"):
         focus = "unknown"
     second_empty = snapshot.get("second") == ""
     password_empty = snapshot.get("password") == ""
-    if focus != "password" or not second_empty or not password_empty:
-        raise RuntimeError(f"Scratch password transition failed: focus={focus} "
+    expected = "second" if before_tab else "password"
+    if focus != expected or not second_empty or not password_empty:
+        phase = "before Tab" if before_tab else "after Tab"
+        raise RuntimeError(f"Scratch password transition failed {phase}: focus={focus} "
                            f"second_empty={second_empty} password_empty={password_empty}")
+
+
+def enter_empty_password(state, key):
+    """A compositor acknowledgement cannot establish focus or an editor clear."""
+    require_empty_password(state(), before_tab=True)
+    key("Tab")
+    require_empty_password(state())
 
 
 def require_clear_before_preedit(trace, *, expected_length=1):
@@ -596,8 +605,7 @@ Layout=
                     check(f"Qt source before clear {attempt}", "second", "nữa ", "nuawx ")
                     send({"key": "a", "ctrl": True})
                     key("BackSpace")
-                    key("Tab")
-                    require_empty_password(state())
+                    enter_empty_password(state, key)
                     type_text("heens nuawx")
                     check(f"Qt password transition {attempt}", "password", "heens nuawx")
                     check(f"Qt source stays clear {attempt}", "second", "")

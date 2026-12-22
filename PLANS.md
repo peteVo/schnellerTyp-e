@@ -36,7 +36,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Test German compounds and protection of German text when disabled. Reject changes to an ambiguous name and a partial umlaut conversion. Check 151,248 synthetic switch cases.
 - [x] Inspect hosted comparisons on 3d26f79. Verify all 50 reports, public partitions and both Windows kits at round twenty-nine and update draft #9. Public German improved by five words in both profiles.
 - [x] Check whether distinctive words in disabled French and Spanish can protect common plain spellings. Measure abrupt language switches separately.
-- [ ] Inspect remaining hosted results, isolate the failed plain Qt transition at 3d26f79, compare round thirty and verify the next packages and draft #9.
+- [x] Compare round thirty and verify both Windows packages. Review both hosted runs for 54833fd and f3b9961. The installed GTK failure persists.
+
+## December 22 follow-up
+
+- [x] Separate the plain Qt source clear from Tab and abort before typing on either stale observation. Test scratch publication and failure handling offscreen.
+- [x] Investigate a private GTK timeout after the editor reported an empty field. Publish the settled edit and trace slow or failed writes without changing the deadline.
+- [ ] Check the new GTK and Qt traces in both hosted runs, recheck both Windows packages and update draft #9. Keep the intermittent failures open until explained.
 
 ## December 20 follow-up
 
