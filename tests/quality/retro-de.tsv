@@ -1,0 +1,428 @@
+# Retro Workstation independent synthetic expansion, frozen before scoring.
+positive	Die Tuer zum Lager steht offen. Check the latch.	Die Tür zum Lager steht offen. Check the latch.
+positive	Für die Kueche fehlt noch das Regal. Measure the wall.	Für die Küche fehlt noch das Regal. Measure the wall.
+positive	Die alte Bruecke ist im Winter gesperrt. Take the other road.	Die alte Brücke ist im Winter gesperrt. Take the other road.
+positive	Mein Schluessel steckt im Schloss. Leave it there.	Mein Schlüssel steckt im Schloss. Leave it there.
+positive	Im Garten stehen zwei Baeume. Water both this week.	Im Garten stehen zwei Bäume. Water both this week.
+positive	Im Fruehling bauen wir den Zaun. Save the spare posts.	Im Frühling bauen wir den Zaun. Save the spare posts.
+positive	Der Zug fährt puenktlich ab. Be at the platform early.	Der Zug fährt pünktlich ab. Be at the platform early.
+positive	Beim Fruehstueck ist noch Brot übrig. Put it in a bag.	Beim Frühstück ist noch Brot übrig. Put it in a bag.
+positive	Die Blaetter kommen in den Kompost. Bring a rake.	Die Blätter kommen in den Kompost. Bring a rake.
+positive	Ich bleibe heute laenger im Büro. Eat without me.	Ich bleibe heute länger im Büro. Eat without me.
+positive	Die Bremsen waren schwaecher als gestern. Check the pads.	Die Bremsen waren schwächer als gestern. Check the pads.
+positive	Der Rucksack ist etwas groesser als gedacht. Measure the compartment.	Der Rucksack ist etwas größer als gedacht. Measure the compartment.
+positive	Beim Trocknen wird das Holz duenner. Leave an extra margin.	Beim Trocknen wird das Holz dünner. Leave an extra margin.
+positive	Im Winter bleibt das Gemuese länger frisch. Use the cellar.	Im Winter bleibt das Gemüse länger frisch. Use the cellar.
+positive	Die Kuenstler hängen ihre Bilder morgen auf. Bring the frames.	Die Künstler hängen ihre Bilder morgen auf. Bring the frames.
+positive	Für das Gebaeude gibt es zwei Eingänge. Meet me at the side door.	Für das Gebäude gibt es zwei Eingänge. Meet me at the side door.
+positive	Unsere Gaeste kommen am Samstag an. Set the table for four.	Unsere Gäste kommen am Samstag an. Set the table for four.
+positive	Sie ist eine Aerztin in der Nachbarschaft. Call before you visit.	Sie ist eine Ärztin in der Nachbarschaft. Call before you visit.
+positive	Die kleinen Aepfel eignen sich gut für den Kuchen. Leave the big ones.	Die kleinen Äpfel eignen sich gut für den Kuchen. Leave the big ones.
+positive	Zwei Oefen sind heute außer Betrieb. Use the grill.	Zwei Öfen sind heute außer Betrieb. Use the grill.
+positive	Die Waende werden erst morgen gestrichen. Cover the floor now.	Die Wände werden erst morgen gestrichen. Cover the floor now.
+positive	Für die Terrasse fehlen noch drei Stuehle. Borrow the blue ones.	Für die Terrasse fehlen noch drei Stühle. Borrow the blue ones.
+positive	Die vier Raeder liegen in der Garage. Bring the pump.	Die vier Räder liegen in der Garage. Bring the pump.
+positive	Meine Fuesse bleiben bei diesen Schuhen warm. Try the same pair.	Meine Füße bleiben bei diesen Schuhen warm. Try the same pair.
+positive	Die Strasse wird nachmittags gesperrt. Leave before noon.	Die Straße wird nachmittags gesperrt. Leave before noon.
+positive	Auf dem Fussweg liegt viel Schnee. Wear sturdy shoes.	Auf dem Fußweg liegt viel Schnee. Wear sturdy shoes.
+positive	Das Bild wirkt im groesseren Rahmen ruhiger. Hang it lower.	Das Bild wirkt im größeren Rahmen ruhiger. Hang it lower.
+positive	Unsere Voegel kommen jeden Morgen zurück. Fill the feeder.	Unsere Vögel kommen jeden Morgen zurück. Fill the feeder.
+positive	Die Kuehe stehen hinter dem Bach. Close both gates.	Die Kühe stehen hinter dem Bach. Close both gates.
+positive	Ich muss die Oeffnung noch messen. Hand me the tape.	Ich muss die Öffnung noch messen. Hand me the tape.
+positive	Wir brauchen eine Loesung für den lockeren Griff. Check the screws.	Wir brauchen eine Lösung für den lockeren Griff. Check the screws.
+positive	Die Stoerung endet laut Anzeige um elf Uhr. Post an update.	Die Störung endet laut Anzeige um elf Uhr. Post an update.
+positive	Die Rueckfahrt dauert über drei Stunden. Pack some water.	Die Rückfahrt dauert über drei Stunden. Pack some water.
+positive	Ein Maedchen wartet an der Haltestelle. The bus is late.	Ein Mädchen wartet an der Haltestelle. The bus is late.
+positive	Das Geraet passt gerade in das Fach. Keep the cord outside.	Das Gerät passt gerade in das Fach. Keep the cord outside.
+positive	Die Getraenke stehen im Flur. Take what you need.	Die Getränke stehen im Flur. Take what you need.
+positive	Der Kuehlschrank muss frei bleiben. Store the boxes on the shelf.	Der Kühlschrank muss frei bleiben. Store the boxes on the shelf.
+positive	Ich nutze den Hoerer am Empfang. Text me afterward.	Ich nutze den Hörer am Empfang. Text me afterward.
+positive	Eine kleine Saege hängt an der Werkbank. Leave the sawdust there.	Eine kleine Säge hängt an der Werkbank. Leave the sawdust there.
+positive	Wir haben noch zwei Plaetze frei. Invite someone else.	Wir haben noch zwei Plätze frei. Invite someone else.
+positive	Die Moebel werden übermorgen geliefert. Clear the entry.	Die Möbel werden übermorgen geliefert. Clear the entry.
+positive	Der Schueler wartet vor der Bibliothek. Meet him downstairs.	Der Schüler wartet vor der Bibliothek. Meet him downstairs.
+positive	Die Buecher sind nach Themen sortiert. Start on the left.	Die Bücher sind nach Themen sortiert. Start on the left.
+positive	Das Gefaess muss trocken bleiben. Move it away from the sink.	Das Gefäß muss trocken bleiben. Move it away from the sink.
+positive	Bitte die Schuessel nicht bis zum Rand füllen. Save room for the lid.	Bitte die Schüssel nicht bis zum Rand füllen. Save room for the lid.
+positive	Die Schuhe stehen neben der Tuer. Leave your coat there.	Die Schuhe stehen neben der Tür. Leave your coat there.
+positive	Der Baecker verkauft heute auch Suppe. Bring a container.	Der Bäcker verkauft heute auch Suppe. Bring a container.
+positive	Der Kaese kommt vom Wochenmarkt. Slice a little first.	Der Käse kommt vom Wochenmarkt. Slice a little first.
+positive	Meine Muetze liegt auf der Bank. Please bring it inside.	Meine Mütze liegt auf der Bank. Please bring it inside.
+positive	In der Daemmerung gehen wir nach Hause. Bring a flashlight.	In der Dämmerung gehen wir nach Hause. Bring a flashlight.
+positive	Die Fluesse treten nach der Schneeschmelze über die Ufer. Check both bridges.	Die Flüsse treten nach der Schneeschmelze über die Ufer. Check both bridges.
+positive	Die neuen Daecher halten dem Wind stand. We can remove the scaffolding.	Die neuen Dächer halten dem Wind stand. We can remove the scaffolding.
+positive	Am Koerper bildet sich ein roter Fleck. Make a note of it.	Am Körper bildet sich ein roter Fleck. Make a note of it.
+positive	Die Koerbe stehen links vom Eingang. Use the largest basket.	Die Körbe stehen links vom Eingang. Use the largest basket.
+positive	Der Loeffel liegt neben dem Teller. Leave it for the soup.	Der Löffel liegt neben dem Teller. Leave it for the soup.
+positive	Die Maerkte in der Altstadt enden früh. Go before lunch.	Die Märkte in der Altstadt enden früh. Go before lunch.
+positive	Wir suchen eine guenstige Verbindung. Check the morning train.	Wir suchen eine günstige Verbindung. Check the morning train.
+positive	Der naechste Termin ist erst im Mai. Mark that week.	Der nächste Termin ist erst im Mai. Mark that week.
+positive	Die Haelfte der Strecke ist bereits geschafft. Take a short break.	Die Hälfte der Strecke ist bereits geschafft. Take a short break.
+positive	Der Haendler öffnet die Werkstatt um acht. Call to confirm.	Der Händler öffnet die Werkstatt um acht. Call to confirm.
+positive	Die Uebung dauert nur wenige Minuten. Try it once.	Die Übung dauert nur wenige Minuten. Try it once.
+positive	Beim Uebergang ist der Boden glatt. Watch your step.	Beim Übergang ist der Boden glatt. Watch your step.
+positive	Ich möchte uebermorgen mit dem Brief beginnen. Leave the draft open.	Ich möchte übermorgen mit dem Brief beginnen. Leave the draft open.
+positive	Die Schoenheit der Landschaft überrascht mich. Stop at the next overlook.	Die Schönheit der Landschaft überrascht mich. Stop at the next overlook.
+positive	Der Koenig sitzt auf einem gemalten Thron. Look at the old portrait.	Der König sitzt auf einem gemalten Thron. Look at the old portrait.
+positive	Das Gehaeuse ist aus Metall. Ground it before testing.	Das Gehäuse ist aus Metall. Ground it before testing.
+positive	Die Gemaelde werden im Nebenraum gelagert. Keep them upright.	Die Gemälde werden im Nebenraum gelagert. Keep them upright.
+positive	Für die Saeule fehlt noch ein Sockel. Measure the base.	Für die Säule fehlt noch ein Sockel. Measure the base.
+positive	Die Woelfe bleiben weit vom Dorf entfernt. Keep the dogs indoors.	Die Wölfe bleiben weit vom Dorf entfernt. Keep the dogs indoors.
+positive	Das Woerterbuch liegt unten im Regal. Use the latest edition.	Das Wörterbuch liegt unten im Regal. Use the latest edition.
+positive	Die Zaehne dieses Kamms sind verbogen. Pick another one.	Die Zähne dieses Kamms sind verbogen. Pick another one.
+positive	Ich will die Groesse der Öffnung notieren. Wait for the final measurement.	Ich will die Größe der Öffnung notieren. Wait for the final measurement.
+positive	Die Fuechse sind erst am Abend unterwegs. Walk home before dark.	Die Füchse sind erst am Abend unterwegs. Walk home before dark.
+positive	Die Huehner bleiben heute im Stall. Close the small door.	Die Hühner bleiben heute im Stall. Close the small door.
+positive	Meine Haende sind nach der Arbeit kalt. Bring the wool gloves.	Meine Hände sind nach der Arbeit kalt. Bring the wool gloves.
+positive	Die Wuensche stehen hinten auf der Karte. Read them aloud.	Die Wünsche stehen hinten auf der Karte. Read them aloud.
+positive	Im Protokoll steht „Tuer“. Check that entry.	Im Protokoll steht „Tür“. Check that entry.
+positive	Im Protokoll steht „Kueche“. Check that entry.	Im Protokoll steht „Küche“. Check that entry.
+positive	Im Protokoll steht „Bruecke“. Check that entry.	Im Protokoll steht „Brücke“. Check that entry.
+positive	Im Protokoll steht „Schluessel“. Check that entry.	Im Protokoll steht „Schlüssel“. Check that entry.
+positive	Im Protokoll steht „BAeUME“. Check that entry.	Im Protokoll steht „BÄUME“. Check that entry.
+positive	Im Protokoll steht „Fruehling“. Check that entry.	Im Protokoll steht „Frühling“. Check that entry.
+positive	Im Protokoll steht „puenktlich“. Check that entry.	Im Protokoll steht „pünktlich“. Check that entry.
+positive	Im Protokoll steht „Fruehstueck“. Check that entry.	Im Protokoll steht „Frühstück“. Check that entry.
+positive	Im Protokoll steht „Blaetter“. Check that entry.	Im Protokoll steht „Blätter“. Check that entry.
+positive	Im Protokoll steht „LAeNGER“. Check that entry.	Im Protokoll steht „LÄNGER“. Check that entry.
+positive	Im Protokoll steht „schwaecher“. Check that entry.	Im Protokoll steht „schwächer“. Check that entry.
+positive	Im Protokoll steht „groesser“. Check that entry.	Im Protokoll steht „größer“. Check that entry.
+positive	Im Protokoll steht „duenner“. Check that entry.	Im Protokoll steht „dünner“. Check that entry.
+positive	Im Protokoll steht „Gemuese“. Check that entry.	Im Protokoll steht „Gemüse“. Check that entry.
+positive	Im Protokoll steht „KUeNSTLER“. Check that entry.	Im Protokoll steht „KÜNSTLER“. Check that entry.
+positive	Im Protokoll steht „Gebaeude“. Check that entry.	Im Protokoll steht „Gebäude“. Check that entry.
+positive	Im Protokoll steht „Gaeste“. Check that entry.	Im Protokoll steht „Gäste“. Check that entry.
+positive	Im Protokoll steht „Aerztin“. Check that entry.	Im Protokoll steht „Ärztin“. Check that entry.
+positive	Im Protokoll steht „Aepfel“. Check that entry.	Im Protokoll steht „Äpfel“. Check that entry.
+positive	Im Protokoll steht „OeFEN“. Check that entry.	Im Protokoll steht „ÖFEN“. Check that entry.
+positive	Im Protokoll steht „Waende“. Check that entry.	Im Protokoll steht „Wände“. Check that entry.
+positive	Im Protokoll steht „Stuehle“. Check that entry.	Im Protokoll steht „Stühle“. Check that entry.
+positive	Im Protokoll steht „Raeder“. Check that entry.	Im Protokoll steht „Räder“. Check that entry.
+positive	Im Protokoll steht „Fuesse“. Check that entry.	Im Protokoll steht „Füße“. Check that entry.
+positive	Im Protokoll steht „Strasse“. Check that entry.	Im Protokoll steht „Straße“. Check that entry.
+positive	Im Protokoll steht „Fussweg“. Check that entry.	Im Protokoll steht „Fußweg“. Check that entry.
+positive	Im Protokoll steht „groesseren“. Check that entry.	Im Protokoll steht „größeren“. Check that entry.
+positive	Im Protokoll steht „Voegel“. Check that entry.	Im Protokoll steht „Vögel“. Check that entry.
+positive	Im Protokoll steht „Kuehe“. Check that entry.	Im Protokoll steht „Kühe“. Check that entry.
+positive	Im Protokoll steht „OeFFNUNG“. Check that entry.	Im Protokoll steht „ÖFFNUNG“. Check that entry.
+positive	Im Protokoll steht „Loesung“. Check that entry.	Im Protokoll steht „Lösung“. Check that entry.
+positive	Im Protokoll steht „Stoerung“. Check that entry.	Im Protokoll steht „Störung“. Check that entry.
+positive	Im Protokoll steht „Rueckfahrt“. Check that entry.	Im Protokoll steht „Rückfahrt“. Check that entry.
+positive	Im Protokoll steht „Maedchen“. Check that entry.	Im Protokoll steht „Mädchen“. Check that entry.
+positive	Im Protokoll steht „GERAeT“. Check that entry.	Im Protokoll steht „GERÄT“. Check that entry.
+positive	Im Protokoll steht „Getraenke“. Check that entry.	Im Protokoll steht „Getränke“. Check that entry.
+positive	Im Protokoll steht „Kuehlschrank“. Check that entry.	Im Protokoll steht „Kühlschrank“. Check that entry.
+positive	Im Protokoll steht „Hoerer“. Check that entry.	Im Protokoll steht „Hörer“. Check that entry.
+positive	Im Protokoll steht „Saege“. Check that entry.	Im Protokoll steht „Säge“. Check that entry.
+positive	Im Protokoll steht „PLAeTZE“. Check that entry.	Im Protokoll steht „PLÄTZE“. Check that entry.
+positive	Im Protokoll steht „Moebel“. Check that entry.	Im Protokoll steht „Möbel“. Check that entry.
+positive	Im Protokoll steht „Schueler“. Check that entry.	Im Protokoll steht „Schüler“. Check that entry.
+positive	Im Protokoll steht „Buecher“. Check that entry.	Im Protokoll steht „Bücher“. Check that entry.
+positive	Im Protokoll steht „Gefaess“. Check that entry.	Im Protokoll steht „Gefäß“. Check that entry.
+positive	Im Protokoll steht „SCHUeSSEL“. Check that entry.	Im Protokoll steht „SCHÜSSEL“. Check that entry.
+positive	Im Protokoll steht „Baecker“. Check that entry.	Im Protokoll steht „Bäcker“. Check that entry.
+positive	Im Protokoll steht „Kaese“. Check that entry.	Im Protokoll steht „Käse“. Check that entry.
+positive	Im Protokoll steht „Muetze“. Check that entry.	Im Protokoll steht „Mütze“. Check that entry.
+positive	Im Protokoll steht „Daemmerung“. Check that entry.	Im Protokoll steht „Dämmerung“. Check that entry.
+positive	Im Protokoll steht „FLUeSSE“. Check that entry.	Im Protokoll steht „FLÜSSE“. Check that entry.
+positive	Im Protokoll steht „Daecher“. Check that entry.	Im Protokoll steht „Dächer“. Check that entry.
+positive	Im Protokoll steht „Koerper“. Check that entry.	Im Protokoll steht „Körper“. Check that entry.
+positive	Im Protokoll steht „Koerbe“. Check that entry.	Im Protokoll steht „Körbe“. Check that entry.
+positive	Im Protokoll steht „Loeffel“. Check that entry.	Im Protokoll steht „Löffel“. Check that entry.
+positive	Im Protokoll steht „MAeRKTE“. Check that entry.	Im Protokoll steht „MÄRKTE“. Check that entry.
+positive	Im Protokoll steht „guenstige“. Check that entry.	Im Protokoll steht „günstige“. Check that entry.
+positive	Im Protokoll steht „naechste“. Check that entry.	Im Protokoll steht „nächste“. Check that entry.
+positive	Im Protokoll steht „Haelfte“. Check that entry.	Im Protokoll steht „Hälfte“. Check that entry.
+positive	Im Protokoll steht „Haendler“. Check that entry.	Im Protokoll steht „Händler“. Check that entry.
+positive	Im Protokoll steht „UeBUNG“. Check that entry.	Im Protokoll steht „ÜBUNG“. Check that entry.
+positive	Im Protokoll steht „Uebergang“. Check that entry.	Im Protokoll steht „Übergang“. Check that entry.
+positive	Im Protokoll steht „uebermorgen“. Check that entry.	Im Protokoll steht „übermorgen“. Check that entry.
+positive	Im Protokoll steht „Schoenheit“. Check that entry.	Im Protokoll steht „Schönheit“. Check that entry.
+positive	Im Protokoll steht „Koenig“. Check that entry.	Im Protokoll steht „König“. Check that entry.
+positive	Im Protokoll steht „GEHAeUSE“. Check that entry.	Im Protokoll steht „GEHÄUSE“. Check that entry.
+positive	Im Protokoll steht „Gemaelde“. Check that entry.	Im Protokoll steht „Gemälde“. Check that entry.
+positive	Im Protokoll steht „Saeule“. Check that entry.	Im Protokoll steht „Säule“. Check that entry.
+positive	Im Protokoll steht „Woelfe“. Check that entry.	Im Protokoll steht „Wölfe“. Check that entry.
+positive	Im Protokoll steht „Woerterbuch“. Check that entry.	Im Protokoll steht „Wörterbuch“. Check that entry.
+positive	Im Protokoll steht „ZAeHNE“. Check that entry.	Im Protokoll steht „ZÄHNE“. Check that entry.
+positive	Im Protokoll steht „Groesse“. Check that entry.	Im Protokoll steht „Größe“. Check that entry.
+positive	Im Protokoll steht „Fuechse“. Check that entry.	Im Protokoll steht „Füchse“. Check that entry.
+positive	Im Protokoll steht „Huehner“. Check that entry.	Im Protokoll steht „Hühner“. Check that entry.
+positive	Im Protokoll steht „Haende“. Check that entry.	Im Protokoll steht „Hände“. Check that entry.
+positive	Im Protokoll steht „WUeNSCHE“. Check that entry.	Im Protokoll steht „WÜNSCHE“. Check that entry.
+literal	The clerk left the invoice beside the register.	The clerk left the invoice beside the register.
+literal	Choose a size that will fit the narrow shelf.	Choose a size that will fit the narrow shelf.
+literal	The trail bends sharply beyond the field.	The trail bends sharply beyond the field.
+literal	Bring the latest report to the morning meeting.	Bring the latest report to the morning meeting.
+literal	The editor marked three lines for review.	The editor marked three lines for review.
+literal	We left the keys on the dining room table.	We left the keys on the dining room table.
+literal	The cat slept through the alarm.	The cat slept through the alarm.
+literal	The rain forced us to move lunch indoors.	The rain forced us to move lunch indoors.
+literal	The team will share an updated draft soon.	The team will share an updated draft soon.
+literal	Please count the empty seats before opening the doors.	Please count the empty seats before opening the doors.
+literal	The new switch sits behind the larger panel.	The new switch sits behind the larger panel.
+literal	The lamp needs a fresh battery.	The lamp needs a fresh battery.
+literal	They waited for the driver near the east gate.	They waited for the driver near the east gate.
+literal	The parcel arrived just before noon.	The parcel arrived just before noon.
+literal	Your first question was the easiest.	Your first question was the easiest.
+literal	The board settled on a shorter schedule.	The board settled on a shorter schedule.
+literal	She spoke to the customer in a calm voice.	She spoke to the customer in a calm voice.
+literal	The last train leaves after the football match.	The last train leaves after the football match.
+literal	I had to replace the seal around the window.	I had to replace the seal around the window.
+literal	A blue label distinguishes the newer jars.	A blue label distinguishes the newer jars.
+literal	Leave the fresh fruit on the counter.	Leave the fresh fruit on the counter.
+literal	Raise one hand when you need more time.	Raise one hand when you need more time.
+literal	We expect a cold spell late this week.	We expect a cold spell late this week.
+literal	There is a second entrance around the side.	There is a second entrance around the side.
+literal	The writer revised the ending two days ago.	The writer revised the ending two days ago.
+literal	Choose the files that belong in the archive.	Choose the files that belong in the archive.
+literal	The staff will review every signed form.	The staff will review every signed form.
+literal	Open the door before the cart comes through.	Open the door before the cart comes through.
+literal	The old trail crosses the stream at the bend.	The old trail crosses the stream at the bend.
+literal	Please send the figures before the end of the day.	Please send the figures before the end of the day.
+literal	The highest shelf cannot hold these boxes.	The highest shelf cannot hold these boxes.
+literal	Their short lesson uses a folding map.	Their short lesson uses a folding map.
+literal	The dry leaves crackled under the stroller.	The dry leaves crackled under the stroller.
+literal	Put the spare cable in the top drawer.	Put the spare cable in the top drawer.
+literal	Each visitor gets a card with a number.	Each visitor gets a card with a number.
+literal	The first panel held up in the wind.	The first panel held up in the wind.
+literal	The restaurant serves lunch on the terrace.	The restaurant serves lunch on the terrace.
+literal	We missed the turn outside the station.	We missed the turn outside the station.
+literal	We can track the parcel from the receipt.	We can track the parcel from the receipt.
+literal	The new class begins with a simple exercise.	The new class begins with a simple exercise.
+literal	Toss the torn envelope after you copy the address.	Toss the torn envelope after you copy the address.
+literal	Adjust the width before printing the final label.	Adjust the width before printing the final label.
+literal	I saw the flash from across the parking lot.	I saw the flash from across the parking lot.
+literal	Turn the key slowly to avoid bending it.	Turn the key slowly to avoid bending it.
+literal	Their team solved the problem on Friday.	Their team solved the problem on Friday.
+literal	Every sample was stored in a separate bag.	Every sample was stored in a separate bag.
+literal	The woman at the counter offered to help.	The woman at the counter offered to help.
+literal	We bought a second lock for the back gate.	We bought a second lock for the back gate.
+literal	The class needs the larger room next week.	The class needs the larger room next week.
+literal	The last page includes a chart and a short table.	The last page includes a chart and a short table.
+literal	The town council voted before the storm arrived.	The town council voted before the storm arrived.
+literal	The seal rests on a rock near the harbor.	The seal rests on a rock near the harbor.
+literal	The die rolled under the desk.	The die rolled under the desk.
+literal	The gross total includes shipping.	The gross total includes shipping.
+literal	We will resume the workshop at noon.	We will resume the workshop at noon.
+literal	The cafe takes cash and cards.	The cafe takes cash and cards.
+literal	The old brass lamp still works.	The old brass lamp still works.
+literal	The lease is due at the end of the month.	The lease is due at the end of the month.
+literal	The menu lists a salad and a sandwich.	The menu lists a salad and a sandwich.
+literal	The mail carrier stopped at the corner.	The mail carrier stopped at the corner.
+literal	The report includes a map of the surrounding area.	The report includes a map of the surrounding area.
+literal	There is a loose tile in the shower.	There is a loose tile in the shower.
+literal	His hat was dry when he reached the station.	His hat was dry when he reached the station.
+literal	Keep the hose away from the electrical cord.	Keep the hose away from the electrical cord.
+literal	The mouse ran through a gap in the fence.	The mouse ran through a gap in the fence.
+literal	The drawer holds pencils and two blue rulers.	The drawer holds pencils and two blue rulers.
+literal	The coach brought an extra whistle.	The coach brought an extra whistle.
+literal	The survey crew left yellow marks on the road.	The survey crew left yellow marks on the road.
+literal	I went to school by bus today.	I went to school by bus today.
+literal	The printed copy has a wide margin.	The printed copy has a wide margin.
+literal	The pilot checked both gauges after landing.	The pilot checked both gauges after landing.
+literal	They set the chairs in two rows.	They set the chairs in two rows.
+literal	Can you lend me a spare charger until Friday?	Can you lend me a spare charger until Friday?
+literal	The new jacket has pockets inside the lining.	The new jacket has pockets inside the lining.
+literal	The leaves covered half the parking space.	The leaves covered half the parking space.
+literal	The meter is at the back of the building.	The meter is at the back of the building.
+literal	The plan works as long as everyone has a key.	The plan works as long as everyone has a key.
+literal	Fold the map along the black lines.	Fold the map along the black lines.
+literal	The wool scarf kept her warm in the wind.	The wool scarf kept her warm in the wind.
+literal	Her cousin takes the later bus on Wednesdays.	Her cousin takes the later bus on Wednesdays.
+literal	https://example.test/fevrier?view=actif#cafe	https://example.test/fevrier?view=actif#cafe
+literal	https://example.test/manana/?next=pagina	https://example.test/manana/?next=pagina
+literal	https://example.test/strasse/ueberblick?format=pdf	https://example.test/strasse/ueberblick?format=pdf
+literal	https://docs.example.test/naive/resume	https://docs.example.test/naive/resume
+literal	http://127.0.0.1:8080/etudiant?test=1	http://127.0.0.1:8080/etudiant?test=1
+literal	https://example.test/Schluessel/thumb.png	https://example.test/Schluessel/thumb.png
+literal	https://example.test/pinguino/espanol#opciones	https://example.test/pinguino/espanol#opciones
+literal	https://example.test/securite/verifier.json	https://example.test/securite/verifier.json
+literal	https://example.test/maerchen?preview=true	https://example.test/maerchen?preview=true
+literal	https://example.test/corazon.xml?version=3	https://example.test/corazon.xml?version=3
+literal	https://example.test/cafe%20de%20paris/	https://example.test/cafe%20de%20paris/
+literal	https://user@example.test/notes	https://user@example.test/notes
+literal	info.manana@example.org	info.manana@example.org
+literal	equipe+reunion@example.org	equipe+reunion@example.org
+literal	strasse.post@example.org	strasse.post@example.org
+literal	service-vehicule@example.org	service-vehicule@example.org
+literal	reparacion+tecnica@example.org	reparacion+tecnica@example.org
+literal	buero.geraete@example.org	buero.geraete@example.org
+literal	ecole@universite.test	ecole@universite.test
+literal	oviedo@ejemplo.test	oviedo@ejemplo.test
+literal	messgroesse@beispiel.test	messgroesse@beispiel.test
+literal	/tmp/hopital/arrivee.csv	/tmp/hopital/arrivee.csv
+literal	/var/log/estacion/numero.log	/var/log/estacion/numero.log
+literal	/etc/accent/fruehling.d/platform.conf	/etc/accent/fruehling.d/platform.conf
+literal	/home/demo/Accents/etudiant.pdf	/home/demo/Accents/etudiant.pdf
+literal	/home/demo/Work/manana.sh	/home/demo/Work/manana.sh
+literal	/opt/demo/Faehre/settings.ini	/opt/demo/Faehre/settings.ini
+literal	/usr/local/share/prenom/catalog.tsv	/usr/local/share/prenom/catalog.tsv
+literal	/tmp/politica/region-02.json	/tmp/politica/region-02.json
+literal	/tmp/Schluessel/datei.txt	/tmp/Schluessel/datei.txt
+literal	./docs/electricite.md	./docs/electricite.md
+literal	../cache/tecnica.bak	../cache/tecnica.bak
+literal	./worte/Fuesse.csv	./worte/Fuesse.csv
+literal	C:\Demo\cafe\equipe.txt	C:\Demo\cafe\equipe.txt
+literal	D:\Work\manana\camion.json	D:\Work\manana\camion.json
+literal	C:\Test\Tuer\Buecher.ini	C:\Test\Tuer\Buecher.ini
+literal	notes/PROPRIETAIRE.TXT	notes/PROPRIETAIRE.TXT
+literal	partes/maquina-v2.txt	partes/maquina-v2.txt
+literal	arbeit/SchuelerListe.tsv	arbeit/SchuelerListe.tsv
+literal	donnees/reunion[03].json	donnees/reunion[03].json
+literal	fecha_manana[1]	fecha_manana[1]
+literal	select_groesse()	select_groesse()
+literal	temperature_celsius	temperature_celsius
+literal	guardar_numero	guardar_numero
+literal	TuerPhase2	TuerPhase2
+literal	precise_value	precise_value
+literal	estacion_id42	estacion_id42
+literal	datei_schluessel	datei_schluessel
+literal	make_electricite()	make_electricite()
+literal	pagina.count()	pagina.count()
+literal	Array_Gemuese.size	Array_Gemuese.size
+literal	obj.reponse[0]	obj.reponse[0]
+literal	pinguino_total[4]	pinguino_total[4]
+literal	Oeffnung::create()	Oeffnung::create()
+literal	reunionKey=abc123	reunionKey=abc123
+literal	manana_time=09:30	manana_time=09:30
+literal	WaendeColor=#FAFAFA	WaendeColor=#FAFAFA
+literal	--format=securite	--format=securite
+literal	--accent=francais	--accent=francais
+literal	--name=montana	--name=montana
+literal	--quelle=fruehling	--quelle=fruehling
+literal	git checkout -- src/reponse_test.cpp	git checkout -- src/reponse_test.cpp
+literal	copy C:\Demo\strasse.txt D:\Share	copy C:\Demo\strasse.txt D:\Share
+literal	grep -n manana notes.txt	grep -n manana notes.txt
+literal	cat ./donnees/cafe.csv	cat ./donnees/cafe.csv
+literal	ls -al ./grossstadt	ls -al ./grossstadt
+literal	export education_mode=demo	export education_mode=demo
+literal	set OPERACION_ID=137	set OPERACION_ID=137
+literal	return resultat[3]	return resultat[3]
+literal	curl https://example.test/tecnica/v1	curl https://example.test/tecnica/v1
+literal	Keep the written name José in the minutes.	Keep the written name José in the minutes.
+literal	The Café sign is already printed.	The Café sign is already printed.
+literal	Check the heading Größen before publishing.	Check the heading Größen before publishing.
+literal	Retain the filename mañana.txt in the archive.	Retain the filename mañana.txt in the archive.
+literal	Leave étudiant in this example.	Leave étudiant in this example.
+literal	Keep mañana as it appears in the source.	Keep mañana as it appears in the source.
+literal	Retain größer in the copied text.	Retain größer in the copied text.
+literal	The notes list oeufs and œufs separately.	The notes list oeufs and œufs separately.
+literal	The terminal showed Schlüssel.txt without the suffix.	The terminal showed Schlüssel.txt without the suffix.
+literal	We referenced café and cafe identifiers separately.	We referenced café and cafe identifiers separately.
+literal	The field AlreadyAccented_été should stay unchanged.	The field AlreadyAccented_été should stay unchanged.
+literal	Keep the label « pingüino » as it appears on the box.	Keep the label « pingüino » as it appears on the box.
+ambiguous	The gross weight is on the form.	The gross weight is on the form.
+ambiguous	The gross figure is only an estimate.	The gross figure is only an estimate.
+ambiguous	Our gross income appears in the second row.	Our gross income appears in the second row.
+ambiguous	The gross label includes the empty carton.	The gross label includes the empty carton.
+ambiguous	No gross errors appeared in the checks.	No gross errors appeared in the checks.
+ambiguous	The total mass stays the same.	The total mass stays the same.
+ambiguous	We measured the mass before opening the lid.	We measured the mass before opening the lid.
+ambiguous	A large mass of clouds moved offshore.	A large mass of clouds moved offshore.
+ambiguous	The mass of the second object is unknown.	The mass of the second object is unknown.
+ambiguous	The water mass moved toward the coast.	The water mass moved toward the coast.
+ambiguous	He will die before the hero finds him.	He will die before the hero finds him.
+ambiguous	The flower may die in the cold.	The flower may die in the cold.
+ambiguous	Let the fire die on its own.	Let the fire die on its own.
+ambiguous	The battery will die by evening.	The battery will die by evening.
+ambiguous	The die has rounded edges.	The die has rounded edges.
+ambiguous	The die was marked with a yellow dot.	The die was marked with a yellow dot.
+ambiguous	Does the die have six faces?	Does the die have six faces?
+ambiguous	The buses stop outside the hotel.	The buses stop outside the hotel.
+ambiguous	Her bus leaves in an hour.	Her bus leaves in an hour.
+ambiguous	The main bus carries the control signal.	The main bus carries the control signal.
+ambiguous	This is the best route home.	This is the best route home.
+ambiguous	The kind man held the door.	The kind man held the door.
+ambiguous	What kind of tea is this?	What kind of tea is this?
+ambiguous	The most useful tool is the smallest.	The most useful tool is the smallest.
+ambiguous	They could most likely finish by noon.	They could most likely finish by noon.
+ambiguous	An arm of the chair was broken.	An arm of the chair was broken.
+ambiguous	Her arm was stiff after the exercise.	Her arm was stiff after the exercise.
+ambiguous	The first gift was wrapped in brown paper.	The first gift was wrapped in brown paper.
+ambiguous	The gift card is for the bookshop.	The gift card is for the bookshop.
+ambiguous	The current race starts at eight.	The current race starts at eight.
+ambiguous	He set the wand beside the old lamp.	He set the wand beside the old lamp.
+ambiguous	She showed the wand to the children.	She showed the wand to the children.
+ambiguous	Put the bar on the table.	Put the bar on the table.
+ambiguous	The bar at the station closes on Mondays.	The bar at the station closes on Mondays.
+ambiguous	The star map shows both constellations.	The star map shows both constellations.
+ambiguous	The gang left by the narrow path.	The gang left by the narrow path.
+ambiguous	We saw the rat behind the bin.	We saw the rat behind the bin.
+ambiguous	The gas tank is half full.	The gas tank is half full.
+ambiguous	Their fan made a loud clicking sound.	Their fan made a loud clicking sound.
+ambiguous	Keep the sand off the new carpet.	Keep the sand off the new carpet.
+ambiguous	The bell rang at quarter past five.	The bell rang at quarter past five.
+ambiguous	The hat blocks the glare.	The hat blocks the glare.
+ambiguous	Store the salt in a dry place.	Store the salt in a dry place.
+ambiguous	The net is held by two knots.	The net is held by two knots.
+ambiguous	There is room on the rock near the harbor.	There is room on the rock near the harbor.
+ambiguous	We watched the band from the balcony.	We watched the band from the balcony.
+ambiguous	The last page was torn.	The last page was torn.
+ambiguous	The light fell across the hall.	The light fell across the hall.
+ambiguous	The fuss began before breakfast.	The fuss began before breakfast.
+ambiguous	The brass handle needs oil.	The brass handle needs oil.
+disabled	La reunion commence après le déjeuner. Bring the agenda.	La reunion commence après le déjeuner. Bring the agenda.
+disabled	Une equipe se charge de la fermeture. Leave them the keys.	Une equipe se charge de la fermeture. Leave them the keys.
+disabled	Ce probleme revient chaque lundi. Save a copy of the report.	Ce probleme revient chaque lundi. Save a copy of the report.
+disabled	Le benefice couvre les frais de livraison. Check the estimate.	Le benefice couvre les frais de livraison. Check the estimate.
+disabled	Le depart est prévu au lever du jour. Set the alarm.	Le depart est prévu au lever du jour. Set the alarm.
+disabled	Le reveil sonne trop tôt dans la chambre. Move it away from the bed.	Le reveil sonne trop tôt dans la chambre. Move it away from the bed.
+disabled	Une visite medicale est prévue jeudi. Mark it on the calendar.	Une visite medicale est prévue jeudi. Mark it on the calendar.
+disabled	Une etagere manque au-dessus du lavabo. Measure the gap.	Une etagere manque au-dessus du lavabo. Measure the gap.
+disabled	Les pieces détachées sont dans la petite boîte. Count them first.	Les pieces détachées sont dans la petite boîte. Count them first.
+disabled	Deux eleves attendent le bus devant l'école. Call the driver.	Deux eleves attendent le bus devant l'école. Call the driver.
+disabled	L'hopital ouvre une nouvelle aile au printemps. Read the notice.	L'hopital ouvre une nouvelle aile au printemps. Read the notice.
+disabled	La chaine est trop courte pour ce vélo. Order another link.	La chaine est trop courte pour ce vélo. Order another link.
+disabled	La habitacion queda al final del pasillo. Leave your bag by the door.	La habitacion queda al final del pasillo. Leave your bag by the door.
+disabled	El telefono no funciona desde ayer. Send a note instead.	El telefono no funciona desde ayer. Send a note instead.
+disabled	La reunion empieza en unos minutos. Bring the printed plan.	La reunion empieza en unos minutos. Bring the printed plan.
+disabled	Una cancion nueva suena en el patio. Listen from the stairs.	Una cancion nueva suena en el patio. Listen from the stairs.
+disabled	El camion llegará antes de las seis. Clear the loading area.	El camion llegará antes de las seis. Clear the loading area.
+disabled	La estacion está a dos calles de aquí. Walk toward the park.	La estacion está a dos calles de aquí. Walk toward the park.
+disabled	La direccion aparece en el último renglón. Check the number.	La direccion aparece en el último renglón. Check the number.
+disabled	El arbol del fondo necesita agua. Use the small hose.	El arbol del fondo necesita agua. Use the small hose.
+disabled	Hay un pajaro en el tejado. Look near the chimney.	Hay un pajaro en el tejado. Look near the chimney.
+disabled	El oceano se ve desde el mirador. Stop for a photo.	El oceano se ve desde el mirador. Stop for a photo.
+disabled	La montana queda al otro lado del valle. Follow the river.	La montana queda al otro lado del valle. Follow the river.
+disabled	El oceano estaba en calma por la mañana. Keep the forecast nearby.	El oceano estaba en calma por la mañana. Keep the forecast nearby.
+disabled	Tooi muoons ddeens nhaf ngay.	Tooi muoons ddeens nhaf ngay.
+disabled	Hoom nay troiwf ddejp.	Hoom nay troiwf ddejp.
+disabled	Ban ddang ddojc sachs.	Ban ddang ddojc sachs.
+disabled	Con meof dang ngu.	Con meof dang ngu.
+disabled	Nguowif ddos ddang noif chuyeejn.	Nguowif ddos ddang noif chuyeejn.
+disabled	Muwa ruwng ddang tanh.	Muwa ruwng ddang tanh.
+disabled	Chuungs tooi ddang vieets.	Chuungs tooi ddang vieets.
+disabled	Vieejc ddos khoong khoos.	Vieejc ddos khoong khoos.
+recovery	Tuer	Tuer
+recovery	Kueche	Kueche
+recovery	Bruecke	Bruecke
+recovery	Schluessel	Schluessel
+recovery	Baeume	Baeume
+recovery	Fruehling	Fruehling
+recovery	puenktlich	puenktlich
+recovery	Fruehstueck	Fruehstueck
+recovery	Blaetter	Blaetter
+recovery	laenger	laenger
+recovery	schwaecher	schwaecher
+recovery	groesser	groesser
+recovery	duenner	duenner
+recovery	Gemuese	Gemuese
+recovery	Kuenstler	Kuenstler
+recovery	Gebaeude	Gebaeude
+recovery	Gaeste	Gaeste
+recovery	Aerztin	Aerztin
+recovery	Aepfel	Aepfel
+recovery	Oefen	Oefen
+recovery	Waende	Waende
+recovery	Stuehle	Stuehle
+recovery	Raeder	Raeder
+recovery	Fuesse	Fuesse
+recovery	Strasse	Strasse
+recovery	Fussweg	Fussweg
+recovery	groesseren	groesseren
+recovery	Voegel	Voegel
+recovery	Kuehe	Kuehe
+recovery	Oeffnung	Oeffnung
+recovery	Loesung	Loesung
+recovery	Stoerung	Stoerung

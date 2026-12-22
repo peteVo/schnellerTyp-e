@@ -4,9 +4,12 @@
 #include "Fcitx5Config.hpp"
 #include "SettingsClient.hpp"
 #include "SetupChecks.hpp"
+#include "SetupRepair.hpp"
 #include "app/NativeEngine.hpp"
+#include "app/RetroQtPalette.hpp"
 #include "app/Settings.hpp"
 #include "app/TypingPreview.hpp"
+#include "app/WorkbenchIcon.hpp"
 #include "core/RuleEngineRegistry.hpp"
 
 #include <QApplication>
@@ -18,6 +21,7 @@
 #include <QFontDatabase>
 #include <QFormLayout>
 #include <QHeaderView>
+#include <QIcon>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
@@ -110,12 +114,15 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
     enum Page { Typing, Preferences, Applications, Setup };
 
     struct PageLayout { QVBoxLayout* content; QVBoxLayout* footer; };
     PageLayout page(const QString& label);
+    void updateAppearance();
+    void updateIcons(QColor ink, QColor selected);
     void buildTyping();
     void buildPreferences();
     void buildApplications();
@@ -124,6 +131,7 @@ private:
     bool apply(const QVariantMap& patch);
     void updateCurrent();
     void updatePreview();
+    void editPractice(KeyKind command);
     void loadSample();
     void renderSetup();
     void setMessage(const QString& text);
@@ -135,14 +143,17 @@ private:
     void saveApplications();
     void updateDraftActions();
 
+    Settings presentation_;
     SettingsSnapshot settings_;
     QVariantMap preferenceBase_;
     QVariant applicationBase_;
     SetupReport setupReport_;
+    SetupRepair repair_;
     QString previousApp_;
     QString loadedSample_;
     QMap<QString, QWidget*> preferences_;
     bool applicationsDirty_ = false;
+    bool rulesReadable_ = false;
     bool loading_ = false;
 
     QTabWidget* tabs_ = nullptr;
@@ -156,9 +167,15 @@ private:
     QLabel* modeHelp_ = nullptr;
     QPlainTextEdit* raw_ = nullptr;
     QPlainTextEdit* preview_ = nullptr;
+    TypingPreview practice_;
+    QPushButton* literal_ = nullptr;
+    QPushButton* undo_ = nullptr;
+    QLabel* practiceHelp_ = nullptr;
+    QLabel* previewLimit_ = nullptr;
     QPushButton* savePreferences_ = nullptr;
     QPushButton* reloadPreferences_ = nullptr;
     QTableWidget* applications_ = nullptr;
+    QLabel* applicationHelp_ = nullptr;
     QPushButton* addApp_ = nullptr;
     QPushButton* previousAppButton_ = nullptr;
     QPushButton* removeApp_ = nullptr;
@@ -175,62 +192,6 @@ SettingsWindow::SettingsWindow()
     setWindowTitle(tr("schnellerTyp-e"));
     setMinimumSize(640, 560);
     resize(820, 740);
-    auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    font.setPixelSize(14);
-    QApplication::setFont(font);
-    setFont(font);
-
-    const bool dark = palette().color(QPalette::Window).lightnessF() < 0.5;
-    const auto window = dark ? "#101010" : "#f2f2ee";
-    const auto surface = dark ? "#171717" : "#fafaf7";
-    const auto raised = dark ? "#292929" : "#e2e2dc";
-    const auto ink = dark ? "#e4e4df" : "#20201e";
-    const auto muted = dark ? "#b7b7af" : "#4c4c46";
-    const auto border = dark ? "#686868" : "#777770";
-    const auto divider = dark ? "#383838" : "#cdcdc5";
-    auto colors = palette();
-    colors.setColor(QPalette::Window, QColor(window));
-    colors.setColor(QPalette::Base, QColor(surface));
-    colors.setColor(QPalette::AlternateBase, QColor(raised));
-    colors.setColor(QPalette::WindowText, QColor(ink));
-    colors.setColor(QPalette::Text, QColor(ink));
-    colors.setColor(QPalette::Button, QColor(surface));
-    colors.setColor(QPalette::ButtonText, QColor(ink));
-    colors.setColor(QPalette::Highlight, QColor(ink));
-    colors.setColor(QPalette::HighlightedText, QColor(window));
-    colors.setColor(QPalette::PlaceholderText, QColor(muted));
-    const QColor disabledInk(dark ? "#93938a" : "#74746c");
-    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
-        colors.setColor(QPalette::Disabled, role, disabledInk);
-    QApplication::setPalette(colors);
-    setPalette(colors);
-    setStyleSheet(QStringLiteral(R"STYLE(
-        QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
-        QWidget[settingsFooter="true"] { border-top: 1px solid %7; }
-        QLabel[muted="true"] { color: %5; }
-        QTabWidget::pane { border: 1px solid %7; }
-        QTabBar::tab { background: %2; border: 1px solid %7; padding: 8px 17px; margin-right: 4px; }
-        QTabBar::tab:selected { background: %4; color: %1; }
-        QTabBar::tab:!selected:hover { background: %3; }
-        QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget {
-            background: %2; border: 1px solid %6; border-radius: 0;
-        }
-        QPushButton { padding: 6px 12px; min-height: 20px; }
-        QComboBox, QLineEdit { padding: 5px 8px; min-height: 22px; }
-        QComboBox { padding-right: 22px; }
-        QPushButton:hover:enabled, QComboBox:hover:enabled { background: %3; }
-        QPushButton:disabled, QComboBox:disabled { border-color: %7; }
-        QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
-        QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %4; }
-        QPlainTextEdit { padding: 8px; placeholder-text-color: %5; }
-        QPlainTextEdit[typingResult="true"] { background: %3; border-color: %7; }
-        QPlainTextEdit[typingResult="true"]:focus { border-color: %4; }
-        QHeaderView::section { border: none; border-bottom: 1px solid %7; padding: 6px; background: %3; }
-        QTreeWidget::item:selected, QTableWidget::item:selected { background: %4; color: %1; }
-    )STYLE").arg(QString::fromLatin1(window), QString::fromLatin1(surface), QString::fromLatin1(raised),
-                 QString::fromLatin1(ink), QString::fromLatin1(muted), QString::fromLatin1(border),
-                 QString::fromLatin1(divider)));
-
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 21, 24, 16);
     root->setSpacing(13);
@@ -251,6 +212,7 @@ SettingsWindow::SettingsWindow()
     sourceRow->addWidget(sourceLabel);
     sourceRow->addWidget(source_, 1);
     switchSource_ = new QPushButton(tr("Switch source"));
+    switchSource_->setObjectName(QStringLiteral("switchInputSource"));
     connect(switchSource_, &QPushButton::clicked, this, [this] {
         const auto error = selectInputSource(source_->currentData().toString());
         refresh();
@@ -271,6 +233,7 @@ SettingsWindow::SettingsWindow()
     sourceRow->addWidget(addSource_);
     root->addLayout(sourceRow);
     status_ = paragraph();
+    status_->setObjectName(QStringLiteral("inputSourceStatus"));
     status_->setAccessibleName(tr("Fcitx status"));
     root->addWidget(status_);
 
@@ -305,9 +268,86 @@ SettingsWindow::SettingsWindow()
     }
     connect(new QShortcut(QKeySequence::Close, this), &QShortcut::activated, this, &QWidget::close);
 
+    updateAppearance();
     previousApp_ = lastApplicationId();
     refresh();
-    loadSample();
+}
+
+void SettingsWindow::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::ApplicationPaletteChange)
+        updateAppearance();
+}
+
+void SettingsWindow::updateIcons(QColor ink, QColor selected)
+{
+    const auto setIcon = [&](Page page, QStringView route) {
+        QIcon icon;
+        for (int size : {16, 20, 24, 32}) {
+            const auto normal = QPixmap::fromImage(retro::workbenchIcon(route, ink, size));
+            const auto active = QPixmap::fromImage(retro::workbenchIcon(route, selected, size));
+            icon.addPixmap(normal, QIcon::Normal, QIcon::Off);
+            icon.addPixmap(active, QIcon::Normal, QIcon::On);
+            icon.addPixmap(active, QIcon::Selected, QIcon::On);
+        }
+        tabs_->setTabIcon(page, icon);
+    };
+    setIcon(Typing, u"typing");
+    setIcon(Preferences, u"preferences");
+    setIcon(Applications, u"applications");
+    setIcon(Setup, u"setup");
+}
+
+void SettingsWindow::updateAppearance()
+{
+    const auto choice = presentation_.appearance();
+    const auto system = QApplication::palette();
+    // Replacing an active Qt stylesheet restores the palette it saved on
+    // installation. Remove it before installing the new theme's palette.
+    setStyleSheet({});
+    if (choice == QStringLiteral("system-colors")) {
+        setPalette(QPalette{});
+        updateIcons(system.color(QPalette::WindowText), system.color(QPalette::WindowText));
+        return;
+    }
+    const auto& theme = retro::resolve(choice, system);
+    setPalette(retro::widgetPalette(system, theme));
+    updateIcons(QColor(theme.ink), QColor(theme.onSelect));
+    setStyleSheet(QStringLiteral(R"STYLE(
+        QWidget#settingsWindow, QWidget[settingsPage="true"], QScrollArea { background: %1; }
+        QWidget[settingsFooter="true"] { border-top: 1px solid %4; }
+        QLabel, QCheckBox, QTabBar::tab, QPushButton, QComboBox, QLineEdit,
+        QPlainTextEdit, QTableWidget, QTreeWidget, QHeaderView::section { color: %11; }
+        QLabel[muted="true"], QCheckBox:disabled, QPushButton:disabled, QComboBox:disabled,
+        QLineEdit:disabled, QPlainTextEdit:disabled { color: %5; }
+        QTabWidget::pane { border: 1px solid %4; }
+        QTabBar::tab { background: %3; border: 1px solid %4; padding: 8px 8px; margin-right: 4px; }
+        QTabBar::tab:selected { background: %6; color: %7; }
+        QTabBar::tab:!selected:hover { background: %2; }
+        QPushButton, QComboBox { background: %3; }
+        QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget { background: %8; }
+        QTableWidget, QTreeWidget { alternate-background-color: %9; }
+        QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTableWidget, QTreeWidget {
+            border: 1px solid %4; border-radius: 0;
+        }
+        QPushButton { padding: 6px 12px; min-height: 20px; }
+        QComboBox, QLineEdit { padding: 5px 8px; min-height: 22px; }
+        QComboBox { padding-right: 22px; }
+        QPushButton:hover:enabled, QComboBox:hover:enabled { background: %2; }
+        QPushButton:pressed { background: %8; }
+        QPushButton:focus, QComboBox:focus, QLineEdit:focus, QPlainTextEdit:focus,
+        QTableWidget:focus, QTreeWidget:focus, QTabBar::tab:focus { border-color: %10; }
+        QPlainTextEdit { padding: 8px; }
+        QPlainTextEdit[typingResult="true"] { background: %9; }
+        QHeaderView::section { border: none; border-bottom: 1px solid %4; padding: 6px; background: %3; }
+        QTreeWidget::item:selected, QTableWidget::item:selected { background: %6; color: %7; }
+    )STYLE").arg(QString::fromLatin1(theme.canvas), QString::fromLatin1(theme.panel),
+                 QString::fromLatin1(theme.raised), QString::fromLatin1(theme.border),
+                 QString::fromLatin1(theme.muted), QString::fromLatin1(theme.select),
+                 QString::fromLatin1(theme.onSelect), QString::fromLatin1(theme.field))
+            .arg(QString::fromLatin1(theme.output), QString::fromLatin1(theme.focus),
+                 QString::fromLatin1(theme.ink)));
 }
 
 SettingsWindow::PageLayout SettingsWindow::page(const QString& label)
@@ -375,7 +415,16 @@ void SettingsWindow::buildTyping()
     auto* previewRow = new QHBoxLayout;
     previewRow->addWidget(heading(tr("Practice")));
     previewRow->addStretch();
+    literal_ = new QPushButton(tr("Keep literal"));
+    literal_->setObjectName(QStringLiteral("literalPracticeWord"));
+    connect(literal_, &QPushButton::clicked, this, [this] { editPractice(KeyKind::Escape); });
+    previewRow->addWidget(literal_);
+    undo_ = new QPushButton(tr("Undo edit"));
+    undo_->setObjectName(QStringLiteral("undoPracticeEdit"));
+    connect(undo_, &QPushButton::clicked, this, [this] { editPractice(KeyKind::UndoComposition); });
+    previewRow->addWidget(undo_);
     auto* example = new QPushButton(tr("Load example"));
+    example->setObjectName(QStringLiteral("loadPracticeSample"));
     connect(example, &QPushButton::clicked, this, &SettingsWindow::loadSample);
     previewRow->addWidget(example);
     layout->addLayout(previewRow);
@@ -383,6 +432,8 @@ void SettingsWindow::buildTyping()
     raw_ = new QPlainTextEdit;
     raw_->setObjectName(QStringLiteral("practiceInput"));
     raw_->setAttribute(Qt::WA_InputMethodEnabled, false);
+    raw_->setTabChangesFocus(true);
+    raw_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     raw_->setAccessibleName(tr("Raw keys"));
     raw_->setPlaceholderText(tr("Type raw keys to try this mode"));
     raw_->setMinimumHeight(100);
@@ -391,6 +442,8 @@ void SettingsWindow::buildTyping()
     preview_ = new QPlainTextEdit;
     preview_->setObjectName(QStringLiteral("practiceResult"));
     preview_->setReadOnly(true);
+    preview_->setTabChangesFocus(true);
+    preview_->setFont(raw_->font());
     preview_->setAccessibleName(tr("Typing preview result"));
     preview_->setProperty("typingResult", true);
     preview_->setMinimumHeight(100);
@@ -409,8 +462,12 @@ void SettingsWindow::buildTyping()
     practice->addWidget(raw_, 1, 0);
     practice->addWidget(preview_, 1, 1);
     layout->addLayout(practice);
+    previewLimit_ = paragraph(tr("Preview is limited to the beginning of this text."));
+    previewLimit_->setObjectName(QStringLiteral("practiceLimit"));
+    layout->addWidget(previewLimit_);
     layout->addStretch();
-    footer->addWidget(paragraph(tr("When typing in another app, Escape keeps a word literal. Ctrl+Alt+Z undoes its last edit.")));
+    practiceHelp_ = paragraph();
+    footer->addWidget(practiceHelp_);
     raw_->setToolTip(tr("Practice replays raw keys. In an Automatic profile, use Ctrl+Alt+L to remember a literal word or Ctrl+Alt+V to force Vietnamese when available."));
     connect(raw_, &QPlainTextEdit::textChanged, this, &SettingsWindow::updatePreview);
     connect(mode_, &QComboBox::activated, this, [this] {
@@ -489,6 +546,28 @@ void SettingsWindow::buildPreferences()
     literals->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     preferences_.insert(QStringLiteral("LiteralWords"), literals);
     layout->addWidget(literals);
+
+    auto* appearance = new QComboBox;
+    appearance->setObjectName(QStringLiteral("appearancePicker"));
+    appearance->addItem(tr("System"), QStringLiteral("system"));
+    appearance->addItem(tr("Retro Light"), QStringLiteral("retro-light"));
+    appearance->addItem(tr("Retro Dark"), QStringLiteral("retro-dark"));
+    appearance->addItem(tr("System colors"), QStringLiteral("system-colors"));
+    appearance->setAccessibleDescription(tr("Choose System colors to use your accessibility palette."));
+    appearance->setCurrentIndex(appearance->findData(presentation_.appearance()));
+    auto* appearanceLabel = new QLabel(tr("Appearance"));
+    appearanceLabel->setBuddy(appearance);
+    auto* appearanceRow = new QFormLayout;
+    appearanceRow->addRow(appearanceLabel, appearance);
+    layout->addLayout(appearanceRow);
+    connect(appearance, &QComboBox::activated, this, [this, appearance](int index) {
+        if (presentation_.setAppearance(appearance->itemData(index).toString())) {
+            updateAppearance();
+        } else {
+            appearance->setCurrentIndex(appearance->findData(presentation_.appearance()));
+            setMessage(tr("Could not save appearance."));
+        }
+    });
     layout->addStretch();
     connect(literals, &QPlainTextEdit::textChanged, this, &SettingsWindow::updateDraftActions);
 
@@ -496,6 +575,7 @@ void SettingsWindow::buildPreferences()
     savePreferences_ = new QPushButton(tr("Apply preferences"));
     savePreferences_->setObjectName(QStringLiteral("applyPreferences"));
     reloadPreferences_ = new QPushButton(tr("Reset draft"));
+    reloadPreferences_->setObjectName(QStringLiteral("resetPreferencesDraft"));
     actions->addWidget(savePreferences_);
     actions->addWidget(reloadPreferences_);
     actions->addStretch();
@@ -511,7 +591,9 @@ void SettingsWindow::buildApplications()
 {
     const auto [layout, footer] = page(tr("Applications"));
     layout->addWidget(heading(tr("Application overrides")));
-    layout->addWidget(paragraph(tr("Choose a mode for an exact Fcitx application ID. Other apps use your default typing mode.")));
+    applicationHelp_ = paragraph(tr("Connect to Fcitx to view application rules."));
+    applicationHelp_->setObjectName(QStringLiteral("applicationHelp"));
+    layout->addWidget(applicationHelp_);
     applications_ = new QTableWidget(0, 2);
     applications_->setObjectName(QStringLiteral("applicationRules"));
     applications_->setAccessibleName(tr("Per-application typing modes"));
@@ -527,6 +609,7 @@ void SettingsWindow::buildApplications()
 
     auto* edit = new QHBoxLayout;
     addApp_ = new QPushButton(tr("Add rule"));
+    addApp_->setObjectName(QStringLiteral("addApplicationRule"));
     previousAppButton_ = new QPushButton(tr("Use previous app"));
     removeApp_ = new QPushButton(tr("Remove rule"));
     edit->addWidget(addApp_);
@@ -579,6 +662,7 @@ void SettingsWindow::buildSetup()
     setupStatus_ = paragraph();
     layout->addWidget(setupStatus_);
     checks_ = new QTreeWidget;
+    checks_->setObjectName(QStringLiteral("setupChecks"));
     checks_->setAccessibleName(tr("Setup checks"));
     checks_->setHeaderLabels({tr("Check"), tr("Result")});
     checks_->setRootIsDecorated(false);
@@ -600,12 +684,20 @@ void SettingsWindow::buildSetup()
     auto* check = new QPushButton(tr("Check again"));
     auto* fcitx = new QPushButton(tr("Fcitx settings"));
     auto* repair = new QPushButton(tr("Repair setup files"));
+    repair->setObjectName(QStringLiteral("repairSetup"));
+    auto* undoRepair = new QPushButton(tr("Undo repair"));
+    undoRepair->setObjectName(QStringLiteral("undoSetupRepair"));
+    undoRepair->setEnabled(false);
     for (auto* button : {check, fcitx, repair})
         actions->addWidget(button);
     actions->addStretch();
     footer->addLayout(actions);
     auto* exportButton = new QPushButton(tr("Export diagnostic report…"));
-    footer->addWidget(exportButton, 0, Qt::AlignLeft);
+    auto* reportRow = new QHBoxLayout;
+    reportRow->addWidget(exportButton);
+    reportRow->addWidget(undoRepair);
+    reportRow->addStretch();
+    footer->addLayout(reportRow);
     exportButton->setAccessibleDescription(tr("Exports versions and check results. Personal words, app IDs and typed text stay private."));
 
     connect(check, &QPushButton::clicked, this, [this] { refresh(); renderSetup(); });
@@ -613,13 +705,30 @@ void SettingsWindow::buildSetup()
         if (!QProcess::startDetached(QStringLiteral("fcitx5-configtool"), {}))
             setMessage(tr("Could not open Fcitx settings. Install the Fcitx configuration tool."));
     });
-    connect(repair, &QPushButton::clicked, this, [this] {
+    connect(repair, &QPushButton::clicked, this, [this, undoRepair] {
         if (QMessageBox::question(this, tr("Repair setup files"),
-                tr("Set the Fcitx toolkit modules and supported Chromium flags? Existing files will be backed up."))
+                tr("Set GTK_IM_MODULE and QT_IM_MODULE to fcitx in environment.d/20-schnellertype.conf?\n\n"
+                   "In chromium-flags.conf, replace conflicting Wayland and toolkit flags with "
+                   "--ozone-platform=x11 and --gtk-version=4.\n\n"
+                   "Changed files get .bak copies. You can undo the last repair until this window closes. "
+                   "No services will restart."), QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
             != QMessageBox::Yes)
             return;
         QString message;
-        repairSetupFiles(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation), message);
+        repair_.apply(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation), message);
+        undoRepair->setEnabled(repair_.canUndo());
+        renderSetup();
+        setMessage(message);
+    });
+    connect(undoRepair, &QPushButton::clicked, this, [this, undoRepair] {
+        if (QMessageBox::question(this, tr("Undo repair"),
+                tr("Restore the previous setup files and remove files created by the last repair? "
+                   "Undo stops if a file or backup has changed."),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+            return;
+        QString message;
+        repair_.undo(message);
+        undoRepair->setEnabled(repair_.canUndo());
         renderSetup();
         setMessage(message);
     });
@@ -687,7 +796,7 @@ void SettingsWindow::updateCurrent()
     switchSource_->setEnabled(false);
     addSource_->setVisible(available && source_->count() > 0 && source_->findData(addonSource) < 0);
 
-    enabled_->setChecked(settings_.values.value(QStringLiteral("Enabled"), true).toBool());
+    enabled_->setChecked(available && settings_.values.value(QStringLiteral("Enabled"), true).toBool());
     enabled_->setEnabled(available);
     mode_->setEnabled(available);
     if (const auto previous = mode_->findData(QStringLiteral("Unsupported")); previous >= 0)
@@ -715,25 +824,47 @@ void SettingsWindow::updateCurrent()
 
 void SettingsWindow::updatePreview()
 {
-    if (raw_->document()->characterCount() > MaxTypingPreviewLength + 1) {
-        const auto cursor = raw_->textCursor().position();
-        const QSignalBlocker blocker(raw_);
-        raw_->setPlainText(raw_->toPlainText().left(MaxTypingPreviewLength));
-        auto textCursor = raw_->textCursor();
-        textCursor.setPosition(std::min(cursor, static_cast<int>(MaxTypingPreviewLength)));
-        raw_->setTextCursor(textCursor);
-    }
+    // The shared replay bounds engine work without changing the draft,
+    // splitting a surrogate pair or moving the editor's selection.
     const auto raw = raw_->toPlainText();
+    previewLimit_->setVisible(raw.size() > MaxTypingPreviewLength);
     try {
-        preview_->setPlainText(previewTyping(raw, loadNativeEngine()));
+        preview_->setPlainText(practice_.replay(raw, loadNativeEngine()));
     } catch (const std::exception&) {
-        preview_->setPlainText(raw);
+        preview_->setPlainText(practice_.replay(raw, nullptr));
         setMessage(tr("Could not load the saved typing engine for practice."));
     }
+    const auto supportsEdits = practice_.supportsEdits();
+    for (auto* button : {literal_, undo_}) {
+        button->setVisible(supportsEdits);
+        button->setEnabled(!raw.isEmpty() && raw.size() <= MaxTypingPreviewLength);
+    }
+    practiceHelp_->setText(supportsEdits
+        ? tr("Keep literal (Escape) and Undo edit (Ctrl+Alt+Z) affect the last word in the result. Editing the raw keys starts a fresh replay.")
+        : tr("Literal and undo commands are unavailable in this preview. Edit the raw keys to change the result."));
+}
+
+void SettingsWindow::editPractice(KeyKind command)
+{
+    const auto result = practice_.edit(command);
+    if (!result) {
+        practiceHelp_->setText(tr("No active edit at the end of the text."));
+        return;
+    }
+    preview_->setPlainText(*result);
+    practiceHelp_->setText(command == KeyKind::Escape
+        ? tr("Kept the last word literal.") : tr("Undid the last composition edit."));
 }
 
 void SettingsWindow::loadSample()
 {
+    const auto draft = raw_->toPlainText();
+    if (draft == loadedSample_)
+        return;
+    if (!draft.isEmpty() && QMessageBox::question(this, tr("Replace practice text?"),
+            tr("Loading the example replaces the text you entered."),
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+        return;
     raw_->setPlainText(loadedSample_);
 }
 
@@ -806,9 +937,17 @@ void SettingsWindow::loadApplications()
     loading_ = true;
     applications_->setRowCount(0);
     applicationBase_ = settings_.values.value(rulesKey);
-    if (const auto rules = parseApplicationModes(applicationBase_.toString().toStdString())) {
+    const auto rules = parseApplicationModes(applicationBase_.toString().toStdString());
+    // A constrained Fcitx option can look empty when the saved map is invalid.
+    // Only the controller supplies the rows. Never replace a hidden map.
+    rulesReadable_ = applicationBase_.isValid() && rules.has_value()
+        && Settings::serializeApplicationModes(Settings{}.applicationModes()).has_value();
+    if (rulesReadable_) {
+        applicationHelp_->setText(tr("Choose a mode for an exact Fcitx application ID. Other apps use your default typing mode."));
         for (const auto& [program, mode] : *rules)
             addApplication(fromView(program), fromView(mode));
+    } else {
+        applicationHelp_->setText(tr("Cannot display the saved rules safely. Back up the settings, check the application IDs and modes, then reload."));
     }
     applicationsDirty_ = false;
     loading_ = false;
@@ -826,8 +965,9 @@ void SettingsWindow::saveApplications()
             return;
         }
     }
-    if (!Settings::validateApplicationModes(rules)) {
-        setMessage(tr("Enter a nonempty application ID without spaces, = or ; on each row."));
+    const auto serialized = Settings::serializeApplicationModes(rules);
+    if (!serialized) {
+        setMessage(tr("Use IDs of 1–256 characters without spaces, controls, = or ;. Keep the rule list within 64 KiB."));
         return;
     }
     const auto latest = readTypingSettings();
@@ -839,10 +979,7 @@ void SettingsWindow::saveApplications()
         setMessage(tr("Application rules changed elsewhere. Reset the draft to load the latest rules."));
         return;
     }
-    QStringList serialized;
-    for (const auto& [program, mode] : rules)
-        serialized.append(fromView(program + "=" + mode));
-    if (apply({{rulesKey, serialized.join(QStringLiteral("; "))}}))
+    if (apply({{rulesKey, fromView(*serialized)}}))
         loadApplications();
 }
 
@@ -856,12 +993,14 @@ void SettingsWindow::updateDraftActions()
         field->setEnabled(available);
     savePreferences_->setEnabled(available && dirty);
     reloadPreferences_->setEnabled(available && dirty);
-    applications_->setEnabled(available);
-    addApp_->setEnabled(available && applications_->rowCount() < 128);
+    const bool editable = available && rulesReadable_;
+    applications_->setEnabled(editable);
+    addApp_->setEnabled(editable && applications_->rowCount() < 128);
     previousAppButton_->setEnabled(addApp_->isEnabled() && !previousApp_.isEmpty());
-    removeApp_->setEnabled(available && applications_->currentRow() >= 0);
-    saveApps_->setEnabled(available && applicationsDirty_);
-    reloadApps_->setEnabled(available && applicationsDirty_);
+    removeApp_->setEnabled(editable && applications_->currentRow() >= 0);
+    saveApps_->setEnabled(editable && applicationsDirty_);
+    reloadApps_->setText(rulesReadable_ ? tr("Reset draft") : tr("Reload rules"));
+    reloadApps_->setEnabled(available && (applicationsDirty_ || !rulesReadable_));
 }
 
 void SettingsWindow::renderSetup()

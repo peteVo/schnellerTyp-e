@@ -1,0 +1,32 @@
+positive	Das Buero ist zu. Une porte fermee.	Das Büro ist zu. Une porte fermée.
+positive	Nous avons prepare le repas. El cafe sigue caliente.	Nous avons préparé le repas. El café sigue caliente.
+positive	La niña tiene sueno. Das Bett ist zu kurz.	La niña tiene sueño. Das Bett ist zu kurz.
+positive	Die Bruecke ist neu. La ville est calme.	Die Brücke ist neu. La ville est calme.
+positive	Une saison tres froide. El cielo sigue gris.	Une saison très froide. El cielo sigue gris.
+positive	Hay un arbol alto. Wir bleiben hier.	Hay un árbol alto. Wir bleiben hier.
+positive	Wir brauchen mehr Plaetze. Bring two chairs.	Wir brauchen mehr Plätze. Bring two chairs.
+positive	El coche es rapido. Il roule bien.	El coche es rápido. Il roule bien.
+positive	Il y a un probleme. Wir helfen sofort.	Il y a un problème. Wir helfen sofort.
+positive	Tengo una pregunta dificil. Bitte warten.	Tengo una pregunta difícil. Bitte warten.
+positive	Ce texte est ecrit en français. Read it aloud.	Ce texte est écrit en français. Read it aloud.
+positive	The room is ready. Der Schluessel liegt hier.	The room is ready. Der Schlüssel liegt hier.
+literal	Use the menu at the top.	Use the menu at the top.
+literal	The final decision is yours today.	The final decision is yours today.
+literal	Please review /opt/cafe/docs before lunch.	Please review /opt/cafe/docs before lunch.
+literal	Send this to buero@example.org tomorrow.	Send this to buero@example.org tomorrow.
+ambiguous	Les amis prennent le train.	Les amis prennent le train.
+ambiguous	Una clase de arte.	Una clase de arte.
+ambiguous	Der Schuss traf das Ziel.	Der Schuss traf das Ziel.
+ambiguous	Il porte une grosse veste.	Il porte une grosse veste.
+disabled	Tooi ddang hocj baif.	Tooi ddang hocj baif.
+disabled	Tooi ddang laf vieecj.	Tooi ddang laf vieecj.
+disabled	Mootj ngafy mowis.	Mootj ngafy mowis.
+disabled	Hoom nay trowif ddepj.	Hoom nay trowif ddepj.
+disabled	Xin chaof banj nhes.	Xin chaof banj nhes.
+disabled	Vieetj Nam quas ddepj.	Vieetj Nam quas ddepj.
+disabled	Camr own raats nhieeuf.	Camr own raats nhieeuf.
+disabled	Tooi muoons ddi choiw.	Tooi muoons ddi choiw.
+recovery	strassenbahn	strassenbahn
+recovery	accion	accion
+recovery	ecole	ecole
+recovery	muenster	muenster

@@ -11,7 +11,6 @@
 #include <QIcon>
 #include <QList>
 #include <QObject>
-#include <QPointer>
 #include <QSystemTrayIcon>
 
 class QAction;
@@ -30,6 +29,7 @@ public:
     ~TrayController() override;
 
     [[nodiscard]] bool isAvailable() const;
+    [[nodiscard]] QMenu& menu() const { return *menu_; }
     void               show();
 
     /// Renders the "DE" / "VN" / "OFF" badge. Public because the settings
@@ -42,10 +42,7 @@ private slots:
     void rebuildLanguageMenu();
 
 private:
-    /// Create language actions until at least `count` exist. Only ever called
-    /// with the menu in a state where adding items is safe — see the comment
-    /// in rebuildLanguageMenu().
-    void growLanguageActions(qsizetype count);
+    QList<QAction*> createLanguageActions(QMenu& menu, qsizetype count);
 
     AppController&           controller_;
     QSystemTrayIcon*         tray_ = nullptr;
@@ -54,9 +51,10 @@ private:
     QActionGroup*            languageGroup_ = nullptr;
     QAction*                 enabledAction_ = nullptr;
 
-    /// Every language action ever created, in menu order. The menu is only
-    /// grown and relabelled, never pruned — see rebuildLanguageMenu().
-    QList<QAction*>          languageActions_;
+    QAction*                 statusAction_ = nullptr;
+    QAction*                 extraLanguages_ = nullptr;
+    QList<QAction*>          individualActions_;
+    QList<QAction*>          automaticActions_;
 };
 
 } // namespace st

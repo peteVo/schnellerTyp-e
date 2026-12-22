@@ -67,11 +67,20 @@ contain any content from after Twitter's sale.
 
 `src/core/accent/FrequencyData.inc` adapts the large French and Spanish
 wordfreq 3.1.1 lists. The generator retains up to 30,000 ordinary source
-spellings per language and up to 8,000 additional accented spellings with a
-Zipf score of at least 2.75. It lowercases and normalizes them to NFC, filters
+spellings per language and up to 12,000 additional accented spellings with a
+Zipf score of at least 2.75, or 2.50 for folded keys of seven or more letters.
+It lowercases and normalizes them to NFC, filters
 them to the supported letters and groups them by ASCII spelling. French `œ`
 and `æ` fold to `oe` and `ae`. Each group retains the attested plain spelling
 if present in the full frequency list and up to three accented spellings.
+Separate context tables retain up to 6,000 more accented forms per language.
+After folding, six-letter words require at least 2.25 Zipf. Longer
+words require at least 2.00 Zipf, except that Spanish words of nine
+or more letters without a final acute accent qualify at 1.75. The generator
+excludes all existing keys, alternate local spellings and collisions with
+the other full lists. It checks French and Spanish folds, German digraphs
+and exact English and Vietnamese spellings. The source hashes for those
+three lists are recorded in `src/core/auto/FrequencyData.inc`.
 The frequency column contains the wordfreq Zipf score multiplied by 100 and
 rounded to the nearest integer. The modified subsets are distributed under
 the [CC BY-SA 4.0 license](LICENSE-CC-BY-SA-4.0.txt).
@@ -86,4 +95,25 @@ interpreter used to run `python tools/generate-frequency-data.py`. Use
 `python tools/generate-frequency-data.py --check` to verify both generated
 files byte-for-byte and `python tests/test_generate_frequency_data.py` to run
 the synthetic grouping fixtures. The runtime uses the generated files offline.
+
+## German context table
+
+`GermanContext.inc` is a separate adaptation of Robyn Speer's
+[wordfreq 3.1.1](https://github.com/rspeer/wordfreq), distributed under
+[CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt). It contains infrequent German
+umlaut spellings with Zipf scores multiplied by 100 and rounded. The
+German source is `large_de.msgpack.gz`, SHA-256
+`8ef04d3f4a28fb48d800d25fa80a96d90a5f80c8496c9a453f99f887c6ad3c12`.
+The original English, German and Vietnamese data and hashes remain in
+`FrequencyData.inc`. French and Spanish source hashes appear above.
+
+The generator retains at most 6,000 forms scoring at least 2.50 Zipf
+and having a digraph spelling of 7–32 letters. It excludes primary
+German entries, ss and sharp S, competing German forms and collisions
+with the four other full lists. The matching spelling must occur in the
+[pinned CC0 word list](NOTICE-german-spelling.md), with no competing
+spelling there either. Supply that file under
+`build/german-spelling-source/words` and use the same wordfreq environment.
+Run `python tools/generate-frequency-data.py --german-context --check`
+to compare this table byte for byte. Omit `--check` to regenerate it.
 

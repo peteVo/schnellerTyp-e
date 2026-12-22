@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: MIT
+"""Probe lifetime tests. No display, input devices or live editor required."""
+
+from pathlib import Path
+import runpy
+import unittest
+from unittest.mock import Mock
+
+
+desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify-linux-desktop.py"))
+
+
+class ReplacementOrderTest(unittest.TestCase):
+    clear = "scratch-edit 21 normal length=0 cursor=0\n"
+    compose = "scratch-preedit 22 normal length=1\n"
+    select = "scratch-selection 20 normal start=0 end=0\n"
+    commit = "scratch-edit 23 normal length=4 cursor=0\n"
+
+    def test_selection_before_one_replacement(self):
+        desktop["require_selected_replacement"](self.select + self.compose + self.clear + self.commit, 4)
+
+    def test_final_length_cannot_hide_late_selection(self):
+        for prefix in ("", self.select.replace("normal", "second"), self.select.replace("start=0", "start=14")):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(RuntimeError, "before the selection"):
+                desktop["require_selected_replacement"](prefix + self.compose + self.select + self.commit, 4)
+
+    def test_selection_requires_one_complete_insertion(self):
+        for edits in ("", self.commit * 2, self.commit + self.clear, self.commit.replace("length=4", "length=7"),
+                      self.commit.replace("length=4", "length=17") + self.clear + self.commit):
+            with self.subTest(edits=edits), self.assertRaisesRegex(RuntimeError, "single GTK replacement"):
+                desktop["require_selected_replacement"](self.select + self.compose + edits, 4)
+        with self.assertRaisesRegex(RuntimeError, "before composing"):
+            desktop["require_selected_replacement"](self.select + self.commit, 4)
+        with self.assertRaisesRegex(RuntimeError, "restarted"):
+            desktop["require_selected_replacement"](self.select + self.compose + self.commit + self.compose, 4)
+
+    def test_clear_precedes_new_word(self):
+        desktop["require_clear_before_preedit"](
+            "scratch-preedit 20 normal length=0\n" + self.clear + self.compose
+            + "scratch-edit 23 normal length=7 cursor=0\n")
+
+    def test_late_clear_fails_even_if_the_final_text_matches(self):
+        with self.assertRaisesRegex(RuntimeError, "before clearing"):
+            desktop["require_clear_before_preedit"](self.compose + self.clear + self.compose)
+
+    def test_address_can_arrive_in_batches(self):
+        desktop["require_clear_before_preedit"](
+            self.clear + self.compose + "scratch-preedit 23 normal length=7\n"
+            "scratch-preedit 24 normal length=18\nscratch-preedit 25 normal length=0\n",
+            expected_length=18)
+
+    def test_reset_or_commit_after_at_cannot_be_hidden_by_the_next_word(self):
+        for event in ("scratch-preedit 24 normal length=0", "scratch-edit 24 normal length=7 cursor=7"):
+            trace = (self.clear + self.compose + "scratch-preedit 23 normal length=7\n"
+                     + event + "\nscratch-preedit 25 normal length=18\n")
+            with self.subTest(event=event), self.assertRaisesRegex(RuntimeError, "ended at 7 of 18"):
+                desktop["require_clear_before_preedit"](trace, expected_length=18)
+
+    def test_truncated_trace_is_not_a_complete_address(self):
+        with self.assertRaisesRegex(RuntimeError, "ended at 1 of 18"):
+            desktop["require_clear_before_preedit"](self.clear + self.compose, expected_length=18)
+
+    def test_nonempty_edit_is_not_a_clear(self):
+        with self.assertRaisesRegex(RuntimeError, "inserted text"):
+            desktop["require_clear_before_preedit"]("scratch-edit 20 normal length=4\n" + self.compose)
+
+    def test_require_both_callbacks_in_the_same_field(self):
+        for trace in ("", self.clear, self.clear.replace("normal", "second") + self.compose,
+                      self.clear + self.compose.replace("length=1", "length=0")):
+            with self.subTest(trace=trace), self.assertRaises(RuntimeError):
+                desktop["require_clear_before_preedit"](trace)
+
+
+class EditorLifetimeTest(unittest.TestCase):
+    def test_tab_only_after_verified_clear(self):
+        cleared = {"focus": "second", "second": "", "password": ""}
+        ready = cleared | {"focus": "password"}
+        key = Mock()
+        state = Mock(side_effect=[cleared, ready])
+        desktop["enter_empty_password"](state, key)
+        key.assert_called_once_with("Tab")
+        self.assertEqual(state.call_count, 2)
+        for stale in ({"focus": "none"}, {"focus": "password"}, {"second": "private source"},
+                      {"focus": "normal"}, {"password": "private dummy"}):
+            key.reset_mock()
+            with self.subTest(stale=stale), self.assertRaisesRegex(RuntimeError, "before Tab") as error:
+                desktop["enter_empty_password"](Mock(return_value=cleared | stale), key)
+            self.assertNotIn("private", str(error.exception))
+            key.assert_not_called()
+
+    def test_failed_tab_does_not_accept_stale_source(self):
+        key = Mock()
+        stale = Mock(return_value={"focus": "second", "second": "", "password": ""})
+        with self.assertRaisesRegex(RuntimeError, "focus=second"):
+            desktop["enter_empty_password"](stale, key)
+        key.assert_called_once_with("Tab")
+        self.assertEqual(stale.call_count, 2)
+
+    def test_scratch_services_must_still_be_running(self):
+        sway, fcitx = Mock(), Mock()
+        sway.poll.return_value = fcitx.poll.return_value = None
+        desktop["require_desktop"](sway, fcitx)
+        for process, name in ((sway, "sway"), (fcitx, "fcitx5")):
+            for status in (0, -11):
+                with self.subTest(name=name, status=status):
+                    process.poll.return_value = status
+                    with self.assertRaisesRegex(RuntimeError, f"{name} exited with status {status}"):
+                        desktop["require_desktop"](sway, fcitx)
+            process.poll.return_value = None
+
+    def test_password_transition_requires_confirmed_clear_and_focus(self):
+        cleared = {"focus": "password", "second": "", "password": ""}
+        desktop["require_empty_password"](cleared)
+        for stale in ({"focus": "none"}, {"focus": "second"}, {"second": "x"}, {"password": "x"}):
+            with self.subTest(stale=stale), self.assertRaises(RuntimeError):
+                desktop["require_empty_password"](cleared | stale)
+        with self.assertRaises(RuntimeError):
+            desktop["require_empty_password"]({"focus": "password"})
+
+    def test_password_transition_reports_only_focus_and_clear_flags(self):
+        state = {"focus": "second", "second": "private source", "password": ""}
+        with self.assertRaisesRegex(RuntimeError, "focus=second second_empty=False password_empty=True") as result:
+            desktop["require_empty_password"](state)
+        self.assertNotIn("private source", str(result.exception))
+        with self.assertRaisesRegex(RuntimeError, "focus=unknown second_empty=True password_empty=False") as result:
+            desktop["require_empty_password"]({"focus": "private focus", "second": "", "password": "private input"})
+        self.assertNotIn("private", str(result.exception))
+
+    def test_running_editor(self):
+        process, path = Mock(), Mock()
+        process.poll.return_value = None
+        path.read_text.return_value = '{"focus": "normal"}'
+        self.assertEqual(desktop["editor_snapshot"](process, "qt-wayland", path), {"focus": "normal"})
+
+    def test_exit_before_input_or_snapshot(self):
+        process, path = Mock(), Mock()
+        for status in (0, -6):
+            with self.subTest(status=status):
+                process.poll.return_value = status
+                with self.assertRaisesRegex(RuntimeError, f"status {status}"):
+                    desktop["require_editor"](process, "qt-wayland")
+                with self.assertRaisesRegex(RuntimeError, "qt-wayland.log"):
+                    desktop["editor_snapshot"](process, "qt-wayland", path)
+                path.read_text.assert_not_called()
+
+    def test_exit_during_matching_read_stops_wait(self):
+        process, path = Mock(), Mock()
+        process.poll.side_effect = [None, -6]
+        path.read_text.return_value = '{"normal": "expected"}'
+        with self.assertRaisesRegex(RuntimeError, "qt-wayland scratch editor exited with status -6"):
+            desktop["wait_for"](lambda: desktop["editor_snapshot"](process, "qt-wayland", path),
+                                lambda state: state["normal"] == "expected")
+        path.read_text.assert_called_once_with()
+
+
+if __name__ == "__main__":
+    unittest.main()

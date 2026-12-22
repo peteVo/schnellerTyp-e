@@ -9,10 +9,8 @@
 #include <QJsonArray>
 #include <QLibraryInfo>
 #include <QProcess>
-#include <QSaveFile>
 #include <QStandardPaths>
 #include <QSysInfo>
-#include <QUuid>
 
 namespace st::fcitx5 {
 namespace {
@@ -113,58 +111,4 @@ SetupReport collectSetupReport()
     return report;
 }
 
-bool repairSetupFiles(const QString& configDirectory, QString& message)
-{
-    QDir root(configDirectory);
-    if (QFileInfo(root.filePath(QStringLiteral("environment.d"))).isSymLink()) {
-        message = QStringLiteral("The environment directory is managed by a symlink. Edit it manually; no files were changed.");
-        return false;
-    }
-    if (!root.mkpath(QStringLiteral("environment.d"))) {
-        message = QStringLiteral("Could not create the user environment directory.");
-        return false;
-    }
-    const auto environment = root.filePath(QStringLiteral("environment.d/20-schnellertype.conf"));
-    const auto chromium = root.filePath(QStringLiteral("chromium-flags.conf"));
-    for (const auto& path : {environment, chromium}) {
-        const QFileInfo info(path);
-        if (info.isSymLink() || (info.exists() && !info.isFile()) || info.size() > 1024 * 1024) {
-            message = QStringLiteral("A setup path is managed by a symlink, is not a regular file, or exceeds the repair size limit. Edit it manually; no files were changed.");
-            return false;
-        }
-    }
-    QList<QPair<QString, QString>> updates;
-    QStringList lines;
-    for (const auto& line : read(environment).split(QLatin1Char('\n')))
-        if (!line.trimmed().startsWith(QStringLiteral("GTK_IM_MODULE=")) && !line.trimmed().startsWith(QStringLiteral("QT_IM_MODULE=")) && !line.isEmpty()) lines.append(line);
-    lines << QStringLiteral("GTK_IM_MODULE=fcitx") << QStringLiteral("QT_IM_MODULE=fcitx");
-    updates.append({environment, lines.join(QLatin1Char('\n')) + QLatin1Char('\n')});
-    lines.clear();
-    for (const auto& line : read(chromium).split(QLatin1Char('\n'))) {
-        const auto flag = line.trimmed();
-        if (!flag.startsWith(QStringLiteral("--ozone-platform=")) && !flag.startsWith(QStringLiteral("--ozone-platform-hint="))
-            && !flag.startsWith(QStringLiteral("--gtk-version=")) && !flag.startsWith(QStringLiteral("--wayland-text-input-version="))
-            && flag != QStringLiteral("--enable-wayland-ime") && !line.isEmpty()) lines.append(line);
-    }
-    lines << QStringLiteral("--ozone-platform=x11") << QStringLiteral("--gtk-version=4");
-    updates.append({chromium, lines.join(QLatin1Char('\n')) + QLatin1Char('\n')});
-    const auto suffix = QStringLiteral(".bak.") + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    for (const auto& update : updates) {
-        QFile existing(update.first);
-        if (existing.exists() && (!existing.open(QIODevice::ReadOnly) || !QFile::copy(update.first, update.first + suffix))) {
-            message = QStringLiteral("A configuration file could not be read or backed up. No setup files were changed.");
-            return false;
-        }
-    }
-    for (const auto& update : updates) {
-        QSaveFile file(update.first);
-        const auto data = update.second.toUtf8();
-        if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
-            message = QStringLiteral("Could not save setup files. Existing files were backed up before repair; inspect file permissions.");
-            return false;
-        }
-    }
-    message = QStringLiteral("Saved toolkit environment and Chromium flags with backups. Log in again for the environment, then reopen applications.");
-    return true;
-}
 } // namespace st::fcitx5

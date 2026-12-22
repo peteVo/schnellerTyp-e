@@ -1,6 +1,9 @@
 name: Build and test
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   core:
     strategy:
@@ -12,6 +15,21 @@ jobs:
       - run: cmake -S . -B build -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_WERROR=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
+
+  core-sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AddressSanitizer and UndefinedBehaviorSanitizer
+        # Clang with libstdc++ needs more constexpr steps for the static word tables.
+        run: >-
+          cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_WERROR=ON
+          "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -fconstexpr-steps=8000000"
+      - run: cmake --build build-sanitized --parallel 2
+      - run: ctest --test-dir build-sanitized --output-on-failure
 
   windows-desktop:
     runs-on: windows-2022
@@ -45,10 +63,18 @@ jobs:
       - name: Compile Qt app and Windows scratch probe
         run: cmake --build build --config Release --parallel 2
       - run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-settings-previews
+          path: |
+            build/smoke-*/*.png
+            build/smoke-*/result.json
+          if-no-files-found: ignore
 
   linux-input-method:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install native build dependencies
@@ -58,18 +84,112 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON -DCMAKE_INSTALL_PREFIX=/usr
       - run: cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
+      - name: Capture native settings previews
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          mkdir -p "$XDG_CONFIG_HOME/schnellerTyp-e" build/settings-previews
+          for theme in retro-light retro-dark; do
+            printf '[presentation]\nappearance=%s\n' "$theme" > "$XDG_CONFIG_HOME/schnellerTyp-e/schnellerTyp-e.conf"
+            for page in 1 2 3 4; do
+              dbus-run-session -- build/schnellertype-setup --page "$page" --snapshot "build/settings-previews/$theme-$page.png"
+              dbus-run-session -- build/schnellertype-setup --page "$page" --compact --snapshot "build/settings-previews/$theme-$page-compact.png"
+            done
+          done
       - run: python3 -m py_compile tools/verify-linux-desktop.py tools/verify-omarchy-installed.py tools/generate-frequency-data.py
       - run: python3 tests/test_generate_frequency_data.py
+      - run: python3 tests/test_word_context.py
+      - run: python3 tests/test_quality_inputs.py
+      - run: python3 tests/test_linux_desktop.py
       - name: Install desktop verification dependencies
-        run: sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland fcitx5 fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
+        run: >-
+          sudo apt-get -o Acquire::Retries=4 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          install -y --no-install-recommends sway xwayland wl-clipboard dbus-x11 python3-websocket qt6-wayland
+          fcitx5 fcitx5-module-wayland fcitx5-module-xorg
+          fcitx5-frontend-qt6 fcitx5-frontend-gtk3 fcitx5-frontend-gtk4
       - name: Verify supported desktop clients
-        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles
+        id: desktop-clients
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland qt-wayland qt-xwayland chromium-xwayland --standalone --automatic-profiles --trace-input
+      - name: Compare Qt Wayland key repeat and pause with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --engine keyboard --trace-input
+      - name: Repeat Qt Wayland clear and password transition with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --password-repeats 15 --trace-input
+      - name: Repeat Qt Wayland clear and password transition with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --engine keyboard --password-repeats 15 --trace-input
+      - name: Repeat GTK Wayland scenarios independently
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input
+      - name: Verify native settings with the real addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --verify-settings
+      - name: Compare synchronous GTK Wayland delivery
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --standalone --automatic-profiles --trace-input --gtk-sync
       - name: Compare rapid password input with addon enabled
         id: addon-password
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --key-delay-ms 5 --password-repeats 15
       - name: Compare rapid password input with plain Fcitx
         if: ${{ !cancelled() && (steps.addon-password.outcome == 'success' || steps.addon-password.outcome == 'failure') }}
         run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients chromium-xwayland --engine keyboard --key-delay-ms 5 --password-repeats 15
+      - name: Check rapid GTK delivery with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input
+      - name: Check rapid GTK delivery with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input --engine keyboard
+      - name: Check rapid GTK delivery with synchronous processing
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 6 --key-delay-ms 5 --trace-input --gtk-sync
+      - name: Replay queued GTK delivery with the addon
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input
+      - name: Replay queued GTK delivery with plain Fcitx
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input --engine keyboard
+      - name: Replay queued GTK delivery with synchronous processing
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        run: python3 tools/verify-linux-desktop.py --build-dir build --browser google-chrome --clients gtk-wayland --gtk-delivery-repeats 2 --gtk-delivery-backlog --key-delay-ms 5 --trace-input --gtk-sync
+      - name: Replay Linux 0.6.1 Spanish clear and compare GTK delivery
+        id: spanish-clear
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          for comparison in paced queued plain synchronous; do
+            options=()
+            case "$comparison" in
+              queued) options+=(--gtk-delivery-backlog) ;;
+              plain) options+=(--gtk-delivery-backlog --engine keyboard) ;;
+              synchronous) options+=(--gtk-delivery-backlog --gtk-sync) ;;
+            esac
+            echo "Spanish clear: $comparison"
+            python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland \
+              --gtk-delivery-repeats 2 --gtk-spanish-clear --key-delay-ms 20 --trace-input \
+              "${options[@]}" || status=1
+          done
+          exit "$status"
+      - name: Fetch pinned GTK frontend for private dispatch comparison
+        if: ${{ !cancelled() && (steps.desktop-clients.outcome == 'success' || steps.desktop-clients.outcome == 'failure') }}
+        id: gtk-source
+        uses: actions/checkout@v4
+        with:
+          repository: fcitx/fcitx5-gtk
+          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          path: build/fcitx5-gtk-src
+          persist-credentials: false
+      - name: Verify ordered asynchronous GTK dispatch on private desktop
+        if: ${{ !cancelled() && steps.gtk-source.outcome == 'success' }}
+        run: |
+          sudo apt-get -o Acquire::Retries=4 install -y --no-install-recommends extra-cmake-modules
+          bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src
+      - name: Diagnose installed Spanish failure with unchanged GTK 5.1.8
+        if: ${{ !cancelled() && steps.gtk-source.outcome == 'success' && steps.spanish-clear.outcome == 'failure' }}
+        run: bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src upstream
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,8 +197,123 @@ jobs:
           path: |
             build/desktop-verification-*/results.json
             build/desktop-verification-*/context.json
+            build/desktop-verification-*/input-trace.json
+            build/desktop-verification-*/settings-confirmed.png
+            build/desktop-verification-*/settings-unavailable.png
             build/desktop-verification-*/*.log
+            build/settings-previews/*.png
           if-no-files-found: ignore
+
+  arch-native-package:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    steps:
+      - name: Install native build dependencies in the Arch container
+        run: pacman -Syu --noconfirm --needed git cmake ninja fcitx5 qt6-base dbus
+      - uses: actions/checkout@v4
+      - name: Build and verify the native x86_64 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home pkgbuild
+          install -d -o pkgbuild /home/pkgbuild/source
+          git -c safe.directory="$GITHUB_WORKSPACE" archive HEAD | runuser -u pkgbuild -- tar -x -C /home/pkgbuild/source
+          cd /home/pkgbuild/source/packaging/linux/fcitx5
+          runuser -u pkgbuild -- makepkg --noconfirm
+          pkg=$(find . -maxdepth 1 -name 'schnellertype-e-fcitx5-*-x86_64.pkg.tar.zst' ! -name '*-debug-*')
+          test -f "$pkg"
+          pacman -Qip "$pkg"
+          mkdir -p "$GITHUB_WORKSPACE/build/arch-evidence"
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          bsdtar -tf "$pkg" > "$evidence/contents.txt"
+          grep -Fx 'usr/lib/fcitx5/schnellerTyp-e-fcitx5.so' "$evidence/contents.txt"
+          grep -Fx 'usr/bin/schnellertype-setup' "$evidence/contents.txt"
+          grep -Fx 'usr/share/applications/schnellertype-setup.desktop' "$evidence/contents.txt"
+          grep -Fx 'usr/share/fcitx5/addon/schnellerTyp-e-fcitx5.conf' "$evidence/contents.txt"
+          sha256sum "$(basename "$pkg")" > "$evidence/SHA256SUMS"
+          (
+            git -c safe.directory="$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE" rev-parse HEAD
+            pacman -Q cmake gcc ninja fcitx5 qt6-base
+            stat --format='%n %s bytes' "$(basename "$pkg")"
+          ) > "$evidence/build.txt"
+      - name: Install Arch GTK comparison dependencies
+        run: pacman -S --noconfirm --needed fcitx5-gtk gtk3 python sway wayland wl-clipboard xorg-xwayland
+      - name: Compare queued delivery on the current Arch GTK module
+        id: arch-gtk
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir=/home/pkgbuild/source
+          probe_build=/home/pkgbuild/desktop-probes
+          probe_tools=/home/pkgbuild/desktop-tools
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          pacman -Q fcitx5 fcitx5-gtk gtk3 sway > "$evidence/gtk-versions.txt"
+          # The packaged compositor requests realtime priority. The private
+          # headless probe can run without that file capability.
+          install -d -m 0755 "$probe_tools"
+          install -m 0755 /usr/bin/sway "$probe_tools/sway"
+          getcap /usr/bin/sway "$probe_tools/sway" >> "$evidence/gtk-versions.txt"
+          test -z "$(getcap "$probe_tools/sway")"
+          runuser -u pkgbuild -- cmake -S "$source_dir" -B "$probe_build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_FCITX5=ON \
+            -DSCHNELLERTYPE_WERROR=ON -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON
+          runuser -u pkgbuild -- cmake --build "$probe_build" --parallel 2
+          status=0
+          for comparison in addon-async keyboard-async addon-sync; do
+            options=()
+            case "$comparison" in
+              keyboard-async) options+=(--engine keyboard) ;;
+              addon-sync) options+=(--gtk-sync) ;;
+            esac
+            runuser -u pkgbuild -- env "PATH=$probe_tools:$PATH" python3 "$source_dir/tools/verify-linux-desktop.py" \
+              --build-dir "$probe_build" --clients gtk-wayland --gtk-delivery-repeats 2 \
+              --gtk-delivery-backlog --key-delay-ms 5 --trace-input "${options[@]}" 2>&1 \
+              | tee "$evidence/$comparison.log" || status=1
+          done
+          exit "$status"
+      - name: Fetch the same pinned GTK frontend for the Arch comparison
+        if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
+        id: arch-source
+        uses: actions/checkout@v4
+        with:
+          repository: fcitx/fcitx5-gtk
+          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          path: build/fcitx5-gtk-src
+          persist-credentials: false
+      - name: Test ordered asynchronous dispatch in the private Arch session
+        if: ${{ !cancelled() && steps.arch-source.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pacman -S --noconfirm --needed extra-cmake-modules glib2-devel
+          command -v glib-genmarshal
+          # Keep the private build and compositor under the unprivileged probe user.
+          install -d -o pkgbuild /home/pkgbuild/gtk-source
+          tar -C build/fcitx5-gtk-src -cf - . | runuser -u pkgbuild -- tar -C /home/pkgbuild/gtk-source -xf -
+          runuser -u pkgbuild -- env "PATH=/home/pkgbuild/desktop-tools:$PATH" \
+            bash /home/pkgbuild/source/tools/verify-gtk-order.sh /home/pkgbuild/desktop-probes /home/pkgbuild/gtk-source
+      - name: Collect installed and private Arch GTK evidence
+        if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/build/arch-evidence"
+          for result in /home/pkgbuild/desktop-probes/desktop-verification-*; do
+            test -d "$result" || continue
+            destination="$evidence/$(basename "$result")"
+            mkdir -p "$destination"
+            for name in context.json results.json input-trace.json gtk-wayland.log fcitx5.log sway.log; do
+              if test -f "$result/$name"; then cp "$result/$name" "$destination/$name"; fi
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arch-native-package-evidence
+          path: build/arch-evidence/
+          if-no-files-found: error
 
   macos-input-method:
     runs-on: macos-latest
@@ -88,3 +323,13 @@ jobs:
       - run: cmake -S . -B build -DSCHNELLERTYPE_BUILD_APP=OFF -DSCHNELLERTYPE_BUILD_MACOS_INPUT_METHOD=ON -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DSCHNELLERTYPE_WERROR=ON
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure
+      - name: Inspect the native bundle and linked targets
+        run: |
+          set -eu
+          bundle=build/schnellerTyp-e-input-method.app/Contents
+          plutil -lint "$bundle/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod
+          /usr/libexec/PlistBuddy -c 'Print :InputMethodConnectionName' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod.Connection
+          /usr/libexec/PlistBuddy -c 'Print :ComponentInputModeDict:tsInputModeListKey:org.schnellertype.inputmethod.Auto:TISInputSourceID' "$bundle/Info.plist" | grep -Fx org.schnellertype.inputmethod.Auto
+          otool -L "$bundle/MacOS/schnellerTyp-e-input-method"
+          xcrun vtool -show-build "$bundle/MacOS/schnellerTyp-e-input-method"

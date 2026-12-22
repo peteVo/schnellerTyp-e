@@ -1,0 +1,26 @@
+positive	Die Voegel singen. Le jour commence.	Die Vögel singen. Le jour commence.
+positive	Nous avons termine. We can leave.	Nous avons terminé. We can leave.
+positive	El medico trabaja de noche. Der Arzt ist da.	El médico trabaja de noche. Der Arzt ist da.
+positive	Der Gaertner holt Wasser. Il fait chaud.	Der Gärtner holt Wasser. Il fait chaud.
+positive	La fenetre est ouverte. Hace calor.	La fenêtre est ouverte. Hace calor.
+positive	Hay un arbol en la plaza. Keep walking.	Hay un árbol en la plaza. Keep walking.
+positive	Die Tuete ist voll. La bolsa pesa mucho.	Die Tüte ist voll. La bolsa pesa mucho.
+positive	Le musee ferme en hiver. See you in spring.	Le musée ferme en hiver. See you in spring.
+positive	El camion lleva fruta. Le port est loin.	El camión lleva fruta. Le port est loin.
+positive	Le velo est rouge. Das Rad ist rot.	Le vélo est rouge. Das Rad ist rot.
+positive	Wir koennen gehen. El tren espera.	Wir können gehen. El tren espera.
+positive	La pelicula empieza ahora. We have time.	La película empieza ahora. We have time.
+literal	The station has a cafe and a bookshop.	The station has a cafe and a bookshop.
+literal	Le code est main_eleve.cpp	Le code est main_eleve.cpp
+literal	Consulta https://example.net/arbol	Consulta https://example.net/arbol
+literal	Die Größe stimmt. Très bien. ¡Gracias!	Die Größe stimmt. Très bien. ¡Gracias!
+ambiguous	Die alte Mauer ist hoch. The wall is tall.	Die alte Mauer ist hoch. The wall is tall.
+ambiguous	Le livre est sur la table. El pan es bueno.	Le livre est sur la table. El pan es bueno.
+ambiguous	Yo trabajo solo. Je rentre demain.	Yo trabajo solo. Je rentre demain.
+ambiguous	The menu is short. Der Koch ist hier.	The menu is short. Der Koch ist hier.
+disabled	Tooi thichs uoongs traa.	Tooi thichs uoongs traa.
+disabled	Hocj tieengs Vieetj rat kho.	Hocj tieengs Vieetj rat kho.
+disabled	Hoom nay tooi owr nhaf cuar banj.	Hoom nay tooi owr nhaf cuar banj.
+disabled	Chungs ta ddi chowi owr dday.	Chungs ta ddi chowi owr dday.
+recovery	voegel	voegel
+recovery	mecanico	mecanico

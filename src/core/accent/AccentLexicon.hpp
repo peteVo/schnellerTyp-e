@@ -26,11 +26,15 @@ struct Candidates {
     int accentScore = 0;
     int runnerUp = 0;
     std::string_view runnerUpSpelling;
+    bool contextOnly = false;
 
     [[nodiscard]] bool confident() const noexcept;
 };
 
-[[nodiscard]] Candidates lookup(Language language, std::u32string_view ascii) noexcept;
+[[nodiscard]] Candidates lookup(Language language, std::u32string_view ascii,
+                                bool includeContext = false) noexcept;
+/// Evidence for existing accents only. Never substitutes or rewrites user text.
+[[nodiscard]] int spellingScore(Language language, std::u32string_view lowercase);
 [[nodiscard]] std::u32string matchCase(std::u32string_view ascii, std::string_view spelling);
 [[nodiscard]] std::size_t foldedWidth(char32_t character) noexcept;
 [[nodiscard]] bool isAccentLetter(char32_t character) noexcept;

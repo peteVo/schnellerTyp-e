@@ -95,6 +95,8 @@ public:
 
     /// Current composed word — exposed for tests and the diagnostics pane.
     [[nodiscard]] const std::u32string& composed() const noexcept { return emitted_; }
+    /// Alternate spelling when Automatic cannot verify the sharp S.
+    [[nodiscard]] std::u32string withLiteralSs() const { return recompose(false).text; }
 
 private:
     struct Match {
@@ -109,7 +111,7 @@ private:
 
     [[nodiscard]] std::optional<Match> matchDigraph(char32_t first, char32_t second) const;
     [[nodiscard]] std::vector<bool>    suppressedPositions() const;
-    [[nodiscard]] Rendering            recompose() const;
+    [[nodiscard]] Rendering            recompose(bool allowSharpS = true) const;
     void                               normaliseExceptions();
     EngineResult                       emitDiff(const std::u32string& before, char32_t typedChar);
 

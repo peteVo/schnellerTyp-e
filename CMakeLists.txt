@@ -10,7 +10,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(schnellerTyp-e
-    VERSION 0.6.1
+    VERSION 0.7.0
     DESCRIPTION "Cross-platform input method editor and text transformation tool"
     LANGUAGES CXX
 )
@@ -176,7 +176,8 @@ set(SCHNELLERTYPE_HOOK_SOURCES
 )
 
 if(WIN32)
-    list(APPEND SCHNELLERTYPE_HOOK_SOURCES src/hook/platform/TextInjectorWindows.cpp)
+    list(APPEND SCHNELLERTYPE_HOOK_SOURCES src/hook/platform/TextInjectorWindows.cpp
+         src/hook/platform/WindowsFocus.cpp)
 elseif(APPLE)
     list(APPEND SCHNELLERTYPE_HOOK_SOURCES src/hook/platform/TextInjectorMac.cpp)
 elseif(UNIX)
@@ -196,7 +197,7 @@ endif()
 if(WIN32)
     target_compile_definitions(schnellertype_hook PUBLIC
         SCHNELLERTYPE_PLATFORM_WINDOWS NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    target_link_libraries(schnellertype_hook PUBLIC user32)
+    target_link_libraries(schnellertype_hook PUBLIC user32 advapi32)
 
 elseif(APPLE)
     target_compile_definitions(schnellertype_hook PUBLIC SCHNELLERTYPE_PLATFORM_MACOS)
@@ -250,7 +251,9 @@ qt_add_executable(schnellerTyp-e
     src/app/TrayController.cpp
 )
 
-set_source_files_properties(qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
+foreach(page Main TypingPage LanguagesPage PreferencesPage PersonalWords ApplicationsPage DiagnosticsPage AboutPage)
+    set_source_files_properties(qml/${page}.qml PROPERTIES QT_RESOURCE_ALIAS ${page}.qml)
+endforeach()
 
 qt_add_qml_module(schnellerTyp-e
     URI SchnellerTypE
@@ -258,11 +261,47 @@ qt_add_qml_module(schnellerTyp-e
     # Pinned explicitly: Qt 6.5 changed the default from "/" to "/qt/qml", and
     # main.cpp loads the window by URL so the prefix must not move underneath it.
     RESOURCE_PREFIX "/qt/qml"
-    QML_FILES qml/Main.qml
+    QML_FILES qml/Main.qml qml/TypingPage.qml qml/LanguagesPage.qml qml/PreferencesPage.qml
+              qml/PersonalWords.qml qml/ApplicationsPage.qml qml/DiagnosticsPage.qml qml/AboutPage.qml
 )
 
+find_package(Git QUIET)
+set(_source_revision "unknown")
+set(_source_commit "unknown")
+if(Git_FOUND)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --show-prefix
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE _git_root_found OUTPUT_VARIABLE _git_prefix
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_git_root_found EQUAL 0 AND _git_prefix STREQUAL "")
+        execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            OUTPUT_VARIABLE _git_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        if(_git_revision MATCHES "^[0-9a-f]+$")
+            set(_source_commit "${_git_revision}")
+            string(SUBSTRING "${_source_commit}" 0 12 _source_revision)
+            execute_process(COMMAND "${GIT_EXECUTABLE}" diff --quiet HEAD --
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" RESULT_VARIABLE _git_dirty)
+            if(NOT _git_dirty EQUAL 0)
+                string(APPEND _source_revision "-working-tree")
+            endif()
+        endif()
+    endif()
+endif()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/desktop-build-$<CONFIG>.json" CONTENT "{
+  \"version\": \"${PROJECT_VERSION}\",
+  \"commit\": \"${_source_commit}\",
+  \"source\": \"${_source_revision}\",
+  \"configuration\": \"$<CONFIG>\",
+  \"compiler\": \"${CMAKE_CXX_COMPILER_ID}\",
+  \"compilerVersion\": \"${CMAKE_CXX_COMPILER_VERSION}\",
+  \"qt\": \"${Qt6_VERSION}\",
+  \"testBuild\": $<IF:$<BOOL:${SCHNELLERTYPE_BUILD_TESTS}>,true,false>
+}
+")
 target_compile_definitions(schnellerTyp-e PRIVATE
     SCHNELLERTYPE_VERSION="${PROJECT_VERSION}"
+    SCHNELLERTYPE_SOURCE_REVISION="${_source_revision}"
 )
 
 target_link_libraries(schnellerTyp-e PRIVATE
@@ -301,6 +340,13 @@ if(MSVC)
     # Keep the workaround scoped to the desktop target and affected kit.
     if(Qt6_VERSION VERSION_EQUAL "6.8.3")
         target_compile_options(schnellerTyp-e PRIVATE $<$<CONFIG:Release>:/wd4702>)
+    elseif(Qt6_VERSION VERSION_EQUAL "6.11.2" AND MSVC_VERSION EQUAL 1952)
+        # Qt's generated QVariant conversions instantiate unreachable code
+        # in qmetatype.h:502 and qvariant.h:723,728 on this Release kit.
+        foreach(page IN ITEMS PersonalWords DiagnosticsPage)
+            set_property(SOURCE "${CMAKE_CURRENT_BINARY_DIR}/.rcc/qmlcache/schnellerTyp-e_qml_${page}_qml.cpp"
+                APPEND PROPERTY COMPILE_OPTIONS "$<$<CONFIG:Release>:/wd4702>")
+        endforeach()
     endif()
 endif()
 
@@ -349,10 +395,8 @@ if(WIN32)
     )
     target_sources(schnellerTyp-e PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/schnellerTyp-e.rc")
 
-    # libuiohook is normally built as a DLL. Windows has no rpath, so the DLL
-    # has to sit next to the executable or the app dies at startup with a dialog
-    # that does not name the missing file. Find it once and copy it after every
-    # build so running from the build tree just works.
+    # All hook consumers share the runtime directory. Stage the DLL once,
+    # even when building just the synthetic tests or the opt-in scratch probe.
     get_filename_component(_uiohook_lib_dir "${UIOHOOK_LIBRARY}" DIRECTORY)
     find_file(UIOHOOK_RUNTIME_DLL
         NAMES uiohook.dll libuiohook.dll
@@ -360,12 +404,14 @@ if(WIN32)
         NO_DEFAULT_PATH
     )
     if(UIOHOOK_RUNTIME_DLL)
-        add_custom_command(TARGET schnellerTyp-e POST_BUILD
+        add_custom_target(schnellertype_hook_runtime
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:schnellerTyp-e>"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                     "${UIOHOOK_RUNTIME_DLL}" "$<TARGET_FILE_DIR:schnellerTyp-e>"
-            COMMENT "Copying uiohook.dll next to the executable"
+            COMMENT "Staging the Windows hook runtime"
             VERBATIM
         )
+        add_dependencies(schnellertype_hook schnellertype_hook_runtime)
     else()
         message(STATUS "uiohook.dll not found next to ${UIOHOOK_LIBRARY} — "
                        "assuming a static libuiohook build.")
@@ -416,7 +462,7 @@ if(SCHNELLERTYPE_BUILD_FCITX5)
     endif()
     find_package(Fcitx5Core REQUIRED)
     find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets DBus)
-    add_library(schnellertype_setup_checks STATIC src/platform/fcitx5/SetupChecks.cpp)
+    add_library(schnellertype_setup_checks STATIC src/platform/fcitx5/SetupChecks.cpp src/platform/fcitx5/SetupRepair.cpp)
     target_link_libraries(schnellertype_setup_checks PUBLIC schnellertype_native Qt6::DBus)
     target_compile_options(schnellertype_setup_checks PRIVATE ${SCHNELLERTYPE_WARNINGS})
     target_compile_definitions(schnellertype_setup_checks PRIVATE
@@ -432,10 +478,13 @@ if(SCHNELLERTYPE_BUILD_FCITX5)
     target_link_libraries(schnellertype_settings_client PUBLIC Qt6::DBus)
     target_compile_options(schnellertype_settings_client PRIVATE ${SCHNELLERTYPE_WARNINGS})
     set_target_properties(schnellertype_settings_client PROPERTIES AUTOMOC OFF)
-    add_executable(schnellertype-setup src/platform/fcitx5/setup_main.cpp
-        src/platform/fcitx5/SetupWindow.cpp src/app/TypingPreview.cpp)
-    target_link_libraries(schnellertype-setup PRIVATE schnellertype_setup_checks
+    add_library(schnellertype_setup_ui STATIC src/platform/fcitx5/SetupWindow.cpp src/app/TypingPreview.cpp)
+    target_link_libraries(schnellertype_setup_ui PUBLIC schnellertype_setup_checks
         schnellertype_fcitx_config schnellertype_settings_client Qt6::Widgets)
+    target_compile_options(schnellertype_setup_ui PRIVATE ${SCHNELLERTYPE_WARNINGS})
+    set_target_properties(schnellertype_setup_ui PROPERTIES AUTOMOC OFF)
+    add_executable(schnellertype-setup src/platform/fcitx5/setup_main.cpp)
+    target_link_libraries(schnellertype-setup PRIVATE schnellertype_setup_ui)
     target_compile_definitions(schnellertype-setup PRIVATE SCHNELLERTYPE_VERSION="${PROJECT_VERSION}")
     target_compile_options(schnellertype-setup PRIVATE ${SCHNELLERTYPE_WARNINGS})
     set_target_properties(schnellertype-setup PROPERTIES AUTOMOC OFF)
@@ -531,6 +580,68 @@ endif()
 
 if(SCHNELLERTYPE_BUILD_TESTS)
     enable_testing()
+    if(TARGET schnellerTyp-e)
+        add_executable(schnellertype_log_tests tests/test_startup_log.cpp src/app/Diagnostics.cpp)
+        target_link_libraries(schnellertype_log_tests PRIVATE schnellertype_native)
+        if(WIN32)
+            target_link_libraries(schnellertype_log_tests PRIVATE dbghelp)
+        endif()
+        target_compile_definitions(schnellertype_log_tests PRIVATE SCHNELLERTYPE_VERSION="${PROJECT_VERSION}")
+        target_compile_options(schnellertype_log_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+        set_target_properties(schnellertype_log_tests PROPERTIES AUTOMOC OFF)
+        add_test(NAME startup-log-privacy COMMAND schnellertype_log_tests)
+        target_sources(schnellerTyp-e PRIVATE tests/qt_smoke.cpp)
+        target_include_directories(schnellerTyp-e PRIVATE tests)
+        target_compile_definitions(schnellerTyp-e PRIVATE SCHNELLERTYPE_ENABLE_SMOKE_TEST)
+        set(_smoke_profiles light dark dark-large-text system-colors first-launch capture)
+        if(WIN32)
+            list(APPEND _smoke_profiles light-125 dark-150 light-200)
+        endif()
+        foreach(appearance IN LISTS _smoke_profiles)
+            set(_smoke_options "")
+            if(appearance MATCHES "^dark")
+                list(APPEND _smoke_options --smoke-dark)
+            endif()
+            if(appearance MATCHES "large-text$")
+                list(APPEND _smoke_options --smoke-large-text)
+            endif()
+            set(_smoke_scale 1)
+            if(appearance MATCHES "125$")
+                set(_smoke_scale 1.25)
+            elseif(appearance MATCHES "150$")
+                set(_smoke_scale 1.5)
+            elseif(appearance MATCHES "200$")
+                set(_smoke_scale 2)
+            endif()
+            add_test(NAME desktop-smoke-${appearance} COMMAND schnellerTyp-e
+                --no-hook --no-tray --smoke-test "${CMAKE_CURRENT_BINARY_DIR}/smoke-${appearance}" ${_smoke_options})
+            set_tests_properties(desktop-smoke-${appearance} PROPERTIES TIMEOUT 25
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=${_smoke_scale};QT_FORCE_STDERR_LOGGING=1")
+            if(appearance STREQUAL "system-colors")
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "SCHNELLERTYPE_SMOKE_SYSTEM_COLORS=1")
+            elseif(appearance STREQUAL "first-launch")
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "SCHNELLERTYPE_SMOKE_FIRST_LAUNCH=1")
+            elseif(appearance STREQUAL "capture")
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "SCHNELLERTYPE_SMOKE_CAPTURE=1")
+            endif()
+            if(WIN32)
+                # Offscreen uses FreeType rather than Windows font discovery.
+                # Read installed fonts; never bundle/download a test font.
+                set_property(TEST desktop-smoke-${appearance} APPEND PROPERTY
+                    ENVIRONMENT "QT_QPA_FONTDIR=$ENV{WINDIR}/Fonts")
+            endif()
+        endforeach()
+    endif()
+    if(WIN32 AND TARGET schnellertype_hook)
+        add_executable(schnellertype_windows_delivery_tests tests/test_windows_delivery.cpp)
+        target_link_libraries(schnellertype_windows_delivery_tests PRIVATE schnellertype_hook)
+        target_compile_options(schnellertype_windows_delivery_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+        set_target_properties(schnellertype_windows_delivery_tests PROPERTIES AUTOMOC OFF)
+        add_test(NAME windows-delivery-synthetic COMMAND schnellertype_windows_delivery_tests)
+    endif()
     add_executable(schnellertype_tests tests/test_core.cpp)
     set_target_properties(schnellertype_tests PROPERTIES AUTOMOC OFF)
     target_link_libraries(schnellertype_tests PRIVATE schnellertype_core)
@@ -588,6 +699,12 @@ if(SCHNELLERTYPE_BUILD_TESTS)
         target_compile_options(schnellertype_native_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
         set_target_properties(schnellertype_native_tests PROPERTIES AUTOMOC OFF)
         add_test(NAME native-settings COMMAND schnellertype_native_tests)
+        add_executable(schnellertype_repair_tests tests/test_setup_repair.cpp src/platform/fcitx5/SetupRepair.cpp)
+        target_include_directories(schnellertype_repair_tests PRIVATE src)
+        target_link_libraries(schnellertype_repair_tests PRIVATE Qt6::Core)
+        target_compile_options(schnellertype_repair_tests PRIVATE ${SCHNELLERTYPE_WARNINGS})
+        set_target_properties(schnellertype_repair_tests PROPERTIES AUTOMOC OFF)
+        add_test(NAME setup-repair-rollback COMMAND schnellertype_repair_tests)
     endif()
     if(SCHNELLERTYPE_BUILD_FCITX5)
         add_executable(schnellertype_setup_tests tests/test_setup.cpp)
@@ -612,6 +729,12 @@ if(SCHNELLERTYPE_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/fcitx5/schnellerTyp-e.conf"
             "$<TARGET_FILE_DIR:schnellerTyp-e-fcitx5>")
         set_tests_properties(fcitx5-composition PROPERTIES TIMEOUT 30)
+        if(SCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES)
+            add_executable(schnellertype_settings_probe tests/test_fcitx_settings_widgets.cpp)
+            target_link_libraries(schnellertype_settings_probe PRIVATE schnellertype_setup_ui)
+            target_compile_options(schnellertype_settings_probe PRIVATE ${SCHNELLERTYPE_WARNINGS})
+            set_target_properties(schnellertype_settings_probe PROPERTIES AUTOMOC OFF)
+        endif()
     endif()
 endif()
 

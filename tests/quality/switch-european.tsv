@@ -1,0 +1,40 @@
+positive	Les etudiants ouvrent la porte.	Les étudiants ouvrent la porte.
+positive	El jardin queda al norte.	El jardín queda al norte.
+positive	Wir suchen den Schluessel.	Wir suchen den Schlüssel.
+positive	Une invitation pour la soiree.	Une invitation pour la soirée.
+positive	Una estacion junto al mar.	Una estación junto al mar.
+positive	Der naechste Zug wartet.	Der nächste Zug wartet.
+positive	Une region agricole.	Une région agricole.
+positive	Esta region tiene mucha industria.	Esta región tiene mucha industria.
+positive	Die Gaeste bestellen Wasser.	Die Gäste bestellen Wasser.
+positive	Nous avons termine ce livre.	Nous avons terminé ce livre.
+positive	Los ninos salen al patio.	Los niños salen al patio.
+positive	Die Tueren bleiben offen.	Die Türen bleiben offen.
+literal	The general plan is ready for review.	The general plan is ready for review.
+literal	Send an update to region@project.example now.	Send an update to region@project.example now.
+literal	Switch to /home/data/soiree.txt first.	Switch to /home/data/soiree.txt first.
+literal	The index contains eight entries.	The index contains eight entries.
+literal	Keep the key ninos_2 here.	Keep the key ninos_2 here.
+literal	An ordinary street with five houses.	An ordinary street with five houses.
+ambiguous	El general espera en casa.	El general espera en casa.
+ambiguous	La serie tiene cinco partes.	La serie tiene cinco partes.
+ambiguous	Una serie de cartas.	Una serie de cartas.
+ambiguous	Tres barcos cruzan el puerto.	Tres barcos cruzan el puerto.
+ambiguous	Un indice reste visible.	Un indice reste visible.
+ambiguous	Cette version fonctionne bien.	Cette version fonctionne bien.
+ambiguous	Le public attend une surprise.	Le public attend une surprise.
+ambiguous	Die Masse wird gewogen.	Die Masse wird gewogen.
+ambiguous	Der Reisebus steht im Hof.	Der Reisebus steht im Hof.
+ambiguous	Das Geschoss trifft die Wand.	Das Geschoss trifft die Wand.
+ambiguous	Wir besprechen den Plan.	Wir besprechen den Plan.
+ambiguous	Der Hund liegt auf der Terrasse.	Der Hund liegt auf der Terrasse.
+disabled	Tooi thichs ddocj baos.	Tooi thichs ddocj baos.
+disabled	Hoom nay em ddi lamf.	Hoom nay em ddi lamf.
+disabled	Tooi ddang nghe nhacj.	Tooi ddang nghe nhacj.
+disabled	Anh ddax veef.	Anh ddax veef.
+disabled	Chungs ta ddi chowi.	Chungs ta ddi chowi.
+disabled	Haxy ngoofi xuoongs.	Haxy ngoofi xuoongs.
+recovery	electrification	electrification
+recovery	geografia	geografia
+recovery	zahlenraetsel	zahlenraetsel
+recovery	kaefig	kaefig

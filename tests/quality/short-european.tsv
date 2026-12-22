@@ -1,0 +1,26 @@
+positive	Una semana mas. I can wait.	Una semana más. I can wait.
+positive	La casa mas alta está aquí.	La casa más alta está aquí.
+positive	Necesito mucho mas dinero.	Necesito mucho más dinero.
+positive	Le musée ouvre a neuf heures.	Le musée ouvre à neuf heures.
+positive	Le café est situé a Lille.	Le café est situé à Lille.
+positive	Le bus va a la plage.	Le bus va à la plage.
+positive	Wir hoeren Musik. On écoute aussi.	Wir hören Musik. On écoute aussi.
+positive	Die Strasse ist leer. Sin coches.	Die Straße ist leer. Sin coches.
+positive	Le theatre est fermé. Vuelve mañana.	Le théâtre est fermé. Vuelve mañana.
+positive	El jardin es pequeño. Der Park ist groß.	El jardín es pequeño. Der Park ist groß.
+literal	Give me a minute to read.	Give me a minute to read.
+literal	Use mas.csv and a.json together.	Use mas.csv and a.json together.
+literal	Visit https://ueber.example/mas now.	Visit https://ueber.example/mas now.
+literal	La niña rêve d'un été à Berlin.	La niña rêve d'un été à Berlin.
+ambiguous	Il a raison. He knows.	Il a raison. He knows.
+ambiguous	Ella vino ayer, mas no hoy.	Ella vino ayer, mas no hoy.
+ambiguous	Je prends le bus ou le train.	Je prends le bus ou le train.
+ambiguous	Si tienes tiempo, llama.	Si tienes tiempo, llama.
+ambiguous	Die Busse kommen bald.	Die Busse kommen bald.
+ambiguous	A quiet guest is here.	A quiet guest is here.
+disabled	Tooi ddang lamf vieejc owr ddaay.	Tooi ddang lamf vieejc owr ddaay.
+disabled	Hoom nay coos gawngs nhes.	Hoom nay coos gawngs nhes.
+disabled	Vieetj Nam cos nhieeuf canhr ddepj.	Vieetj Nam cos nhieeuf canhr ddepj.
+disabled	Chungs ta ddi booj vaof buooir sangs.	Chungs ta ddi booj vaof buooir sangs.
+recovery	Un medecin	Un medecin
+recovery	Una pagina	Una pagina

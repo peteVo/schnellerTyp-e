@@ -1,0 +1,446 @@
+# Original December 19 synthetic evaluation. Frozen before scoring.
+# category	typed text	expected text before final Space
+positive	Wir fahren ueber Land.	Wir fahren über Land.
+positive	The label reads Der Zug kommt spaeter.	The label reads Der Zug kommt später.
+positive	Eine Tasse fuer dich	Eine Tasse für dich
+positive	Das Buero ist offen.	Das Büro ist offen.
+positive	Die Tuer bleibt zu.	Die Tür bleibt zu.
+positive	Eine schoene Reise	Eine schöne Reise
+positive	Der naechste Bus kommt bald.	Der nächste Bus kommt bald.
+positive	Wir fruehstuecken im Garten.	Wir frühstücken im Garten.
+positive	Die Strasse ist heute menschenleer.	Die Straße ist heute menschenleer.
+positive	Die Kinder spielen draussen.	Die Kinder spielen draußen.
+positive	Der Schluessel fehlt.	Der Schlüssel fehlt.
+positive	Die Kueche ist sauber.	Die Küche ist sauber.
+positive	DIE BRUECKE AM FLUSS	DIE BRÜCKE AM FLUSS
+positive	Der Baecker macht auf.	Der Bäcker macht auf.
+positive	Please add this. Ein kleines Stueck Brot	Please add this. Ein kleines Stück Brot
+positive	Wir wuenschen euch alles Gute.	Wir wünschen euch alles Gute.
+positive	Die Loesung liegt nahe.	Die Lösung liegt nahe.
+positive	Ein heisses Bad	Ein heißes Bad
+positive	Das Wasser ist kuehl.	Das Wasser ist kühl.
+positive	Der Ruecken tut weh.	Der Rücken tut weh.
+positive	Wir muessen los.	Wir müssen los.
+positive	Die Gaeste kommen morgen.	Die Gäste kommen morgen.
+positive	Zwei Glaeser Wein	Zwei Gläser Wein
+positive	Es wird schon dunkel im Maerz.	Es wird schon dunkel im März.
+positive	Der neue Kuehlschrank ist leise.	Der neue Kühlschrank ist leise.
+positive	Ein grosser Hund	Ein großer Hund
+positive	Die Buecher stehen im Regal.	Die Bücher stehen im Regal.
+positive	She wrote Ein Brief fuer die Eltern	She wrote Ein Brief für die Eltern
+positive	Die Kinder moechten Eis.	Die Kinder möchten Eis.
+positive	Wir gehen zurueck.	Wir gehen zurück.
+positive	Das Maedchen wartet.	Das Mädchen wartet.
+positive	Der Saenger kommt aus Wien.	Der Sänger kommt aus Wien.
+positive	Die Haeuser am Hang	Die Häuser am Hang
+positive	Ich hoere gern Musik.	Ich höre gern Musik.
+positive	Das Fruehstueck ist fertig.	Das Frühstück ist fertig.
+positive	Ein gruener Apfel	Ein grüner Apfel
+positive	Wir koennen heute kommen.	Wir können heute kommen.
+positive	Der Preis ist guenstig.	Der Preis ist günstig.
+positive	Die Blaetter fallen.	Die Blätter fallen.
+positive	Das Fenster ist geoeffnet.	Das Fenster ist geöffnet.
+positive	One more line. Ich fahre nach Koeln.	One more line. Ich fahre nach Köln.
+positive	Die Aerztin kommt gleich.	Die Ärztin kommt gleich.
+positive	Wir sehen die Berge im Sueden.	Wir sehen die Berge im Süden.
+positive	Ein Spaziergang am fruehen Abend	Ein Spaziergang am frühen Abend
+positive	Der Koenig und sein Sohn	Der König und sein Sohn
+positive	Die Zuege fahren wieder.	Die Züge fahren wieder.
+positive	Ein Stueck Kaese	Ein Stück Käse
+positive	Der Baum traegt Obst.	Der Baum trägt Obst.
+positive	Wir treffen uns am grossen Flussufer.	Wir treffen uns am großen Flussufer.
+positive	DIE KATZE SCHLAEFT.	DIE KATZE SCHLÄFT.
+positive	Das Wetter wird schoener.	Das Wetter wird schöner.
+positive	Mein Ruecken ist wieder gesund.	Mein Rücken ist wieder gesund.
+positive	Wir fahren nach Muenchen.	Wir fahren nach München.
+positive	The label reads Die Farbe gefaellt mir.	The label reads Die Farbe gefällt mir.
+positive	Die Wohnung ist groesser.	Die Wohnung ist größer.
+positive	Das Auto faehrt gut.	Das Auto fährt gut.
+positive	Die Koffer stehen im Flur neben der Tuer.	Die Koffer stehen im Flur neben der Tür.
+positive	Eine kleine Aenderung	Eine kleine Änderung
+positive	Ein Treffen mit Freunden im Fruehling	Ein Treffen mit Freunden im Frühling
+positive	Das Buero schliesst bald.	Das Büro schließt bald.
+positive	Die Baeume wachsen schnell.	Die Bäume wachsen schnell.
+positive	Wir brauchen frische Kraeuter.	Wir brauchen frische Kräuter.
+positive	Der Wind weht kraeftig.	Der Wind weht kräftig.
+positive	Ein Besuch im Krankenhaus am naechsten Tag	Ein Besuch im Krankenhaus am nächsten Tag
+positive	Die Broetchen sind frisch.	Die Brötchen sind frisch.
+positive	Der Hund laeuft weg.	Der Hund läuft weg.
+positive	Please add this. Ein Gespraech mit dem Chef	Please add this. Ein Gespräch mit dem Chef
+positive	Der Lehrer erklaert das Problem.	Der Lehrer erklärt das Problem.
+positive	Die Frau oeffnet den Brief.	Die Frau öffnet den Brief.
+positive	Die Musik ist zu laut fuer uns.	Die Musik ist zu laut für uns.
+positive	Der Zug haelt in Bonn.	Der Zug hält in Bonn.
+positive	Die Gruppe faehrt weiter.	Die Gruppe fährt weiter.
+positive	Der Winter ist laenger als sonst.	Der Winter ist länger als sonst.
+positive	Die Hoehe des Turms	Die Höhe des Turms
+positive	Wir bestellen fuenf Karten.	Wir bestellen fünf Karten.
+positive	Die Miete steigt im naechsten Jahr.	Die Miete steigt im nächsten Jahr.
+positive	Der Arzt prueft die Werte.	Der Arzt prüft die Werte.
+positive	Die Schuhe sind zu gross.	Die Schuhe sind zu groß.
+positive	Der Kuchen schmeckt suess.	Der Kuchen schmeckt süß.
+positive	She wrote Das Team uebt jeden Tag.	She wrote Das Team übt jeden Tag.
+positive	Ein Bericht ueber das Wetter	Ein Bericht über das Wetter
+positive	Die Antwort ist richtig und vollstaendig.	Die Antwort ist richtig und vollständig.
+positive	Die Moebel sind neu.	Die Möbel sind neu.
+positive	Der Bruder raeumt auf.	Der Bruder räumt auf.
+positive	Eine Tuete Milch	Eine Tüte Milch
+positive	Die Strasse fuehrt zum Markt.	Die Straße führt zum Markt.
+positive	DER SCHUELER LIEST VOR.	DER SCHÜLER LIEST VOR.
+positive	Die Faehre kommt heute.	Die Fähre kommt heute.
+positive	Wir suchen eine guenstige Unterkunft.	Wir suchen eine günstige Unterkunft.
+positive	Die Eltern zaehlen die Kinder.	Die Eltern zählen die Kinder.
+positive	Die Pruefung beginnt um acht.	Die Prüfung beginnt um acht.
+positive	Der Zug faehrt puenktlich.	Der Zug fährt pünktlich.
+positive	One more line. Die Loesung ist einfach.	One more line. Die Lösung ist einfach.
+positive	Eine neue Moeglichkeit	Eine neue Möglichkeit
+positive	Der Baum blueht im April.	Der Baum blüht im April.
+positive	Die Frau laechelt.	Die Frau lächelt.
+positive	Wir gehen zu Fuss.	Wir gehen zu Fuß.
+positive	Ein Abend mit den Gaesten	Ein Abend mit den Gästen
+positive	Die Kinder sind muede.	Die Kinder sind müde.
+positive	Der See ist sehr schoen.	Der See ist sehr schön.
+positive	Ein kurzer Gruss aus Berlin	Ein kurzer Gruß aus Berlin
+positive	Das Konzert faellt aus.	Das Konzert fällt aus.
+positive	Die Strasse ist gesperrt.	Die Straße ist gesperrt.
+positive	Der Stuhl steht in der Naehe.	Der Stuhl steht in der Nähe.
+positive	Die Kinder lernen fuer die Schule.	Die Kinder lernen für die Schule.
+positive	The label reads Wir bestellen ein kuehles Bier.	The label reads Wir bestellen ein kühles Bier.
+positive	Das Bild haengt im Flur.	Das Bild hängt im Flur.
+positive	Ein Besuch beim Baecker	Ein Besuch beim Bäcker
+positive	Ich weiss es schon.	Ich weiß es schon.
+positive	Ein Stueck vom Glueck	Ein Stück vom Glück
+positive	Die Kinder hoeren ein Lied.	Die Kinder hören ein Lied.
+positive	Eine ruhige Nacht am See im Sueden	Eine ruhige Nacht am See im Süden
+positive	Der Weg ist kuerzer.	Der Weg ist kürzer.
+positive	Die Mutter traegt die Tasche.	Die Mutter trägt die Tasche.
+positive	Wir fahren durch den grossen Wald.	Wir fahren durch den großen Wald.
+positive	Die Schueler spielen Fussball.	Die Schüler spielen Fußball.
+positive	Der Computer gehoert mir.	Der Computer gehört mir.
+positive	Das Telefon klingelt staendig.	Das Telefon klingelt ständig.
+positive	Please add this. Die Jacke ist zu duenn.	Please add this. Die Jacke ist zu dünn.
+positive	Der Eingang ist links neben der Kueche.	Der Eingang ist links neben der Küche.
+positive	Ein Bild von der Kueste	Ein Bild von der Küste
+positive	Wir treffen uns am spaeten Nachmittag.	Wir treffen uns am späten Nachmittag.
+positive	Die Eltern wuenschen sich Ruhe.	Die Eltern wünschen sich Ruhe.
+positive	DAS GESPRAECH DAUERT LAENGER.	DAS GESPRÄCH DAUERT LÄNGER.
+positive	Die Sonne scheint durch die Baeume.	Die Sonne scheint durch die Bäume.
+positive	Wir fliegen zurueck nach Frankfurt.	Wir fliegen zurück nach Frankfurt.
+positive	Der Fruehling kommt bald.	Der Frühling kommt bald.
+positive	Ein weisses Auto	Ein weißes Auto
+positive	Ein Film ueber die Stadt	Ein Film über die Stadt
+positive	Die Strasse endet am See.	Die Straße endet am See.
+positive	Die Aepfel sind reif.	Die Äpfel sind reif.
+positive	She wrote Der Wind wird staerker.	She wrote Der Wind wird stärker.
+positive	Eine Reise durch Oesterreich	Eine Reise durch Österreich
+positive	Das Essen ist koestlich.	Das Essen ist köstlich.
+positive	Am Abend ist es kuehl.	Am Abend ist es kühl.
+positive	Ein Brief aus Zuerich	Ein Brief aus Zürich
+positive	Der Hund schlaeft unter dem Tisch.	Der Hund schläft unter dem Tisch.
+positive	Die Rechnung stimmt fuer mich.	Die Rechnung stimmt für mich.
+positive	Wir gruessen die Familie.	Wir grüßen die Familie.
+positive	Ein schoener Morgen	Ein schöner Morgen
+positive	Die Tuer zum Hof ist offen.	Die Tür zum Hof ist offen.
+positive	Eine Bruecke aus Holz	Eine Brücke aus Holz
+positive	Die Gruppe faehrt nach Norden.	Die Gruppe fährt nach Norden.
+positive	Der Lehrer stellt fuenf Fragen.	Der Lehrer stellt fünf Fragen.
+positive	One more line. Der Bus kommt zu spaet.	One more line. Der Bus kommt zu spät.
+positive	Die Nachbarn feiern draussen.	Die Nachbarn feiern draußen.
+positive	Die Antwort fehlt noch im naechsten Absatz.	Die Antwort fehlt noch im nächsten Absatz.
+positive	Eine Strasse mit vielen Geschaeften	Eine Straße mit vielen Geschäften
+positive	Der Arzt hoert zu.	Der Arzt hört zu.
+positive	Der kleine Zug faehrt ueber die Grenze.	Der kleine Zug fährt über die Grenze.
+positive	Wir suchen einen Platz am Fenster fuer zwei.	Wir suchen einen Platz am Fenster für zwei.
+positive	Der Wind kommt aus dem Sueden.	Der Wind kommt aus dem Süden.
+positive	Die Kinder halten die Haende hoch.	Die Kinder halten die Hände hoch.
+positive	Eine Pause fuer die ganze Klasse	Eine Pause für die ganze Klasse
+positive	Der Himmel ist bewoelkt.	Der Himmel ist bewölkt.
+positive	Die Stadt waechst schnell.	Die Stadt wächst schnell.
+positive	Die Gaeste warten vor dem Haus.	Die Gäste warten vor dem Haus.
+positive	The label reads Wir brauchen mehr Platz im Buero.	The label reads Wir brauchen mehr Platz im Büro.
+positive	Eine Uebung am Morgen	Eine Übung am Morgen
+positive	Der Fruehling ist zurueck.	Der Frühling ist zurück.
+literal	Leave the ledger open.	Leave the ledger open.
+literal	My team will resume work at noon.	My team will resume work at noon.
+literal	A simple test of the microphone	A simple test of the microphone
+literal	Can you repair the cable?	Can you repair the cable?
+literal	We are still in the queue.	We are still in the queue.
+literal	Check the date on the notice.	Check the date on the notice.
+literal	The new release looks stable.	The new release looks stable.
+literal	Tell us what happened.	Tell us what happened.
+literal	Please close the menu.	Please close the menu.
+literal	Where is the nearest cafe?	Where is the nearest cafe?
+literal	The annual budget report	The annual budget report
+literal	Bring the spare parts.	Bring the spare parts.
+literal	Turn right at the station.	Turn right at the station.
+literal	I like this version more.	I like this version more.
+literal	Our clients pay by card.	Our clients pay by card.
+literal	A quiet place to read	A quiet place to read
+literal	The test was easy to repeat.	The test was easy to repeat.
+literal	This photo looks great.	This photo looks great.
+literal	Buy a ticket for the concert.	Buy a ticket for the concert.
+literal	The train leaves in an hour.	The train leaves in an hour.
+literal	We can open an account.	We can open an account.
+literal	Use a private channel.	Use a private channel.
+literal	He sent me a file.	He sent me a file.
+literal	A map of the area	A map of the area
+literal	The phone is on silent.	The phone is on silent.
+literal	Save the changes to disk.	Save the changes to disk.
+literal	The speaker gave a short talk.	The speaker gave a short talk.
+literal	Check for a second copy.	Check for a second copy.
+literal	The final result was a draw.	The final result was a draw.
+literal	We need a break from work.	We need a break from work.
+literal	The school offers music classes.	The school offers music classes.
+literal	A casual dinner at home	A casual dinner at home
+literal	The table is near the door.	The table is near the door.
+literal	We left a message at reception.	We left a message at reception.
+literal	The shop sells spare batteries.	The shop sells spare batteries.
+literal	It was a warm afternoon.	It was a warm afternoon.
+literal	A strong wind from the west	A strong wind from the west
+literal	Our next meeting is on Friday.	Our next meeting is on Friday.
+literal	Open the file in another window.	Open the file in another window.
+literal	Everyone can join the game.	Everyone can join the game.
+literal	The painting is on loan.	The painting is on loan.
+literal	A small glass of water	A small glass of water
+literal	Take care on the road.	Take care on the road.
+literal	The evening show sold out.	The evening show sold out.
+literal	This book is hard to find.	This book is hard to find.
+literal	The order arrived on time.	The order arrived on time.
+literal	The engine stopped again.	The engine stopped again.
+literal	We saw an old castle.	We saw an old castle.
+literal	My brother likes to cook.	My brother likes to cook.
+literal	The concert begins at six.	The concert begins at six.
+literal	The page has no title.	The page has no title.
+literal	They moved into a new apartment.	They moved into a new apartment.
+literal	Add a dash of salt.	Add a dash of salt.
+literal	The dress is blue.	The dress is blue.
+literal	The hotel is fully booked.	The hotel is fully booked.
+literal	A question about the schedule	A question about the schedule
+literal	Call me in the morning.	Call me in the morning.
+literal	This picture is a classic.	This picture is a classic.
+literal	The post office opens late.	The post office opens late.
+literal	A better way to learn	A better way to learn
+literal	An update from the team	An update from the team
+literal	The camera has a timer.	The camera has a timer.
+literal	The student took notes.	The student took notes.
+literal	Set a reminder for tomorrow.	Set a reminder for tomorrow.
+literal	The garden needs water.	The garden needs water.
+literal	Their presentation was clear.	Their presentation was clear.
+literal	The children have a new toy.	The children have a new toy.
+literal	One last round of applause	One last round of applause
+literal	Run a second check.	Run a second check.
+literal	The plane lands after dark.	The plane lands after dark.
+literal	A list of common errors	A list of common errors
+literal	Install the local copy.	Install the local copy.
+literal	The door is locked.	The door is locked.
+literal	Print the invoice again.	Print the invoice again.
+literal	A basic exercise in logic	A basic exercise in logic
+literal	Use the latest edition.	Use the latest edition.
+literal	My jacket is in the car.	My jacket is in the car.
+literal	The screen looks bright.	The screen looks bright.
+literal	The next station is central.	The next station is central.
+literal	No extra charge for luggage	No extra charge for luggage
+literal	The letter is in the mail.	The letter is in the mail.
+literal	Join the class on time.	Join the class on time.
+literal	This service is free.	This service is free.
+literal	A week in the country	A week in the country
+literal	A walk through the forest	A walk through the forest
+literal	The nurse wrote a report.	The nurse wrote a report.
+literal	The photo shows a bridge.	The photo shows a bridge.
+literal	We found another route.	We found another route.
+literal	A new sign by the gate	A new sign by the gate
+literal	The meeting starts at nine.	The meeting starts at nine.
+literal	Use a smaller brush.	Use a smaller brush.
+literal	The gallery is closed today.	The gallery is closed today.
+literal	Check your email address.	Check your email address.
+literal	Send the parcel next week.	Send the parcel next week.
+literal	The car is ready to go.	The car is ready to go.
+literal	Fill in the blank space.	Fill in the blank space.
+literal	A ticket for the museum	A ticket for the museum
+literal	We met in the park.	We met in the park.
+literal	Please wait near the entrance.	Please wait near the entrance.
+literal	The garden is full of roses.	The garden is full of roses.
+literal	ResumeBuilder.run()	ResumeBuilder.run()
+literal	cafe_config_v3	cafe_config_v3
+literal	api/v1/manana?id=44	api/v1/manana?id=44
+literal	ueber-view.test	ueber-view.test
+literal	grossTotal += tax	grossTotal += tax
+literal	nino@example.net	nino@example.net
+literal	francois.demo@invalid.example	francois.demo@invalid.example
+literal	mueller+qa@example.org	mueller+qa@example.org
+literal	https://example.org/cafe/te?x=5	https://example.org/cafe/te?x=5
+literal	C:\Sandbox\facade\notes.md	C:\Sandbox\facade\notes.md
+literal	/var/tmp/senor/README	/var/tmp/senor/README
+literal	.github/workflows/resume.yaml	.github/workflows/resume.yaml
+literal	cargo test --release --quiet	cargo test --release --quiet
+literal	gcc -O2 -Wall main.c	gcc -O2 -Wall main.c
+literal	git switch feature/ueber	git switch feature/ueber
+literal	python -m http.server 8100	python -m http.server 8100
+literal	const char *label = "qa_03";	const char *label = "qa_03";
+literal	SELECT id FROM users WHERE active=1	SELECT id FROM users WHERE active=1
+literal	draft_ano_08.pdf	draft_ano_08.pdf
+literal	CMakeCache.txt.old	CMakeCache.txt.old
+literal	editor.language = "de-DE"	editor.language = "de-DE"
+literal	./bin/strasse_test	./bin/strasse_test
+literal	cancionFinal.xml	cancionFinal.xml
+literal	$HOME/Downloads/musica	$HOME/Downloads/musica
+literal	nuevaVersion2	nuevaVersion2
+literal	resume.css:92	resume.css:92
+literal	#francais2026	#francais2026
+literal	@technico_dev	@technico_dev
+literal	strg+shift+ue	strg+shift+ue
+literal	manana.todo	manana.todo
+literal	fixup! cafe-service	fixup! cafe-service
+literal	build-test_03.tar.gz	build-test_03.tar.gz
+literal	C:\dev\uebung\log.txt	C:\dev\uebung\log.txt
+literal	demo://sample.invalid/garcon	demo://sample.invalid/garcon
+literal	/home/demo/eleve/tool	/home/demo/eleve/tool
+literal	git log --oneline -5	git log --oneline -5
+literal	export LANG=es_ES.UTF-8	export LANG=es_ES.UTF-8
+literal	docs/uber/notes.rst	docs/uber/notes.rst
+literal	hotel_espana.zip	hotel_espana.zip
+literal	report-final_v4.docx	report-final_v4.docx
+literal	Please ask Rene about the order.	Please ask Rene about the order.
+literal	Jose called last Friday.	Jose called last Friday.
+literal	Andre needs a ticket.	Andre needs a ticket.
+literal	My friend Zoë lives here.	My friend Zoë lives here.
+literal	The sign says déjà vu.	The sign says déjà vu.
+literal	Read the résumé carefully.	Read the résumé carefully.
+literal	A piñata at the party	A piñata at the party
+literal	A glass of rosé wine	A glass of rosé wine
+literal	A walk through München	A walk through München
+literal	Café and tea are available.	Café and tea are available.
+literal	A story by García	A story by García
+literal	Send it to François today.	Send it to François today.
+literal	The word is Straße.	The word is Straße.
+literal	A note for Sofía	A note for Sofía
+literal	Two tickets to Bogotá	Two tickets to Bogotá
+literal	The team from Québec	The team from Québec
+literal	The town of Liège	The town of Liège
+literal	A portrait of Anaïs	A portrait of Anaïs
+literal	A letter from Düsseldorf	A letter from Düsseldorf
+literal	A message from Zürich	A message from Zürich
+literal	Café and tea are available.	Café and tea are available.
+literal	A story by García	A story by García
+literal	Send it to François today.	Send it to François today.
+literal	A note for Sofía	A note for Sofía
+literal	Two tickets to Bogotá	Two tickets to Bogotá
+literal	The team from Québec	The team from Québec
+literal	The town of Liège	The town of Liège
+literal	A portrait of Anaïs	A portrait of Anaïs
+literal	A letter from Düsseldorf	A letter from Düsseldorf
+literal	A message from Zürich	A message from Zürich
+ambiguous	Das ist ein guter Rat.	Das ist ein guter Rat.
+ambiguous	Die Masse der Erde	Die Masse der Erde
+ambiguous	Eine schwere Masse	Eine schwere Masse
+ambiguous	Wir essen in Massen.	Wir essen in Massen.
+ambiguous	Das Kleid passt gut.	Das Kleid passt gut.
+ambiguous	Der Bus muss warten.	Der Bus muss warten.
+ambiguous	Ich muss zum Arzt.	Ich muss zum Arzt.
+ambiguous	Das Glas ist nass.	Das Glas ist nass.
+ambiguous	Das Wasser floss schnell.	Das Wasser floss schnell.
+ambiguous	Die Tasse steht hier.	Die Tasse steht hier.
+ambiguous	Der neue Pass ist da.	Der neue Pass ist da.
+ambiguous	Ein Schloss aus Stein	Ein Schloss aus Stein
+ambiguous	Der Fluss ist breit.	Der Fluss ist breit.
+ambiguous	Ein Kuss zum Abschied	Ein Kuss zum Abschied
+ambiguous	Ein Riss in der Wand	Ein Riss in der Wand
+ambiguous	Der Schuss ging daneben.	Der Schuss ging daneben.
+ambiguous	Ein bisschen Zeit	Ein bisschen Zeit
+ambiguous	Die Klasse ist ruhig.	Die Klasse ist ruhig.
+ambiguous	Sie wissen es schon.	Sie wissen es schon.
+ambiguous	Wir lassen uns Zeit.	Wir lassen uns Zeit.
+ambiguous	Es gibt genug Essen.	Es gibt genug Essen.
+ambiguous	Wir essen im Garten.	Wir essen im Garten.
+ambiguous	Sie messen die Temperatur.	Sie messen die Temperatur.
+ambiguous	Die Kasse ist offen.	Die Kasse ist offen.
+ambiguous	Der Kaffee ist bitter.	Der Kaffee ist bitter.
+ambiguous	Ein Bild vom See	Ein Bild vom See
+ambiguous	Die neue Schule ist fertig.	Die neue Schule ist fertig.
+ambiguous	Das blaue Auto ist neu.	Das blaue Auto ist neu.
+ambiguous	Ein treuer Freund	Ein treuer Freund
+ambiguous	Er mag die neue Idee.	Er mag die neue Idee.
+ambiguous	Ein teures Buch	Ein teures Buch
+ambiguous	Die graue Katze	Die graue Katze
+ambiguous	Die Steuer ist hoch.	Die Steuer ist hoch.
+ambiguous	Ein Feuer im Wald	Ein Feuer im Wald
+ambiguous	Der Bauer hat ein Pferd.	Der Bauer hat ein Pferd.
+ambiguous	Eine Mauer aus Stein	Eine Mauer aus Stein
+ambiguous	Der Regen dauert an.	Der Regen dauert an.
+ambiguous	Der neue Kollege kommt.	Der neue Kollege kommt.
+ambiguous	Wir freuen uns sehr.	Wir freuen uns sehr.
+ambiguous	Sie schauen aus dem Fenster.	Sie schauen aus dem Fenster.
+ambiguous	Herr Mueller kommt um acht.	Herr Mueller kommt um acht.
+ambiguous	Frau Schneider schreibt an Herrn Weiss.	Frau Schneider schreibt an Herrn Weiss.
+ambiguous	Der Name ist Mueller.	Der Name ist Mueller.
+ambiguous	Die Firma Weiss AG ist hier.	Die Firma Weiss AG ist hier.
+ambiguous	Eine Nachricht an Herrn Gross	Eine Nachricht an Herrn Gross
+ambiguous	Ein Termin mit Frau Baer	Ein Termin mit Frau Baer
+ambiguous	Die Familie Schuetz ist hier.	Die Familie Schuetz ist hier.
+ambiguous	Die Adresse von Herrn Koch	Die Adresse von Herrn Koch
+ambiguous	Frau Maier liest die Zeitung.	Frau Maier liest die Zeitung.
+ambiguous	Ein Brief an Herrn Koenig	Ein Brief an Herrn Koenig
+disabled	Un cafe sans sucre	Un cafe sans sucre
+disabled	Le bebe dort encore.	Le bebe dort encore.
+disabled	Un arret de tram	Un arret de tram
+disabled	Mon pere parle italien.	Mon pere parle italien.
+disabled	La meteo annonce du vent.	La meteo annonce du vent.
+disabled	Le magasin ouvre tot.	Le magasin ouvre tot.
+disabled	Des legumes de saison	Des legumes de saison
+disabled	She wrote Une chambre avec fenetre	She wrote Une chambre avec fenetre
+disabled	La journee sera longue.	La journee sera longue.
+disabled	Un billet pour le theatre	Un billet pour le theatre
+disabled	Nous avons change de banque.	Nous avons change de banque.
+disabled	Voici la derniere version.	Voici la derniere version.
+disabled	Je cherche un medecin.	Je cherche un medecin.
+disabled	Le chateau domine le lac.	Le chateau domine le lac.
+disabled	Une equipe de nuit	Une equipe de nuit
+disabled	Les cles sont ici.	Les cles sont ici.
+disabled	El avion sale temprano.	El avion sale temprano.
+disabled	La comida esta lista.	La comida esta lista.
+disabled	Un poco de azucar	Un poco de azucar
+disabled	El rio cruza el valle.	El rio cruza el valle.
+disabled	Una tarde de musica	Una tarde de musica
+disabled	Se busca un tecnico.	Se busca un tecnico.
+disabled	La proxima semana	La proxima semana
+disabled	She wrote Una mesa de plastico	She wrote Una mesa de plastico
+disabled	El menu del domingo	El menu del domingo
+disabled	Un viaje por America	Un viaje por America
+disabled	La calle esta vacia.	La calle esta vacia.
+disabled	Una tienda de ropa para bebes	Una tienda de ropa para bebes
+disabled	Un vaso de agua fria	Un vaso de agua fria
+disabled	El hotel tiene piscina y balcon.	El hotel tiene piscina y balcon.
+disabled	Los pajaros cantan.	Los pajaros cantan.
+disabled	Un camino de montana	Un camino de montana
+recovery	Try ueber	Try ueber
+recovery	Draft spaeter	Draft spaeter
+recovery	Note buero	Note buero
+recovery	Skip schoene	Skip schoene
+recovery	Try naechste	Try naechste
+recovery	Draft fruehstuecken	Draft fruehstuecken
+recovery	Note strasse	Note strasse
+recovery	Skip draussen	Skip draussen
+recovery	Try schluessel	Try schluessel
+recovery	Draft kueche	Draft kueche
+recovery	Note bruecke	Note bruecke
+recovery	Skip baecker	Skip baecker
+recovery	Try stueck	Try stueck
+recovery	Draft wuenschen	Draft wuenschen
+recovery	Note loesung	Note loesung
+recovery	Skip heisses	Skip heisses
+recovery	Try kuehl	Try kuehl
+recovery	Draft ruecken	Draft ruecken
+recovery	Note muessen	Note muessen
+recovery	Skip gaeste	Skip gaeste
+recovery	Try glaeser	Try glaeser
+recovery	Draft maerz	Draft maerz
+recovery	Note kuehlschrank	Note kuehlschrank
+recovery	Skip grosser	Skip grosser
+recovery	Try buecher	Try buecher
+recovery	Draft moechten	Draft moechten
+recovery	Note zurueck	Note zurueck
+recovery	Skip maedchen	Skip maedchen
+recovery	Try saenger	Try saenger
+recovery	Draft haeuser	Draft haeuser
+recovery	Note hoere	Note hoere
+recovery	Skip fruehstueck	Skip fruehstueck

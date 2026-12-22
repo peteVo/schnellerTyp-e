@@ -10,6 +10,8 @@
 namespace st {
 namespace {
 
+QString isolatedDirectory;
+
 // The group is called "app", not "general": QSettings reserves the section name
 // "General" (case-insensitively) for keys that have no group, and writing a
 // group of that name produces a second [%General] section in the INI file which
@@ -18,6 +20,13 @@ const auto kEnabledKey   = QStringLiteral("app/enabled");
 const auto kLanguageKey  = QStringLiteral("app/language");
 const auto kStartHookKey = QStringLiteral("app/startHookOnLaunch");
 const auto kCycleChordKey = QStringLiteral("app/cycleChord");
+const auto kAppearanceKey = QStringLiteral("presentation/appearance");
+
+bool validAppearance(const QString& choice)
+{
+    return choice == QStringLiteral("system") || choice == QStringLiteral("system-colors")
+        || choice == QStringLiteral("retro-light") || choice == QStringLiteral("retro-dark");
+}
 
 } // namespace
 
@@ -62,9 +71,113 @@ QString Settings::cycleChord() const
     return settings_.value(kCycleChordKey, QStringLiteral("ctrl+shift")).toString();
 }
 
-void Settings::setCycleChord(const QString& chord)
+void Settings::stageEnabled(bool enabled)
 {
-    settings_.setValue(kCycleChordKey, chord);
+    sessionChanges_.insert(kEnabledKey, enabled);
+}
+
+void Settings::stageLanguageId(const QString& id)
+{
+    sessionChanges_.insert(kLanguageKey, id);
+}
+
+void Settings::stageCycleChord(const QString& chord)
+{
+    sessionChanges_.insert(kCycleChordKey, chord);
+}
+
+void Settings::stageEngineOption(const QString& engineId, const QString& key, const QString& value)
+{
+    sessionChanges_.insert(QStringLiteral("engines/") + engineId + QLatin1Char('/') + key, value);
+}
+
+bool Settings::saveSessionChanges()
+{
+    if (!saveValues(sessionChanges_))
+        return false;
+    sessionChanges_.clear();
+    return true;
+}
+
+QString Settings::appearance() const
+{
+    const auto choice = settings_.value(kAppearanceKey, QStringLiteral("system")).toString();
+    return validAppearance(choice) ? choice : QStringLiteral("system");
+}
+
+bool Settings::setAppearance(const QString& value)
+{
+    return validAppearance(value) && saveValues({{kAppearanceKey, value}});
+}
+
+bool Settings::saveValues(const QVariantMap& values)
+{
+    if (values.isEmpty())
+        return true;
+
+    // QSettings retains its first error. Use a fresh writer for each attempt
+    // against the same primary store so a failed save can be retried.
+    QSettings writer(settings_.format(), settings_.scope(), settings_.organizationName(), settings_.applicationName());
+    writer.setFallbacksEnabled(false);
+    writer.sync();
+    QVariantMap previous;
+    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
+        previous.insert(entry.key(), writer.value(entry.key()));
+    if (writer.status() != QSettings::NoError)
+        return false;
+
+    for (auto entry = values.cbegin(); entry != values.cend(); ++entry)
+        writer.setValue(entry.key(), entry.value());
+    writer.sync();
+    const auto matches = [&values](const QSettings& store) {
+        for (auto entry = values.cbegin(); entry != values.cend(); ++entry) {
+            if (store.value(entry.key()) != entry.value())
+                return false;
+        }
+        return true;
+    };
+    if (matches(writer)) {
+        if (writer.status() == QSettings::NoError)
+            return true;
+        if (writer.status() == QSettings::AccessError) {
+            // A temporary sharing violation can block atomic replacement.
+            // Sync the pending changes once via a fresh status object. Never
+            // restage values over another writer or bypass atomic saving.
+            QSettings retry(settings_.format(), settings_.scope(), settings_.organizationName(), settings_.applicationName());
+            retry.setFallbacksEnabled(false);
+            retry.sync();
+            if (matches(retry) && retry.status() == QSettings::NoError)
+                return true;
+        }
+    }
+
+    for (auto entry = previous.cbegin(); entry != previous.cend(); ++entry) {
+        if (writer.value(entry.key()) != values.value(entry.key()))
+            continue;
+        if (entry.value().isValid())
+            writer.setValue(entry.key(), entry.value());
+        else
+            writer.remove(entry.key());
+    }
+    writer.sync();
+    return false;
+}
+
+QRect Settings::windowBounds() const
+{
+    return settings_.value(QStringLiteral("presentation/windowBounds")).toRect();
+}
+
+QString Settings::windowPage() const
+{
+    return settings_.value(QStringLiteral("presentation/windowPage")).toString();
+}
+
+void Settings::setWindowLayout(const QRect& bounds, const QString& page)
+{
+    if (bounds.isValid())
+        settings_.setValue(QStringLiteral("presentation/windowBounds"), bounds);
+    settings_.setValue(QStringLiteral("presentation/windowPage"), page);
 }
 
 EngineOptions Settings::engineOptions(const QString& engineId) const
@@ -87,6 +200,15 @@ void Settings::setEngineOptions(const QString& engineId, const EngineOptions& op
     settings_.endGroup();
 }
 
+bool Settings::saveEngineOptions(const QString& engineId, const EngineOptions& options)
+{
+    const auto prefix = QStringLiteral("engines/") + engineId + QLatin1Char('/');
+    QVariantMap values;
+    for (const auto& [key, value] : options)
+        values.insert(prefix + QString::fromStdString(key), QString::fromStdString(value));
+    return saveValues(values);
+}
+
 EngineOptions Settings::applicationModes() const
 {
     EngineOptions result;
@@ -102,28 +224,48 @@ bool Settings::isNativeMode(std::string_view mode)
         || mode == "fr" || mode == "es";
 }
 
-bool Settings::validateApplicationModes(const EngineOptions& modes)
+std::optional<std::string> Settings::serializeApplicationModes(const EngineOptions& modes)
 {
     if (modes.size() > 128)
-        return false;
+        return std::nullopt;
+    std::string serialized;
     for (const auto& [program, mode] : modes) {
+        if (program.empty() || program.size() > MaxApplicationModeBytes || (!isNativeMode(mode) && mode != "literal"))
+            return std::nullopt;
         const auto name = QString::fromStdString(program);
-        if (name.isEmpty() || name.size() > 256 || name.contains(QRegularExpression(QStringLiteral("[\\s=;]")))
-            || (!isNativeMode(mode) && mode != "literal"))
-            return false;
+        if (name.size() > 256 || name.toStdString() != program)
+            return std::nullopt;
+        for (const auto c : name)
+            if (c.isSpace() || c.category() == QChar::Other_Control || c == QLatin1Char('=') || c == QLatin1Char(';'))
+                return std::nullopt;
+        if (!serialized.empty())
+            serialized += "; ";
+        serialized += program + "=" + mode;
+        if (serialized.size() > MaxApplicationModeBytes)
+            return std::nullopt;
     }
-    return true;
+    return serialized;
 }
 
 bool Settings::setApplicationModes(const EngineOptions& modes)
 {
-    if (!validateApplicationModes(modes))
+    if (!serializeApplicationModes(modes))
         return false;
     QVariantMap values;
     for (const auto& [name, mode] : modes)
         values.insert(QString::fromStdString(name), QString::fromStdString(mode));
     settings_.setValue(QStringLiteral("applications/modes"), values);
     return true;
+}
+
+QVariantMap Settings::windowsApplicationRules() const
+{
+    return settings_.value(QStringLiteral("applications/windowsRules")).toMap();
+}
+
+bool Settings::saveWindowsApplicationRules(const QVariantMap& rules)
+{
+    return saveValues({{QStringLiteral("applications/windowsRules"), rules}});
 }
 
 QString Settings::nativeLanguageId(const std::string& program) const
@@ -154,10 +296,24 @@ bool Settings::addLiteralWord(const QString& word)
 
 QString Settings::configDirectory()
 {
+    if (!isolatedDirectory.isEmpty())
+        return isolatedDirectory;
     const QString path =
         QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     QDir().mkpath(path);
     return path;
+}
+
+bool Settings::useIsolatedDirectory(const QString& directory)
+{
+    const QDir dir(directory);
+    if (!dir.isAbsolute() || !dir.exists() || !dir.isEmpty())
+        return false;
+    isolatedDirectory = dir.absolutePath();
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, isolatedDirectory);
+    QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, isolatedDirectory);
+    return true;
 }
 
 void Settings::sync() { settings_.sync(); }

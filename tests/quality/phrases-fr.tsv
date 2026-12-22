@@ -1,0 +1,29 @@
+positive	Voici la reponse attendue.	Voici la réponse attendue.
+positive	Il parle de la securite routière.	Il parle de la sécurité routière.
+positive	Je rentre de la bibliotheque.	Je rentre de la bibliothèque.
+positive	Nous avons vu un elephant.	Nous avons vu un éléphant.
+positive	La pluie a cesse cette nuit.	La pluie a cessé cette nuit.
+positive	La frontiere est ouverte.	La frontière est ouverte.
+positive	Por favor. Une idee pour demain.	Por favor. Une idée pour demain.
+positive	Gracias, la reception est ouverte.	Gracias, la réception est ouverte.
+literal	See the general section below.	See the general section below.
+literal	File saved to /srv/region.json today.	File saved to /srv/region.json today.
+literal	Write the address support@example.org here.	Write the address support@example.org here.
+ambiguous	Le bureau de la poste est ouvert.	Le bureau de la poste est ouvert.
+ambiguous	La ferme est au bout du chemin.	La ferme est au bout du chemin.
+ambiguous	Il reste dans la salle.	Il reste dans la salle.
+disabled	Vivo en la capital del estado.	Vivo en la capital del estado.
+disabled	Se trata de una decision dificil.	Se trata de una decision dificil.
+disabled	El jefe de la division sale hoy.	El jefe de la division sale hoy.
+disabled	Hablamos de la situacion actual.	Hablamos de la situacion actual.
+disabled	Me gusta la musica de este grupo.	Me gusta la musica de este grupo.
+disabled	Trabajo en el sector publico.	Trabajo en el sector publico.
+disabled	Fuimos a la estacion central.	Fuimos a la estacion central.
+disabled	Busco un hotel cerca del mar.	Busco un hotel cerca del mar.
+disabled	El precio de la entrada es alto.	El precio de la entrada es alto.
+disabled	Desde la ventana veo el jardin.	Desde la ventana veo el jardin.
+disabled	Quiero una copia de la version original.	Quiero una copia de la version original.
+disabled	Los trenes de la region son nuevos.	Los trenes de la region son nuevos.
+recovery	reguliere	reguliere
+recovery	eclaireuses	eclaireuses
+recovery	lecon	lecon

@@ -1,0 +1,16 @@
+positive	Ein Loewe rennt durch den Wald.	Ein Löwe rennt durch den Wald.
+positive	Das Gebaeude ist alt.	Das Gebäude ist alt.
+positive	Die Eltern koennen uns helfen.	Die Eltern können uns helfen.
+positive	Er schreibt ueber den Film.	Er schreibt über den Film.
+positive	La casa. Hier ist die Kueche.	La casa. Hier ist die Küche.
+positive	Le train. Wir fahren zurueck.	Le train. Wir fahren zurück.
+literal	Save the queue in a file.	Save the queue in a file.
+literal	The path is /etc/gruen.cfg today.	The path is /etc/gruen.cfg today.
+ambiguous	Ich muss den Text lesen.	Ich muss den Text lesen.
+ambiguous	Der Wagen steht vor der Bank.	Der Wagen steht vor der Bank.
+disabled	La llave de la puerta es nueva.	La llave de la puerta es nueva.
+disabled	Il cherche une maison dans le quartier.	Il cherche une maison dans le quartier.
+disabled	Vivo en un pueblo del norte.	Vivo en un pueblo del norte.
+disabled	Je vais au bureau de poste.	Je vais au bureau de poste.
+recovery	schaetzungen	schaetzungen
+recovery	schuelerinnen	schuelerinnen

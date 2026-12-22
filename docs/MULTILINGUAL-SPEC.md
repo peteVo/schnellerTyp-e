@@ -52,3 +52,172 @@ Examples are acceptance targets, not claims about current builds. Test committed
 Generate attested candidates with accent-folded lookup, including exact raw form. Normalize lookup keys separately from output (German ß/ss, French ligatures, Unicode canonical equivalence). Keep finite candidate lists and cap word length; deterministic tie-breaks favor raw. Phase 1 uses only selected-language candidates. Phase 2 uses lexical evidence plus bounded context and transformation penalty, calibrate on independent development/held-out fixtures, and measure abstention separately. Keep existing Vietnamese Telex/VNI and German exceptions. Context ephemeral, reset on focus/ordinary chords; no committed-word rewriting. No network model or user-word logging. Prioritize personal literals and explicit escape/undo; protect technical tokens and sensitive fields. Ctrl+Alt+V only works in profiles enabling VI; Ctrl+Alt+Z and native literal learning work for Automatic profiles. Preserve AltGr and system shortcut behavior.
 
 Use existing pinned wordfreq generator pattern; verify redistribution license/attribution, SHA-256 source digests, deterministic UTF-8 output and per-language limits. Prefer independent generated tables so FR/ES don't churn legacy data. License notices stay alongside data. Use authored/synthetic and appropriately licensed test corpora only. Test all-caps/title/mixed case, punctuation, precomposed/decomposed Unicode, empty/long words, backspace, Escape, undo/force, rapid typing and field boundaries. Report precision/recall/abstention by profile, not a single misleading accuracy number. Safety assertions: no crossing committed text/focus, no unsafe edits, no password transforms in supported native sensitive fields, no unsolicited network. Exact gates in PLANS.md.
+
+## Stable Automatic selection in the 0.7.0 candidate
+
+European Automatic and the three corresponding pairwise profiles retain a
+language category and a short-lived grammatical cue. They never revisit
+a committed word. In
+European mode, a strong French/Spanish tie can preserve an established
+language or let both compete on the next word. A common word such as
+`plan` can carry established context across a close tie with English
+without independently choosing French or Spanish. An existing accented
+spelling can supply evidence without changing the displayed text. A reset
+discards both categories.
+
+Very short words have a separate cue that expires at a second space,
+quotation mark or other boundary. In established French, a lowercase
+finite form of être can support `à` over the verb `a`. A French word
+ending in `é` after an auxiliary can carry that cue, as in `est arrivé à`.
+This needs at least four letters to exclude `été`, which can also mean
+summer. In Spanish, a determiner, degree word, negation, form of ser
+or preposition such as `sin` can support comparative `más` over the
+conjunction `mas`. The shared forms `es`, `son` and `era` require
+prior Spanish context and lowercase input. Shared articles alone
+are insufficient. Both inferences require lowercase input, a leading
+accented dictionary spelling and the usual competition against other
+languages. A longer token replaces the provisional preview. Personal
+literals, technical tokens and Escape still take priority.
+
+French/English, Spanish/English and German/English can also abstain when
+the previous unchanged word strongly favors a disabled language and
+the current word also occurs in that language. French/English can preserve
+the Spanish phrase `una reflexion` while still composing `une réflexion`.
+The disabled language never supplies output. The cue normally expires
+at the next word. An attested German adjective form can extend it to
+one following capitalized word in the German dictionary. This keeps
+`Eine geniale Idee` literal in French/English. A short common French
+and Spanish word can carry an unambiguous disabled-language cue one
+word further. For instance, Spanish/English keeps `dans la region`
+literal. An exact plain dictionary entry can support abstention at
+a lower frequency than a spelling needing accents. A short common
+German word such as `fast` can also carry a German cue if it competes
+with the enabled languages. A stronger competing spelling can still win. Consecutive
+shared words cannot extend the cue again. A sentence boundary or focus
+reset clears it. No previous text is stored in the cue.
+
+In the French and Spanish pairwise modes, a less frequent word can
+also identify the other language if it has no competing entry in
+English, German or the enabled language. Require four or more letters,
+no internal capitals and a score of at least 3.75 Zipf. Protect only
+a following lowercase word with an unchanged spelling scoring at least
+5.00 Zipf and within 0.55 of the proposed conversion or stronger.
+This hint cannot propagate through a connector. An abrupt switch can
+still need an explicit accent when the next word has both readings.
+
+When German is disabled, compare the unchanged token with both the
+literal German dictionary entry and the key formed by folding `ae`,
+`oe` and `ue` to umlauts. A strong match can prevent an unwanted
+accent on a following German word. It cannot emit German text.
+
+French distinguishes attested present and participle forms after a limited
+set of subjects and auxiliaries. A plain verb and its participle can also
+be distinguished when the corresponding regular infinitive is attested.
+For a four-letter verb after avoir, also require a matching feminine
+and plural participle before using this evidence. An English article
+alone cannot supply an auxiliary cue.
+After a form of être, the additional regular participle check requires
+a matching infinitive, feminine and plural. Any accent on the stem must
+match across all three forms. An established French phrase followed by
+a lowercase auxiliary also allows the future `sera`. In that context,
+a plain form up to 0.55 Zipf more frequent can lose only if both
+agreement forms lead their alternatives by at least 0.20 each.
+After Spanish `se`, an attested third-person
+past in `-ó` can win over a first-person present in `-o` or a competing
+noun when supported by the matching `-ar` infinitive and `-aron` plural.
+A frequent infinitive and `-ado` participle can also support a less
+common past tense if it already outranks the plain spelling and other
+accented forms. Both checks are limited to lowercase words in context.
+
+After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
+can carry present-tense evidence to the next word. After an established
+French word the auxiliary `a` can tie the English article. A verified
+participle can use the grammatical cue through that tie. Forms of
+avoir such as `avaient` and `aurait` also provide evidence. Some elisions
+carry the same cues through an internal straight or curly apostrophe.
+For example, `j’ai` can support a past participle, `qu'elle` a present
+tense and `s'est` a participle with agreement. The prefix and following
+form must be compatible. The engine preserves the apostrophe itself.
+An independently attested
+regular plural can instead support a noun after a French determiner
+or the contractions `du`, `au`, `del` and `al`. In European mode
+the French reading of `du` can compete with the German pronoun.
+Established German context prevents the extra French cue. A capitalized
+`Al` or `Del` following English gets no extra Spanish cue.
+
+Spanish uses determiner, vowel and stress evidence. It checks for competing
+ordinary verbs before using early stress as extra evidence. After a
+Spanish determiner, a leading singular and a confident plural with
+identical stem and stress can together support the noun even when
+English has a competing spelling. This includes consonant plurals
+in `-es` such as `álbumes`. Shared articles and contractions get no
+additional support from this rule. A competing
+French participle can lose to a noun after an article if the regular
+plural independently supports the noun. Selected Spanish possessives
+and demonstratives can provide similar evidence. A contextual Spanish
+ñ can also use this check. Each plural must clear the ordinary confidence
+test and match the proposed singular exactly before its suffix. These cues
+cannot distinguish every switch of language, proper name or regional
+spelling. For example, French and Spanish can both start with the same
+ASCII words `La reunion`. The user must supply the accent when the intent
+cannot be established at the word boundary.
+
+In European mode a shared article can precede a common literal noun
+in one language and a possible
+accent in the other. When the evidence is nearly tied, keep the literal.
+This can miss an intended accent at the start of a sentence.
+
+For less frequent French and Spanish words the pairwise and European
+automatic profiles can consult a separate vocabulary after a matching
+language cue. Only lowercase ASCII words of six or more letters qualify.
+Each key has just one spelling across the checked source lists. Below
+2.25 Zipf, the vocabulary requires at least seven letters. Below
+2.00 Zipf, only Spanish words of nine or more letters scoring at
+least 1.75 qualify, excluding final accented vowels to avoid confusion
+with less frequent present-tense verbs.
+Only a specific language cue or a French elision can then remove the
+default score for an unknown word. A shared French/Spanish article
+alone in European mode is insufficient. Existing spelling choices take
+precedence, and the same margin against competing spellings applies.
+Unknown names and specialized terms may be missing from the source lists.
+
+In German/English and European modes, German context can support an
+umlaut in a compound with a linking `s` or a word with an adjective or
+genitive ending. This requires at least seven input letters, lowercase
+or initial capital, and no plain entry in the English or German frequency
+tables. The engine checks both parts of a compound separately and reduces
+its score again when it also removes an ending to look up the stem.
+
+If these checks find no spelling, an umlaut compound of at least nine
+rendered letters can reach the minimum conversion score in German
+context. Both components must have at least four letters and separate
+entries scoring at least 3.20 Zipf. The same split test on the raw
+word vetoes the fallback if any split succeeds. Words containing
+`ss` are excluded from this extra check to avoid partial changes.
+
+After established German, a frequent lowercase word of two or three
+letters can tie another language. For example, `des` occurs in both
+French and German. For one following word only, the German reading
+can support a long umlaut spelling. A competing plain entry prevents
+the additional context bonus. The cue does not support a change from
+ss to sharp S alone and cannot extend itself across another tie.
+
+The same profiles can corroborate an infrequent umlaut in established
+German context. The spelling must occur both in wordfreq and in a
+separate German spelling list. A competing digraph spelling, an
+alternate French or Spanish fold or an English or Vietnamese entry
+excludes that key. The supplement has no sharp-S entries. It can only
+support a spelling already produced with the current German options.
+It cannot establish context by itself. The ordinary winning margin,
+literal overrides and protection of technical tokens still apply.
+
+An unattested sharp S does not
+invalidate a separately supported umlaut in the same word. The alternate
+spelling also keeps ss when the source attests a competing capitalized
+noun and both its -e and -en forms. German rendering respects the
+configured digraph exceptions. The engine
+retains an attested `ss` spelling when the source list supports its
+sharp-S alternative only with different capitalization. Both legacy
+Vietnamese-first profiles retain their previous policy. Use Escape before
+the word boundary for a literal spelling. Standalone French and Spanish
+also offer explicit compose.

@@ -374,18 +374,108 @@ void testGermanEnglish()
           U"MÖCHTE Für Straße STRASSE ", *engine);
     check("auto-de-en/disabled languages", U"heens nuawx ww etudiant manana ",
           U"heens nuawx ww etudiant manana ", *engine);
+    check("German mode preserves French after strong cue", U"Le gouvernement russe. Une grosse pierre. ",
+          U"Le gouvernement russe. Une grosse pierre. ", *engine);
+    check("German mode returns to German", U"Une grosse pierre. Eine grosse Stadt. ",
+          U"Une grosse pierre. Eine große Stadt. ", *engine);
+    check("German mode ignores foreign cue after reset", U"Une. Grosse Stadt. ",
+          U"Une. Große Stadt. ", *engine);
     check("auto-de-en/technical literals",
           U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
           U"strasse.cpp https://strasse.test/fuer moechte() strasse[0] fuer+shop@strasse.net moechte_count ",
           *engine);
     check("auto-de-en/Unicode token", U"ñmoechte x\u0301strasse schon für ",
           U"ñmoechte x\u0301strasse schon für ", *engine);
+    check("German independent umlaut and ss", U"Die Schuesse. Die Nuesse. Die Schloesser. ",
+          U"Die Schüsse. Die Nüsse. Die Schlösser. ", *engine);
+    check("German attested sharp s and umlaut", U"Viele Gruesse. Die Fuesse. ",
+          U"Viele Grüße. Die Füße. ", *engine);
+    check("German technical ss", U"Nuesse.csv Schuesse_1 ", U"Nuesse.csv Schuesse_1 ", *engine);
+    check("German lowercase past forms", U"Das Wasser floss ruhig. Sie schoss ein Tor. ",
+          U"Das Wasser floss ruhig. Sie schoss ein Tor. ", *engine);
+    check("German lowercase participle", U"Er hat geschossen. Sie schossen. ",
+          U"Er hat geschossen. Sie schossen. ", *engine);
+    check("German distinct noun", U"Das Floss schwimmt. ", U"Das Floß schwimmt. ", *engine);
+    check("German literal noun", U"Die Rasse. Die Rassen. ", U"Die Rasse. Die Rassen. ", *engine);
+    check("German noun families with literal ss", U"Die Russen. Die Flossen. Die Geschosse. ",
+          U"Die Russen. Die Flossen. Die Geschosse. ", *engine);
+    check("German sharp s without competing family", U"Die Strassen. Der Fuss. ",
+          U"Die Straßen. Der Fuß. ", *engine);
+    check("German compound linking s", U"Die Fruehlingsrolle. Die Ausstellungsraeume. ",
+          U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
+    check("German compound with less frequent second part", U"Die Kirchtuerme. Die Gartenabfaelle. ",
+          U"Die Kirchtürme. Die Gartenabfälle. ", *engine);
+    check("German compound with less frequent first part", U"Der Duenenpark. ",
+          U"Der Dünenpark. ", *engine);
+    check("German component guards", U"Open Duenenpark. Die DuenenPark. Der Duenenpark.exe ",
+          U"Open Duenenpark. Die DuenenPark. Der Duenenpark.exe ", *engine);
+    check("German incomplete components", U"Der Duenenxyz. Die Xyzabfaelle. ",
+          U"Der Duenenxyz. Die Xyzabfaelle. ", *engine);
+    check("German competing plain compound", U"Die Caesaraugusta. ",
+          U"Die Caesaraugusta. ", *engine);
+    check("German weak compound with ambiguous ss", U"Die Gefaesswaende. ",
+          U"Die Gefaesswaende. ", *engine);
+    check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
+    check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
+    check("German adjective with a rare stem", U"Eine fuehlbare Verbesserung. ",
+          U"Eine fühlbare Verbesserung. ", *engine);
+    check("German adjective with a rare inflection", U"Die abfaelligen Worte. ",
+          U"Die abfälligen Worte. ", *engine);
+    check("German compound with a rare noun", U"Die Waermepumpentechnik. ",
+          U"Die Wärmepumpentechnik. ", *engine);
+    check("German rare stem limits", U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ",
+          U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ", *engine);
+    check("German rare form stays literal in a path", U"Die Waermepumpentechnik.pdf ",
+          U"Die Waermepumpentechnik.pdf ", *engine);
+    check("German infrequent umlauts", U"Mein Lebensgefaehrte. Ich veraendere mich. ",
+          U"Mein Lebensgefährte. Ich verändere mich. ", *engine);
+    check("German infrequent noun", U"Die Pensionaere warten. ", U"Die Pensionäre warten. ", *engine);
+    check("German short connector and uncommon word", U"Es war in ueberfuellten Hallen. ",
+          U"Es war in überfüllten Hallen. ", *engine);
+    check("German connector preserves English and names", U"Es war in gross numbers. Es war in Mueller. ",
+          U"Es war in gross numbers. Es war in Mueller. ", *engine);
+    check("German connector cannot chain", U"Es war in in ueberfuellten Hallen. ",
+          U"Es war in in ueberfuellten Hallen. ", *engine);
+    check("German connector needs previous German", U"Read in ueberfuellten files. ",
+          U"Read in ueberfuellten files. ", *engine);
+    typeKeys(*engine, U"Es war in ");
+    engine->reset();
+    checkTrue("German connector ends on reset", typeKeys(*engine, U"ueberfuellten ") == U"ueberfuellten ");
+    check("German supplemental guards", U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ",
+          U"Open Pensionaere. Die Pensionaere.pdf Die PensiOnaere. ", *engine);
+    typeKeys(*engine, U"Die ");
+    engine->reset();
+    checkTrue("German supplemental focus reset", typeKeys(*engine, U"Pensionaere ") == U"Pensionaere ");
+    check("German derived spellings need context", U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ",
+          U"Open Fruehlingsrolle. Die Ausstellungsraeume.jpg ", *engine);
+    check("German mixed case stays literal", U"Die FruehlingsRolle. ", U"Die FruehlingsRolle. ", *engine);
+    check("German compound needs both parts", U"Die Fruehlingsxyz. Die Xyzsraeume. ",
+          U"Die Fruehlingsxyz. Die Xyzsraeume. ", *engine);
+    engine->applyOptions({{"literalWords", "Fruehlingsrolle"}});
+    check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
+    engine->applyOptions({{"literalWords", "pensionaere"}});
+    check("German supplement respects personal literals", U"Die Pensionaere ", U"Die Pensionaere ", *engine);
+    engine->applyOptions({});
+    engine->applyOptions({{"umlauts", "false"}});
+    check("German supplement respects options", U"Die Pensionaere. ", U"Die Pensionaere. ", *engine);
+    check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
+    check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
+    engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
     check("auto-de-en/personal literals", U"Die Strasse. fuer ",
           U"Die Strasse. für ", *engine);
     engine->applyOptions({});
 
     st::CompositionSession composition(std::move(engine));
+    for (const auto letter : std::u32string_view(U"Die"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
+    for (const auto letter : std::u32string_view(U"Pensionaere"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Escape));
+    const auto recovered = composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
+    checkTrue("Escape restores a German supplemental word", recovered.commit && recovered.text == U"Pensionaere ");
+    composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
     auto altGr = st::KeyEvent::character_(U'@');
@@ -433,6 +523,466 @@ void testCombinedProfiles()
               && std::none_of(listed.begin(), listed.end(), [](const auto& profile) {
                   return profile.id == "auto-multilingual";
               }));
+    auto spanish = registry.create("auto-es-en");
+    auto western = registry.create("auto-european");
+    check("European shared article", U"La orquidea. Un abecedaire. ",
+          U"La orquídea. Un abécédaire. ", *western);
+    check("European shared article conflict", U"La decision ", U"La decision ", *western);
+    check("European context carries over article", U"Voici la decision. Tomamos la decision. ",
+          U"Voici la décision. Tomamos la decisión. ", *western);
+    check("European preserve French homograph", U"Il faut tuer le temps. ",
+          U"Il faut tuer le temps. ", *western);
+    check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
+    check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German adjective with a rare stem", U"Die einsatzfaehige Gruppe. ",
+          U"Die einsatzfähige Gruppe. ", *western);
+    check("European German inflected stem", U"Die feinfühlige Person. Die feinfuehligen Kinder. ",
+          U"Die feinfühlige Person. Die feinfühligen Kinder. ", *western);
+    check("European German noun with a rare component", U"Die Luftwaermepumpen. ",
+          U"Die Luftwärmepumpen. ", *western);
+    check("European rare stem outside German", U"Read Waermepumpentechnik. Les Luftwaermepumpen. ",
+          U"Read Waermepumpentechnik. Les Luftwaermepumpen. ", *western);
+    check("European German component evidence", U"Der Duenenpark. Die Gartenabfaelle. ",
+          U"Der Dünenpark. Die Gartenabfälle. ", *western);
+    check("European compound after English", U"Open Gartenabfaelle. ",
+          U"Open Gartenabfaelle. ", *western);
+    check("European German genitive after a shared article", U"Die Wahl des Kapitaens. ",
+          U"Die Wahl des Kapitäns. ", *western);
+    check("European German connector respects technical tokens", U"Die Wahl des Kapitaens.txt ",
+          U"Die Wahl des Kapitaens.txt ", *western);
+    check("European German connector does not force sharp S", U"Es war in gross numbers. ",
+          U"Es war in gross numbers. ", *western);
+    check("European German context supplement", U"Die Pensionaere. Das ist unpersoenlich. ",
+          U"Die Pensionäre. Das ist unpersönlich. ", *western);
+    check("European supplement needs German context", U"Voici Pensionaere. Los Pensionaere. ",
+          U"Voici Pensionaere. Los Pensionaere. ", *western);
+    check("European German casing", U"Es floss. Ein Floss. ", U"Es floss. Ein Floß. ", *western);
+    check("European context across cognates", U"El plan de la region. Une radio de la region. ",
+          U"El plan de la región. Une radio de la région. ", *western);
+    check("European shared adjective", U"Esta simple decision. Cette simple decision. ",
+          U"Esta simple decisión. Cette simple décision. ", *western);
+    check("European neutral and switched context", U"Un plan de la region. El plan is our final decision. ",
+          U"Un plan de la region. El plan is our final decision. ", *western);
+    check("European sentence resets evidence", U"El plan. La region. ", U"El plan. La region. ", *western);
+    check("European Spanish nouns stay literal", U"La serie. Una serie. El general. ",
+          U"La serie. Una serie. El general. ", *western);
+    check("European French and Spanish nouns", U"Une serie. Una serie. Une version. ",
+          U"Une série. Una serie. Une version. ", *western);
+    check("auto-es-en/option argument and following prose",
+          U"grep --pattern  manana manana ", U"grep --pattern  manana mañana ", *spanish);
+    check("auto-es-en/attached option value has no spillover",
+          U"grep --pattern=manana manana ", U"grep --pattern=manana mañana ", *spanish);
+    typeKeys(*spanish, U"grep -n ");
+    spanish->reset();
+    checkTrue("auto-es-en/focus reset drops option context", typeKeys(*spanish, U"manana ") == U"mañana ");
+    auto french = registry.create("auto-fr-en");
+    check("French mode keeps German quantifier", U"Wenn alle gehen. Nur alles zusammen. ",
+          U"Wenn alle gehen. Nur alles zusammen. ", *french);
+    check("French mode recognizes German digraph context", U"Fuer alle. Ueber fast alles. ",
+          U"Fuer alle. Ueber fast alles. ", *french);
+    check("French mode keeps German precomposed context", U"Für alle. Über fast alles. ",
+          U"Für alle. Über fast alles. ", *french);
+    check("French mode leaves German verb alone", U"Ich moechte alles sehen. ",
+          U"Ich moechte alles sehen. ", *french);
+    check("German digraph cannot select German", U"Fuer schoene Haeuser. ",
+          U"Fuer schoene Haeuser. ", *french);
+    check("French continues after a German cue", U"Fuer securite. Fuer. Idee fixe. ",
+          U"Fuer sécurité. Fuer. Idée fixe. ", *french);
+    check("French mode keeps German adjective", U"Eine geniale Idee. ", U"Eine geniale Idee. ", *french);
+    check("German adjective cue expires at sentence end", U"Eine geniale Idee. Idee fixe. ",
+          U"Eine geniale Idee. Idée fixe. ", *french);
+    typeKeys(*french, U"Eine geniale ");
+    french->reset();
+    checkTrue("German adjective cue clears on focus", typeKeys(*french, U"Idee ") == U"Idée ");
+    check("French mode resumes French", U"Wenn alle gehen. Il est alle au parc. ",
+          U"Wenn alle gehen. Il est allé au parc. ", *french);
+    check("auto-fr-en/keeps context across opening guillemet",
+          U"Le texte contient « DEPART ». ", U"Le texte contient « DÉPART ». ", *french);
+    check("auto-fr-en/ambiguous cross-language spelling",
+          U"La reunion es el jueves. ", U"La reunion es el jueves. ", *french);
+    check("auto-es-en/ambiguous cross-language spelling",
+          U"La reunion a lieu jeudi. ", U"La reunion a lieu jeudi. ", *spanish);
+    check("French mode leaves Spanish context alone", U"Una reflexion. Los comites. ",
+          U"Una reflexion. Los comites. ", *french);
+    check("Spanish mode leaves French context alone", U"Une reflexion. Il sera ici. ",
+          U"Une reflexion. Il sera ici. ", *spanish);
+    check("Spanish verb outside French and English", U"Trabajan tres personas. Juegan tres partidos. ",
+          U"Trabajan tres personas. Juegan tres partidos. ", *french);
+    check("French verb outside Spanish and English", U"Ils ecrivent afin de comprendre. ",
+          U"Ils ecrivent afin de comprendre. ", *spanish);
+    check("Spanish evidence cannot force a spelling", U"Viajan securite. ",
+          U"Viajan sécurité. ", *french);
+    check("French evidence cannot force a spelling", U"Cherchent cancion. ",
+          U"Cherchent canción. ", *spanish);
+    check("Spanish verb cue ends at punctuation", U"Trabajan. Tres bien. ",
+          U"Trabajan. Très bien. ", *french);
+    check("Spanish mode accepts capitalized switch", U"Cherchent Sera posible. ",
+          U"Cherchent Será posible. ", *spanish);
+    check("French mode after a file", U"Trabajan.csv tres bien. ",
+          U"Trabajan.csv très bien. ", *french);
+    typeKeys(*french, U"Juegan ");
+    french->reset();
+    checkTrue("Reset forgets a distinctive verb", typeKeys(*french, U"tres ") == U"très ");
+    check("Spanish connector in French mode", U"Pero en general. Mas de tres. ",
+          U"Pero en general. Mas de tres. ", *french);
+    check("French connector in Spanish mode", U"Et la region. Par la television. ",
+          U"Et la region. Par la television. ", *spanish);
+    check("Spanish switch with clear evidence", U"Et la seccion. Par la cancion. ",
+          U"Et la sección. Par la canción. ", *spanish);
+    check("French switch with clear evidence", U"Pero en securite. Mas de sante. ",
+          U"Pero en sécurité. Mas de santé. ", *french);
+    check("Spanish noun after a shared article", U"Busca un precedente. ",
+          U"Busca un precedente. ", *french);
+    check("French noun after a shared article", U"Elle cherche un indice. ",
+          U"Elle cherche un indice. ", *spanish);
+    check("Switch after a shared article", U"Avec un nino. ", U"Avec un niño. ", *spanish);
+    check("German adverb in French mode", U"Jetzt sind fast alle da. ",
+          U"Jetzt sind fast alle da. ", *french);
+    check("German pronoun in Spanish mode", U"Ob es daran liegt. ",
+          U"Ob es daran liegt. ", *spanish);
+    check("Switch after German adverb", U"Jetzt fast securite. ",
+          U"Jetzt fast sécurité. ", *french);
+    typeKeys(*french, U"Sind fast ");
+    french->reset();
+    checkTrue("Reset forgets a German connector", typeKeys(*french, U"alle ") == U"allé ");
+    check("Repeated connector cannot extend phrase", U"Pero en la general. ",
+          U"Pero en la général. ", *french);
+    check("Foreign phrase ends at punctuation", U"Dans la reflexion. Dans la. Reflexion. ",
+          U"Dans la reflexion. Dans la. Reflexión. ", *spanish);
+    check("Foreign connector expires after one word", U"Dans la zone una region. ",
+          U"Dans la zone una región. ", *spanish);
+    typeKeys(*spanish, U"Dans la ");
+    spanish->reset();
+    checkTrue("Reset forgets a disabled phrase", typeKeys(*spanish, U"reflexion ") == U"reflexión ");
+    check("French mode resumes after switching", U"Una reflexion. Une reflexion. ",
+          U"Una reflexion. Une réflexion. ", *french);
+    check("Spanish mode resumes after switching", U"Une reflexion. Una reflexion. ",
+          U"Une reflexion. Una reflexión. ", *spanish);
+    typeKeys(*french, U"Una ");
+    french->reset();
+    checkTrue("French focus reset drops foreign evidence", typeKeys(*french, U"reflexion ") == U"réflexion ");
+    check("French present and participle", U"Elle recupere tout. Nous avons recupere tout. ",
+          U"Elle récupère tout. Nous avons récupéré tout. ", *french);
+    check("French reversed frequency order", U"Il prepare le repas. Ils ont prepare le repas. ",
+          U"Il prépare le repas. Ils ont préparé le repas. ", *french);
+    check("French auxiliary after subject", U"Elle a achete du pain. Elle achete du pain. ",
+          U"Elle a acheté du pain. Elle achète du pain. ", *french);
+    check("French preserves English article", U"Please send a resume today. ",
+          U"Please send a resume today. ", *french);
+    check("French punctuation ends grammar", U"Nous avons. prepare ", U"Nous avons. prepare ", *french);
+    typeKeys(*french, U"Ils ont ");
+    french->reset();
+    checkTrue("French focus ends grammar", typeKeys(*french, U"prepare ") == U"prepare ");
+    check("Spanish noun and verb", U"El calculo es simple. Yo calculo el total. ",
+          U"El cálculo es simple. Yo calculo el total. ", *spanish);
+    check("Spanish tense ambiguity", U"El termino es nuevo. Yo termino pronto. ",
+          U"El término es nuevo. Yo termino pronto. ", *spanish);
+    check("Spanish valid raw noun", U"El estudio sigue abierto. ", U"El estudio sigue abierto. ", *spanish);
+    check("French location after a verb", U"Elle est a Brest. Nous sommes a bord. ",
+          U"Elle est à Brest. Nous sommes à bord. ", *french);
+    check("European French preposition", U"Ils sont a table. Il est a Nice. ",
+          U"Ils sont à table. Il est à Nice. ", *western);
+    check("French preposition after a passive", U"Le port est situe a Brest. ",
+          U"Le port est situé à Brest. ", *french);
+    check("European preposition after a participle", U"Il est arrive a Paris. ",
+          U"Il est arrivé à Paris. ", *western);
+    check("French noun before avoir", U"La marche a lieu ici. Le comite a vote. ",
+          U"La marche a lieu ici. Le comité a voté. ", *french);
+    check("French participle followed by technical text", U"Il est arrive a.txt ",
+          U"Il est arrivé a.txt ", *french);
+    check("French short participle and direct accents", U"Elle a joue. Le marché a fermé. ",
+          U"Elle a joué. Le marché a fermé. ", *western);
+    check("English article and short homographs", U"Cast a vote. Pick a rate. Hold a pose. ",
+          U"Cast a vote. Pick a rate. Hold a pose. ", *western);
+    check("French short participle literal suffix", U"Il a vote.md ",
+          U"Il a vote.md ", *french);
+    check("French participle cue expires", U"Il est arrive. A vote. ",
+          U"Il est arrivé. A vote. ", *french);
+    check("French auxiliary and English article", U"Il a fini. Buy a ticket. EST a ",
+          U"Il a fini. Buy a ticket. EST a ", *french);
+    check("French location technical forms", U"Elle est a.py Il est a@b.fr ",
+          U"Elle est a.py Il est a@b.fr ", *french);
+    check("French preposition after an infinitive", U"Il faut penser a tout. ",
+          U"Il faut penser à tout. ", *french);
+    check("European French plural verb", U"Ils arrivent a temps. ",
+          U"Ils arrivent à temps. ", *western);
+    check("French noun before auxiliary", U"Le dossier a disparu. Le quartier a change. ",
+          U"Le dossier a disparu. Le quartier a changé. ", *french);
+    check("English nominal after article", U"We need a change. It was a double. ",
+          U"We need a change. It was a double. ", *western);
+    check("English homograph in a French phrase", U"Le verbe changer a deux sens. ",
+          U"Le verbe changer a deux sens. ", *french);
+    checkTrue("French ambiguous adjective stays plain",
+              typeKeys(*french, U"Un mot a double sens. ").ends_with(U" double sens. "));
+    check("English spelling and French technical tokens", U"Order a book. Ils arrivent a.zip ",
+          U"Order a book. Ils arrivent a.zip ", *western);
+    check("Spanish comparative", U"Es mucho mas barato. El mas grande. ",
+          U"Es mucho más barato. El más grande. ", *spanish);
+    check("Spanish copula and comparison", U"El viaje es mas largo. Fue mas tarde. ",
+          U"El viaje es más largo. Fue más tarde. ", *spanish);
+    check("European Spanish quantity", U"No hay nada mas. El libro es mas caro. ",
+          U"No hay nada más. El libro es más caro. ", *western);
+    check("French possessive and noun", U"Elle aime son mas. ", U"Elle aime son mas. ", *western);
+    check("Spanish degree longer word", U"No hay nada masivo. ",
+          U"No hay nada masivo. ", *spanish);
+    check("Spanish degree in disabled profile", U"No hay nada mas. ",
+          U"No hay nada mas. ", *french);
+    check("French prepositional phrases", U"Par rapport a lui. Quant a nous. Contrairement a vous. ",
+          U"Par rapport à lui. Quant à nous. Contrairement à vous. ", *french);
+    check("European French prepositional phrases", U"Grâce a lui. Par rapport a toi. ",
+          U"Grâce à lui. Par rapport à toi. ", *western);
+    check("French report as subject", U"Le rapport a disparu. Un rapport a suivi. ",
+          U"Le rapport a disparu. Un rapport a suivi. ", *french);
+    check("French noun as subject", U"La grâce a disparu. ", U"La grâce a disparu. ", *french);
+    checkTrue("A capitalized name cannot turn avoir into a preposition",
+              typeKeys(*french, U"Heureusement Grace a dit oui. ").ends_with(U" a dit oui. "));
+    check("English question about a quant", U"Is quant a job? ", U"Is quant a job? ", *western);
+    check("French interrupted phrases", U"Par  rapport a. Par rapport  a. Quant a.txt ",
+          U"Par  rapport a. Par rapport  a. Quant a.txt ", *western);
+    check("Spanish repeated quantity", U"Cada vez mas alto. Una vez mas. Cuanto mas leo. ",
+          U"Cada vez más alto. Una vez más. Cuanto más leo. ", *spanish);
+    check("Spanish quantity with and without vez", U"Una mas. Otra mas. Una vez mas. ",
+          U"Una más. Otra más. Una vez más. ", *spanish);
+    check("European comparative agreement", U"Muchas mas cosas. Otros muchos mas. Otra vez mas. ",
+          U"Muchas más cosas. Otros muchos más. Otra vez más. ", *western);
+    check("Spanish interrupted comparative", U"Cada  vez mas. Cada vez mas.csv Otra vez Mas. ",
+          U"Cada  vez mas. Cada vez mas.csv Otra vez Mas. ", *spanish);
+    check("French and Spanish phrases disabled", U"Par rapport a. Cada vez mas. ",
+          U"Par rapport a. Cada vez mas. ", *registry.create("auto-de-en"));
+    check("Spanish change of clause", U"Fue, mas no pudo. No hay nada mas.csv ",
+          U"Fue, mas no pudo. No hay nada mas.csv ", *spanish);
+    check("European Spanish degree", U"Las mas caras. Mucho mas tarde. ",
+          U"Las más caras. Mucho más tarde. ", *western);
+    check("Spanish conjunction and technical forms", U"Quise ir, mas no pude. El mas.log ",
+          U"Quise ir, mas no pude. El mas.log ", *spanish);
+    check("European French farmhouse and Spanish name", U"Un mas en Provence. El Mas. ",
+          U"Un mas en Provence. El Mas. ", *western);
+    check("French summer noun", U"Cet été a été sec. ", U"Cet été a été sec. ", *french);
+    check("French quoted label", U"Le code est « a ». ", U"Le code est « a ». ", *french);
+    check("Spanish quoted label", U"El « mas » del poema. ", U"El « mas » del poema. ", *spanish);
+    check("Spanish quantity after preposition", U"Viene con mas agua. Sale sin mas. ",
+          U"Viene con más agua. Sale sin más. ", *spanish);
+    check("Spanish coordinated amount", U"Dos o mas libros. Cada vez hay mas y mas. ",
+          U"Dos o más libros. Cada vez hay más y más. ", *spanish);
+    check("European Spanish degree after coordination", U"Tres o mas. ",
+          U"Tres o más. ", *western);
+    check("French noun after de", U"Il parle de mas. ", U"Il parle de mas. ", *western);
+    check("Spanish alternatives in a path", U"Dos o mas.ini ", U"Dos o mas.ini ", *spanish);
+    check("Spanish phrase in French mode", U"Viene con mas agua. ", U"Viene con mas agua. ", *french);
+    check("Spanish direct input", U"El más bajo. Mucho más. ", U"El más bajo. Mucho más. ", *spanish);
+    check("Spanish abbreviation and extra space", U"EL mas. El  mas. ", U"EL mas. El  mas. ", *spanish);
+    check("Longer tokens supersede the short preview", U"Elle est avec lui. El maestro. ",
+          U"Elle est avec lui. El maestro. ", *western);
+    auto literals = registry.create("auto-european");
+    literals->applyOptions({{"literalWords", "a,mas"}});
+    check("Short personal literals", U"Elle est a Brest. El mas grande. ",
+          U"Elle est a Brest. El mas grande. ", *literals);
+    st::CompositionSession degree(registry.create("auto-es-en"));
+    for (const auto c : std::u32string_view(U"Mucho mas"))
+        degree.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("Spanish degree Escape", degree.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"mas");
+    typeKeys(*french, U"Elle est ");
+    french->reset();
+    checkTrue("French location ends on reset", typeKeys(*french, U"a ") == U"a ");
+    typeKeys(*spanish, U"Mucho ");
+    spanish->reset();
+    checkTrue("Spanish degree ends on reset", typeKeys(*spanish, U"mas ") == U"mas ");
+    typeKeys(*spanish, U"Cada ");
+    spanish->reset();
+    check("Spanish count ends on reset", U"vez mas. ", U"vez mas. ", *spanish);
+    typeKeys(*french, U"Par ");
+    french->reset();
+    check("French prepositional phrase ends on reset", U"rapport a. ", U"rapport a. ", *french);
+    check("French nominal competing with a present verb", U"Ce procede. Il procede. ",
+          U"Ce procédé. Il procède. ", *french);
+    check("European contracted French article", U"Du president. Du diocese. ",
+          U"Du président. Du diocèse. ", *western);
+    check("German pronoun before borrowed word", U"Willst du cafe? ", U"Willst du cafe? ", *western);
+    check("English name before literal", U"Ask Al area code. ", U"Ask Al area code. ", *spanish);
+    check("French object pronoun before present", U"Il le declare. Elle la cree. ",
+          U"Il le déclare. Elle la crée. ", *french);
+    check("Spanish contracted articles", U"Del publico. Al limite. Al angulo. ",
+          U"Del público. Al límite. Al ángulo. ", *spanish);
+    check("European contracted Spanish article", U"Del principe. Del area. ",
+          U"Del príncipe. Del área. ", *western);
+    check("English and technical tokens near articles", U"Ask Al tomorrow. El valor del area.csv ",
+          U"Ask Al tomorrow. El valor del area.csv ", *spanish);
+    check("Spanish article ends at punctuation", U"Al. angulo ", U"Al. angulo ", *spanish);
+    check("French context alone cannot force a ligature", U"Mon coeur. Les oeuvres. L'oeil. ",
+          U"Mon coeur. Les oeuvres. L'oeil. ", *french);
+    check("French ligature in English and filenames", U"coeur. Read oeuvre. Le noeud.txt ",
+          U"coeur. Read oeuvre. Le noeud.txt ", *french);
+    check("French ligature avoids names", U"Mon Coeur. Le Phoenix. ", U"Mon Coeur. Le Phoenix. ", *french);
+    check("Spanish regular plural evidence", U"El album. El puno. ",
+          U"El álbum. El puño. ", *spanish);
+    check("European Spanish consonant plural", U"El album. ", U"El álbum. ", *western);
+    check("Spanish article and English album", U"An album. El album.jpg ",
+          U"An album. El album.jpg ", *spanish);
+    check("Spanish verb outside noun phrase", U"Yo publico. Yo animo. ", U"Yo publico. Yo animo. ", *spanish);
+    typeKeys(*spanish, U"al ");
+    spanish->reset();
+    checkTrue("Spanish article ends at focus reset", typeKeys(*spanish, U"angulo ") == U"angulo ");
+    check("French rare in context", U"Voici un abecedaire. Une eclaircie. ",
+          U"Voici un abécédaire. Une éclaircie. ", *french);
+    check("Spanish rare in context", U"Necesito una espatula. Otra orquidea. ",
+          U"Necesito una espátula. Otra orquídea. ", *spanish);
+    check("Rare spelling after English", U"Please save abecedaire. ", U"Please save abecedaire. ", *french);
+    check("Spanish rare technical", U"Una espatula.py ", U"Una espatula.py ", *spanish);
+    check("French long unopposed word", U"Une flanerie. ", U"Une flânerie. ", *french);
+    check("Spanish long unopposed word", U"Una conserjeria. ", U"Una conserjería. ", *spanish);
+    check("Spanish specialized terms", U"Un aerografo. Una aliteracion. ",
+          U"Un aerógrafo. Una aliteración. ", *spanish);
+    check("European specialized terms", U"Una astrofotografia. La astrofotografia. ",
+          U"Una astrofotografía. La astrofotografia. ", *western);
+    check("Spanish uncommon plain present", U"Yo acondiciono la sala. ", U"Yo acondiciono la sala. ", *spanish);
+    check("Spanish specialized terms in paths and names", U"Una aliteracion.csv Un Aerografo ",
+          U"Una aliteracion.csv Un Aerografo ", *spanish);
+    check("French uncommon name and file", U"Une Flanerie. Une flanerie.pdf ",
+          U"Une Flanerie. Une flanerie.pdf ", *french);
+    check("Spanish uncommon word after English", U"Save conserjeria here. ",
+          U"Save conserjeria here. ", *spanish);
+    check("European uncommon words across a switch", U"Une flanerie. Una conserjeria. ",
+          U"Une flânerie. Una conserjería. ", *western);
+    check("Shared article alone cannot infer a rare language", U"La flanerie. La conserjeria. ",
+          U"La flanerie. La conserjeria. ", *western);
+    st::CompositionSession uncommon(registry.create("auto-fr-en"));
+    for (const auto c : std::u32string_view(U"une flanerie"))
+        uncommon.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("French uncommon word Escape",
+              uncommon.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"flanerie");
+    check("French explicit accent as evidence", U"Une étude precise ", U"Une étude précise ", *french);
+    check("Spanish explicit accent as evidence", U"Compré otra cámara fotografica ",
+          U"Compré otra cámara fotográfica ", *spanish);
+    check("French accented sentence boundary", U"Une étude. precise ", U"Une étude. precise ", *french);
+    check("French unknown accent is neutral", U"Zèxxy precise ", U"Zèxxy precise ", *french);
+    check("French plural imperative", U"Deplacez le curseur. Reglez le son. ",
+          U"Déplacez le curseur. Réglez le son. ", *french);
+    check("French imperative after English", U"Run deplacez now. ", U"Run deplacez now. ", *french);
+    check("Spanish vowel hiatus", U"He leido mucho. La peluqueria abre. ",
+          U"He leído mucho. La peluquería abre. ", *spanish);
+    check("Spanish English name", U"Read about Daria today. ", U"Read about Daria today. ", *spanish);
+    check("French regular participle", U"Ils ont gagne. Nous avons visite le port. ",
+          U"Ils ont gagné. Nous avons visité le port. ", *french);
+    check("French regular present", U"Elle gagne. Il visite le port. ",
+          U"Elle gagne. Il visite le port. ", *french);
+    check("French past after an explicit subject", U"Il a prepare le repas. Elle a observe le ciel. ",
+          U"Il a préparé le repas. Elle a observé le ciel. ", *french);
+    check("French imperfect and conditional auxiliaries", U"Ils avaient prepare le repas. Il aurait publie le livre. ",
+          U"Ils avaient préparé le repas. Il aurait publié le livre. ", *french);
+    check("French infinitive auxiliary", U"Pour avoir visite le port. ",
+          U"Pour avoir visité le port. ", *french);
+    check("French elided subject before avoir", U"J'ai prepare un dessert. J’avais visite le pays. ",
+          U"J'ai préparé un dessert. J’avais visité le pays. ", *french);
+    check("European elided French object", U"On l'a presente. Ils m’ont invite. ",
+          U"On l'a présenté. Ils m’ont invité. ", *western);
+    check("French conjunction before a subject", U"Je sais qu'elle prepare le repas. Lorsqu’il decide. ",
+          U"Je sais qu'elle prépare le repas. Lorsqu’il décide. ", *french);
+    check("French elided reflexive", U"Il s'est prepare. Le texte n’est publie que lundi. ",
+          U"Il s'est préparé. Le texte n’est publié que lundi. ", *western);
+    check("French elision technical suffix", U"J'ai prepare.json Ils l'ont invite.csv ",
+          U"J'ai prepare.json Ils l'ont invite.csv ", *french);
+    check("English contractions and French directions", U"Don't prepare. It'll take time. L'est ferme. ",
+          U"Don't prepare. It'll take time. L'est ferme. ", *western);
+    check("French elision boundary", U"J'ai. prepare ", U"J'ai. prepare ", *french);
+    check("French unrecognized pair", U"D'ai prepare. J'est prepare. ",
+          U"D'ai prepare. J'est prepare. ", *french);
+    check("Spanish mode ignores French elision", U"J'ai prepare un dessert. ",
+          U"J'ai prepare un dessert. ", *spanish);
+    typeKeys(*french, U"J'ai ");
+    french->reset();
+    checkTrue("Reset forgets elided auxiliary", typeKeys(*french, U"prepare ") == U"prepare ");
+    check("French subject in a relative clause", U"Un ami qui prepare le repas. Le film qui se revele. ",
+          U"Un ami qui prépare le repas. Le film qui se révèle. ", *french);
+    check("European relative clause", U"Une lampe qui eclaire. ", U"Une lampe qui éclaire. ", *western);
+    check("English article does not imply a French auxiliary",
+          U"Select a prepare option. Run a prepare script. ", U"Select a prepare option. Run a prepare script. ", *french);
+    check("French subject expires", U"Elle. A prepare file. ", U"Elle. A prepare file. ", *french);
+    check("French passive with agreement", U"Le texte est publie. Le port est situe ici. ",
+          U"Le texte est publié. Le port est situé ici. ", *french);
+    check("French active present without auxiliary", U"Il publie un article. ", U"Il publie un article. ", *french);
+    check("French adjective and technical", U"Il est calme. Le fichier est publie.txt ",
+          U"Il est calme. Le fichier est publie.txt ", *french);
+    check("Spanish reflexive past", U"Se traslado a Madrid. Se coloco una placa. ",
+          U"Se trasladó a Madrid. Se colocó una placa. ", *spanish);
+    check("Spanish preterite competition", U"Se publico el informe. Yo publico libros. ",
+          U"Se publicó el informe. Yo publico libros. ", *spanish);
+    check("Spanish unrelated noun", U"El traslado es gratis. Se llama traslado.csv ",
+          U"El traslado es gratis. Se llama traslado.csv ", *spanish);
+    check("Spanish verb technical suffix", U"Se traslado.json ", U"Se traslado.json ", *spanish);
+    check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
+    check("French passive with an ordinary present form", U"Le projet est confirme. Le prix est ajoute. ",
+          U"Le projet est confirmé. Le prix est ajouté. ", *french);
+    check("European passive with plural evidence", U"Il est considere. Le plan est confirme. ",
+          U"Il est considéré. Le plan est confirmé. ", *western);
+    check("French future passive", U"Le texte sera publie. Le film sera diffuse. ",
+          U"Le texte sera publié. Le film sera diffusé. ", *french);
+    check("French passive evidence expires", U"Il confirme. Il est. confirme.txt ",
+          U"Il confirme. Il est. confirme.txt ", *french);
+    check("French passive leaves common preposition", U"Le lac est entre deux villes. ",
+          U"Le lac est entre deux villes. ", *french);
+    check("English after abbreviation and name", U"EST cache. Sera observe. ",
+          U"EST cache. Sera observe. ", *french);
+    check("European English after abbreviation and name", U"EST cache. Sera observe. ",
+          U"EST cache. Sera observe. ", *western);
+    check("French passive with accented stem", U"Le plan est realise. Le colis est prepare. ",
+          U"Le plan est réalisé. Le colis est préparé. ", *french);
+    check("French present with accented stem", U"Elle realise un film. Il prepare un repas. ",
+          U"Elle réalise un film. Il prépare un repas. ", *french);
+    check("French reflexive present", U"Elle se reveille. Il se prepare. ",
+          U"Elle se réveille. Il se prépare. ", *french);
+    check("European reflexive subject", U"Elle se prepare. Espero que se prepare. ",
+          U"Elle se prépare. Espero que se prepare. ", *western);
+    check("French passive technical suffix", U"Le fichier est realise.md ",
+          U"Le fichier est realise.md ", *french);
+    check("Spanish reflexive with participle evidence", U"Se separo del grupo. ",
+          U"Se separó del grupo. ", *spanish);
+    check("Spanish first person and file", U"Yo separo las cajas. Se separo.txt ",
+          U"Yo separo las cajas. Se separo.txt ", *spanish);
+    check("European switch between verb families", U"Il est prepare. Se separo del grupo. ",
+          U"Il est préparé. Se separó del grupo. ", *western);
+    check("French passive expires", U"Il est. publie ", U"Il est. publie ", *french);
+    check("European passive and reflexive past", U"Il est situe ici. Se traslado ayer. ",
+          U"Il est situé ici. Se trasladó ayer. ", *western);
+    typeKeys(*spanish, U"Se ");
+    spanish->reset();
+    checkTrue("Spanish reflexive focus reset", typeKeys(*spanish, U"traslado ") == U"traslado ");
+    check("French long contextual spelling", U"Pour connaitre son nom. ",
+          U"Pour connaître son nom. ", *french);
+    check("Spanish long contextual spelling", U"Tengo dolor de estomago. ",
+          U"Tengo dolor de estómago. ", *spanish);
+    check("French low frequency after determiner", U"Une exoplanete. ", U"Une exoplanète. ", *french);
+    check("Spanish low frequency after determiner", U"Una emanacion. ", U"Una emanación. ", *spanish);
+    check("European low frequency after language switch", U"Une exoplanete. Una vocalizacion. ",
+          U"Une exoplanète. Una vocalización. ", *western);
+    check("No low frequency without context", U"exoplanete. emanacion. ",
+          U"exoplanete. emanacion. ", *western);
+    check("No low frequency across languages", U"Une emanacion. Una exoplanete. ",
+          U"Une emanacion. Una exoplanete. ", *western);
+    check("Low frequency disabled language", U"Una vocalizacion. ", U"Una vocalizacion. ", *french);
+    check("Low frequency names and files", U"Une Exoplanete. Una emanaCion. Una emanacion.py ",
+          U"Une Exoplanete. Una emanaCion. Una emanacion.py ", *western);
+    typeKeys(*french, U"Une ");
+    french->reset();
+    checkTrue("Low frequency focus reset", typeKeys(*french, U"exoplanete ") == U"exoplanete ");
+    st::CompositionSession literal(registry.create("auto-es-en"));
+    for (const auto c : std::u32string_view(U"una emanacion"))
+        literal.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("Low frequency Escape", literal.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"emanacion");
+    check("Spanish present verb", U"Ella formula preguntas. Yo publico libros. ",
+          U"Ella formula preguntas. Yo publico libros. ", *spanish);
+    check("French nominal supported by plural", U"Cette depense augmente. Une depense. ",
+          U"Cette dépense augmente. Une dépense. ", *french);
+    check("French noun and auxiliary", U"La depense. Nous avons depense. ",
+          U"La dépense. Nous avons dépensé. ", *french);
+    check("French noun context expires", U"Une. depense ", U"Une. depense ", *french);
+    check("Spanish possessive and competing verb", U"Mi fabrica. Ella fabrica muebles. ",
+          U"Mi fábrica. Ella fabrica muebles. ", *spanish);
+    check("Spanish demonstrative and competing verb", U"Esa critica. Ella critica todo. ",
+          U"Esa crítica. Ella critica todo. ", *spanish);
+    check("Spanish consonant with plural evidence", U"Compramos pina fresca. ",
+          U"Compramos piña fresca. ", *spanish);
+    check("Spanish surname and technical spelling", U"Read about Pina. Mi fabrica.cpp ",
+          U"Read about Pina. Mi fabrica.cpp ", *spanish);
     auto mixed = registry.create("auto-multilingual");
     checkTrue("combined/explicit experimental activation", mixed && mixed->id() == "auto-multilingual");
     if (!mixed)
