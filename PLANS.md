@@ -51,7 +51,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Run the four fresh files and all preserved reports across both kits and core. Update draft #9 with the results. All builds agree, 13/54 strict files passed.
 - [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
 - [x] Check 3c34789 on Ubuntu and verify the new assertion on both Arch runners. Test French prepositional phrases and Spanish quantities independently on development data.
-- [ ] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged.
+- [x] Replay recorded Backspace boundaries offline and reject nonempty address restarts. Installed GTK remains open.
+- [x] Repair GCC 14 Release Werror build and compare all eleven core output checksums and the complete strict report.
+- [x] Inspect Ubuntu ordering at 32fce91 and 6344475. Check round thirty-three on 54 files and public test partitions. Reject the low-coverage distinct-context candidate.
+- [x] Compare 773f34d Arch and Ubuntu delivery logs, test cancellation of cached events on the private frontend and expose bounded failure diagnostics.
+- [x] Audit daily candidate generation before final ranking at 80a5804. Reject the locked hashed ranker after switch and disabled-profile losses.
+- [x] Freeze disjoint matched contrasts and test one pre-ranking eligibility change at d8b3e95. Reject on plain-word and prefix conflict losses. Stop this investigation.
+- [ ] Verify native packages and resolve installed GTK and R11 quality failures. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up

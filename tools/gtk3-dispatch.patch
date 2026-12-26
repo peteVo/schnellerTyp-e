@@ -22,7 +22,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    g_queue_init(&context->waiting);
 +    context->active = nullptr;
  }
-@@ -440,1 +451,16 @@
+@@ -440,1 +451,21 @@
 +static void release_async_key(AsyncKey *key) {
 +    g_weak_ref_clear(&key->owner);
 +    gdk_event_free(key->copy);
@@ -36,14 +36,29 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    while (auto *key = (AsyncKey *)g_queue_pop_head(&context->waiting)) {
 +        release_async_key(key);
 +    }
++    // ForwardKey matches by symbol and state. Cached copies also carry
++    // a window and device, so never match across a client boundary.
++    while (auto *event = g_queue_pop_head(&context->gdk_events)) {
++        gdk_event_free(static_cast<GdkEvent *>(event));
++    }
 +}
 +
  static void fcitx_im_context_finalize(GObject *obj) {
-@@ -441,2 +467,3 @@
+@@ -441,2 +472,3 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(obj);
 +    cancel_async_keys(context);
      delete context->candidate_window;
-@@ -564,2 +591,45 @@
+@@ -493,4 +525,9 @@
+         return;
+     }
++    // A context may be rebound without an intervening focus-out.
++    // Detach the reply before releasing the old window.
++    if (!_use_sync_mode) {
++        cancel_async_keys(fcitxcontext);
++    }
+     delete fcitxcontext->candidate_window;
+     fcitxcontext->candidate_window = nullptr;
+@@ -564,2 +601,45 @@
  ///
 +static void send_next_key(FcitxIMContext *context) {
 +    if (context->active || g_queue_is_empty(&context->waiting)) {
@@ -89,7 +104,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +}
 +
  static gboolean fcitx_im_context_filter_keypress(GtkIMContext *context,
-@@ -596,5 +666,7 @@
+@@ -596,5 +676,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -101,13 +116,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -602,3 +674,3 @@
+@@ -602,3 +684,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              gboolean ret = fcitx_g_client_process_key_sync(
-@@ -615,7 +687,3 @@
+@@ -615,7 +697,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,
@@ -116,7 +131,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -                gdk_event_copy((GdkEvent *)event));
 +            queue_async_key(fcitxcontext, event, state, "filter");
              event->state |= (guint32)HandledMask;
-@@ -632,10 +700,37 @@
+@@ -632,10 +710,37 @@
                                               gpointer user_data) {
 -    GdkEventKey *event = (GdkEventKey *)user_data;
 -    gboolean ret =
@@ -162,13 +177,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
 +    release_async_key(key);
  }
-@@ -912,3 +1007,4 @@
+@@ -912,3 +1017,4 @@
      _focus_im_context = NULL;
 -
-+    cancel_async_keys(fcitxcontext);
++    if (!_use_sync_mode) cancel_async_keys(fcitxcontext);
 +
      fcitx_im_context_commit_preedit(fcitxcontext);
-@@ -1302,5 +1398,18 @@
+@@ -1302,5 +1408,18 @@
      GdkEventKey *event = _create_gdk_event(context, keyval, state, isRelease);
      event->state |= (guint32)IgnoredMask;
 -    gdk_event_put((GdkEvent *)event);
@@ -188,7 +203,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
      gdk_event_free((GdkEvent *)event);
  }
-@@ -1633,5 +1742,7 @@
+@@ -1633,5 +1752,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -200,13 +215,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -1639,3 +1750,3 @@
+@@ -1639,3 +1760,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              retval = fcitx_g_client_process_key_sync(
-@@ -1644,7 +1755,3 @@
+@@ -1644,7 +1765,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,

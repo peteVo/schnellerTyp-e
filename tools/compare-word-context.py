@@ -197,11 +197,16 @@ class Grammar:
         self.tags = word_tags(data, language)
         self.frequency = Counter()
         self.plain = set()
+        self.forms = defaultdict(lambda: defaultdict(set))
         self.contexts = defaultdict(Counter)
         for prefix, raw, target in windows(pairs(data, language), 3):
             self.frequency[raw.lower()] += 1
             if raw == target:
                 self.plain.add(raw.lower())
+            else:
+                contexts = self.forms[raw.lower()][target.lower()]
+                if prefix and raw.islower():
+                    contexts.add(prefix.lower().split()[-1])
             if raw.islower():
                 for history in histories(prefix.lower().split(), self.tags):
                     self.contexts[history, raw][target] += 1
@@ -241,6 +246,27 @@ def grammar_prediction(models, prefix, raw):
     return first, corrected, guarded
 
 
+def diverse_prediction(models, prefix, raw):
+    """Require independent lexical contexts and a local language lead."""
+    if not prefix or len(raw) < 4 or not raw.islower():
+        return None
+    if any(raw in model.plain for model in models.values()):
+        return None
+    candidates = [(lang, form) for lang, model in models.items()
+                  for form in model.forms.get(raw, {})]
+    if len(candidates) != 1:
+        return None
+    lang, form = candidates[0]
+    if lang not in ("fr", "es") or len(models[lang].forms[raw][form]) < 2:
+        return None
+    # Compare history alone so a distinctive spelling cannot manufacture
+    # its own language evidence at a switch.
+    history = prefix.lower().split()
+    lead = models[lang].score(history) - max(
+        model.score(history) for other, model in models.items() if other != lang)
+    return lang, form, lead >= 2
+
+
 def switch_controls(validation):
     """Attach each plain word to a prefix from every other language."""
     for source, samples in validation.items():
@@ -254,7 +280,7 @@ def switch_controls(validation):
                         yield lang, prefixes[i % len(prefixes)], raw, target
 
 
-def compare_grammar(runner, directory, split):
+def compare_grammar(runner, directory, split, predict=grammar_prediction):
     models = {}
     root = Path(__file__).resolve().parents[1] / "src/core"
     for lang, name in zip(LANGUAGES, ("French", "Spanish", "German", "English")):
@@ -274,7 +300,7 @@ def compare_grammar(runner, directory, split):
         proposals = []
         for source, prefix, raw, target in inputs:
             totals[source] += 1
-            prediction = grammar_prediction(models, prefix, raw)
+            prediction = predict(models, prefix, raw)
             if prediction:
                 proposals.append((source, prefix, raw, target, *prediction))
         for language in ("fr", "es", "de", "european"):
@@ -310,6 +336,8 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("split", choices=("dev", "test"))
     context = parser.add_mutually_exclusive_group()
+    context.add_argument("--diverse", action="store_true",
+                         help="measure spelling consensus across distinct preceding words")
     context.add_argument("--grammar", action="store_true",
                          help="measure native changes with training-only grammatical cues and switch controls")
     context.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
@@ -318,6 +346,9 @@ def main():
                          help="separate native diagnostic for words after one token with an internal apostrophe")
     args = parser.parse_args()
     runner = args.runner.resolve(strict=True)
+    if args.diverse:
+        compare_grammar(runner, args.directory, args.split, diverse_prediction)
+        return
     if args.grammar:
         compare_grammar(runner, args.directory, args.split)
         return

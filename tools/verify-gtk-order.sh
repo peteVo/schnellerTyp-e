@@ -11,7 +11,16 @@ mkdir "$work/src"
 git -C "$source_dir" archive "$revision" | tar -xf - -C "$work/src"
 variant=${3:-serialized}
 case "$variant" in
-    serialized) patch --batch --fuzz=0 -p1 -d "$work/src" < "$root/tools/gtk3-dispatch.patch" ;;
+    serialized)
+        patch --batch --fuzz=0 -p1 -d "$work/src" < "$root/tools/gtk3-dispatch.patch"
+        # Exercise the exact patched cleanup functions without a display.
+        sed -n '/^static void release_async_key(/,/^static void fcitx_im_context_finalize(/{
+            /^static void fcitx_im_context_finalize(/!p
+        }' "$work/src/gtk3/fcitximcontext.cpp" > "$work/dispatch-state.inc"
+        c++ -std=c++17 -Wall -Wextra -Werror -I"$work" \
+            "$root/tests/gtk_dispatch_state.cpp" -o "$work/check-dispatch"
+        "$work/check-dispatch"
+        ;;
     upstream) ;; # Same commit, build flags, addon, compositor and synthetic inputs.
     *) echo "Unknown frontend comparison" >&2; exit 2 ;;
 esac

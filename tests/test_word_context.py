@@ -72,6 +72,27 @@ class ContextTest(unittest.TestCase):
         specific["école"] = 49
         self.assertEqual(model.restore(["ici", "une"], "ecole"), "école")
 
+    def test_diversity_counts_neighbors_and_vetoes_conflicts(self):
+        def model(text):
+            return context.Grammar(text.encode(), "fr")
+
+        predict = context.diverse_prediction
+        repeated = "# text = une école\n" * 10
+        models = {"fr": model(repeated), "en": context.Grammar(b"", "en")}
+        self.assertIsNone(predict(models, "une", "ecole"))
+        varied = repeated + "# text = cette école\n"
+        models["fr"] = model(varied)
+        self.assertEqual(predict(models, "une", "ecole"), ("fr", "école", True))
+        self.assertEqual(predict(models, "the", "ecole"), ("fr", "école", False))
+        for prefix, word in (("", "ecole"), ("une", "Ecole"), ("une", "ECOLE")):
+            self.assertIsNone(predict(models, prefix, word))
+        for spelling in ("Écolé", "ecole"):
+            models["fr"] = model(varied + "# text = " + spelling)
+            self.assertIsNone(predict(models, "une", "ecole"))
+        models["fr"] = model(varied)
+        models["en"].plain.add("ecole")
+        self.assertIsNone(predict(models, "une", "ecole"))
+
     def test_grammar_language_margin_and_guard(self):
         training = ("# text = une école\n1\tune\tun\tDET\t_\t_\t0\troot\t_\t_\n" * 5).encode()
         french = context.Grammar(training, "fr")

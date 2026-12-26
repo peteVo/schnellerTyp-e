@@ -76,6 +76,18 @@ def enter_empty_password(state, key):
     require_empty_password(state())
 
 
+def replacement_callbacks(trace):
+    """Summarize only editor metadata from the isolated synthetic burst."""
+    callbacks = []
+    for match in re.finditer(r"^scratch-(selection|edit|preedit) (\d+) normal "
+                             r"(start|length)=(\d+)\b", trace, re.M):
+        kind, stamp, field, value = match.groups()
+        callbacks.append(f"{stamp} {kind} {field}={value}")
+        if len(callbacks) == 32:
+            break
+    return " | ".join(callbacks)
+
+
 def require_clear_before_preedit(trace, *, expected_length=1):
     """Check editor callbacks for a single queued replacement, in delivery order."""
     cleared = False
@@ -84,7 +96,9 @@ def require_clear_before_preedit(trace, *, expected_length=1):
         size = int(length)
         # A late reset can erase the preedit even after the selection was
         # cleared in time. Don't let a subsequent token satisfy this check.
-        if composing and (kind == "edit" or not size):
+        # The synthetic address only appends letters and punctuation. A
+        # shorter nonempty update also signals a discontinuity.
+        if composing and (kind == "edit" or size < composing):
             break
         if kind == "edit":
             if size:
@@ -531,10 +545,15 @@ Layout=
                         return trace_path.stat().st_size
                     return None
 
-                def replacement_trace(offset):
+                def check_replacement_trace(offset, checker, expected_length):
                     with trace_path.open("rb") as log:
                         log.seek(offset)
-                        return log.read().decode(errors="replace")
+                        trace = log.read().decode(errors="replace")
+                    try:
+                        checker(trace, expected_length=expected_length)
+                    except RuntimeError:
+                        print("GTK scratch callbacks:", replacement_callbacks(trace), file=sys.stderr, flush=True)
+                        raise
 
                 @contextmanager
                 def delivery_window():
@@ -602,8 +621,8 @@ Layout=
                         finally:
                             # Diagnose ordering on a failed exact check too.
                             if offset is not None:
-                                require_clear_before_preedit(replacement_trace(offset),
-                                                             expected_length=len(raw.partition(" ")[0]))
+                                check_replacement_trace(offset, require_clear_before_preedit,
+                                                        len(raw.partition(" ")[0]))
                                 print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
@@ -631,7 +650,7 @@ Layout=
                         check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
                     finally:
                         if offset is not None:
-                            require_selected_replacement(replacement_trace(offset), len("hôm "))
+                            check_replacement_trace(offset, require_selected_replacement, len("hôm "))
                             print(f"GTK selection preceded single replacement {attempt}", flush=True)
                 break
 

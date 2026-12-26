@@ -1024,3 +1024,78 @@
 - At 3c34789 [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051341855) passed 7/8 and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051352187) 6/8. Both Ubuntu installed and unmodified GTK lost address characters. All 60 Qt transitions were ordered and all four private comparisons passed. At 32fce91 the two Arch jobs passed and each logged 14 single replacements. Ubuntu pending.
 - Four new phrase checks failed before implementation. [Development and training comparison](../VERIFICATION.md#round-thirty-three-development) after revision. Werror core 16/16, 497 engine checks, 40 Python tests. Three R00 pairs per mode, highest median p99 7.2 µs. Nine matching checksums, unchanged French/English and European differences.
 - Next compare all 54 files and public tests, inspect hosted order checks and verify the new runtime in both Windows kits. Release remains blocked on installed GTK and typing quality. No live hook or owner-only checks.
+
+## Holiday branch • R01 callback replay from 6344475
+
+Replayed the documented 1db8ec2 installed and private editor callbacks
+offline. Only clear-before-first-letter passed across seven possible
+Backspace replay positions. A nonempty restart (7 → 1 → 18) incorrectly
+passed before the checker change. All 21 test_linux_desktop.py tests
+now pass. Preserve a per-context barrier through GTK dispatch and reset
+on both unhandled replies and ForwardKey, cancel on focus change as in
+the private patch. FIFO request completion alone leaves the replay race.
+An addon cannot retract the earlier committed word. No installed fix or
+live trial here (GTK3 and Fcitx5Core pkg-config dependencies absent).
+Push run 51055017876 failed linux-input-method, job log redirect forbidden.
+Next verify installed delivery on a supported runner.
+
+## Holiday branch • GCC 14 Release from ada9135
+
+GCC 14 -O3 -Werror=restrict diagnosed possible overlapping memcpy in
+std::u32string::resize at CompositionSession.cpp:98 and then in
+auto_english_audit.cpp:31. Both call sites already clamp removal to
+the current size. Use suffix erase to express shrink-only behavior.
+Core Release with app off and Werror on passed 16/16 including the
+English audit, versus the 6344475 baseline at -O2 (16/16).
+One matched -O2 benchmark pair per mode, 160 repetitions each, gave
+identical checksums for all eleven modes. No timing claim.
+The complete strict report matched byte for byte (exit 1 for both).
+Next retain the failing gates and compare training-only proposals.
+
+## Holiday branch • independent comparison from 9bc07db
+
+Recovered the four Ubuntu logs via GitHub after the CLI redirect failed.
+Each serialized run logged 207 passes, each installed and unmodified
+run failed the clear check. See [verification](../VERIFICATION.md#gtk-delivery).
+All 44 Python tests passed. Replayed 6344475 using --history 3 test
+and --diverse dev then test. Three French gains per French-enabled
+profile, zero Spanish gains on test. No runtime promotion. Strict 13/54
+unchanged. Next pursue upstream GTK delivery and broader independent
+language evidence. Native packages and physical checks remain open.
+
+## Holiday branch • R01 and R16 from 773f34d
+
+Arch PR failed installed selection order with a duplicated h. Ubuntu
+failed the installed and unmodified clear order in both runs. See
+[the job comparison](../VERIFICATION.md#draft-10-dispatch-follow-up-at-773f34d).
+The pinned GTK 5.1.8 source accepted the private patch with zero fuzz.
+Compiled the extracted cancellation functions with C++17 and Werror.
+The stale cache regression failed before and passed after the patch.
+Python 45/45, core CTest 16/16. No system module, language changes,
+live input or native desktop acceptance. Next inspect fresh CI callback
+summaries and verify the amended private module. Installed delivery
+still requires a frontend fix outside the addon.
+
+## Holiday branch • R11 generation versus ranking at 80a5804
+
+[Daily audit and reproduction](../VERIFICATION.md#r11-daily-error-audit-at-80a5804).
+Of 62, 63 and 93 missed words with available French/Spanish spellings,
+56, 61 and 81 were filtered before ranking. A training-only logistic
+comparison gained one daily Spanish passage but lost a European disabled
+case elsewhere. Keep the runtime unchanged. Locked weights matched on
+dev and test. Replaying with the stage probe reproduced all prior audit
+output. Core 16/16, Python 48/48. Strict 13/54, exit 1 and byte-identical
+report. Next test eligibility against matched plain and switch controls.
+No changes to frozen inputs, runtime, packages or GTK. Use local checks
+for this offline-only commit to avoid repeating the desktop workflows.
+
+## Holiday branch • R11 eligibility from d8b3e95
+
+[Matched contrasts](../VERIFICATION.md#r11-matched-eligibility-contrasts-at-d8b3e95)
+used two temporary builds of the actual core session. Development
+gained 436 final words, lost 157 plain controls and four conflicts.
+The locked evaluation gained 32 and lost 15 plain controls. Reject
+without another scoring round. All 51 Python checks passed. No change
+to product code, frozen corpora, CI or the installed desktop. Leave
+the last full quality and latency measurements in place. Further work
+needs independent causal-intent judgments on representative text.
