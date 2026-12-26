@@ -1075,3 +1075,16 @@ Python 45/45, core CTest 16/16. No system module, language changes,
 live input or native desktop acceptance. Next inspect fresh CI callback
 summaries and verify the amended private module. Installed delivery
 still requires a frontend fix outside the addon.
+
+## Holiday branch • R11 generation versus ranking at 80a5804
+
+[Daily audit and reproduction](../VERIFICATION.md#r11-daily-error-audit-at-80a5804).
+Of 62, 63 and 93 missed words with available French/Spanish spellings,
+56, 61 and 81 were filtered before ranking. A training-only logistic
+comparison gained one daily Spanish passage but lost a European disabled
+case elsewhere. Keep the runtime unchanged. Locked weights matched on
+dev and test. Replaying with the stage probe reproduced all prior audit
+output. Core 16/16, Python 48/48. Strict 13/54, exit 1 and byte-identical
+report. Next test eligibility against matched plain and switch controls.
+No changes to frozen inputs, runtime, packages or GTK. Use local checks
+for this offline-only commit to avoid repeating the desktop workflows.

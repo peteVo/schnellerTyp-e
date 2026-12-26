@@ -55,6 +55,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Repair GCC 14 Release Werror build and compare all eleven core output checksums and the complete strict report.
 - [x] Inspect Ubuntu ordering at 32fce91 and 6344475. Check round thirty-three on 54 files and public test partitions. Reject the low-coverage distinct-context candidate.
 - [x] Compare 773f34d Arch and Ubuntu delivery logs, test cancellation of cached events on the private frontend and expose bounded failure diagnostics.
+- [x] Audit daily candidate generation before final ranking at 80a5804. Reject the locked hashed ranker after switch and disabled-profile losses.
 - [ ] Verify native packages and resolve installed GTK and R11 quality failures. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 

@@ -1,6 +1,69 @@
 # Verification
 
 ## Holiday branch • remote baseline 6344475
+### R11 daily error audit at 80a5804
+
+**Keep the current selector.** Most missed accent spellings were present
+but filtered before ranking. Even perfect final tie-breaking cannot
+recover candidates that never reach the comparison.
+
+| Daily profile | Exact positive passages | Incorrect words | Conflicting prefix | German | Missing accent option | Filtered | Offered but lost | Stage unknown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| French/English | 94/150 | 65 | 2 | 0 | 1 | 56 | 5 | 1 |
+| Spanish/English | 90/150 | 65 | 1 | 0 | 1 | 61 | 2 | 0 |
+| European | 72/150 | 97 | 0 | 3 | 1 | 81 | 11 | 1 |
+
+Count words within failed passages. European reuses pairwise text.
+A conflict requires contradictory targets at the same word position
+with identical typed input through Space, including final Escape status,
+in the same profile across the frozen expansion. A causal editor cannot
+satisfy both labels. Absence of a conflict does not establish intent.
+The public word replay instead detects collisions in truncated histories.
+
+Of the remaining French and Spanish misses, the expected form was among
+the first two accent options for 62/63, 63/64 and 93/94 words respectively.
+The staged probe replays the typed prefix in a scratch build, observing
+the two accent conversions just before strongestRaw in chooseEuropean.
+Filtered means neither offered the target. Offered includes downstream
+vetoes and score margins. Unknown means no matching final lookup observed.
+Expanding the dictionary alone would address few errors.
+
+We tested a hashed logistic ranker on unchanged lowercase words of at
+least two letters, using dictionary score gaps, edit positions, suffixes
+and interactions with the preceding two words. Two 65,536-float tables
+use 512 KiB. Only the pinned training splits supplied labels. The seed,
+three passes and log(99) margin stayed fixed. These are simulated changes
+over native output, without feeding revised text into subsequent decisions.
+
+| Profile | Dev gains/losses | Test gains/losses | Additional switch losses dev/test | Frozen passage gains/losses |
+| --- | ---: | ---: | ---: | ---: |
+| French/English | 51/1 | 7/1 | 1/3 | 2/0 |
+| Spanish/English | 17/2 | 5/0 | 0/1 | 5/0 |
+| European | 70/3 | 13/1 | 3/5 | 1/1 |
+
+Only one daily Spanish passage improved. European lost a disabled-language
+case in holdout-070. No literal or recovery passage changed. Reject the
+candidate. No runtime change or new latency claim. Next collect independent
+development contrasts for *filtered* forms with matched plain and disabled
+continuations. Test an eligibility decision before ranking against those
+controls. Where identical prefixes require opposite choices, preserve raw
+input and offer explicit correction. Require a full native replay and R00
+latency comparison before shipping any replacement.
+
+Use a matching Linux static core build and [pinned UD sources](tests/quality/README.md#offline-word-context-experiment).
+The optional stage probe compiles a temporary copy of the chooser with
+the test runner. It leaves the checkout and original runner unchanged.
+
+```sh
+runner=build/schnellertype_automatic_quality_tests
+python tools/audit-restoration.py "$runner" build/ud dev
+python tools/audit-restoration.py "$runner" build/ud test --stages build/libschnellertype_core.a
+```
+
+Python 3.12.14, 317,138 training comparisons. Both runs produced weight
+SHA-256 `e8ae03ff60203028547dd014d8b1bb634d7c14781b4dd3d05e75097018fe47d1`.
+No weights or treebank text distributed.
+
 ### Draft 10 dispatch follow-up at 773f34d
 
 The Arch [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915389088/job/160509969948)
