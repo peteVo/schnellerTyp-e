@@ -1,6 +1,36 @@
 # Verification
 
 ## Holiday branch • remote baseline 6344475
+### Draft 10 dispatch follow-up at 773f34d
+
+The Arch [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915389088/job/160509969948)
+passed. The Arch [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915406441/job/160510031709)
+built the package but the installed asynchronous comparison in scratch
+trial `3s07x20p` produced `hhôm ` instead of `hôm `. The editor began
+preedit before the selection notification. Both results matter because
+a delayed notification alone would not establish a duplicated character.
+
+On Ubuntu the installed [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915389088/job/160509970138)
+retained `@example.org` and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915406441/job/160510032073)
+retained `example.org`. Unmodified upstream retained `@example.org`
+on both. All four failures reported composition before clearing. All four
+private serialized comparisons across both distributions logged 207 GTK
+passes each. These observations are from job logs. The artifact transfer
+proxy returned HTTP 403, so exact callback timestamps were unavailable.
+The scratch checker now emits at most 32 editor metadata events on order
+failure. The existing exact output and order assertions still apply.
+
+Separately, in the private patch, rebinding the same context could keep
+an in-flight request, queued keys and cached GDK events for the old window.
+Upstream 5.1.8 looks up forwarded keys by symbol, state and release flag,
+so a matching old event can retain the wrong window and device. Invalidate
+the async work and drain the cache on rebind or focus loss. A scratch test
+of the patched cancellation functions with stand-in GTK ownership operations
+failed the empty-cache assertion before this change and passed afterward.
+The active copy stays owned by its callback. This addresses a separate
+lifetime risk, with no claim that rebinding caused the observed failures.
+The comparison patch is private and does not change installed GTK.
+
 
 ### GTK delivery
 

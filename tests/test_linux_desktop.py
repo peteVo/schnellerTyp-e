@@ -11,6 +11,16 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class AsyncDispatchTest(unittest.TestCase):
+    def test_failure_summary_omits_keys_other_fields_and_payloads(self):
+        trace = ("scratch-key 1 normal press keyval=55\n"
+                 "scratch-preedit 2 normal length=1 payload\n"
+                 "scratch-edit 3 second length=8\n"
+                 "scratch-selection 4 normal start=0 end=12\n"
+                 "scratch-edit 5 normal length=0 cursor=0\n")
+        summary = desktop["replacement_callbacks"]
+        self.assertEqual(summary(trace), "2 preedit length=1 | 4 selection start=0 | 5 edit length=0")
+        self.assertEqual(len(summary(trace * 20).split(" | ")), 32)
+
     def test_recorded_backspace_boundary(self):
         # VERIFICATION.md, GTK selection and preedit order. Retain the
         # editor callbacks only, with their original monotonic timestamps.

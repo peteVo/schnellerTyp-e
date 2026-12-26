@@ -1062,3 +1062,16 @@ and --diverse dev then test. Three French gains per French-enabled
 profile, zero Spanish gains on test. No runtime promotion. Strict 13/54
 unchanged. Next pursue upstream GTK delivery and broader independent
 language evidence. Native packages and physical checks remain open.
+
+## Holiday branch • R01 and R16 from 773f34d
+
+Arch PR failed installed selection order with a duplicated h. Ubuntu
+failed the installed and unmodified clear order in both runs. See
+[the job comparison](../VERIFICATION.md#draft-10-dispatch-follow-up-at-773f34d).
+The pinned GTK 5.1.8 source accepted the private patch with zero fuzz.
+Compiled the extracted cancellation functions with C++17 and Werror.
+The stale cache regression failed before and passed after the patch.
+Python 45/45, core CTest 16/16. No system module, language changes,
+live input or native desktop acceptance. Next inspect fresh CI callback
+summaries and verify the amended private module. Installed delivery
+still requires a frontend fix outside the addon.
