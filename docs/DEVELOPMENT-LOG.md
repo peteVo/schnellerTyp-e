@@ -1038,3 +1038,16 @@ An addon cannot retract the earlier committed word. No installed fix or
 live trial here (GTK3 and Fcitx5Core pkg-config dependencies absent).
 Push run 51055017876 failed linux-input-method, job log redirect forbidden.
 Next verify installed delivery on a supported runner.
+
+## Holiday branch • GCC 14 Release from ada9135
+
+GCC 14 -O3 -Werror=restrict diagnosed possible overlapping memcpy in
+std::u32string::resize at CompositionSession.cpp:98 and then in
+auto_english_audit.cpp:31. Both call sites already clamp removal to
+the current size. Use suffix erase to express shrink-only behavior.
+Core Release with app off and Werror on passed 16/16 including the
+English audit, versus the 6344475 baseline at -O2 (16/16).
+One matched -O2 benchmark pair per mode, 160 repetitions each, gave
+identical checksums for all eleven modes. No timing claim.
+The complete strict report matched byte for byte (exit 1 for both).
+Next retain the failing gates and compare training-only proposals.

@@ -28,7 +28,7 @@ Outcome run(st::AutoRuleEngine& engine, std::u32string_view input, bool escapeBe
             ++errors;
         if (result.handled) {
             const auto remove = std::min(screen.size(), static_cast<std::size_t>(std::max(0, result.backspaces)));
-            screen.resize(screen.size() - remove);
+            screen.erase(screen.size() - remove);
             screen += result.text;
         } else if (c == U' ') {
             screen.push_back(c);

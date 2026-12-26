@@ -52,6 +52,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
 - [x] Check 3c34789 on Ubuntu and verify the new assertion on both Arch runners. Test French prepositional phrases and Spanish quantities independently on development data.
 - [x] Replay recorded Backspace boundaries offline and reject nonempty address restarts. Installed GTK remains open.
+- [x] Repair GCC 14 Release Werror build and compare all eleven core output checksums and the complete strict report.
 - [ ] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
