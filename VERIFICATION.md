@@ -1,5 +1,63 @@
 # Verification
 
+## Holiday branch • remote baseline 6344475
+
+### GTK delivery
+
+Reviewed Ubuntu [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51053331369/job/157630701726)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51053343439/job/157630742294)
+at 32fce91 and [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055017876/job/157636498648)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055030431/job/157636542384)
+at 6344475. In all four jobs both the installed and unmodified upstream
+modules began replacement preedit before clearing. Selection notification
+also arrived late in one installed and three upstream runs. Each private
+serialized run logged 207 GTK passes. At 6344475 the push reported
+`example.org` installed and `@example.org` upstream at the first address.
+
+The offline replay in tests/test_linux_desktop.py uses the recorded
+1db8ec2 callback order and a separate model of six queued letters. All
+six late Backspace positions violate the clear check. Completing D-Bus
+requests serially while still deferring unhandled keys to GDK permits
+exactly this race. Keep the next request behind actual GTK dispatch,
+including ForwardKey inside a batched reply. Invalidate pending work on
+focus change. The private patch tests this architecture, but its fatal
+queue limit and nested dispatch still need production review upstream.
+Only the observer changed here. A nonempty length decrease also fails
+the append-only address check, even if a later update reaches 18.
+
+### R11 round thirty-three
+
+The pinned three-word public test replay at 6344475 yielded the following
+native results. Counts are exact hits/opportunities and changed literal
+words, respectively. All twelve treebank hashes matched.
+
+| Profile | French | Spanish | German | English edits |
+| --- | --- | --- | --- | --- |
+| French/English | 657/1016, 3 | disabled, 22 | disabled, 13 | 1 |
+| Spanish/English | disabled, 23 | 580/822, 24 | disabled, 2 | 1 |
+| German/English | disabled, 0 | disabled, 0 | 967/1118, 7 | 0 |
+| European | 642/1016, 5 | 577/822, 23 | 963/1118, 11 | 2 |
+
+The [distinct-context experiment](tests/quality/README.md#restoration-across-distinct-contexts)
+used only train for support. On dev the individual French and Spanish
+profiles each gained two words. European gained three of each. One
+additional French change in each French-enabled profile remained wrong.
+The history guard reduced gains to one each in individual profiles,
+two French and one Spanish in European, retaining the wrong changes.
+
+With the same policy on test, both French-enabled modes gained three
+French words each (two guarded). No other changes on original or synthetic
+switch samples. These are overlapping occurrences, not six distinct gains.
+No Spanish gains on test. Reject promotion given limited coverage and
+the unresolved development errors. This diagnostic simulates changes to
+the final word only and cannot demonstrate passage or Escape safety.
+
+Both 6344475 (-O2) and 9bc07db (-O3) passed 13/54 strict files with
+byte-identical reports, exit 1. Totals were 2400/2879 positive,
+2824/2824 literal, 1105/1132 ambiguous, 714/724 disabled and 625/625
+recovery. Each file retains its own gate. No Windows, installed GTK
+or physical acceptance inferred from these local Linux checks.
+
 ## December 22 follow-up
 
 ### Round thirty-three development

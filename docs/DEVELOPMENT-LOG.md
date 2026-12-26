@@ -1051,3 +1051,14 @@ One matched -O2 benchmark pair per mode, 160 repetitions each, gave
 identical checksums for all eleven modes. No timing claim.
 The complete strict report matched byte for byte (exit 1 for both).
 Next retain the failing gates and compare training-only proposals.
+
+## Holiday branch • independent comparison from 9bc07db
+
+Recovered the four Ubuntu logs via GitHub after the CLI redirect failed.
+Each serialized run logged 207 passes, each installed and unmodified
+run failed the clear check. See [verification](../VERIFICATION.md#gtk-delivery).
+All 44 Python tests passed. Replayed 6344475 using --history 3 test
+and --diverse dev then test. Three French gains per French-enabled
+profile, zero Spanish gains on test. No runtime promotion. Strict 13/54
+unchanged. Next pursue upstream GTK delivery and broader independent
+language evidence. Native packages and physical checks remain open.
