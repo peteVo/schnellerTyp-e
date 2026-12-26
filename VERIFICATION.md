@@ -1,6 +1,65 @@
 # Verification
 
 ## Holiday branch • remote baseline 6344475
+
+### R11 matched eligibility contrasts at d8b3e95
+
+**Reject the broader eligibility rule.** A language match does not tell
+us whether the writer meant a common plain form or its accented neighbor.
+Enabling just one additional accent option before ranking recovered 32
+evaluation targets but changed 15 previously correct plain words. It
+also changed four conflicting inputs on the development controls.
+
+| Last word | Development cases | Native errors → trial | Evaluation cases | Native errors → trial |
+| --- | ---: | ---: | ---: | ---: |
+| Filtered positive | 4,177 | 4,177 → 3,741 | 498 | 498 → 466 |
+| Matched plain | 24,358 | 29 → 186 | 13,346 | 3 → 18 |
+| Conflicting intent, require raw | 144 | 10 → 14 | 10 | 0 → 0 |
+| Other pairwise language enabled | 2,159 | 0 → 0 | 254 | 0 → 0 |
+| English switch | 796 | 0 → 0 | 143 | 0 → 0 |
+| File extension | 4,311 | 0 → 0 | 508 | 0 → 0 |
+| Escape | 4,311 | 0 → 0 | 508 | 0 → 0 |
+
+Evaluation gains/plain losses were 7/6 French, 9/3 Spanish and 16/6
+European. These counts overlap across modes. Earlier output also differed
+in 55 development and 33 evaluation cases, including two development
+Escape cases. Prefix differences are ungraded, so final-word preservation
+does not establish passage safety. This diagnostic deliberately selects
+missed positives and cannot estimate overall precision.
+
+Use the [pinned UD files](tests/quality/README.md#offline-word-context-experiment)
+and matching Linux core archive from an app-off build. Run
+`python tools/contrast-eligibility.py build/libschnellertype_core.a build/ud`.
+Only the input column of existing quality fixtures is used to exclude
+duplicates. No independent test split, fitted weights or copied sentences
+are needed. The tool compiles temporary native session runners.
+
+* Use train for development and dev for the separate evaluation. Assign
+  lowercase folded spellings by the high bit of SHA-256 before selection.
+  Require an observed plain counterpart in the same split. Replay up to
+  two preceding words and the target. Require the target in the main
+  dictionary, an empty conversion at final generation and unchanged output.
+  Add natural plain contexts across four sources, the opposite pairwise
+  profile, synthetic `please type`, file suffix and Escape controls.
+* Deduplicate by profile, case-folded input and Escape. Conflicting labels
+  require literal output, without passing the labels to the chooser. Reject
+  repeated target spellings across sets and changed row hashes. The frozen
+  manifests in the script cover 40,256 rows / 396 spellings and 15,267
+  rows / 71 spellings. Earlier work used the same public treebanks. Only
+  the contrast sets are new, and the short contexts can hide distinctions
+  present in complete sentences.
+* Require an exact active-language match, lowercase unprefixed word of
+  two or more letters, a single accent option stronger than the local
+  plain form and no plain English or opposite French/Spanish entry.
+  Keep ranking and subsequent vetoes unchanged. Gate SHA-256
+  `f0b73734178e8530cc64fde0b80de1a1aaefe7f9858e472c21f304c08a34833d`.
+
+Stop here. The safety losses disqualify this gate before a full quality
+replay or benchmark. Reopening it needs independent native-speaker
+judgments on matched full-sentence contexts, including code-switches
+and names. Ask which choice is defensible from the prefix alone and
+where explicit correction is preferable. For identical causal inputs
+with opposite intentions, preserve raw text. No personal typing logs.
 ### R11 daily error audit at 80a5804
 
 **Keep the current selector.** Most missed accent spellings were present

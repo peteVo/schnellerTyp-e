@@ -1088,3 +1088,14 @@ output. Core 16/16, Python 48/48. Strict 13/54, exit 1 and byte-identical
 report. Next test eligibility against matched plain and switch controls.
 No changes to frozen inputs, runtime, packages or GTK. Use local checks
 for this offline-only commit to avoid repeating the desktop workflows.
+
+## Holiday branch • R11 eligibility from d8b3e95
+
+[Matched contrasts](../VERIFICATION.md#r11-matched-eligibility-contrasts-at-d8b3e95)
+used two temporary builds of the actual core session. Development
+gained 436 final words, lost 157 plain controls and four conflicts.
+The locked evaluation gained 32 and lost 15 plain controls. Reject
+without another scoring round. All 51 Python checks passed. No change
+to product code, frozen corpora, CI or the installed desktop. Leave
+the last full quality and latency measurements in place. Further work
+needs independent causal-intent judgments on representative text.
