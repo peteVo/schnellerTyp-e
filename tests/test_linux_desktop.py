@@ -10,6 +10,39 @@ from unittest.mock import Mock
 desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify-linux-desktop.py"))
 
 
+class AsyncDispatchTest(unittest.TestCase):
+    def test_recorded_backspace_boundary(self):
+        # VERIFICATION.md, GTK selection and preedit order. Retain the
+        # editor callbacks only, with their original monotonic timestamps.
+        installed = ("scratch-preedit 764145407 normal length=6\n"
+                     "scratch-edit 764145670 normal length=0\n"
+                     "scratch-edit 764145699 normal length=6\n")
+        private = ("scratch-edit 799102587 normal length=0\n"
+                   "scratch-preedit 799105755 normal length=1\n")
+        with self.assertRaisesRegex(RuntimeError, "before clearing"):
+            desktop["require_clear_before_preedit"](installed)
+        desktop["require_clear_before_preedit"](private)
+
+    def test_all_backspace_replay_positions(self):
+        # One unhandled Backspace followed by the six letters queued
+        # before @. FIFO replies alone leave seven possible positions for
+        # the editor clear. Model a reset that commits pending preedit.
+        for before_clear in range(7):
+            with self.subTest(before_clear=before_clear):
+                events = [f"preedit 1 normal length={i}" for i in range(1, 7)]
+                replay = ["edit 1 normal length=0"]
+                if before_clear:
+                    replay.append(f"edit 1 normal length={before_clear}")
+                events[before_clear:before_clear] = replay
+                trace = "".join(f"scratch-{event}\n" for event in events)
+                check = desktop["require_clear_before_preedit"]
+                if before_clear:
+                    with self.assertRaisesRegex(RuntimeError, "before clearing"):
+                        check(trace, expected_length=6)
+                else:
+                    check(trace, expected_length=6)
+
+
 class ReplacementOrderTest(unittest.TestCase):
     clear = "scratch-edit 21 normal length=0 cursor=0\n"
     compose = "scratch-preedit 22 normal length=1\n"
@@ -42,6 +75,12 @@ class ReplacementOrderTest(unittest.TestCase):
     def test_late_clear_fails_even_if_the_final_text_matches(self):
         with self.assertRaisesRegex(RuntimeError, "before clearing"):
             desktop["require_clear_before_preedit"](self.compose + self.clear + self.compose)
+
+    def test_address_cannot_restart_without_an_empty_notification(self):
+        trace = (self.clear + "scratch-preedit 21 normal length=7\n"
+                 + self.compose + "scratch-preedit 24 normal length=18\n")
+        with self.assertRaisesRegex(RuntimeError, "ended at 7"):
+            desktop["require_clear_before_preedit"](trace, expected_length=18)
 
     def test_address_can_arrive_in_batches(self):
         desktop["require_clear_before_preedit"](

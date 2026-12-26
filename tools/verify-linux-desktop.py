@@ -84,7 +84,9 @@ def require_clear_before_preedit(trace, *, expected_length=1):
         size = int(length)
         # A late reset can erase the preedit even after the selection was
         # cleared in time. Don't let a subsequent token satisfy this check.
-        if composing and (kind == "edit" or not size):
+        # The synthetic address only appends letters and punctuation. A
+        # shorter nonempty update also signals a discontinuity.
+        if composing and (kind == "edit" or size < composing):
             break
         if kind == "edit":
             if size:

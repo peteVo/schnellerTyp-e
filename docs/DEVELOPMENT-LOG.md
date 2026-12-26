@@ -1024,3 +1024,17 @@
 - At 3c34789 [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051341855) passed 7/8 and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051352187) 6/8. Both Ubuntu installed and unmodified GTK lost address characters. All 60 Qt transitions were ordered and all four private comparisons passed. At 32fce91 the two Arch jobs passed and each logged 14 single replacements. Ubuntu pending.
 - Four new phrase checks failed before implementation. [Development and training comparison](../VERIFICATION.md#round-thirty-three-development) after revision. Werror core 16/16, 497 engine checks, 40 Python tests. Three R00 pairs per mode, highest median p99 7.2 µs. Nine matching checksums, unchanged French/English and European differences.
 - Next compare all 54 files and public tests, inspect hosted order checks and verify the new runtime in both Windows kits. Release remains blocked on installed GTK and typing quality. No live hook or owner-only checks.
+
+## Holiday branch • R01 callback replay from 6344475
+
+Replayed the documented 1db8ec2 installed and private editor callbacks
+offline. Only clear-before-first-letter passed across seven possible
+Backspace replay positions. A nonempty restart (7 → 1 → 18) incorrectly
+passed before the checker change. All 21 test_linux_desktop.py tests
+now pass. Preserve a per-context barrier through GTK dispatch and reset
+on both unhandled replies and ForwardKey, cancel on focus change as in
+the private patch. FIFO request completion alone leaves the replay race.
+An addon cannot retract the earlier committed word. No installed fix or
+live trial here (GTK3 and Fcitx5Core pkg-config dependencies absent).
+Push run 51055017876 failed linux-input-method, job log redirect forbidden.
+Next verify installed delivery on a supported runner.
