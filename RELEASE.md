@@ -76,10 +76,20 @@ cmake --install build/uiohook-msvc --prefix "$PWD/build/uiohook-msvc-install"
 .\tools\package-windows.ps1 -Candidate -QtDir $msvcQtKit `
   -UiohookSourceDir $uiohookSource -UiohookRoot build/uiohook-msvc-install `
   -BuildDir build/candidate-msvc -OutRoot build/portable-msvc
+python tools/audit-portable.py build/portable-msvc/schnellerTyp-e-0.7.0-windows-x64.zip (git rev-parse HEAD) |
+  Set-Content -Encoding UTF8 build/portable-msvc/file-hashes.json
+if ($LASTEXITCODE) { throw 'Portable archive preflight failed' }
 .\tools\verify-windows-portable.ps1 `
   -ZipPath build/portable-msvc/schnellerTyp-e-0.7.0-windows-x64.zip `
   -ScratchDir build/check-msvc
 ```
+
+Use the Python 3 preflight only on a locally produced candidate. Keep its
+per-file SHA-256 report outside the ZIP. It checks the expected commit,
+archive, executable and hook hashes, bundled notices and selected private
+file names, private key headers and GitHub token formats. It cannot prove
+absence of secrets or resolve PE imports. Review the extracted dependencies
+and run the Windows verifier even if the preflight succeeds.
 
 Stop on any command failure. The MSVC wrapper configures Release with warnings
 as errors, builds, runs CTest and stages Qt, `uiohook.dll` and the x64 Visual C++

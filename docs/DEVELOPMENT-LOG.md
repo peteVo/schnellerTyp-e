@@ -1211,3 +1211,9 @@ Linux app Release Werror 25/25 and three additional scale checks passed.
 separates cloud evidence from physical checks. No further production change
 identified. Public build.yml supports push and pull_request only. Verify
 the audit commit and record hosted evidence on draft 10.
+
+## R14/R15/R17 audit from 5f2a481304c734ef14af27995138efca355c5780
+
+- Git tree src/core 5ba4ad83e368983e5630caf0f969ae791bb15bed and benchmark blob d70539220754e3e0fc37c1fea9dae6414770b0dd match 9bc07db. Versus 6344475 the core changed bounded suffix resize to erase. Fresh GCC Linux replay against the retained baseline matched all eleven checksums at 160 repetitions (139,360 samples per mode). Largest current p95/p99 across modes 5.699/18.779 microseconds. Single run with differing build flags, no relative speed or Windows timing claim.
+- Hook tree 7689131575843a3914eba4a85c66466bc75dcb59, Diagnostics.cpp 6121a03d09da095ed596f9eae01e5fb2c30426ce and startup log test c7b6169d235963123d9336d1afafbd02ef779283 unchanged since 6344475. Startup privacy passed locally. No inference about binary contents.
+- Python 59/59 with synthetic portable ZIP preflight. See RELEASE.md for the clean x64 developer-shell commands. No Windows ZIP produced. The sole hosted workflow runs on push and PR, includes installed GTK and automatic artifact uploads, and has no scoped dispatch. The completed Visual Studio build did not retain a reusable package input. The runtime script expects the executable, manifest, hook DLL and full CTest XML in one Release directory. The documented Ninja wrapper provides this layout. Windows execution, import review, real archive scan and clean machine acceptance remain open.
