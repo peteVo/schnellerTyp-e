@@ -76,13 +76,21 @@ cmake --install build/uiohook-msvc --prefix "$PWD/build/uiohook-msvc-install"
 .\tools\package-windows.ps1 -Candidate -QtDir $msvcQtKit `
   -UiohookSourceDir $uiohookSource -UiohookRoot build/uiohook-msvc-install `
   -BuildDir build/candidate-msvc -OutRoot build/portable-msvc
-python tools/audit-portable.py build/portable-msvc/schnellerTyp-e-0.7.0-windows-x64.zip (git rev-parse HEAD) |
+python tools/audit-portable.py build/portable-msvc/schnellerTyp-e-0.7.0-windows-x64.zip (git rev-parse HEAD) --qt-network "$msvcQtKit/bin/Qt6Network.dll" |
   Set-Content -Encoding UTF8 build/portable-msvc/file-hashes.json
 if ($LASTEXITCODE) { throw 'Portable archive preflight failed' }
 .\tools\verify-windows-portable.ps1 `
   -ZipPath build/portable-msvc/schnellerTyp-e-0.7.0-windows-x64.zip `
   -ScratchDir build/check-msvc
 ```
+
+Only pass the original installed Qt 6.8.3 MSVC kit to `--qt-network`. Never
+use a staged or extracted file as the reference. Without a reference the
+preflight rejects all private key headers. The sole recognized parser table
+requires byte equality with the installed DLL, the exact root member, four
+NUL-padded headers and the following public key delimiter. Any other header
+or token still fails. Diagnostics use one-based ZIP order to avoid logging paths.
+
 
 Use the Python 3 preflight only on a locally produced candidate. Keep its
 per-file SHA-256 report outside the ZIP. It checks the expected commit,

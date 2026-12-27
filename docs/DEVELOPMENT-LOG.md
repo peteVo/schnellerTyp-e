@@ -1225,3 +1225,14 @@ source. Preserve CTest JUnit in the build root. Stage, audit and recheck
 the ZIP in runner temporary storage only. No new uploads or permissions.
 Python 59/59. Parsed workflow comparison confirmed all other jobs and
 the Windows preview upload are unchanged. Record hosted results on PR 10.
+
+### R15 portable scanner after 0fffb69
+
+The previous hosted rejection did not identify a member. Independent Windows
+PySide6-Essentials 6.8.3 abi3 Qt6Network.dll SHA-256
+`89c144105c64aafa38d35ce715cd8ec6a3a642ecf9b363dbf68eb03edbd64d28`
+has the four padded strings at offset 1189912 with 32-byte stride. Verified
+the scanner against those bytes locally. CI independently compares the entire
+member with the installed kit. Python discovery passed 60 tests, including
+tampering, malformed and extra key material, tokens and diagnostic redaction.
+Workflow YAML parsed. Hosted results belong to the tested PR revision.

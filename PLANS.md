@@ -261,3 +261,7 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## Completion rule
 GOAL.md is complete only after every implementable R00–R17 task is verified, all available mandatory automated gates passed at exact candidate, any optional experiment measured and disposition recorded, and code/doc commits pushed/draft PR updated. A failed available gate is not an owner-only gate. Physical hardware/signing/install/release approvals may remain documented, but do not describe the project as release-certified. If genuinely blocked, record exact last failure, attempts, smallest human action and complete independent work before stopping. Do not endlessly rerun identical failures or consume quota on cosmetic churn.
+
+- R15 after 0fffb69 — validate the exact Qt parser table against the external
+  installed kit and log safe scanner diagnostics. Hosted extraction and
+  clean-device acceptance remain separate gates.

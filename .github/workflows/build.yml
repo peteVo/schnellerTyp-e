@@ -79,7 +79,7 @@ jobs:
             -OutRoot $out -Candidate -Smoke
           $zip = @(Get-ChildItem -LiteralPath $out -Filter '*.zip' -File)
           if ($zip.Count -ne 1) { throw 'Expected one candidate ZIP' }
-          python tools/audit-portable.py $zip[0].FullName $env:GITHUB_SHA |
+          python tools/audit-portable.py $zip[0].FullName $env:GITHUB_SHA --qt-network "$env:QT_ROOT_DIR/bin/Qt6Network.dll" |
             Set-Content -Encoding utf8 (Join-Path $out 'file-hashes.json')
           if ($LASTEXITCODE) { throw 'Portable preflight failed' }
           ./tools/verify-windows-portable.ps1 -ZipPath $zip[0].FullName -ScratchDir "$env:RUNNER_TEMP/portable-extracted"

@@ -45,3 +45,39 @@ class PortableAudit(unittest.TestCase):
                 write({**files, name: value})
                 with self.assertRaises(ValueError):
                     audit(path, commit)
+
+    def test_parser_provenance_and_diagnostics(self):
+        import contextlib
+        import io
+
+        headers = [(b"-----BEGIN " + kind + b"PRIVATE KEY-----") for kind in
+                   (b"RSA ", b"DSA ", b"EC ", b"")]
+        fixture = b"MZ\0" + b"".join(h.ljust(32, b"\0") for h in headers) + b"-----END PUBLIC KEY-----\0"
+        name = "Qt6Network.dll"
+        with tempfile.TemporaryDirectory() as directory:
+            original = Path(directory) / name
+            original.write_bytes(fixture)
+
+            def check(data, member=name, reference=original, rule="private-key"):
+                digest = hashlib.sha256(data).hexdigest()
+                with self.assertRaisesRegex(tool["RejectedMember"],
+                                            rf"^member=5 sha256={digest} rule={rule}$"):
+                    tool["scan"](5, member, data, digest, reference)
+
+            log = io.StringIO()
+            with contextlib.redirect_stderr(log):
+                tool["scan"](5, name, fixture, hashlib.sha256(fixture).hexdigest(), original)
+            self.assertRegex(log.getvalue(), r"^member=5 sha256=[a-f0-9]{64} rule=verified-qt-network-parser$")
+            check(fixture, reference=None)
+            check(fixture, member="sensitive-name.dll")
+            check(fixture + b"tampered")
+            for bad in (fixture.replace(b"MZ\0", b"MZX"), fixture.replace(b"RSA", b"XYZ"),
+                        fixture.replace(b"-----END", b"QUJD"), fixture + headers[2],
+                        fixture.replace(headers[0], headers[0] + b"\nQUJD"),
+                        fixture + headers[3] + b"\nQUJD\n-----END PRIVATE KEY-----"):
+                original.write_bytes(bad)
+                check(bad)
+            for token in ([b"gh" + bytes([k]) + b"_" + b"x" * 36 for k in b"pousr"]
+                          + [b"github_pat_" + b"x" * 82]):
+                original.write_bytes(fixture + token)
+                check(fixture + token, rule="token")
