@@ -134,3 +134,28 @@ transition. Fcitx expects Automatic and Spanish as enum labels. Sending
 settings IDs could silently leave the old mode active. The corrected
 runs supersede those private transition results. Real desktop acceptance
 and the production frontend decision remain open.
+
+## Results at 879a154
+
+At `879a154c644e857a1481d33f86495e0d137228a9` each job passed 21/21
+native tests and 231 private GTK checks including 12 ordered transitions
+and six inline forwarded Tab presses. No rejection or overlapping submission
+was reported. Each installed comparison failed the Spanish address test
+with duplicated text and preedit before deletion. The unmodified Ubuntu
+upstream control also failed. Both workflows finished with 6/8 jobs green.
+
+Private transition completions only, in microseconds. Total percentiles
+come from per-event sums. A completion can be a press or a release.
+These samples include a synthetic backlog, not display or device latency.
+
+| Job | Upstream | Samples | Queue p95 | Service p95 | Total p50 | Total p95 | Total p99 | Total max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52083896436/job/161046777880) | ecd4193 | 740 | 14848 | 1808 | 7774 | 15063 | 17250 | 17936 |
+| [Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52083900608/job/161046791203) | ecd4193 | 740 | 31486 | 3617 | 14206 | 31723 | 34474 | 35466 |
+| [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52083896436/job/161046777982) | 078d30f | 740 | 14523 | 1796 | 7537 | 14652 | 16333 | 16940 |
+| [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52083900608/job/161046791317) | 078d30f | 744 | 23680 | 2814 | 10768 | 23996 | 34869 | 74488 |
+
+Queueing dominates typical backlog delays. The longest Arch PR service
+interval alone took 74144 microseconds. No live daemon interruption,
+forced saturation or nested main loop was part of the desktop replay.
+Those results cannot establish lossless admission or recovery.

@@ -1164,3 +1164,8 @@ No upstream submission, production patch, installation or real input.
 ## R11 development audit at 879a154c644e857a1481d33f86495e0d137228a9
 
 - [Productive endings](../VERIFICATION.md#r11-productive-endings-on-development-data-at-879a154) transferred correctly on five European rows, incorrectly on one French and one European row. Insufficient support for a runtime policy. No use of PUD or independent labels. Python 56/56 including spelling exclusion, profile isolation and mixed support.
+
+## R10 hosted comparison at 879a154c644e857a1481d33f86495e0d137228a9
+
+- [Job evidence and transition latency](GTK-DISPATCH.md#results-at-879a154). Four private runs passed 231 checks each on ecd4193 (Ubuntu) and 078d30f (Arch). Installed GTK still failed in all four. Both workflows passed 6/8 jobs, including desktop Windows and macOS input method. No production integration.
+- Subsequent 01b35eaf738afaceec5ef5516caee2e959c841fc adds the offline suffix diagnostic and test only. No second hosted matrix for analysis or evidence. Keep the draft blocked on GTK delivery, language quality and physical gates.
