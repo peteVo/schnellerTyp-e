@@ -25,6 +25,17 @@ class AsyncDispatchTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 check(trace, {**state, key: "unexpected"})
 
+    def test_reconnect_append_requires_preserved_text_and_collapsed_end_caret(self):
+        ready = desktop["source_ready_for_append"]
+        state = dict(focus="normal", normal="7 hôm ", second="tôi ", password="",
+                     normalPreedit="", cursor=6, normalSelection=0)
+        self.assertTrue(ready(state))
+        self.assertFalse(ready(dict(state, normalSelection=6)))
+        self.assertFalse(ready(dict(state, cursor=0)))
+        for field in ("focus", "normal", "second", "password", "normalPreedit"):
+            with self.assertRaises(RuntimeError):
+                ready({**state, field: "unexpected"})
+
     def test_transition_uses_native_mode_and_checks_readback(self):
         modes = [row[0] for row in desktop["GTK_TRANSITIONS"]]
         self.assertEqual(modes[:2], ["Spanish", "Automatic"])

@@ -1173,3 +1173,8 @@ No upstream submission, production patch, installation or real input.
 ## R10 interruption harness from a4d72c5af6e2b016df52144917c84a143bfaf510
 
 Both frontend pins applied with zero fuzz. Extracted callbacks passed C++17 Werror and ASan/UBSan, including active transport error and unknown result rejection. Python 57/57, Release core 16/16, shell syntax and D-Bus PID format checked. Local GTK and Fcitx development dependencies unavailable. Hosted private desktop evidence pending. See [fault procedure](GTK-DISPATCH.md#disposable-daemon-interruption).
+
+## R10 private interruption at f53a083ca21ea388a72459db9ef6503dacc9d291
+
+- [Four jobs](GTK-DISPATCH.md#hosted-interruption-results-at-f53a083) verified both real daemon interruptions through independent input. One press lost, one release canceled, no stale edit observed. The final append failed in all four runs. Both matrices 6/8, installed GTK remains blocked.
+- Reproduced full selection on return in a disposable GTK 3 editor. Verified original and corrected behavior using direct synthetic GDK events on that editor only. Added a source preservation and insertion point check. Python 58/58. No second hosted matrix. Corrected full Fcitx append still needs native verification.

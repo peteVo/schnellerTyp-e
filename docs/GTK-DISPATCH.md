@@ -198,3 +198,34 @@ provides safe replay. A supported solution needs admission control before
 dispatch, connection and focus generations on signals, distinct unhandled
 and unknown outcomes, and durable request acknowledgements or deduplication
 if retries are allowed. No global configuration change is proposed.
+
+### Hosted interruption results at f53a083
+
+[Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52086405512/job/161054767603),
+[Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52086411622/job/161054787085),
+[Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52086405512/job/161054767912)
+and [Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52086411622/job/161054786799)
+all passed 21 native tests and the separate 231 private dispatch checks.
+Both workflows passed six of eight jobs. Installed delivery remained red.
+
+All four new fault runs verified the offline literal, first restart,
+pending press and queued release, focus transfer, detached task error,
+second restart and clean destination before independent typing. Each
+produced `tôi ` in the destination while preserving `7 hôm ` in the source.
+No stale edit was observed in this sequence. The interrupted press was
+lost and its release canceled. This does not cover a server that commits
+before dying or a reply delivered after a new connection becomes active.
+
+**All four failed the final append.** Shift+Tab returned to the first
+field and the next input left `hôm ` instead of `7 hôm hôm `. The hosted
+snapshot only measured selection after the edit. In a disposable local
+GTK 3.24.49 editor with two GtkEntry fields, the simple IM context and a
+private dummy X display, moving focus backward selected positions 0–6
+with cursor 6. Direct GDK input to that entry reproduced replacement.
+Sending End with its mapped hardware code collapsed the selection to
+zero, left cursor 6, passed the new source readiness check and produced
+the exact append with the second field unchanged. The corrected harness
+now checks both fields before End and waits for that insertion point.
+Only the local GTK test and Python regression covered this correction.
+Repeat the disconnect-only command on the next native run before
+claiming complete reconnect coverage.

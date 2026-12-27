@@ -3,6 +3,7 @@
 ## Holiday branch • remote baseline 6344475
 
 See [the PUD evaluation](docs/PUD-PILOT.md) and [the confirmed GTK transition runs](docs/GTK-DISPATCH.md#results-at-879a154). Both release gates remain open.
+See [private daemon interruption and the outstanding final append](docs/GTK-DISPATCH.md#hosted-interruption-results-at-f53a083).
 
 
 ### R11 productive endings on development data at 879a154

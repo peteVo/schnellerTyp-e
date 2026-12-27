@@ -41,6 +41,14 @@ def require_interruption(trace, snapshot):
         raise RuntimeError("Interrupted input reached the wrong field")
 
 
+def source_ready_for_append(snapshot):
+    if (snapshot.get("focus") != "normal" or snapshot.get("normal") != "7 hôm "
+            or snapshot.get("second") != "tôi " or snapshot.get("password") != ""
+            or snapshot.get("normalPreedit") != ""):
+        raise RuntimeError("Source or destination changed before independent append")
+    return snapshot.get("normalSelection") == 0 and snapshot.get("cursor") == len("7 hôm ")
+
+
 def require_confirmed_mode(reply, mode, method):
     # GetConfig returns a flat variant dictionary followed by option
     # descriptions. Enum labels in the descriptions are not current values.
@@ -669,6 +677,14 @@ Layout=
                     raise RuntimeError("Lost destination before returning")
                 send({"key": "Tab", "shift": True})
                 wait_for(state, lambda value: value["focus"] == "normal")
+                # GTK can select the full entry when Shift+Tab returns focus.
+                # Check preservation before moving the caret and require an
+                # observed insertion point, not just compositor acknowledgement.
+                returned = state()
+                source_ready_for_append(returned)
+                print("Source selection on return", returned["normalSelection"], flush=True)
+                send({"key": "End"})
+                wait_for(state, source_ready_for_append, timeout=3)
                 send({"text": "hoom "})
                 check("Reused source after interruption", "normal", "7 hôm hôm ")
                 check("Destination unchanged on return", "second", "tôi ")
