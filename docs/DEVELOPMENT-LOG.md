@@ -1204,3 +1204,10 @@ The first 820×740 screenshot sometimes cropped the 920-wide layout.
 Waiting for a presented Qt Quick frame before measuring fixed the capture
 without changing the theme, column thresholds or watchdog. See VERIFICATION.md.
 Linux app Release Werror 25/25 and three additional scale checks passed.
+
+## R16/R17 source review from 0948a43271f63698f9f2be7e0d6f70e3be544e8a
+
+[Acceptance audit](RETRO-ACCEPTANCE.md#draft-10-source-audit-at-0948a43)
+separates cloud evidence from physical checks. No further production change
+identified. Public build.yml supports push and pull_request only. Verify
+the audit commit and record hosted evidence on draft 10.

@@ -32,3 +32,27 @@ Build exact SHA, matching x64 Qt/hook/ABI, all CTest; use existing script with v
 
 ## Final handoff
 Record baseline and candidate SHA, branch, PR/base, remote status and CI links, exact tests run vs not run, package paths/checksums, screenshots reviewed, known misses and limitations, remaining owner actions. Include physical Windows focus/probe/portable, ThinkPad/TryOmarchy checks and macOS signing/registration. Distinguish implementation complete from release-ready. Retain original branches and historical releases. If a P0 safety/reliability issue persists, block release and identify minimal reproduction; don't hide it behind new design.
+
+## Draft 10 source audit at 0948a43
+
+Reviewed against [the design contract](../DESIGN.md) and the
+[Debian evidence](../VERIFICATION.md#disposable-debian-desktop-from-ead0d6e).
+No open non-PR issue appeared in the repository issue listing at review.
+Priority describes the impact of a failure. Coverage is scoped to the
+test surface in each row.
+
+| Gate | Exercised in isolation | Remaining acceptance |
+| --- | --- | --- |
+| R01 P0 delivery | Private GTK on both pins preserved the destination through disconnect and appended after returning. One interrupted press lost and release canceled. | Installed ordering remains a release blocker. Require ordered delivery and a defined transport failure outcome before an Omarchy trial. |
+| R01 P1 lifecycle | src/main.cpp claims a lock and local endpoint. tests/qt_smoke.cpp launches the second process on a temporary key, checks reveal, invalid profile recovery, retry after failed save and close or Quit. Linux Xt teardown requires a display even with capture stopped. | Check normal Windows startup, simultaneous launch and clean exit from an extracted portable ZIP. Verify hashes and clean-machine dependencies. |
+| R04 P1 status | Main.qml and TrayController label the default separately. Active badge requires enabled and running. Detached menus and simulated status exercise pause, retry, grouped modes and checked actions without starting capture. | Verify actual notification area, shell restart, hardware shortcuts and service transition timing on Windows. A checked default cannot verify the effective mode in another app. |
+| R07 P0 targeting | AppController validates executable names and case-equivalent duplicates. Settings stages changes and retries only edited keys. Native settings and composition tests exercise exact overrides, literal bypass, other applications and invalid maps. Live private controller confirms writes and source changes. | Verify Windows focus changes and guarded fields only in the approved dummy editor. Verify actual Fcitx application IDs and default fallback on the ThinkPad and TryOmarchy. |
+| R13 P2 presentation | Qt Quick tested 640×560 through 1024×768 with rendered frames, keyboard navigation, focus scrolling, palette contrast, large text and error states. Widgets checked Tab and a 256-character rule description. | Check Windows screen reader announcements, physical monitor transitions, native high contrast and tray legibility. Check actual Omarchy fonts and compositor scaling. |
+
+For a no-hook replay use the isolated environment described in verification.
+Run `ctest --test-dir build-app --output-on-failure` and
+`ctest --test-dir build-native --output-on-failure`. In a disposable
+native job run `python3 tools/verify-linux-desktop.py --build-dir build-native --clients gtk-wayland --verify-settings`.
+Follow [the GTK procedure](GTK-DISPATCH.md) for disconnect-only verification.
+Keep strict R11, installed delivery, package and physical gates independent.
+No release certification follows from smoke tests.

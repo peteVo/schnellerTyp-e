@@ -3,6 +3,7 @@
 **Active target:** a polished, reliable, offline multilingual desktop utility and locally buildable 0.7.0 candidate. The original M00–M10 multilingual work is archived at docs/history/PLANS-multilingual-0.6.0.md. Published Linux 0.6.1 code is the starting point. See VERIFICATION.md and docs/DEVELOPMENT-LOG.md for the evidence and remaining gates.
 
 ## Disposable Linux desktop follow-up
+- [x] Audit R01, R04, R07 and R13 against DESIGN.md and current test scope. See docs/RETRO-ACCEPTANCE.md. Keep physical checks open.
 - [x] Exercise no-hook desktop startup, duplicate handoff, persistence retry, status and rendered frame checks across four scales. See VERIFICATION.md. Physical checks remain open.
 
 - [x] Check live and unavailable native settings, Tab traversal, long application IDs and per-row accessibility. See development log.
