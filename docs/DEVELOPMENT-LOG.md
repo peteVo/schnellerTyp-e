@@ -1197,3 +1197,10 @@ validation, protected malformed settings, keyboard Tab and 256-character ID
 at 640×560. Native Release Werror CTest 21/21. Captured 32 minimum-size
 setup snapshots (4 routes × light/dark × 100/125/150/200 percent).
 No physical assistive technology acceptance.
+
+## R01/R04/R07/R13 Qt Quick from df113eb
+
+The first 820×740 screenshot sometimes cropped the 920-wide layout.
+Waiting for a presented Qt Quick frame before measuring fixed the capture
+without changing the theme, column thresholds or watchdog. See VERIFICATION.md.
+Linux app Release Werror 25/25 and three additional scale checks passed.

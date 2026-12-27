@@ -2243,3 +2243,30 @@ Ambiguous words can still require context, Escape before Space or a personal
 literal entry. Native adapters support saved built-in modes. A saved custom
 JSON profile passes input through literally unless an applicable supported
 per-application rule takes precedence.
+
+## Disposable Debian desktop from ead0d6e
+
+GCC 14.2 Release Werror, Qt 6.8.2, libuiohook 1.2.2 (23acecf).
+Use a dummy private X server with hardware input disabled, private HOME,
+XDG paths and D-Bus. The pinned hook library built with Xt needs a display
+even at shutdown with capture off. Without DISPLAY its destructor reported
+missing display information and the duplicate child failed to exit cleanly.
+No global hook or system tray was started.
+
+- App CTest 25/25. Run the app with --no-hook --no-tray --smoke-test
+  and a fresh output path, QT_QPA_PLATFORM=offscreen and QT_QUICK_BACKEND=software.
+  Light and dark 411 each, large text 434, System colors 413, first launch
+  11 and simulated capture status 18. Additional QT_SCALE_FACTOR values
+  1.25, 1.5 and 2 each passed 411. Early runs sampled stale geometry,
+  including an 820-wide screenshot with a clipped right edge. Capture now
+  requires frameSwapped. The original layout assertions remain intact.
+- Verified isolated duplicate handoff, quit and close, invalid profile
+  recovery, failed atomic save and keyboard retry preserving unrelated
+  options, detached tray checkmarks and pause, focus scrolling and palette
+  contrast. Native settings tests 66/66. Reviewed sample screenshots from
+  204 Qt Quick captures including 640×560, 820×740, 920×720 and 1024×768.
+- Native CTest 21/21. Private live settings 44/44, unavailable 7/7.
+  Reviewed compact Widgets screenshots including long application IDs.
+  The Linux legacy desktop defers overrides to Fcitx. Windows effective
+  focus, physical tray, display scaling and screen reader use remain unverified.
+  See docs/GTK-DISPATCH.md for both corrected disconnect runs.

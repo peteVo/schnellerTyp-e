@@ -315,6 +315,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         int failures = 0;
         QJsonArray failedChecks;
         int frame = 0;
+        bool rendered = false;
         int revealRequests = 0;
         int revealsBeforeSecondLaunch = 0;
         bool ready = false;
@@ -1048,10 +1049,20 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         // Let actual bindings/layout/render settle between changing and grabbing.
         if (run->frame % 2 == 0 && run->frame < frames) {
             const int shot = run->frame / 2;
+            // A slow duplicate launch can leave this timer overdue before
+            // Qt Quick has presented the resized layout. Wait for a frame
+            // from the requested page before measuring or grabbing it.
+            run->rendered = false;
             window->resize(sizes[shot / pages.size()]);
             window->setProperty("page", pages[shot % pages.size()]);
             window->show();
+            QObject::connect(window, &QQuickWindow::frameSwapped, timer,
+                             [run] { run->rendered = true; },
+                             static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+            window->update();
         } else if (run->frame < frames) {
+            if (!run->rendered)
+                return;
             const int shot = run->frame / 2;
             const auto size = sizes[shot / pages.size()];
             const int railWidth = window->property("navigationWidth").toInt();
