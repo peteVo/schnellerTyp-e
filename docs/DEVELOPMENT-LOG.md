@@ -1178,3 +1178,10 @@ Both frontend pins applied with zero fuzz. Extracted callbacks passed C++17 Werr
 
 - [Four jobs](GTK-DISPATCH.md#hosted-interruption-results-at-f53a083) verified both real daemon interruptions through independent input. One press lost, one release canceled, no stale edit observed. The final append failed in all four runs. Both matrices 6/8, installed GTK remains blocked.
 - Reproduced full selection on return in a disposable GTK 3 editor. Verified original and corrected behavior using direct synthetic GDK events on that editor only. Added a source preservation and insertion point check. Python 58/58. No second hosted matrix. Corrected full Fcitx append still needs native verification.
+
+## Native GCC 14 and R10 from ead0d6e1bc91162448fce2d1297f636f3d4d0efc
+
+Release Werror diagnosed overlapping memcpy in preview string resize.
+Use suffix erase with the same clamped count. Native CTest 21/21.
+[Corrected append](GTK-DISPATCH.md#corrected-append-at-ead0d6e)
+passed both private pinned clients. No global installation or installed replay.

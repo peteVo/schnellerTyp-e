@@ -229,3 +229,14 @@ now checks both fields before End and waits for that insertion point.
 Only the local GTK test and Python regression covered this correction.
 Repeat the disconnect-only command on the next native run before
 claiming complete reconnect coverage.
+
+### Corrected append at ead0d6e
+
+Local disposable Debian 13, GTK 3.24.49, Fcitx 5.1.12 and headless Sway
+1.10.1. Both ecd4193 and 078d30f passed all seven disconnect assertions.
+Each logged a selection length of six on return, then a collapsed End
+caret, exact source append and unchanged destination. The first used
+the serialized private module and the disconnect environment from the
+script directly, the second ran the disconnect command above. The local
+build included the GCC 14 preview-only erase change. No installed replay.
+One press lost and one release canceled per interruption remain expected.

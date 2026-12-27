@@ -6,7 +6,7 @@
 
 - [x] Replace scratch abort with reported rejection. Test extracted reply ownership on both pinned clients, including stale and nested callbacks. See docs/GTK-DISPATCH.md.
 - [x] Add private daemon interruption before dispatch and across a focus change. Verify real transport and reconnect behavior separately from lossless recovery.
-- [ ] Verify corrected Shift+Tab append in the next native disconnect-only run. Four f53a083 jobs passed through both restarts but failed the final append. Local GTK reproduced selection and passed with End.
+- [x] Corrected Shift+Tab append passed both private pins locally. See docs/GTK-DISPATCH.md. Lossless disconnect remains open.
 - [x] Measure private dispatch timing on Ubuntu and Arch at 879a154. Both pins passed the private checks. Keep installed GTK blocked. See docs/GTK-DISPATCH.md.
 - [x] Check productive ending transfer across unseen spellings on frozen train controls. Reject on sparse support and incorrect predictions. See VERIFICATION.md.
 - [ ] Lossless backpressure and authoritative disconnect outcomes require frontend protocol support. Keep the module private.

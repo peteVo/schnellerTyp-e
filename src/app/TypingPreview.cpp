@@ -76,7 +76,7 @@ void TypingPreview::apply(const EngineResult& result)
 {
     const auto count = std::min<std::size_t>(
         visible_.size(), static_cast<std::size_t>(std::max(0, result.backspaces)));
-    visible_.resize(visible_.size() - count);
+    visible_.erase(visible_.size() - count);
     visible_ += result.text;
 }
 
