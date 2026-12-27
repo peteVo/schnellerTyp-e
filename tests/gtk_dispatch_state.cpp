@@ -8,6 +8,7 @@ struct GdkEvent { int id; };
 struct AsyncKey { GdkEvent *copy; int owner; };
 struct FcitxIMContext {
     AsyncKey *active;
+    AsyncKey *finishing;
     std::deque<void *> waiting, gdk_events;
 };
 
@@ -26,14 +27,19 @@ static void *g_queue_pop_head(std::deque<void *> *queue) {
 int main() {
     GdkEvent active{0}, queued{1}, cached{2}, replacement{3};
     auto *old = new AsyncKey{&active, 0};
-    FcitxIMContext context{old, {new AsyncKey{&queued, 0}}, {&cached}};
+    FcitxIMContext context{old, old, {new AsyncKey{&queued, 0}}, {&cached}};
+    assert(!detached_batch(&context));
     cancel_async_keys(&context);
+    assert(detached_batch(&context));
     assert(context.active == nullptr && context.waiting.empty());
     assert(context.gdk_events.empty());
     assert(freed[0] == 0 && freed[1] == 1 && freed[2] == 1);
     // A new window may queue a key before the detached reply arrives.
     context.active = new AsyncKey{&replacement, 0};
     assert(context.active != old);
+    assert(detached_batch(&context));
+    context.finishing = nullptr;
+    assert(!detached_batch(&context));
     release_async_key(old);
     assert(freed[0] == 1 && freed[3] == 0);
     auto *last = context.active;

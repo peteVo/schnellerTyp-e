@@ -21,6 +21,21 @@ import urllib.request
 SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
+GTK_TRANSITIONS = (
+    ("Spanish", "manana@example.org ", "manana@example.org "),
+    ("auto", "hoom ", "hôm "),
+    ("Automatic (English + French)", "Bonjour, comment ca va? ", "Bonjour, comment ça va? "),
+    ("Automatic (European)", "Ich moechte Kaffee. Manana tambien. ", "Ich möchte Kaffee. Mañana también. "),
+)
+
+
+def require_transition_state(snapshot, expected):
+    if (snapshot.get("focus") != "normal" or snapshot.get("normal") != expected
+            or snapshot.get("normalPreedit") != "" or snapshot.get("second") != ""
+            or snapshot.get("password") != ""):
+        raise RuntimeError("Queued transition did not finish cleanly in the focused scratch field")
+
+
 def require_desktop(sway, fcitx):
     for service, name in ((sway, "sway"), (fcitx, "fcitx5")):
         status = service.poll()
@@ -170,7 +185,8 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
+            gtk_transitions=False):
     processes = []
     logs = []
     results = []
@@ -549,6 +565,9 @@ Layout=
                     with trace_path.open("rb") as log:
                         log.seek(offset)
                         trace = log.read().decode(errors="replace")
+                    if gtk_transitions and comparison == "serialized":
+                        resets = re.findall(r"^scratch-reset (\d+) queued=(\d+)$", trace, re.M)
+                        print("GTK reset (time, waiting)", resets[:4], replacement_callbacks(trace)[:240], flush=True)
                     try:
                         checker(trace, expected_length=expected_length)
                     except RuntimeError:
@@ -578,6 +597,25 @@ Layout=
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_transitions:
+                        for mode, typed, expected in GTK_TRANSITIONS:
+                            set_mode(mode)
+                            clear("normal")
+                            send({"text": "12345 "})
+                            check(f"{mode} transition marker {attempt}", "normal", "12345 ")
+                            offset = replacement_offset()
+                            with delivery_window():
+                                send({"key": "a", "ctrl": True})
+                                send({"key": "BackSpace"})
+                                send({"text": typed})
+                            try:
+                                check(f"{mode} queued transition {attempt}", "normal", expected)
+                                require_transition_state(state(), expected)
+                            finally:
+                                check_replacement_trace(offset, require_clear_before_preedit,
+                                                        len(typed.rstrip()) if "@" in typed else 1)
+                            print(f"Ordered GTK transition {mode} {attempt}", flush=True)
+                        continue
                     if gtk_focus:
                         set_mode("auto")
                         clear("normal")
@@ -985,6 +1023,7 @@ Layout=
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,
+                "gtk_transitions": gtk_transitions,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -1032,6 +1071,8 @@ def main():
                         help="Queue the scenario input while the private GTK editor is suspended")
     parser.add_argument("--gtk-spanish-clear", action="store_true",
                         help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
+    parser.add_argument("--gtk-transitions", action="store_true",
+                        help="Queue a clear and complete replacement across four confirmed scratch modes")
     parser.add_argument("--gtk-focus", action="store_true",
                         help="Queue a word ending in Tab, then verify both scratch fields")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
@@ -1057,6 +1098,9 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
+    if args.gtk_transitions and (not args.gtk_delivery_backlog or not args.trace_input
+                                 or args.gtk_spanish_clear or args.gtk_focus or args.engine != "addon"):
+        parser.error("GTK transitions require a separate traced backlog comparison with the addon")
     if args.gtk_focus and (not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
         parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
@@ -1069,7 +1113,8 @@ def main():
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
-                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus)
+                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
+                gtk_transitions=args.gtk_transitions)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1100,6 +1145,7 @@ def main():
                              "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
                              *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
+                             *(["--gtk-transitions"] if args.gtk_transitions else []),
                              *(["--gtk-focus"] if args.gtk_focus else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],

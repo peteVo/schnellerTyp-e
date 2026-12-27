@@ -64,6 +64,15 @@ compare() {
     return "$result"
 }
 status=0
+transitions=(--gtk-transitions --gtk-delivery-repeats 3 --gtk-delivery-backlog --key-delay-ms 5)
+if [[ $variant == serialized ]]; then
+    echo "Installed asynchronous GTK 3 dispatch: transitions"
+    env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE -u SCHNELLERTYPE_GTK_COMPARISON \
+        -u SCHNELLERTYPE_GTK_BUILD -u GTK_IM_MODULE_FILE \
+        python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" --clients gtk-wayland \
+        --trace-input "${transitions[@]}" || status=1
+fi
+SCHNELLERTYPE_GTK_RESET_TRACE=1 compare transitions "${transitions[@]}" || status=1
 compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
 compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
 compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1

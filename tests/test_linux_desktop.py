@@ -11,6 +11,15 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class AsyncDispatchTest(unittest.TestCase):
+    def test_transition_rejects_stale_preedit_wrong_focus_and_other_fields(self):
+        verify = desktop["require_transition_state"]
+        clean = {"focus": "normal", "normal": "hôm ", "normalPreedit": "", "second": "", "password": ""}
+        verify(clean, "hôm ")
+        for field, value in (("focus", "second"), ("normal", "hhôm "), ("normalPreedit", "h"),
+                             ("second", "h"), ("password", "h")):
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                verify(clean | {field: value}, "hôm ")
+
     def test_failure_summary_omits_keys_other_fields_and_payloads(self):
         trace = ("scratch-key 1 normal press keyval=55\n"
                  "scratch-preedit 2 normal length=1 payload\n"

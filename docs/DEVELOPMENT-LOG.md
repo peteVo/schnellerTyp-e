@@ -1112,3 +1112,22 @@ Next run the unchanged native selector. No corpus text committed.
 The unchanged native runner restored 12/34 French and 2/29 Spanish
 accent targets. It preserved 33/34 and 26/29 plain words respectively,
 with the same totals in European. Keep R11 open. No scoring changes.
+
+## R01 queued transitions after b2116cb
+
+At 80a5804 installed Ubuntu replayed selection after preedit, leaving
+a doubled Vietnamese word. The other installed trace lost the address
+prefix when clearing after the six-letter preedit. Preserve those checks.
+The new comparison queues a complete replacement including the delimiter
+behind Ctrl+A and Backspace, changing modes between confirmed scratch
+edits. Run installed first, then private. Require the full address,
+Vietnamese, French and European results and clean focus, preedit and
+other fields. Print only bounded reset timing and queue metadata.
+
+In the private frontend only, keep the reply owner during nested GTK
+dispatch. If forwarding a shortcut invalidates that owner, ignore
+further ForwardKey events from the detached batch and defer new requests
+until the old callback returns. The extracted state test passed C++17
+Werror, ASan and UBSan. Python 54/54. Core runner confirmed the three
+automatic phrases. Zero-fuzz patch applied to pinned upstream source.
+Next check both hosted scratch environments. No installed fix claimed.
