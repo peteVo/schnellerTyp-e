@@ -1106,3 +1106,9 @@ Checked pinned licenses, all 1,000 aligned source IDs, 12 prior corpus
 hashes, fixture overlaps and two synthetic tests. Froze 34 French and
 29 Spanish matched pairs in [the pilot](PUD-PILOT.md) before scoring.
 Next run the unchanged native selector. No corpus text committed.
+
+## PUD replay at ee04b97
+
+The unchanged native runner restored 12/34 French and 2/29 Spanish
+accent targets. It preserved 33/34 and 26/29 plain words respectively,
+with the same totals in European. Keep R11 open. No scoring changes.

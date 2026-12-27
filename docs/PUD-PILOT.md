@@ -49,3 +49,15 @@ No policy selection, tuning or release gate changes use these results.
 
 Frozen before scoring at baseline c3cbfe6. Manifest SHA-256
 `139794fd47b41ba39fa182232639a097e65855b228868407d83a5bb3ad3d30a4`.
+
+## Unchanged native results after freeze ee04b97
+
+| Source | Profile | Accent exact | Plain preserved |
+| --- | --- | ---: | ---: |
+| French | auto-fr-en | 12/34 | 33/34 |
+| French | auto-european | 12/34 | 33/34 |
+| Spanish | auto-es-en | 2/29 | 26/29 |
+| Spanish | auto-european | 2/29 | 26/29 |
+
+Equal totals do not establish identical decisions. The previous rejected
+candidates were not rerun. No new scorer was trained or selected.
