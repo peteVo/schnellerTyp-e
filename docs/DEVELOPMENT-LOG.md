@@ -1099,3 +1099,10 @@ without another scoring round. All 51 Python checks passed. No change
 to product code, frozen corpora, CI or the installed desktop. Leave
 the last full quality and latency measurements in place. Further work
 needs independent causal-intent judgments on representative text.
+
+## PUD freeze from c3cbfe6
+
+Checked pinned licenses, all 1,000 aligned source IDs, 12 prior corpus
+hashes, fixture overlaps and two synthetic tests. Froze 34 French and
+29 Spanish matched pairs in [the pilot](PUD-PILOT.md) before scoring.
+Next run the unchanged native selector. No corpus text committed.

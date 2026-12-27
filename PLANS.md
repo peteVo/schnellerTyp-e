@@ -57,6 +57,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Compare 773f34d Arch and Ubuntu delivery logs, test cancellation of cached events on the private frontend and expose bounded failure diagnostics.
 - [x] Audit daily candidate generation before final ranking at 80a5804. Reject the locked hashed ranker after switch and disabled-profile losses.
 - [x] Freeze disjoint matched contrasts and test one pre-ranking eligibility change at d8b3e95. Reject on plain-word and prefix conflict losses. Stop this investigation.
+- [x] Verify both PUD licenses and freeze a disjoint-ID evaluation-only pilot before native replay.
 - [ ] Verify native packages and resolve installed GTK and R11 quality failures. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
