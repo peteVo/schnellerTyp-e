@@ -1160,3 +1160,7 @@ No upstream submission, production patch, installation or real input.
 
 - Applied the patch with zero fuzz to ecd4193 and 078d30f. Both extracted reply tests passed with C++17 warnings as errors and ASan/UBSan. Verified 513 accepted events in order, explicit rejection, cancellation, nested signals and late replies with stand-ins. Timing parser accepted known intervals and rejected empty, reversed and rejection traces.
 - Python 55/55 and Release core 16/16. No production selector or scoring changes. Real disconnect recovery and lossless overload remain blocked as detailed in docs/GTK-DISPATCH.md.
+
+## R11 development audit at 879a154c644e857a1481d33f86495e0d137228a9
+
+- [Productive endings](../VERIFICATION.md#r11-productive-endings-on-development-data-at-879a154) transferred correctly on five European rows, incorrectly on one French and one European row. Insufficient support for a runtime policy. No use of PUD or independent labels. Python 56/56 including spelling exclusion, profile isolation and mixed support.

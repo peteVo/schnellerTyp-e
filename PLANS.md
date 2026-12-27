@@ -5,6 +5,7 @@
 ## Private GTK follow-up from a0d10ce
 
 - [x] Replace scratch abort with reported rejection. Test extracted reply ownership on both pinned clients, including stale and nested callbacks. See docs/GTK-DISPATCH.md.
+- [x] Check productive ending transfer across unseen spellings on frozen train controls. Reject on sparse support and incorrect predictions. See VERIFICATION.md.
 - [ ] Lossless backpressure and authoritative disconnect outcomes require frontend protocol support. Keep the module private.
 
 ## December 19 owner update

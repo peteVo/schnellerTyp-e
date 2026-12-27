@@ -5,6 +5,35 @@
 See [the PUD evaluation](docs/PUD-PILOT.md) and [the confirmed GTK transition runs](docs/GTK-DISPATCH.md#results-at-a55efcf). Both release gates remain open.
 
 
+### R11 productive endings on development data at 879a154
+
+Run `python tools/audit-suffix-transfer.py build/libschnellertype_core.a build/ud`
+with the same app-off archive and pinned train files used below. The
+development contrast digest must match. No dev, test or PUD partition
+is scored. Project fixture inputs remain exclusions.
+
+For each profile, group the natural development contrasts by previous
+folded word and final three raw letters. Leave out all instances of the
+current raw spelling. Require three distinct other spellings with a stem
+before the ending and unanimous support for a changed ending. A plain
+or conflicting spelling, or a change outside the ending, vetoes transfer.
+Switch and disabled controls are probes only.
+
+| Profile | Filtered positives | With stem | With three other stems | Correct transfers | Wrong transfers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| French | 994 | 912 | 14 | 0 | 1 |
+| Spanish | 1,092 | 996 | 0 | 0 | 0 |
+| European | 2,091 | 1,913 | 21 | 5 | 1 |
+
+No proposed edits on 24,358 plain, 144 conflicting, 2,159 disabled or
+796 switch rows. Profiles overlap. These are predictions on selected
+misses, not runtime gains. The rule sometimes proposed the wrong
+accent and covered only seven of 4,177 positives. Reject before
+integration. No new policy, threshold search, held-out replay or
+latency claim. A productive morphology model needs broader evidence
+of shared inflections across distinct stems and unambiguous causal
+contexts. File and Escape behavior was not exercised by this diagnostic.
+
 ### R11 matched eligibility contrasts at d8b3e95
 
 **Reject the broader eligibility rule.** A language match does not tell
@@ -1466,9 +1495,9 @@ then clear it and return to verify the original word. These 24 assertions
 are separate from rapid replacement, Spanish clear and profile checks.
 CI runs the unchanged pinned control when the installed Spanish step fails.
 Every failing replay returns nonzero. The patch is research evidence only.
-It deliberately aborts the private client on queue overflow. Production
-review still needs a backpressure policy, focus transitions under backlog,
-other GTK applications, explicit forwarded keys and nested main loops.
+The original prototype aborted on overflow. The [private boundary checks](docs/GTK-DISPATCH.md#private-boundary-checks)
+now report rejected events and fail the comparison. Lossless backpressure,
+real disconnect recovery and other GTK applications remain unverified.
 Do not install this test module. The addon alone cannot order events already
 queued by a foreign client. No upstream submission has been made.
 
