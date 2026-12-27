@@ -3,9 +3,12 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 build=$(realpath "${1:?expected probe build directory}")
-source_dir=$(realpath "${2:?expected fcitx5-gtk 5.1.8 checkout}")
-revision=ecd41935f2dbc2afbd6854dcd786234ecde60c35
-test "$(git -C "$source_dir" rev-parse HEAD)" = "$revision"
+source_dir=$(realpath "${2:?expected pinned fcitx5-gtk checkout}")
+revision=$(git -C "$source_dir" rev-parse HEAD)
+case "$revision" in
+    ecd41935f2dbc2afbd6854dcd786234ecde60c35|078d30fd7949b0e2f48e1187e9dea51711c8d4fb) ;;
+    *) echo "Unverified GTK source" >&2; exit 2 ;;
+esac
 work=$(mktemp -d "$build/gtk-order.XXXXXX")
 mkdir "$work/src"
 git -C "$source_dir" archive "$revision" | tar -xf - -C "$work/src"
@@ -17,6 +20,9 @@ case "$variant" in
         sed -n '/^static void release_async_key(/,/^static void fcitx_im_context_finalize(/{
             /^static void fcitx_im_context_finalize(/!p
         }' "$work/src/gtk3/fcitximcontext.cpp" > "$work/dispatch-state.inc"
+        sed -n '/^static void _fcitx_im_context_process_key_cb(/,/^}/{
+            /gpointer user_data) {/,/^}/p
+        }' "$work/src/gtk3/fcitximcontext.cpp" > "$work/dispatch-reply.inc"
         c++ -std=c++17 -Wall -Wextra -Werror -I"$work" \
             "$root/tests/gtk_dispatch_state.cpp" -o "$work/check-dispatch"
         "$work/check-dispatch"
@@ -51,6 +57,13 @@ compare() {
     if [[ $variant == serialized ]] && ! grep -Fq "$marker" "$output/gtk-wayland.log"; then
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
+    fi
+    if grep -Eq '^scratch-dispatch (rejected|overlapping)' "$output/gtk-wayland.log"; then
+        echo "Dispatch admission or ordering failed" >&2
+        return 1
+    fi
+    if [[ $variant == serialized && $label == transitions ]]; then
+        python3 "$root/tools/gtk-dispatch-times.py" "$output/gtk-wayland.log" || return 1
     fi
     if [[ $variant == serialized && $label == focus ]]; then
         local forwarded

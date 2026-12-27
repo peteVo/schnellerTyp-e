@@ -1155,3 +1155,8 @@ and unmodified upstream failed on Ubuntu. Both runs 6/8. Keep installed
 delivery blocked. Local Python 55/55, core 16/16. The patch applies with
 zero fuzz at 5.1.8 and upstream 078d30f, only 5.1.8 ran in private CI.
 No upstream submission, production patch, installation or real input.
+
+## Private GTK boundary checks from a0d10ce224d0282d321034ec6d1186fa5498ff15
+
+- Applied the patch with zero fuzz to ecd4193 and 078d30f. Both extracted reply tests passed with C++17 warnings as errors and ASan/UBSan. Verified 513 accepted events in order, explicit rejection, cancellation, nested signals and late replies with stand-ins. Timing parser accepted known intervals and rejected empty, reversed and rejection traces.
+- Python 55/55 and Release core 16/16. No production selector or scoring changes. Real disconnect recovery and lossless overload remain blocked as detailed in docs/GTK-DISPATCH.md.

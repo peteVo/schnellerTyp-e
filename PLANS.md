@@ -2,6 +2,11 @@
 
 **Active target:** a polished, reliable, offline multilingual desktop utility and locally buildable 0.7.0 candidate. The original M00–M10 multilingual work is archived at docs/history/PLANS-multilingual-0.6.0.md. Published Linux 0.6.1 code is the starting point. See VERIFICATION.md and docs/DEVELOPMENT-LOG.md for the evidence and remaining gates.
 
+## Private GTK follow-up from a0d10ce
+
+- [x] Replace scratch abort with reported rejection. Test extracted reply ownership on both pinned clients, including stale and nested callbacks. See docs/GTK-DISPATCH.md.
+- [ ] Lossless backpressure and authoritative disconnect outcomes require frontend protocol support. Keep the module private.
+
 ## December 19 owner update
 
 Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then French and Spanish, followed by German and European Automatic. Investigate architectural changes when incremental scoring stalls. The owner authorized further R11 optimization beyond the original three rounds. Keep the existing thresholds and all frozen cases. Freeze new independent evaluation material before changing policy, tune only on development material and report every result separately. Defer physical and owner-dependent tests. No unattended live hook, merge or publication.

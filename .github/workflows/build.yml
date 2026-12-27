@@ -273,13 +273,13 @@ jobs:
               | tee "$evidence/$comparison.log" || status=1
           done
           exit "$status"
-      - name: Fetch the same pinned GTK frontend for the Arch comparison
+      - name: Fetch the newer pinned GTK frontend for the Arch comparison
         if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
         id: arch-source
         uses: actions/checkout@v4
         with:
           repository: fcitx/fcitx5-gtk
-          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          ref: 078d30fd7949b0e2f48e1187e9dea51711c8d4fb
           path: build/fcitx5-gtk-src
           persist-credentials: false
       - name: Test ordered asynchronous dispatch in the private Arch session

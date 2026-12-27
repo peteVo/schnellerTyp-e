@@ -27,7 +27,7 @@ does not mean the editor has acted. Stop if the target or focus is uncertain.
 
 ## Compare modules
 
-The pinned source is [fcitx5-gtk 5.1.8](https://github.com/fcitx/fcitx5-gtk/tree/ecd41935f2dbc2afbd6854dcd786234ecde60c35).
+Ubuntu uses [fcitx5-gtk 5.1.8](https://github.com/fcitx/fcitx5-gtk/tree/ecd41935f2dbc2afbd6854dcd786234ecde60c35).
 Use the two commands independently so a failed installed test does not
 prevent inspection of either log.
 
@@ -66,13 +66,39 @@ The finishing pointer keeps a nested focus change from admitting a new
 request until signal dispatch returns. A late forwarded event from the
 old batch must not be posted into the new focus.
 
-This is a test prototype. Its queue limit aborts the scratch process.
-Production work still needs bounded overload handling, nested signal
-and disconnect coverage, review of cancellation for non-key signals,
-latency evidence and a supported frontend distribution path. A zero-fuzz
-dry run against [upstream 078d30f](https://github.com/fcitx/fcitx5-gtk/tree/078d30fd7949b0e2f48e1187e9dea51711c8d4fb)
-shows the patch still applies. That revision was not run. Do not distribute
-the private module or claim GTK 4, real-device or supported desktop acceptance.
+## Private boundary checks
+
+Arch uses [078d30f](https://github.com/fcitx/fcitx5-gtk/tree/078d30fd7949b0e2f48e1187e9dea51711c8d4fb).
+Both scratch builds retain upstream licenses and apply the same zero-fuzz
+patch to a temporary archive. Neither module is installed or shipped.
+The two hosts differ, so timings cannot isolate version effects.
+
+One active request plus 512 waiting copies is the per-context limit.
+Beyond that the editor requests a bell, reports each rejected event without
+its contents and consumes it. The comparison fails on any such report.
+This **loses rejected input**, potentially just one half of a press/release.
+GTK's boolean filter and snooper have no defer-and-retry result. Returning
+false would allow the newest key to overtake accepted work. A lossless
+design needs producer flow control before GTK dispatch.
+
+GClient emits connected on replacement. Detach before initializing that
+connection, even when the client pointer is unchanged. The active reply
+owns its weak reference and copy until callback return. A detached batch
+cannot begin another commit, preedit, deletion, forward or focus-out
+notification. Signal arguments stay borrowed. This cannot retract an
+already running handler or attribute independent signals outside a batch.
+The [finish API](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/fcitx-gclient/fcitxgclient.c#L645-L656)
+also maps transport errors to false. Without a distinct delivery outcome
+and generation token, exactly-once disconnect recovery remains open.
+
+The display-free test compiles extracted helpers and the reply body with
+stand-ins for nested delivery and an invalidated or replaced connection.
+It does not kill a live daemon. Transition traces measure monotonic time
+from queue entry through submission to callback completion including GTK
+delivery, excluding canceled requests. Require nonnegative intervals and
+no overlapping submissions per context. These are scratch measurements,
+not physical latency or core benchmark results. GTK 4, real devices and a
+supported deployment path remain open.
 
 ## Results at a55efcf
 
