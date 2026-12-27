@@ -73,3 +73,38 @@ latency evidence and a supported frontend distribution path. A zero-fuzz
 dry run against [upstream 078d30f](https://github.com/fcitx/fcitx5-gtk/tree/078d30fd7949b0e2f48e1187e9dea51711c8d4fb)
 shows the patch still applies. That revision was not run. Do not distribute
 the private module or claim GTK 4, real-device or supported desktop acceptance.
+
+## Results at a55efcf
+
+| Scratch job | Native tests | Installed full address | Private serialized GTK | Ordered transitions |
+| --- | ---: | --- | ---: | ---: |
+| [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52081336860/job/161038561928) | 21/21 | extra prefix | 231 passes | 12/12 |
+| [Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52081344526/job/161038585573) | 21/21 | extra prefix | 231 passes | 12/12 |
+| [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52081336860/job/161038561889) | 21/21 | extra prefix | 231 passes | 12/12 |
+| [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52081344526/job/161038585560) | 21/21 | extra prefix | 231 passes | 12/12 |
+
+Every installed run began composing before the clear and failed on
+the first transition, so no later installed transition is counted.
+Both unmodified private upstream runs on Ubuntu failed that case too.
+In the separate Spanish clear test both installed Ubuntu runs lost
+the initial word and left the address starting with the at sign.
+Both workflows passed six of eight jobs. Arch built the package but
+failed the installed editor check. The test script preserves that
+failure even when its later private comparison succeeds.
+
+The Arch push reached preedit length 15 at 234426563 µs, before selection
+at 234426749. The installed result duplicated the first 15 address
+characters. In the private process selection arrived at 238265151,
+the field cleared at 238269029, reset ran at 238269050 with 39 events
+still queued, then preedit began at 238271928. In the Ubuntu push
+private process the corresponding times were 873095314, 873098448,
+873098461 and 873100906. These are ordering observations, not timings
+to encode as sleeps.
+
+Each private run also dispatched six forwarded Tab presses inline.
+The mode change is now confirmed via GetConfig before sending input.
+The earlier d0905db prototype exposed a probe error in the second
+transition. Fcitx expects Automatic and Spanish as enum labels. Sending
+settings IDs could silently leave the old mode active. The corrected
+runs supersede those private transition results. Real desktop acceptance
+and the production frontend decision remain open.

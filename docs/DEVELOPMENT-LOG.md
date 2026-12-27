@@ -1145,3 +1145,13 @@ Existing rapid cases also sent es and auto, so their mode assertions
 need revalidation. Correct all three call sites and confirm the Mode and
 Method in the returned config before input. Regression failed on the
 old ID, now Python 55/55. See [scratch procedure](GTK-DISPATCH.md).
+
+## R01 and R10 follow-up at a55efcfb437251ba54b64f86443924ca03ce9e95
+
+[Four native jobs and callback evidence](GTK-DISPATCH.md#results-at-a55efcf).
+Each passed 21 native tests, 231 private GTK checks, 12 private transitions
+and six forwarded Tabs. The installed comparison failed on both distributions
+and unmodified upstream failed on Ubuntu. Both runs 6/8. Keep installed
+delivery blocked. Local Python 55/55, core 16/16. The patch applies with
+zero fuzz at 5.1.8 and upstream 078d30f, only 5.1.8 ran in private CI.
+No upstream submission, production patch, installation or real input.

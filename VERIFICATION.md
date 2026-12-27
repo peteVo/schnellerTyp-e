@@ -2,6 +2,9 @@
 
 ## Holiday branch • remote baseline 6344475
 
+See [the PUD evaluation](docs/PUD-PILOT.md) and [the confirmed GTK transition runs](docs/GTK-DISPATCH.md#results-at-a55efcf). Both release gates remain open.
+
+
 ### R11 matched eligibility contrasts at d8b3e95
 
 **Reject the broader eligibility rule.** A language match does not tell
