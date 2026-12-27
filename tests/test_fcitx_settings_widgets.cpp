@@ -5,7 +5,9 @@
 #include "platform/fcitx5/SettingsClient.hpp"
 #include "platform/fcitx5/SetupWindow.hpp"
 
+#include <QAccessible>
 #include <QApplication>
+#include <QKeyEvent>
 #include <QCheckBox>
 #include <QColor>
 #include <QComboBox>
@@ -135,6 +137,19 @@ int main(int argc, char** argv)
         return 2;
     }
 
+    window->resize(640, 560);
+    window->activateWindow();
+    QApplication::processEvents();
+    raw->setFocus(Qt::TabFocusReason);
+    auto* editor = QAccessible::queryAccessibleInterface(raw);
+    check("compact practice exposes a named keyboard editor",
+          editor && editor->role() == QAccessible::EditableText && editor->state().focusable
+          && editor->text(QAccessible::Name) == QStringLiteral("Raw keys") && raw->hasFocus());
+    QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
+    QApplication::sendEvent(raw, &tab);
+    check("Tab leaves the practice editor without inserting text",
+          !raw->hasFocus() && window->focusWidget() && !raw->toPlainText().contains(QLatin1Char('\t')));
+
     if (expectUnavailable) {
         check("unavailable controller reports the connection error", service->text() == original.error);
         check("unavailable controller leaves source and assistance unconfirmed",
@@ -226,11 +241,25 @@ int main(int argc, char** argv)
     add->click();
     check("add opens a staged application row", applications->rowCount() == row + 1);
     if (applications->rowCount() == row + 1) {
+        auto* picker = qobject_cast<QComboBox*>(applications->cellWidget(row, 1));
+        auto* accessible = picker ? QAccessible::queryAccessibleInterface(picker) : nullptr;
+        const auto longId = QStringLiteral("org.example.") + QString(244, QLatin1Char('x'));
+        applications->item(row, 0)->setText(longId);
+        QApplication::processEvents();
+        check("application mode exposes the full ID even at minimum width",
+              accessible && accessible->role() == QAccessible::ComboBox && accessible->state().focusable
+              && accessible->text(QAccessible::Description).contains(longId)
+              && window->width() == 640 && picker->width() <= applications->columnWidth(1));
+        check("long application ID snapshot", window->grab().save(
+              QDir(output).filePath(QStringLiteral("settings-long-id.png"))));
         applications->item(row, 0)->setText(QStringLiteral("invalid rule"));
         save->click();
         check("invalid rule is rejected before write", !status->text().isEmpty()
               && read("ApplicationModes") == original.values.value(QStringLiteral("ApplicationModes")).toString());
         applications->item(row, 0)->setText(QStringLiteral("org.example.Scratch"));
+        check("editing the application ID updates the mode label", accessible
+              && accessible->text(QAccessible::Description).contains(QStringLiteral("org.example.Scratch"))
+              && !accessible->text(QAccessible::Description).contains(longId));
         save->click();
         check("exact application rule is confirmed by addon", read("ApplicationModes").contains(QStringLiteral("org.example.Scratch=literal")));
     }

@@ -139,6 +139,7 @@ private:
     QVariantMap preferencePatch() const;
     void loadPreferences();
     void addApplication(const QString& program, const QString& mode);
+    void labelApplicationMode(int row);
     void loadApplications();
     void saveApplications();
     void updateDraftActions();
@@ -644,7 +645,8 @@ void SettingsWindow::buildApplications()
             updateDraftActions();
         }
     });
-    connect(applications_, &QTableWidget::itemChanged, this, [this] {
+    connect(applications_, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* item) {
+        labelApplicationMode(item->row());
         if (!loading_) {
             applicationsDirty_ = true;
             updateDraftActions();
@@ -904,6 +906,17 @@ void SettingsWindow::loadPreferences()
     updateDraftActions();
 }
 
+void SettingsWindow::labelApplicationMode(int row)
+{
+    // Insertion emits itemChanged before the picker is installed.
+    if (auto* picker = applications_->cellWidget(row, 1)) {
+        const auto id = applications_->item(row, 0)->text().trimmed();
+        // Qt exposes the current combo selection as its accessible name.
+        picker->setAccessibleDescription(id.isEmpty() ? tr("Application typing mode")
+                                                      : tr("Typing mode for %1").arg(id));
+    }
+}
+
 void SettingsWindow::addApplication(const QString& program, const QString& mode)
 {
     if (applications_->rowCount() >= 128)
@@ -912,12 +925,12 @@ void SettingsWindow::addApplication(const QString& program, const QString& mode)
     applications_->insertRow(row);
     applications_->setItem(row, 0, new QTableWidgetItem(program));
     auto* modes = new QComboBox;
-    modes->setAccessibleName(tr("Application typing mode"));
     populateModes(*modes, true);
     if (modes->findData(mode) < 0)
         modes->addItem(fromView(Multilingual.label), mode);
     modes->setCurrentIndex(modes->findData(mode));
     applications_->setCellWidget(row, 1, modes);
+    labelApplicationMode(row);
     connect(modes, &QComboBox::currentIndexChanged, this, [this] {
         if (!loading_) {
             applicationsDirty_ = true;

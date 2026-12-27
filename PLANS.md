@@ -2,6 +2,10 @@
 
 **Active target:** a polished, reliable, offline multilingual desktop utility and locally buildable 0.7.0 candidate. The original M00–M10 multilingual work is archived at docs/history/PLANS-multilingual-0.6.0.md. Published Linux 0.6.1 code is the starting point. See VERIFICATION.md and docs/DEVELOPMENT-LOG.md for the evidence and remaining gates.
 
+## Disposable Linux desktop follow-up
+
+- [x] Check live and unavailable native settings, Tab traversal, long application IDs and per-row accessibility. See development log.
+
 ## Private GTK follow-up from a0d10ce
 
 - [x] Replace scratch abort with reported rejection. Test extracted reply ownership on both pinned clients, including stale and nested callbacks. See docs/GTK-DISPATCH.md.

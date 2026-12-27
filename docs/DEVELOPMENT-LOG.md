@@ -1185,3 +1185,15 @@ Release Werror diagnosed overlapping memcpy in preview string resize.
 Use suffix erase with the same clamped count. Native CTest 21/21.
 [Corrected append](GTK-DISPATCH.md#corrected-append-at-ead0d6e)
 passed both private pinned clients. No global installation or installed replay.
+
+## R01/R04/R07/R13 native settings from 44f96d2
+
+Qt 6.8.2 exposed only the current selection as the application picker name.
+The new full-ID and rename checks both failed before adding an accessible
+description that tracks the row. Afterward 44/44 live and 7/7 unavailable
+checks passed via verify-linux-desktop.py --clients gtk-wayland --verify-settings
+on private Fcitx 5.1.12, including source switching, confirmed mode, rule
+validation, protected malformed settings, keyboard Tab and 256-character ID
+at 640×560. Native Release Werror CTest 21/21. Captured 32 minimum-size
+setup snapshots (4 routes × light/dark × 100/125/150/200 percent).
+No physical assistive technology acceptance.
