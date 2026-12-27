@@ -45,7 +45,12 @@ if ($isMinGW -and !$MinGWBin) {
     $MinGWBin = Split-Path -Parent $cxx[0]
 }
 
-$exe = Join-Path $BuildDir 'schnellerTyp-e.exe'
+# Visual Studio puts the tested binaries under Release. CTest and the
+# generated build manifest still live at the top of the build tree.
+$binaryDir = if ($cache -match '^CMAKE_GENERATOR:INTERNAL=Visual Studio ') {
+    Join-Path $BuildDir 'Release'
+} else { $BuildDir }
+$exe = Join-Path $binaryDir 'schnellerTyp-e.exe'
 $windeployqt = Join-Path $QtDir 'bin\windeployqt.exe'
 if (-not (Test-Path $exe)) { Fail "Built executable not found: $exe" }
 if (-not (Test-Path $windeployqt)) { Fail "windeployqt.exe not found: $windeployqt" }
@@ -84,7 +89,7 @@ $uiohookRevision = git -C $UiohookSourceDir rev-parse HEAD
 $uiohookHash = (Get-FileHash -LiteralPath $UiohookDll -Algorithm SHA256).Hash
 $hookDll = if ($isMinGW) { 'libuiohook.dll' } else { 'uiohook.dll' }
 if ((Split-Path -Leaf $UiohookDll) -ne $hookDll -or
-    (Get-FileHash -LiteralPath (Join-Path $BuildDir $hookDll) -Algorithm SHA256).Hash -ne $uiohookHash) {
+    (Get-FileHash -LiteralPath (Join-Path $binaryDir $hookDll) -Algorithm SHA256).Hash -ne $uiohookHash) {
     Fail 'Packaging libuiohook differs from the DLL copied alongside the build.'
 }
 $verifiedTests = $null
