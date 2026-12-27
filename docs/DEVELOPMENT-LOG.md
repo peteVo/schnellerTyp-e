@@ -1236,3 +1236,14 @@ the scanner against those bytes locally. CI independently compares the entire
 member with the installed kit. Python discovery passed 60 tests, including
 tampering, malformed and extra key material, tokens and diagnostic redaction.
 Workflow YAML parsed. Hosted results belong to the tested PR revision.
+
+### R15 deployment filter correction
+
+e165b53 push 52122140810 and PR 52122145004 each passed Windows 29/29 and
+427 staged checks. Member 16 matched the external kit parser table. Member 78
+failed the key rule (SHA-256 d1788200c8b7b8a4ba2effcda1f26b646e09def811412dfed678787323ab8443).
+Its identity remains unproven. No additional scanner exceptions.
+[Qt v6.8.3 source](https://github.com/qt/qtbase/blob/v6.8.3/src/tools/windeployqt/main.cpp#L977)
+conditions the disabled plugin type filter on verbosity. Use level 1 and
+assert all three previously excluded directories are absent before archiving.
+Checked source condition, command and assertion placement locally, Python 60/60.

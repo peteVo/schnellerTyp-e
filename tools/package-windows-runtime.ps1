@@ -157,8 +157,10 @@ try {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
+        # Qt 6.8.3 gates disabledPluginTypes on optVerboseLevel in windeployqt/main.cpp.
+        $excludedTypes = 'qmltooling,networkinformation,tls'
         & $windeployqt --release --qmldir (Join-Path $SourceDir 'qml') --no-compiler-runtime `
-            --include-plugins qoffscreen --skip-plugin-types qmltooling,networkinformation,tls --verbose 0 `
+            --include-plugins qoffscreen --skip-plugin-types $excludedTypes --verbose 1 `
             (Join-Path $stageDir 'schnellerTyp-e.exe')
         $windeployqtExitCode = $LASTEXITCODE
     } finally {
@@ -166,6 +168,11 @@ try {
     }
     if ($windeployqtExitCode -ne 0) { Fail "windeployqt failed with exit code $windeployqtExitCode." }
 
+    foreach ($pluginType in $excludedTypes.Split(',')) {
+        if (Test-Path -LiteralPath (Join-Path $stageDir $pluginType)) {
+            Fail "Unexpected excluded Qt plugin type: $pluginType"
+        }
+    }
     Copy-Item -LiteralPath $UiohookDll -Destination $stageDir
     if ($isMinGW) {
         $runtimeDir = $MinGWBin

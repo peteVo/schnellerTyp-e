@@ -265,3 +265,4 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
 - R15 after 0fffb69 — validate the exact Qt parser table against the external
   installed kit and log safe scanner diagnostics. Hosted extraction and
   clean-device acceptance remain separate gates.
+- R15 after e165b53 — enforce existing Qt plugin exclusions before archive creation. Keep private material preflight mandatory.
