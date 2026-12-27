@@ -29,6 +29,18 @@ GTK_TRANSITIONS = (
 )
 
 
+def require_interruption(trace, snapshot):
+    # One outstanding press and one unsent release. A connection loss is
+    # not an unhandled key, even if the public finish API returns false.
+    events = [line for line in trace.splitlines()
+              if line.startswith("fault ") and line not in ("fault disconnected", "fault focused connection")]
+    if events != ["fault submitted", "fault waiting", "fault reply detached error"]:
+        raise RuntimeError(f"Unexpected interruption trace: {events}")
+    if (snapshot.get("focus") != "second" or snapshot.get("normal") != "7 hôm "
+            or any(snapshot.get(key) != "" for key in ("normalPreedit", "second", "password"))):
+        raise RuntimeError("Interrupted input reached the wrong field")
+
+
 def require_confirmed_mode(reply, mode, method):
     # GetConfig returns a flat variant dictionary followed by option
     # descriptions. Enum labels in the descriptions are not current values.
@@ -211,8 +223,12 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         addon_dirs = str(build / "stage" / module.parent.relative_to("/")) + ":" + addon_dirs
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
+    fault = env.pop("SCHNELLERTYPE_GTK_FAULT", "") == "1"
     comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
     gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
+    if fault and (comparison != "serialized" or not trace_input or engine != "addon"
+                  or gtk_delivery_repeats or verify_settings or standalone or password_repeats):
+        raise ValueError("Disconnect tests require a dedicated private GTK addon run")
     if comparison or gtk_build:
         if (comparison not in ("upstream", "serialized") or clients != ["gtk-wayland"]
                 or gtk_sync or native_protocol or installed or not gtk_build):
@@ -290,8 +306,24 @@ Layout=
             traces.append({"at_us": time.monotonic_ns() // 1000, "client": client,
                            "event": event, **details})
 
-    def send(command):
+    def bus_call(method):
+        return run("gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+                   "--object-path", "/org/freedesktop/DBus", "--method",
+                   "org.freedesktop.DBus." + method, "org.fcitx.Fcitx5").strip()
+
+    def confirm_owner():
         require_desktop(sway, fcitx)
+        if bus_call("GetConnectionUnixProcessID") != f"(uint32 {fcitx.pid},)":
+            raise RuntimeError("Private daemon PID does not own the controller")
+
+    def send(command, *, disconnected=False):
+        if disconnected:
+            if (not fault or fcitx.poll() is None or sway.poll() is not None
+                    or bus_call("NameHasOwner") != "(false,)" or command != {"text": "7 "}
+                    or read_state()["focus"] != "normal"):
+                raise RuntimeError("Unsafe offline scratch input")
+        else:
+            require_desktop(sway, fcitx)
         require_editor(application, client)
         action = next(iter(command))
         trace("send", action=action, length=len(command["text"]) if action == "text" else None)
@@ -342,7 +374,8 @@ Layout=
         run("swaymsg", "exec", shlex.join([sys.executable, "-c", script]))
         env.update(wait_for(lambda: json.loads(display_file.read_text())))
         run("dbus-update-activation-environment", "--all")
-        fcitx = start(["fcitx5", "--disable=notificationitem,notifications,classicui"], "fcitx5")
+        daemon = ["fcitx5", "--disable=notificationitem,notifications,classicui"]
+        fcitx = start(daemon, "fcitx5")
         wait_for(lambda: run("gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
                             "--object-path", "/org/freedesktop/DBus", "--method",
                             "org.freedesktop.DBus.NameHasOwner", "org.fcitx.Fcitx5"),
@@ -380,6 +413,8 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if fault:
+                    command.insert(1, "SCHNELLERTYPE_GTK_FAULT=1")
                 if comparison:
                     command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
                 if trace_input and name == "gtk-wayland":
@@ -563,6 +598,81 @@ Layout=
                 key("Tab")
                 wait_for(state, lambda value: value["focus"] == "second")
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
+
+            if fault:
+                log = output / "gtk-wayland.log"
+
+                def markers():
+                    require_editor(application, client)
+                    return log.read_text(errors="replace")[offset:]
+
+                def disconnect():
+                    fcitx.kill()
+                    fcitx.wait(timeout=5)
+                    wait_for(lambda: bus_call("NameHasOwner"), lambda result: result == "(false,)")
+                    wait_for(lambda: "fault disconnected" in markers())
+
+                def reconnect(label):
+                    nonlocal fcitx
+                    print(f"Private GTK reconnect: {label}", flush=True)
+                    boundary = len(markers())
+                    fcitx = start(daemon, "fcitx5-" + label)
+                    wait_for(lambda: bus_call("NameHasOwner"), lambda result: result == "(true,)")
+                    confirm_owner()
+                    wait_for(lambda: "fault focused connection" in markers()[boundary:])
+                    run("fcitx5-remote", "-o")
+                    run("fcitx5-remote", "-s", selected)
+                    wait_for(lambda: run("fcitx5-remote", "-n").strip() == selected)
+                    set_mode("Automatic")
+
+                confirm_owner()
+                wait_for(lambda: "fault focused connection" in log.read_text(errors="replace"))
+                offset = len(log.read_text(errors="replace"))
+                disconnect()
+                send({"text": "7 "}, disconnected=True)
+                wait_for(read_state, lambda value: value["normal"] == "7 ")
+                if "fault submitted" in markers():
+                    raise RuntimeError("Offline literal was submitted")
+                print("PASS private GTK offline literal before dispatch", flush=True)
+                reconnect("first")
+                send({"text": "hoom "})
+                check("First generation after reconnect", "normal", "7 hôm ")
+                wait_for(lambda: markers().count("fault reply active result") == 10)
+                if state()["focus"] != "normal":
+                    raise RuntimeError("Lost source focus before daemon pause")
+                confirm_owner()
+                offset = len(log.read_text(errors="replace"))
+                fcitx.send_signal(signal.SIGSTOP)
+                try:
+                    wait_for(lambda: Path(f"/proc/{fcitx.pid}/status").read_text(),
+                             lambda info: "State:\tT" in info, timeout=3)
+                    if state()["focus"] != "normal":
+                        raise RuntimeError("Lost scratch focus during daemon pause")
+                    send({"text": "x"})
+                    wait_for(lambda: "fault waiting" in markers(), timeout=3)
+                    application.send_signal(signal.SIGUSR1)
+                    wait_for(state, lambda value: value["focus"] == "second", timeout=3)
+                    disconnect()
+                finally:
+                    if fcitx.poll() is None:
+                        fcitx.kill()
+                        fcitx.wait(timeout=5)
+                wait_for(lambda: "fault reply detached" in markers())
+                reconnect("second")
+                require_interruption(markers(), state())
+                print("PASS private GTK detached transport error, press lost and release canceled", flush=True)
+                send({"text": "tooi "})
+                check("Independent destination after interruption", "second", "tôi ")
+                wait_for(lambda: markers().count("fault reply active result") == 10)
+                check("No old edit after reconnect", "normal", "7 hôm ")
+                if state()["focus"] != "second":
+                    raise RuntimeError("Lost destination before returning")
+                send({"key": "Tab", "shift": True})
+                wait_for(state, lambda value: value["focus"] == "normal")
+                send({"text": "hoom "})
+                check("Reused source after interruption", "normal", "7 hôm hôm ")
+                check("Destination unchanged on return", "second", "tôi ")
+                break
 
             if gtk_delivery_repeats:
                 trace_path = output / "gtk-wayland.log"

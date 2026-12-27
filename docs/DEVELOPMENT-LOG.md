@@ -1169,3 +1169,7 @@ No upstream submission, production patch, installation or real input.
 
 - [Job evidence and transition latency](GTK-DISPATCH.md#results-at-879a154). Four private runs passed 231 checks each on ecd4193 (Ubuntu) and 078d30f (Arch). Installed GTK still failed in all four. Both workflows passed 6/8 jobs, including desktop Windows and macOS input method. No production integration.
 - Subsequent 01b35eaf738afaceec5ef5516caee2e959c841fc adds the offline suffix diagnostic and test only. No second hosted matrix for analysis or evidence. Keep the draft blocked on GTK delivery, language quality and physical gates.
+
+## R10 interruption harness from a4d72c5af6e2b016df52144917c84a143bfaf510
+
+Both frontend pins applied with zero fuzz. Extracted callbacks passed C++17 Werror and ASan/UBSan, including active transport error and unknown result rejection. Python 57/57, Release core 16/16, shell syntax and D-Bus PID format checked. Local GTK and Fcitx development dependencies unavailable. Hosted private desktop evidence pending. See [fault procedure](GTK-DISPATCH.md#disposable-daemon-interruption).

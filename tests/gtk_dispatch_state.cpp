@@ -26,7 +26,7 @@ struct FcitxIMContext {
 };
 
 static FcitxIMContext *_focus_im_context;
-static int freed[520]{}, bells, deliveries, finishes;
+static int freed[522]{}, bells, deliveries, finishes;
 static void g_weak_ref_clear(FcitxIMContext **) {}
 static auto g_weak_ref_get(FcitxIMContext **owner) { return *owner; }
 static void g_object_unref(FcitxIMContext *) {}
@@ -63,6 +63,10 @@ static bool fcitx_g_client_process_key_finish(bool *, void (*nested)()) {
     return false;
 }
 
+static bool taskKnown = true, taskFailed = false;
+#define G_IS_TASK(x) taskKnown
+#define G_TASK(x) (x)
+static bool g_task_had_error(void (*)()) { return taskFailed; }
 #define GTK_IM_CONTEXT(x) (x)
 #define FCITX_G_CLIENT(x) (x)
 constexpr unsigned IgnoredMask = 1;
@@ -121,5 +125,13 @@ int main() {
     assert(deliveries == 514 && finishes == 515);
     cancel_async_keys(&ctx);
     cancel_async_keys(&ctx);
+    GdkEvent transport{520}, unknown{521};
+    taskFailed = true;
+    ctx.active = new AsyncKey{&transport, &ctx};
+    reply(ctx.client, nullptr, ctx.active);
+    taskKnown = false;
+    ctx.active = new AsyncKey{&unknown, &ctx};
+    reply(ctx.client, nullptr, ctx.active);
+    assert(!ctx.active && deliveries == 514 && finishes == 515);
     for (int count : freed) assert(count == 1);
 }

@@ -159,3 +159,42 @@ Queueing dominates typical backlog delays. The longest Arch PR service
 interval alone took 74144 microseconds. No live daemon interruption,
 forced saturation or nested main loop was part of the desktop replay.
 Those results cannot establish lossless admission or recovery.
+
+## Disposable daemon interruption
+
+Use the build above with either pinned source and run
+`bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src disconnect`.
+This selects only the private module and scratch client. The regular
+serialized matrix also includes this test. The probe requires a private
+session bus, headless compositor, mapped module and a daemon child whose
+PID owns the controller. It never looks up a process by name to signal it.
+
+1. Kill the idle child. Require loss of bus ownership and proxy cleanup.
+   Send only the dummy literal `7 ` to the still focused field. Require
+   exactly one literal and no submission. Restart, confirm a new focused
+   connection and verify `hoom ` produces `hôm ` with ten completed events.
+2. Stop the child and confirm the stopped state before sending `x`.
+   Require one submitted press and a waiting release. Tell the scratch
+   editor to move focus directly, without a Tab through the stopped daemon.
+   Once focus has moved, kill the child. Require a detached error callback,
+   no destination preedit or edit before independent input and no retry.
+3. Restart, reconfirm controller ownership and mode. Check `tôi ` in the
+   second field, return and compose again in the first. Compare both fields.
+
+The pinned GClient sources have identical SHA-256
+`dd3a60011900970863683debb0cda7308d2f85b5e97d0ea9ba2676237aeb2b62`.
+Their async callback passes through the GDBus result. The private module
+checks for GTask errors before interpreting false as unhandled and cancels
+on unknown result types. This is implementation-specific. A task error
+cannot establish whether a running server committed before losing a reply.
+Stopping before submission guarantees this server cannot process the press.
+Discarding it and its queued release intentionally loses input.
+
+The per-process synchronous control in [verification](../VERIFICATION.md)
+blocks the GTK caller and avoids this local backlog, but leaves producer
+queues outside its control. Both pinned synchronous paths discard the D-Bus
+error, return false on failure and can block GTK through a timeout. Neither
+provides safe replay. A supported solution needs admission control before
+dispatch, connection and focus generations on signals, distinct unhandled
+and unknown outcomes, and durable request acknowledgements or deduplication
+if retries are allowed. No global configuration change is proposed.

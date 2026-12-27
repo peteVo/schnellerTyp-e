@@ -11,6 +11,20 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class AsyncDispatchTest(unittest.TestCase):
+    def test_interruption_requires_pending_then_detached_error_and_clean_fields(self):
+        check = desktop["require_interruption"]
+        trace = "fault submitted\nfault waiting\nfault disconnected\nfault reply detached error\n"
+        state = dict(focus="second", normal="7 hôm ", second="", normalPreedit="", password="")
+        check(trace, state)
+        for invalid in (trace.replace("waiting", "submitted"), trace.replace("error", "result"),
+                        trace.replace("detached", "active"), trace + "fault destination preedit\n",
+                        trace + "fault destination edit\n", trace + "fault submitted\n"):
+            with self.assertRaises(RuntimeError):
+                check(invalid, state)
+        for key in state:
+            with self.assertRaises(RuntimeError):
+                check(trace, {**state, key: "unexpected"})
+
     def test_transition_uses_native_mode_and_checks_readback(self):
         modes = [row[0] for row in desktop["GTK_TRANSITIONS"]]
         self.assertEqual(modes[:2], ["Spanish", "Automatic"])

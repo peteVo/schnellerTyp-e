@@ -80,7 +80,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
      delete fcitxcontext->candidate_window;
      fcitxcontext->candidate_window = nullptr;
-@@ -564,2 +623,44 @@
+@@ -564,2 +623,47 @@
  ///
 +static void send_next_key(FcitxIMContext *context) {
 +    if (context->active || context->finishing || g_queue_is_empty(&context->waiting)) {
@@ -112,6 +112,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +        context->client, event->keyval, event->hardware_keycode, key->state,
 +        event->type == GDK_KEY_RELEASE, event->time, -1, NULL,
 +        _fcitx_im_context_process_key_cb, key);
++    if (g_getenv("SCHNELLERTYPE_GTK_FAULT")) g_printerr("fault submitted\n");
 +}
 +
 +static void queue_async_key(FcitxIMContext *context, GdkEventKey *event,
@@ -121,11 +122,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +                             g_get_monotonic_time(), 0};
 +    g_weak_ref_init(&key->owner, context);
 +    g_queue_push_tail(&context->waiting, key);
++    if (context->active && g_getenv("SCHNELLERTYPE_GTK_FAULT"))
++        g_printerr("fault waiting\n");
 +    send_next_key(context);
 +}
 +
  static gboolean fcitx_im_context_filter_keypress(GtkIMContext *context,
-@@ -596,5 +697,7 @@
+@@ -596,5 +700,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -137,13 +140,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -602,3 +705,3 @@
+@@ -602,3 +708,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              gboolean ret = fcitx_g_client_process_key_sync(
-@@ -615,7 +718,3 @@
+@@ -615,7 +721,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,
@@ -152,7 +155,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -                gdk_event_copy((GdkEvent *)event));
 +            queue_async_key(fcitxcontext, event, state, "filter");
              event->state |= (guint32)HandledMask;
-@@ -632,10 +731,48 @@
+@@ -632,10 +734,57 @@
                                               gpointer user_data) {
 -    GdkEventKey *event = (GdkEventKey *)user_data;
 -    gboolean ret =
@@ -167,8 +170,17 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    // Finishing a batched reply can itself emit commit, preedit and
 +    // forward-key signals. Never unpack a canceled reply into a new focus.
 +    auto *context = (FcitxIMContext *)g_weak_ref_get(&key->owner);
++    // The pinned GClient passes through the GDBus result. Its public
++    // boolean finish cannot distinguish a transport failure from FALSE.
++    const bool known = G_IS_TASK(res);
++    const bool failed = known && g_task_had_error(G_TASK(res));
++    if (g_getenv("SCHNELLERTYPE_GTK_FAULT")) {
++        g_printerr("fault reply %s %s\n",
++                   context && context->active == key ? "active" : "detached",
++                   !known ? "unknown" : failed ? "error" : "result");
++    }
 +    if (context && context->active == key &&
-+        (_focus_im_context != GTK_IM_CONTEXT(context) || !context->has_focus ||
++        (!known || failed || _focus_im_context != GTK_IM_CONTEXT(context) || !context->has_focus ||
 +         context->client != FCITX_G_CLIENT(source_object) ||
 +         !fcitx_g_client_is_valid(context->client))) {
 +        cancel_async_keys(context);
@@ -209,23 +221,28 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
 +    release_async_key(key);
  }
-@@ -772,3 +909,4 @@
+@@ -772,3 +921,4 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (detached_batch(context)) return;
 -
 +
      gboolean visible = false;
-@@ -818,2 +956,3 @@
+@@ -818,2 +968,3 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (detached_batch(context)) return;
      if (!context->has_focus) {
-@@ -912,3 +1051,4 @@
+@@ -855,2 +1006,4 @@
+         fcitx_g_client_focus_in(fcitxcontext->client);
++        if (g_getenv("SCHNELLERTYPE_GTK_FAULT"))
++            g_printerr("fault focused connection\n");
+     }
+@@ -912,3 +1065,4 @@
      _focus_im_context = NULL;
 -
 +    if (!_use_sync_mode) cancel_async_keys(fcitxcontext);
 +
      fcitx_im_context_commit_preedit(fcitxcontext);
-@@ -1188,3 +1328,7 @@
+@@ -1188,3 +1342,7 @@
      FcitxIMContext *fcitxcontext = FCITX_IM_CONTEXT(context);
 -
 +    if (fcitxcontext->finishing && g_getenv("SCHNELLERTYPE_GTK_RESET_TRACE")) {
@@ -234,11 +251,11 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
 +
      fcitx_im_context_commit_preedit(fcitxcontext);
-@@ -1295,2 +1439,3 @@
+@@ -1295,2 +1453,3 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (detached_batch(context)) return;
      fcitx_im_context_commit_string(context, str);
-@@ -1302,5 +1447,21 @@
+@@ -1302,5 +1461,21 @@
 +    if (detached_batch(context)) {
 +        return;
 +    }
@@ -261,15 +278,17 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
      gdk_event_free((GdkEvent *)event);
  }
-@@ -1310,2 +1471,3 @@
+@@ -1310,2 +1485,3 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (detached_batch(context)) return;
      gboolean return_value;
-@@ -1549,2 +1711,3 @@
+@@ -1549,2 +1725,5 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (!_use_sync_mode) cancel_async_keys(context);
++    if (context->has_focus && g_getenv("SCHNELLERTYPE_GTK_FAULT"))
++        g_printerr("fault focused connection\n");
  #ifdef GDK_WINDOWING_X11
-@@ -1633,5 +1796,7 @@
+@@ -1633,5 +1812,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -281,13 +300,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -1639,3 +1804,3 @@
+@@ -1639,3 +1820,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              retval = fcitx_g_client_process_key_sync(
-@@ -1644,7 +1809,3 @@
+@@ -1644,7 +1825,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,
@@ -296,3 +315,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -                gdk_event_copy((GdkEvent *)event));
 +            queue_async_key(fcitxcontext, event, state, "snooper");
              retval = TRUE;
+diff --git a/fcitx-gclient/fcitxgclient.c b/fcitx-gclient/fcitxgclient.c
+--- a/fcitx-gclient/fcitxgclient.c
++++ b/fcitx-gclient/fcitxgclient.c
+@@ -801,3 +801,6 @@
+         _fcitx_g_client_clean_up(self);
++        if (g_getenv("SCHNELLERTYPE_GTK_FAULT")) {
++            g_printerr("fault disconnected\n");
++        }
+     } else if (self->priv->cancellable) {
+         if (_fcitx_g_client_get_service_owner(

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // GTK scratch editor; Qt Core is used only to serialize observed text as JSON.
 #include <gtk/gtk.h>
+#include <glib-unix.h>
+#include <csignal>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "linux_probe_snapshot.hpp"
@@ -34,6 +36,21 @@ int main(int argc, char **argv)
     gtk_container_add(GTK_CONTAINER(window), box);
     State state{gtk_entry_new(), gtk_entry_new(), gtk_entry_new(), path, window, {}, {},
                 g_getenv("SCHNELLERTYPE_TRACE_SCRATCH_KEYS") != nullptr};
+    if (state.traceInput && g_getenv("SCHNELLERTYPE_GTK_FAULT")) {
+        // Move focus without asking a suspended input method to process Tab.
+        g_unix_signal_add(SIGUSR1, +[](gpointer data) -> gboolean {
+            auto& current = *static_cast<State*>(data);
+            if (gtk_widget_has_focus(current.normal))
+                gtk_widget_grab_focus(current.second);
+            return G_SOURCE_REMOVE;
+        }, &state);
+        g_signal_connect(state.second, "preedit-changed", G_CALLBACK(+[](GtkEntry*, const gchar* text, gpointer) {
+            if (*text) std::fprintf(stderr, "fault destination preedit\n");
+        }), nullptr);
+        g_signal_connect(state.second, "changed", G_CALLBACK(+[](GtkEntry*, gpointer) {
+            std::fprintf(stderr, "fault destination edit\n");
+        }), nullptr);
+    }
     if (state.traceInput) {
         // This probe runs on the private compositor. Observe delivery before
         // GTK or the toolkit input method filters the event.

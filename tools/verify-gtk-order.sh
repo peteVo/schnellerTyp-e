@@ -14,7 +14,7 @@ mkdir "$work/src"
 git -C "$source_dir" archive "$revision" | tar -xf - -C "$work/src"
 variant=${3:-serialized}
 case "$variant" in
-    serialized)
+    serialized|disconnect)
         patch --batch --fuzz=0 -p1 -d "$work/src" < "$root/tools/gtk3-dispatch.patch"
         # Exercise the exact patched cleanup functions without a display.
         sed -n '/^static void release_async_key(/,/^static void fcitx_im_context_finalize(/{
@@ -77,6 +77,21 @@ compare() {
     return "$result"
 }
 status=0
+if [[ $variant == serialized || $variant == disconnect ]]; then
+    echo "Private GTK daemon interruption ($revision)"
+    env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE \
+        SCHNELLERTYPE_GTK_FAULT=1 SCHNELLERTYPE_GTK_COMPARISON=serialized \
+        SCHNELLERTYPE_GTK_BUILD="$work" \
+        python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" \
+        --clients gtk-wayland --trace-input | tee "$work/disconnect.log" || status=1
+    output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/disconnect.log")
+    if [[ -n $output && -f "$output/gtk-wayland.log" ]]; then
+        grep '^fault ' "$output/gtk-wayland.log" || status=1
+    else
+        status=1
+    fi
+    if [[ $variant == disconnect ]]; then exit "$status"; fi
+fi
 transitions=(--gtk-transitions --gtk-delivery-repeats 3 --gtk-delivery-backlog --key-delay-ms 5)
 if [[ $variant == serialized ]]; then
     echo "Installed asynchronous GTK 3 dispatch: transitions"
