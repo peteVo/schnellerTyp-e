@@ -56,6 +56,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect Ubuntu ordering at 32fce91 and 6344475. Check round thirty-three on 54 files and public test partitions. Reject the low-coverage distinct-context candidate.
 - [x] Compare 773f34d Arch and Ubuntu delivery logs, test cancellation of cached events on the private frontend and expose bounded failure diagnostics.
 - [x] Guard detached private GTK batches and add three cycles of queued multilingual mode transitions. Keep installed delivery open pending native evidence.
+- [x] Correct Fcitx enum labels and require controller readback before scratch typing. Recheck the previously unconfirmed profile transitions.
 - [x] Audit daily candidate generation before final ranking at 80a5804. Reject the locked hashed ranker after switch and disabled-profile losses.
 - [x] Freeze disjoint matched contrasts and test one pre-ranking eligibility change at d8b3e95. Reject on plain-word and prefix conflict losses. Stop this investigation.
 - [x] Verify both PUD licenses and freeze a disjoint-ID evaluation-only pilot before native replay.

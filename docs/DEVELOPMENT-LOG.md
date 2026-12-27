@@ -1131,3 +1131,17 @@ until the old callback returns. The extracted state test passed C++17
 Werror, ASan and UBSan. Python 54/54. Core runner confirmed the three
 automatic phrases. Zero-fuzz patch applied to pinned upstream source.
 Next check both hosted scratch environments. No installed fix claimed.
+
+## R01 controller readback from d0905db
+
+Arch push 161035597357 and PR 161035610942 built and passed native
+21/21. Installed GTK began replacement before clearing and duplicated
+a partial address. The private module delivered the address and showed
+three reset callbacks before new preedit on the push. Then both private
+runs produced literal hoom. The probe supplied the settings ID auto
+after Spanish, but Fcitx requires the enum label Automatic. An invalid
+Mode returns from Engine::setConfig without applying the selection.
+Existing rapid cases also sent es and auto, so their mode assertions
+need revalidation. Correct all three call sites and confirm the Mode and
+Method in the returned config before input. Regression failed on the
+old ID, now Python 55/55. See [scratch procedure](GTK-DISPATCH.md).

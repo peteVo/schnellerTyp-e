@@ -23,10 +23,19 @@ SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md ping
 
 GTK_TRANSITIONS = (
     ("Spanish", "manana@example.org ", "manana@example.org "),
-    ("auto", "hoom ", "hôm "),
+    ("Automatic", "hoom ", "hôm "),
     ("Automatic (English + French)", "Bonjour, comment ca va? ", "Bonjour, comment ça va? "),
     ("Automatic (European)", "Ich moechte Kaffee. Manana tambien. ", "Ich möchte Kaffee. Mañana también. "),
 )
+
+
+def require_confirmed_mode(reply, mode, method):
+    # GetConfig returns a flat variant dictionary followed by option
+    # descriptions. Enum labels in the descriptions are not current values.
+    values, end, _ = reply.partition("}>")
+    if not end or any(f"'{key}': <'{value}'>" not in values
+                      for key, value in (("Mode", mode), ("Method", method))):
+        raise RuntimeError(f"Scratch Fcitx did not confirm {mode} with {method}")
 
 
 def require_transition_state(snapshot, expected):
@@ -264,9 +273,13 @@ Layout=
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
     def set_mode(mode, method="Telex"):
-        run("gdbus", "call", "--session", "--dest", "org.fcitx.Fcitx5", "--object-path",
-            "/controller", "--method", "org.fcitx.Fcitx.Controller1.SetConfig",
-            "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
+        # Fcitx can acknowledge SetConfig while rejecting a malformed enum.
+        controller = ("gdbus", "call", "--session", "--dest", "org.fcitx.Fcitx5",
+                      "--object-path", "/controller", "--method")
+        uri = "fcitx://config/addon/schnellerTyp-e-fcitx5"
+        run(*controller, "org.fcitx.Fcitx.Controller1.SetConfig", uri,
+            f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
+        require_confirmed_mode(run(*controller, "org.fcitx.Fcitx.Controller1.GetConfig", uri), mode, method)
 
     keyboard = None
     traces = []
@@ -617,7 +630,7 @@ Layout=
                             print(f"Ordered GTK transition {mode} {attempt}", flush=True)
                         continue
                     if gtk_focus:
-                        set_mode("auto")
+                        set_mode("Automatic")
                         clear("normal")
                         # Tab ends the burst. Never queue typing across the focus boundary.
                         deliver({"text": "hoom"}, {"key": "Tab"})
@@ -664,7 +677,7 @@ Layout=
                                 print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
-                        set_mode("es")
+                        set_mode("Spanish")
                     send({"layout": "de"})
                     clear()
                     address = "manana@manana "
@@ -677,7 +690,7 @@ Layout=
                     send({"layout": "us"})
 
                     if engine == "addon":
-                        set_mode("auto")
+                        set_mode("Automatic")
                     clear()
                     marker = "replace 12345 "
                     type_text(marker)

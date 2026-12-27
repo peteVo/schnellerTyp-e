@@ -11,6 +11,19 @@ desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify
 
 
 class AsyncDispatchTest(unittest.TestCase):
+    def test_transition_uses_native_mode_and_checks_readback(self):
+        modes = [row[0] for row in desktop["GTK_TRANSITIONS"]]
+        self.assertEqual(modes[:2], ["Spanish", "Automatic"])
+        verify = desktop["require_confirmed_mode"]
+        for mode in modes:
+            reply = f"(<{{'Mode': <'{mode}'>, 'Method': <'Telex'>}}>, [])"
+            verify(reply, mode, "Telex")
+            with self.assertRaises(RuntimeError):
+                verify(reply, mode, "VNI")
+        for stale in ("()", "(<{'Mode': <'Spanish'>, 'Method': <'Telex'>}>, [('Mode', <'Automatic'>)])"):
+            with self.assertRaises(RuntimeError):
+                verify(stale, "Automatic", "Telex")
+
     def test_transition_rejects_stale_preedit_wrong_focus_and_other_fields(self):
         verify = desktop["require_transition_state"]
         clean = {"focus": "normal", "normal": "hôm ", "normalPreedit": "", "second": "", "password": ""}
