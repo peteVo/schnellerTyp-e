@@ -1043,3 +1043,325 @@
 - At 3c34789 [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051341855) passed 7/8 and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51051352187) 6/8. Both Ubuntu installed and unmodified GTK lost address characters. All 60 Qt transitions were ordered and all four private comparisons passed. At 32fce91 the two Arch jobs passed and each logged 14 single replacements. Ubuntu pending.
 - Four new phrase checks failed before implementation. [Development and training comparison](../VERIFICATION.md#round-thirty-three-development) after revision. Werror core 16/16, 497 engine checks, 40 Python tests. Three R00 pairs per mode, highest median p99 7.2 µs. Nine matching checksums, unchanged French/English and European differences.
 - Next compare all 54 files and public tests, inspect hosted order checks and verify the new runtime in both Windows kits. Release remains blocked on installed GTK and typing quality. No live hook or owner-only checks.
+
+## Holiday branch • R01 callback replay from 6344475
+
+Replayed the documented 1db8ec2 installed and private editor callbacks
+offline. Only clear-before-first-letter passed across seven possible
+Backspace replay positions. A nonempty restart (7 → 1 → 18) incorrectly
+passed before the checker change. All 21 test_linux_desktop.py tests
+now pass. Preserve a per-context barrier through GTK dispatch and reset
+on both unhandled replies and ForwardKey, cancel on focus change as in
+the private patch. FIFO request completion alone leaves the replay race.
+An addon cannot retract the earlier committed word. No installed fix or
+live trial here (GTK3 and Fcitx5Core pkg-config dependencies absent).
+Push run 51055017876 failed linux-input-method, job log redirect forbidden.
+Next verify installed delivery on a supported runner.
+
+## Holiday branch • GCC 14 Release from ada9135
+
+GCC 14 -O3 -Werror=restrict diagnosed possible overlapping memcpy in
+std::u32string::resize at CompositionSession.cpp:98 and then in
+auto_english_audit.cpp:31. Both call sites already clamp removal to
+the current size. Use suffix erase to express shrink-only behavior.
+Core Release with app off and Werror on passed 16/16 including the
+English audit, versus the 6344475 baseline at -O2 (16/16).
+One matched -O2 benchmark pair per mode, 160 repetitions each, gave
+identical checksums for all eleven modes. No timing claim.
+The complete strict report matched byte for byte (exit 1 for both).
+Next retain the failing gates and compare training-only proposals.
+
+## Holiday branch • independent comparison from 9bc07db
+
+Recovered the four Ubuntu logs via GitHub after the CLI redirect failed.
+Each serialized run logged 207 passes, each installed and unmodified
+run failed the clear check. See [verification](../VERIFICATION.md#gtk-delivery).
+All 44 Python tests passed. Replayed 6344475 using --history 3 test
+and --diverse dev then test. Three French gains per French-enabled
+profile, zero Spanish gains on test. No runtime promotion. Strict 13/54
+unchanged. Next pursue upstream GTK delivery and broader independent
+language evidence. Native packages and physical checks remain open.
+
+## Holiday branch • R01 and R16 from 773f34d
+
+Arch PR failed installed selection order with a duplicated h. Ubuntu
+failed the installed and unmodified clear order in both runs. See
+[the job comparison](../VERIFICATION.md#draft-10-dispatch-follow-up-at-773f34d).
+The pinned GTK 5.1.8 source accepted the private patch with zero fuzz.
+Compiled the extracted cancellation functions with C++17 and Werror.
+The stale cache regression failed before and passed after the patch.
+Python 45/45, core CTest 16/16. No system module, language changes,
+live input or native desktop acceptance. Next inspect fresh CI callback
+summaries and verify the amended private module. Installed delivery
+still requires a frontend fix outside the addon.
+
+## Holiday branch • R11 generation versus ranking at 80a5804
+
+[Daily audit and reproduction](../VERIFICATION.md#r11-daily-error-audit-at-80a5804).
+Of 62, 63 and 93 missed words with available French/Spanish spellings,
+56, 61 and 81 were filtered before ranking. A training-only logistic
+comparison gained one daily Spanish passage but lost a European disabled
+case elsewhere. Keep the runtime unchanged. Locked weights matched on
+dev and test. Replaying with the stage probe reproduced all prior audit
+output. Core 16/16, Python 48/48. Strict 13/54, exit 1 and byte-identical
+report. Next test eligibility against matched plain and switch controls.
+No changes to frozen inputs, runtime, packages or GTK. Use local checks
+for this offline-only commit to avoid repeating the desktop workflows.
+
+## Holiday branch • R11 eligibility from d8b3e95
+
+[Matched contrasts](../VERIFICATION.md#r11-matched-eligibility-contrasts-at-d8b3e95)
+used two temporary builds of the actual core session. Development
+gained 436 final words, lost 157 plain controls and four conflicts.
+The locked evaluation gained 32 and lost 15 plain controls. Reject
+without another scoring round. All 51 Python checks passed. No change
+to product code, frozen corpora, CI or the installed desktop. Leave
+the last full quality and latency measurements in place. Further work
+needs independent causal-intent judgments on representative text.
+
+## PUD freeze from c3cbfe6
+
+Checked pinned licenses, all 1,000 aligned source IDs, 12 prior corpus
+hashes, fixture overlaps and two synthetic tests. Froze 34 French and
+29 Spanish matched pairs in [the pilot](PUD-PILOT.md) before scoring.
+Next run the unchanged native selector. No corpus text committed.
+
+## PUD replay at ee04b97
+
+The unchanged native runner restored 12/34 French and 2/29 Spanish
+accent targets. It preserved 33/34 and 26/29 plain words respectively,
+with the same totals in European. Keep R11 open. No scoring changes.
+
+## R01 queued transitions after b2116cb
+
+At 80a5804 installed Ubuntu replayed selection after preedit, leaving
+a doubled Vietnamese word. The other installed trace lost the address
+prefix when clearing after the six-letter preedit. Preserve those checks.
+The new comparison queues a complete replacement including the delimiter
+behind Ctrl+A and Backspace, changing modes between confirmed scratch
+edits. Run installed first, then private. Require the full address,
+Vietnamese, French and European results and clean focus, preedit and
+other fields. Print only bounded reset timing and queue metadata.
+
+In the private frontend only, keep the reply owner during nested GTK
+dispatch. If forwarding a shortcut invalidates that owner, ignore
+further ForwardKey events from the detached batch and defer new requests
+until the old callback returns. The extracted state test passed C++17
+Werror, ASan and UBSan. Python 54/54. Core runner confirmed the three
+automatic phrases. Zero-fuzz patch applied to pinned upstream source.
+Next check both hosted scratch environments. No installed fix claimed.
+
+## R01 controller readback from d0905db
+
+Arch push 161035597357 and PR 161035610942 built and passed native
+21/21. Installed GTK began replacement before clearing and duplicated
+a partial address. The private module delivered the address and showed
+three reset callbacks before new preedit on the push. Then both private
+runs produced literal hoom. The probe supplied the settings ID auto
+after Spanish, but Fcitx requires the enum label Automatic. An invalid
+Mode returns from Engine::setConfig without applying the selection.
+Existing rapid cases also sent es and auto, so their mode assertions
+need revalidation. Correct all three call sites and confirm the Mode and
+Method in the returned config before input. Regression failed on the
+old ID, now Python 55/55. See [scratch procedure](GTK-DISPATCH.md).
+
+## R01 and R10 follow-up at a55efcfb437251ba54b64f86443924ca03ce9e95
+
+[Four native jobs and callback evidence](GTK-DISPATCH.md#results-at-a55efcf).
+Each passed 21 native tests, 231 private GTK checks, 12 private transitions
+and six forwarded Tabs. The installed comparison failed on both distributions
+and unmodified upstream failed on Ubuntu. Both runs 6/8. Keep installed
+delivery blocked. Local Python 55/55, core 16/16. The patch applies with
+zero fuzz at 5.1.8 and upstream 078d30f, only 5.1.8 ran in private CI.
+No upstream submission, production patch, installation or real input.
+
+## Private GTK boundary checks from a0d10ce224d0282d321034ec6d1186fa5498ff15
+
+- Applied the patch with zero fuzz to ecd4193 and 078d30f. Both extracted reply tests passed with C++17 warnings as errors and ASan/UBSan. Verified 513 accepted events in order, explicit rejection, cancellation, nested signals and late replies with stand-ins. Timing parser accepted known intervals and rejected empty, reversed and rejection traces.
+- Python 55/55 and Release core 16/16. No production selector or scoring changes. Real disconnect recovery and lossless overload remain blocked as detailed in docs/GTK-DISPATCH.md.
+
+## R11 development audit at 879a154c644e857a1481d33f86495e0d137228a9
+
+- [Productive endings](../VERIFICATION.md#r11-productive-endings-on-development-data-at-879a154) transferred correctly on five European rows, incorrectly on one French and one European row. Insufficient support for a runtime policy. No use of PUD or independent labels. Python 56/56 including spelling exclusion, profile isolation and mixed support.
+
+## R10 hosted comparison at 879a154c644e857a1481d33f86495e0d137228a9
+
+- [Job evidence and transition latency](GTK-DISPATCH.md#results-at-879a154). Four private runs passed 231 checks each on ecd4193 (Ubuntu) and 078d30f (Arch). Installed GTK still failed in all four. Both workflows passed 6/8 jobs, including desktop Windows and macOS input method. No production integration.
+- Subsequent 01b35eaf738afaceec5ef5516caee2e959c841fc adds the offline suffix diagnostic and test only. No second hosted matrix for analysis or evidence. Keep the draft blocked on GTK delivery, language quality and physical gates.
+
+## R10 interruption harness from a4d72c5af6e2b016df52144917c84a143bfaf510
+
+Both frontend pins applied with zero fuzz. Extracted callbacks passed C++17 Werror and ASan/UBSan, including active transport error and unknown result rejection. Python 57/57, Release core 16/16, shell syntax and D-Bus PID format checked. Local GTK and Fcitx development dependencies unavailable. Hosted private desktop evidence pending. See [fault procedure](GTK-DISPATCH.md#disposable-daemon-interruption).
+
+## R10 private interruption at f53a083ca21ea388a72459db9ef6503dacc9d291
+
+- [Four jobs](GTK-DISPATCH.md#hosted-interruption-results-at-f53a083) verified both real daemon interruptions through independent input. One press lost, one release canceled, no stale edit observed. The final append failed in all four runs. Both matrices 6/8, installed GTK remains blocked.
+- Reproduced full selection on return in a disposable GTK 3 editor. Verified original and corrected behavior using direct synthetic GDK events on that editor only. Added a source preservation and insertion point check. Python 58/58. No second hosted matrix. Corrected full Fcitx append still needs native verification.
+
+## Native GCC 14 and R10 from ead0d6e1bc91162448fce2d1297f636f3d4d0efc
+
+Release Werror diagnosed overlapping memcpy in preview string resize.
+Use suffix erase with the same clamped count. Native CTest 21/21.
+[Corrected append](GTK-DISPATCH.md#corrected-append-at-ead0d6e)
+passed both private pinned clients. No global installation or installed replay.
+
+## R01/R04/R07/R13 native settings from 44f96d2
+
+Qt 6.8.2 exposed only the current selection as the application picker name.
+The new full-ID and rename checks both failed before adding an accessible
+description that tracks the row. Afterward 44/44 live and 7/7 unavailable
+checks passed via verify-linux-desktop.py --clients gtk-wayland --verify-settings
+on private Fcitx 5.1.12, including source switching, confirmed mode, rule
+validation, protected malformed settings, keyboard Tab and 256-character ID
+at 640×560. Native Release Werror CTest 21/21. Captured 32 minimum-size
+setup snapshots (4 routes × light/dark × 100/125/150/200 percent).
+No physical assistive technology acceptance.
+
+## R01/R04/R07/R13 Qt Quick from df113eb
+
+The first 820×740 screenshot sometimes cropped the 920-wide layout.
+Waiting for a presented Qt Quick frame before measuring fixed the capture
+without changing the theme, column thresholds or watchdog. See VERIFICATION.md.
+Linux app Release Werror 25/25 and three additional scale checks passed.
+
+## R16/R17 source review from 0948a43271f63698f9f2be7e0d6f70e3be544e8a
+
+[Acceptance audit](RETRO-ACCEPTANCE.md#draft-10-source-audit-at-0948a43)
+separates cloud evidence from physical checks. No further production change
+identified. Public build.yml supports push and pull_request only. Verify
+the audit commit and record hosted evidence on draft 10.
+
+## R14/R15/R17 audit from 5f2a481304c734ef14af27995138efca355c5780
+
+- Git tree src/core 5ba4ad83e368983e5630caf0f969ae791bb15bed and benchmark blob d70539220754e3e0fc37c1fea9dae6414770b0dd match 9bc07db. Versus 6344475 the core changed bounded suffix resize to erase. Fresh GCC Linux replay against the retained baseline matched all eleven checksums at 160 repetitions (139,360 samples per mode). Largest current p95/p99 across modes 5.699/18.779 microseconds. Single run with differing build flags, no relative speed or Windows timing claim.
+- Hook tree 7689131575843a3914eba4a85c66466bc75dcb59, Diagnostics.cpp 6121a03d09da095ed596f9eae01e5fb2c30426ce and startup log test c7b6169d235963123d9336d1afafbd02ef779283 unchanged since 6344475. Startup privacy passed locally. No inference about binary contents.
+- Python 59/59 with synthetic portable ZIP preflight. See RELEASE.md for the clean x64 developer-shell commands. No Windows ZIP produced. The sole hosted workflow runs on push and PR, includes installed GTK and automatic artifact uploads, and has no scoped dispatch. The completed Visual Studio build did not retain a reusable package input. The runtime script expects the executable, manifest, hook DLL and full CTest XML in one Release directory. The documented Ninja wrapper provides this layout. Windows execution, import review, real archive scan and clean machine acceptance remain open.
+
+## R15 hosted packaging integration from c2c6586
+
+Use the existing x64 Visual Studio Release binaries, pinned Qt and hook
+source. Preserve CTest JUnit in the build root. Stage, audit and recheck
+the ZIP in runner temporary storage only. No new uploads or permissions.
+Python 59/59. Parsed workflow comparison confirmed all other jobs and
+the Windows preview upload are unchanged. Record hosted results on PR 10.
+
+### R15 portable scanner after 0fffb69
+
+The previous hosted rejection did not identify a member. Independent Windows
+PySide6-Essentials 6.8.3 abi3 Qt6Network.dll SHA-256
+`89c144105c64aafa38d35ce715cd8ec6a3a642ecf9b363dbf68eb03edbd64d28`
+has the four padded strings at offset 1189912 with 32-byte stride. Verified
+the scanner against those bytes locally. CI independently compares the entire
+member with the installed kit. Python discovery passed 60 tests, including
+tampering, malformed and extra key material, tokens and diagnostic redaction.
+Workflow YAML parsed. Hosted results belong to the tested PR revision.
+
+### R15 deployment filter correction
+
+e165b53 push 52122140810 and PR 52122145004 each passed Windows 29/29 and
+427 staged checks. Member 16 matched the external kit parser table. Member 78
+failed the key rule (SHA-256 d1788200c8b7b8a4ba2effcda1f26b646e09def811412dfed678787323ab8443).
+Its identity remains unproven. No additional scanner exceptions.
+[Qt v6.8.3 source](https://github.com/qt/qtbase/blob/v6.8.3/src/tools/windeployqt/main.cpp#L977)
+conditions the disabled plugin type filter on verbosity. Use level 1 and
+assert all three previously excluded directories are absent before archiving.
+Checked source condition, command and assertion placement locally, Python 60/60.
+
+### Dec 29 — unfinished list edits and installed ordering
+
+At 3245717 Apply saved only staged entries. A pending executable was
+cleared after save and a pending word could be omitted despite success.
+The desktop now explains how to finish or clear the pending input, keeps
+Discard available and withholds Apply until then. Windows rule coverage
+is conditional on adapter support. Linux no-hook desktop-smoke-light
+went from 1 failure in 412 checks to 412 passes. Full desktop CTest 25/25
+in an isolated display and Python discovery 60/60 passed. Self-review
+covered staged list changes, conflicts, removal confirmation and discard.
+The Linux minimum-size preferences screenshot showed the normal language
+section, not the Windows executable editor. See GTK-DISPATCH.md for the
+observed final clear and missing editor acknowledgement. No engine,
+input protocol or thresholds changed.
+
+### Dec 29 — pending settings on ordinary exit
+
+At 53181fc a no-tray close accepted an unfinished literal entry (1/414
+failed). The private native settings probe closed while editing a saved
+ID without offering Cancel (1/46 failed). Qt Quick now routes tray and
+footer Quit and no-tray close through the same Cancel-first confirmation.
+Window hiding keeps drafts. A changed executable cannot be overwritten
+by opening another row. The native close and refresh checks include the
+inline editor before its value reaches the table. Qt session saving
+bypasses the prompts. No hook or daemon policy changed.
+
+Local self-review and tests with synthetic settings and capture stopped:
+desktop CTest 25/25 including light 421 checks, dark keyboard discard,
+clean tray exit, re-entry and external list conflict. Native CTest 21/21.
+Private headless Sway verify-linux-desktop.py --clients gtk-wayland
+--verify-settings passed 47 connected and 7 unavailable checks. Python
+discovery 60/60. Windows-only checks and exact build evidence tracked
+on draft 10. Session shutdown, real notification area and device behavior
+remain outside this test.
+
+### Dec 29 — application profile identity at reload
+
+At f872d9c, the no-hook editor failed both reorder and removal checks.
+The smoke creates temporary JSON profiles in isolated settings, opens
+the later ID, inserts a profile before it and removes the selected file.
+Use IDs for original and selected mode, derive the index and reject staging
+on mismatch. Only an explicit activation selects another ID. Diagnostics
+Reload rules synchronizes Windows settings before rebuilding engines and
+refreshes a clean list. Preserve pending input, staged lists and the original
+conflict baseline. Self-review included the missing-mode label, stage action
+and mode selection, with no capture. Linux app CTest 25/25, light smoke
+431 checks, Python discovery 60/60. Linux exercises the actual hidden QML
+model. Windows exercises the visible adapter and second-writer cases.
+
+### Separate campaign investigation, no campaign changes
+
+Scratch Linux Fcitx 5.1.12 using the existing native build with separately
+compiled revision-specific engine objects and diagnostic output before
+tests/test_fcitx5.cpp:677. Both e00552b and e5ce5da produced editor
+`très interessant Strasse `, FR+EN, saved test.editor=auto-fr-en and
+default label DE+EN. Only the client text changed from `tres Straße `
+(181/181) to `tres Strasse ` (180/181).
+
+At e5ce5da in src/core/auto/AutoRuleEngine.cpp:1236, replacing only the
+final disjunct `cue_ == Cue::DisabledFrenchOrSpanish` with
+`(cue_ == Cue::DisabledFrenchOrSpanish && !entry.foldedGerman)` restored
+181/181 adapter and 523/523 core checks, including Raeder and Koerner.
+The shared disabled cue vetoed even a case-fold-equivalent sharp S.
+This candidate also yielded `Libro de Straße` for `Libro de Strasse`
+in an extra exploratory contrast. If Strasse is a name here this is wrong.
+Keep this a handoff for review of ambiguous name versus noun intent,
+without changing the campaign, this draft's scorer or any assertion.
+
+### Dec 29 — first-stop Qt diagnostic after e20e8cf
+
+The Ubuntu 52487694434 Qt abort needs a stack. Opt-in child GDB now
+records bounded symbol names and line numbers with no external attach,
+auto-loaded scripts, online symbol service or raw debugger output.
+Local GDB 16.3 fixture retained exits 0 and 23, SIGABRT as -6, both
+threads and the 40-frame cutoff without path, argument or stderr
+canaries. Python discovery with ST_TEST_QT_GDB=1 passed 62/62. The
+isolated Debian Qt 6.8.2 Wayland addon command with --trace-input and
+--qt-crash-stack passed 48/48 including mouse placement, repeat, pause
+and resume. A broken pipe followed the last check without an editor
+abort. This is instrumentation evidence only. No default CI changes.
+
+R00–R17 self-review found no new reproducible product fault in this
+slice. Do not close the installed GTK ordering gate, infer a Qt crash
+cause without a failing stack, change R11 thresholds or certify physical
+Windows/Omarchy/macOS behavior. The campaign composition handoff remains
+separate in draft 10. No new hosted matrix for the opt-in diagnostic.
+
+### Qt signal delivery review after cb4e4fe
+
+The disposable handled SIGUSR1 fixture exited 138 instead of zero before
+this change. Signal stops now reach the inferior. Only confirmed termination
+can publish a matching bounded trace. Verified normal exits 0, 23 and 134,
+handled SIGUSR1 exiting zero, direct SIGABRT and handled SIGUSR1 followed
+by SIGABRT (both reported -6). Missing, incomplete and timed out debugger
+runs fail separately. Python discovery with ST_TEST_QT_GDB=1 passed 63/63.
+Real isolated Qt Wayland --qt-crash-stack --trace-input passed 48/48 and
+recorded exit=0. A broken pipe followed the final pass without an editor
+crash. No change to the normal gate, system settings or hosted workflow.

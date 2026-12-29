@@ -1,5 +1,248 @@
 # Verification
 
+## Holiday branch • remote baseline 6344475
+
+See [the PUD evaluation](docs/PUD-PILOT.md) and [the confirmed GTK transition runs](docs/GTK-DISPATCH.md#results-at-879a154). Both release gates remain open.
+See [private daemon interruption and the outstanding final append](docs/GTK-DISPATCH.md#hosted-interruption-results-at-f53a083).
+
+
+### R11 productive endings on development data at 879a154
+
+Run `python tools/audit-suffix-transfer.py build/libschnellertype_core.a build/ud`
+with the same app-off archive and pinned train files used below. The
+development contrast digest must match. No dev, test or PUD partition
+is scored. Project fixture inputs remain exclusions.
+
+For each profile, group the natural development contrasts by previous
+folded word and final three raw letters. Leave out all instances of the
+current raw spelling. Require three distinct other spellings with a stem
+before the ending and unanimous support for a changed ending. A plain
+or conflicting spelling, or a change outside the ending, vetoes transfer.
+Switch and disabled controls are probes only.
+
+| Profile | Filtered positives | With stem | With three other stems | Correct transfers | Wrong transfers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| French | 994 | 912 | 14 | 0 | 1 |
+| Spanish | 1,092 | 996 | 0 | 0 | 0 |
+| European | 2,091 | 1,913 | 21 | 5 | 1 |
+
+No proposed edits on 24,358 plain, 144 conflicting, 2,159 disabled or
+796 switch rows. Profiles overlap. These are predictions on selected
+misses, not runtime gains. The rule sometimes proposed the wrong
+accent and covered only seven of 4,177 positives. Reject before
+integration. No new policy, threshold search, held-out replay or
+latency claim. A productive morphology model needs broader evidence
+of shared inflections across distinct stems and unambiguous causal
+contexts. File and Escape behavior was not exercised by this diagnostic.
+
+### R11 matched eligibility contrasts at d8b3e95
+
+**Reject the broader eligibility rule.** A language match does not tell
+us whether the writer meant a common plain form or its accented neighbor.
+Enabling just one additional accent option before ranking recovered 32
+evaluation targets but changed 15 previously correct plain words. It
+also changed four conflicting inputs on the development controls.
+
+| Last word | Development cases | Native errors → trial | Evaluation cases | Native errors → trial |
+| --- | ---: | ---: | ---: | ---: |
+| Filtered positive | 4,177 | 4,177 → 3,741 | 498 | 498 → 466 |
+| Matched plain | 24,358 | 29 → 186 | 13,346 | 3 → 18 |
+| Conflicting intent, require raw | 144 | 10 → 14 | 10 | 0 → 0 |
+| Other pairwise language enabled | 2,159 | 0 → 0 | 254 | 0 → 0 |
+| English switch | 796 | 0 → 0 | 143 | 0 → 0 |
+| File extension | 4,311 | 0 → 0 | 508 | 0 → 0 |
+| Escape | 4,311 | 0 → 0 | 508 | 0 → 0 |
+
+Evaluation gains/plain losses were 7/6 French, 9/3 Spanish and 16/6
+European. These counts overlap across modes. Earlier output also differed
+in 55 development and 33 evaluation cases, including two development
+Escape cases. Prefix differences are ungraded, so final-word preservation
+does not establish passage safety. This diagnostic deliberately selects
+missed positives and cannot estimate overall precision.
+
+Use the [pinned UD files](tests/quality/README.md#offline-word-context-experiment)
+and matching Linux core archive from an app-off build. Run
+`python tools/contrast-eligibility.py build/libschnellertype_core.a build/ud`.
+Only the input column of existing quality fixtures is used to exclude
+duplicates. No independent test split, fitted weights or copied sentences
+are needed. The tool compiles temporary native session runners.
+
+* Use train for development and dev for the separate evaluation. Assign
+  lowercase folded spellings by the high bit of SHA-256 before selection.
+  Require an observed plain counterpart in the same split. Replay up to
+  two preceding words and the target. Require the target in the main
+  dictionary, an empty conversion at final generation and unchanged output.
+  Add natural plain contexts across four sources, the opposite pairwise
+  profile, synthetic `please type`, file suffix and Escape controls.
+* Deduplicate by profile, case-folded input and Escape. Conflicting labels
+  require literal output, without passing the labels to the chooser. Reject
+  repeated target spellings across sets and changed row hashes. The frozen
+  manifests in the script cover 40,256 rows / 396 spellings and 15,267
+  rows / 71 spellings. Earlier work used the same public treebanks. Only
+  the contrast sets are new, and the short contexts can hide distinctions
+  present in complete sentences.
+* Require an exact active-language match, lowercase unprefixed word of
+  two or more letters, a single accent option stronger than the local
+  plain form and no plain English or opposite French/Spanish entry.
+  Keep ranking and subsequent vetoes unchanged. Gate SHA-256
+  `f0b73734178e8530cc64fde0b80de1a1aaefe7f9858e472c21f304c08a34833d`.
+
+Stop here. The safety losses disqualify this gate before a full quality
+replay or benchmark. Reopening it needs independent native-speaker
+judgments on matched full-sentence contexts, including code-switches
+and names. Ask which choice is defensible from the prefix alone and
+where explicit correction is preferable. For identical causal inputs
+with opposite intentions, preserve raw text. No personal typing logs.
+### R11 daily error audit at 80a5804
+
+**Keep the current selector.** Most missed accent spellings were present
+but filtered before ranking. Even perfect final tie-breaking cannot
+recover candidates that never reach the comparison.
+
+| Daily profile | Exact positive passages | Incorrect words | Conflicting prefix | German | Missing accent option | Filtered | Offered but lost | Stage unknown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| French/English | 94/150 | 65 | 2 | 0 | 1 | 56 | 5 | 1 |
+| Spanish/English | 90/150 | 65 | 1 | 0 | 1 | 61 | 2 | 0 |
+| European | 72/150 | 97 | 0 | 3 | 1 | 81 | 11 | 1 |
+
+Count words within failed passages. European reuses pairwise text.
+A conflict requires contradictory targets at the same word position
+with identical typed input through Space, including final Escape status,
+in the same profile across the frozen expansion. A causal editor cannot
+satisfy both labels. Absence of a conflict does not establish intent.
+The public word replay instead detects collisions in truncated histories.
+
+Of the remaining French and Spanish misses, the expected form was among
+the first two accent options for 62/63, 63/64 and 93/94 words respectively.
+The staged probe replays the typed prefix in a scratch build, observing
+the two accent conversions just before strongestRaw in chooseEuropean.
+Filtered means neither offered the target. Offered includes downstream
+vetoes and score margins. Unknown means no matching final lookup observed.
+Expanding the dictionary alone would address few errors.
+
+We tested a hashed logistic ranker on unchanged lowercase words of at
+least two letters, using dictionary score gaps, edit positions, suffixes
+and interactions with the preceding two words. Two 65,536-float tables
+use 512 KiB. Only the pinned training splits supplied labels. The seed,
+three passes and log(99) margin stayed fixed. These are simulated changes
+over native output, without feeding revised text into subsequent decisions.
+
+| Profile | Dev gains/losses | Test gains/losses | Additional switch losses dev/test | Frozen passage gains/losses |
+| --- | ---: | ---: | ---: | ---: |
+| French/English | 51/1 | 7/1 | 1/3 | 2/0 |
+| Spanish/English | 17/2 | 5/0 | 0/1 | 5/0 |
+| European | 70/3 | 13/1 | 3/5 | 1/1 |
+
+Only one daily Spanish passage improved. European lost a disabled-language
+case in holdout-070. No literal or recovery passage changed. Reject the
+candidate. No runtime change or new latency claim. Next collect independent
+development contrasts for *filtered* forms with matched plain and disabled
+continuations. Test an eligibility decision before ranking against those
+controls. Where identical prefixes require opposite choices, preserve raw
+input and offer explicit correction. Require a full native replay and R00
+latency comparison before shipping any replacement.
+
+Use a matching Linux static core build and [pinned UD sources](tests/quality/README.md#offline-word-context-experiment).
+The optional stage probe compiles a temporary copy of the chooser with
+the test runner. It leaves the checkout and original runner unchanged.
+
+```sh
+runner=build/schnellertype_automatic_quality_tests
+python tools/audit-restoration.py "$runner" build/ud dev
+python tools/audit-restoration.py "$runner" build/ud test --stages build/libschnellertype_core.a
+```
+
+Python 3.12.14, 317,138 training comparisons. Both runs produced weight
+SHA-256 `e8ae03ff60203028547dd014d8b1bb634d7c14781b4dd3d05e75097018fe47d1`.
+No weights or treebank text distributed.
+
+### Draft 10 dispatch follow-up at 773f34d
+
+The Arch [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915389088/job/160509969948)
+passed. The Arch [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915406441/job/160510031709)
+built the package but the installed asynchronous comparison in scratch
+trial `3s07x20p` produced `hhôm ` instead of `hôm `. The editor began
+preedit before the selection notification. Both results matter because
+a delayed notification alone would not establish a duplicated character.
+
+On Ubuntu the installed [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915389088/job/160509970138)
+retained `@example.org` and the [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51915406441/job/160510032073)
+retained `example.org`. Unmodified upstream retained `@example.org`
+on both. All four failures reported composition before clearing. All four
+private serialized comparisons across both distributions logged 207 GTK
+passes each. These observations are from job logs. The artifact transfer
+proxy returned HTTP 403, so exact callback timestamps were unavailable.
+The scratch checker now emits at most 32 editor metadata events on order
+failure. The existing exact output and order assertions still apply.
+
+Separately, in the private patch, rebinding the same context could keep
+an in-flight request, queued keys and cached GDK events for the old window.
+Upstream 5.1.8 looks up forwarded keys by symbol, state and release flag,
+so a matching old event can retain the wrong window and device. Invalidate
+the async work and drain the cache on rebind or focus loss. A scratch test
+of the patched cancellation functions with stand-in GTK ownership operations
+failed the empty-cache assertion before this change and passed afterward.
+The active copy stays owned by its callback. This addresses a separate
+lifetime risk, with no claim that rebinding caused the observed failures.
+The comparison patch is private and does not change installed GTK.
+
+
+### GTK delivery
+
+Reviewed Ubuntu [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51053331369/job/157630701726)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51053343439/job/157630742294)
+at 32fce91 and [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055017876/job/157636498648)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055030431/job/157636542384)
+at 6344475. In all four jobs both the installed and unmodified upstream
+modules began replacement preedit before clearing. Selection notification
+also arrived late in one installed and three upstream runs. Each private
+serialized run logged 207 GTK passes. At 6344475 the push reported
+`example.org` installed and `@example.org` upstream at the first address.
+
+The offline replay in tests/test_linux_desktop.py uses the recorded
+1db8ec2 callback order and a separate model of six queued letters. All
+six late Backspace positions violate the clear check. Completing D-Bus
+requests serially while still deferring unhandled keys to GDK permits
+exactly this race. Keep the next request behind actual GTK dispatch,
+including ForwardKey inside a batched reply. Invalidate pending work on
+focus change. The private patch tests this architecture, but its fatal
+queue limit and nested dispatch still need production review upstream.
+Only the observer changed here. A nonempty length decrease also fails
+the append-only address check, even if a later update reaches 18.
+
+### R11 round thirty-three
+
+The pinned three-word public test replay at 6344475 yielded the following
+native results. Counts are exact hits/opportunities and changed literal
+words, respectively. All twelve treebank hashes matched.
+
+| Profile | French | Spanish | German | English edits |
+| --- | --- | --- | --- | --- |
+| French/English | 657/1016, 3 | disabled, 22 | disabled, 13 | 1 |
+| Spanish/English | disabled, 23 | 580/822, 24 | disabled, 2 | 1 |
+| German/English | disabled, 0 | disabled, 0 | 967/1118, 7 | 0 |
+| European | 642/1016, 5 | 577/822, 23 | 963/1118, 11 | 2 |
+
+The [distinct-context experiment](tests/quality/README.md#restoration-across-distinct-contexts)
+used only train for support. On dev the individual French and Spanish
+profiles each gained two words. European gained three of each. One
+additional French change in each French-enabled profile remained wrong.
+The history guard reduced gains to one each in individual profiles,
+two French and one Spanish in European, retaining the wrong changes.
+
+With the same policy on test, both French-enabled modes gained three
+French words each (two guarded). No other changes on original or synthetic
+switch samples. These are overlapping occurrences, not six distinct gains.
+No Spanish gains on test. Reject promotion given limited coverage and
+the unresolved development errors. This diagnostic simulates changes to
+the final word only and cannot demonstrate passage or Escape safety.
+
+Both 6344475 (-O2) and 9bc07db (-O3) passed 13/54 strict files with
+byte-identical reports, exit 1. Totals were 2400/2879 positive,
+2824/2824 literal, 1105/1132 ambiguous, 714/724 disabled and 625/625
+recovery. Each file retains its own gate. No Windows, installed GTK
+or physical acceptance inferred from these local Linux checks.
+
 ## December 22 follow-up
 
 ### Round thirty-three development
@@ -1337,9 +1580,9 @@ then clear it and return to verify the original word. These 24 assertions
 are separate from rapid replacement, Spanish clear and profile checks.
 CI runs the unchanged pinned control when the installed Spanish step fails.
 Every failing replay returns nonzero. The patch is research evidence only.
-It deliberately aborts the private client on queue overflow. Production
-review still needs a backpressure policy, focus transitions under backlog,
-other GTK applications, explicit forwarded keys and nested main loops.
+The original prototype aborted on overflow. The [private boundary checks](docs/GTK-DISPATCH.md#private-boundary-checks)
+now report rejected events and fail the comparison. Lossless backpressure,
+real disconnect recovery and other GTK applications remain unverified.
 Do not install this test module. The addon alone cannot order events already
 queued by a foreign client. No upstream submission has been made.
 
@@ -2084,3 +2327,30 @@ Ambiguous words can still require context, Escape before Space or a personal
 literal entry. Native adapters support saved built-in modes. A saved custom
 JSON profile passes input through literally unless an applicable supported
 per-application rule takes precedence.
+
+## Disposable Debian desktop from ead0d6e
+
+GCC 14.2 Release Werror, Qt 6.8.2, libuiohook 1.2.2 (23acecf).
+Use a dummy private X server with hardware input disabled, private HOME,
+XDG paths and D-Bus. The pinned hook library built with Xt needs a display
+even at shutdown with capture off. Without DISPLAY its destructor reported
+missing display information and the duplicate child failed to exit cleanly.
+No global hook or system tray was started.
+
+- App CTest 25/25. Run the app with --no-hook --no-tray --smoke-test
+  and a fresh output path, QT_QPA_PLATFORM=offscreen and QT_QUICK_BACKEND=software.
+  Light and dark 411 each, large text 434, System colors 413, first launch
+  11 and simulated capture status 18. Additional QT_SCALE_FACTOR values
+  1.25, 1.5 and 2 each passed 411. Early runs sampled stale geometry,
+  including an 820-wide screenshot with a clipped right edge. Capture now
+  requires frameSwapped. The original layout assertions remain intact.
+- Verified isolated duplicate handoff, quit and close, invalid profile
+  recovery, failed atomic save and keyboard retry preserving unrelated
+  options, detached tray checkmarks and pause, focus scrolling and palette
+  contrast. Native settings tests 66/66. Reviewed sample screenshots from
+  204 Qt Quick captures including 640×560, 820×740, 920×720 and 1024×768.
+- Native CTest 21/21. Private live settings 44/44, unavailable 7/7.
+  Reviewed compact Widgets screenshots including long application IDs.
+  The Linux legacy desktop defers overrides to Fcitx. Windows effective
+  focus, physical tray, display scaling and screen reader use remain unverified.
+  See docs/GTK-DISPATCH.md for both corrected disconnect runs.

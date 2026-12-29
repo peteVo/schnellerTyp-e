@@ -675,6 +675,8 @@ void AppController::openConfigDirectory()
 
 void AppController::reloadCustomRules()
 {
+    if (applicationRulesSupported())
+        settings_.sync();
     const QString configDir = Settings::configDirectory();
 
     LoadReport report;
@@ -714,6 +716,15 @@ void AppController::reloadCustomRules()
 }
 
 void AppController::showSettings() { emit settingsWindowRequested(); }
+
+bool AppController::savingSession() const
+{
+#ifndef QT_NO_SESSIONMANAGER
+    return qGuiApp->isSavingSession();
+#else
+    return false;
+#endif
+}
 
 void AppController::quit()
 {

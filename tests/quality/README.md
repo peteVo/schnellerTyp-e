@@ -205,6 +205,23 @@ to a three-word prefix from each other source, cycling through prefixes
 in file order using the original word index. These are synthetic stress
 tests. Keep them separate from the original rows and passage gates.
 
+## Restoration across distinct contexts
+
+Use the same pinned inputs and native executable with
+`python tools/compare-word-context.py PATH_TO_RUNNER build/ud dev --diverse`.
+Freeze before changing the split to `test`. Read the columns and switch
+controls as for the grammatical experiment.
+
+Only consider untouched lowercase words of at least four letters with
+a preceding token. Reject any plain spelling in training or the four
+frequency tables. Require one language and one accented form across
+training, with at least two distinct immediately preceding words before
+lowercase occurrences. Repeated copies of a phrase count once for support.
+Only French and Spanish can propose a form. The guarded variant also
+requires a two-unit log score lead over each competing language using
+only up to three prior words. This tests whether history independently
+supports the language. Neither variant edits the running application.
+
 ## Disabled-language context
 
 These 80 original synthetic cases supplement the four existing groups.

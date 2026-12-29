@@ -201,6 +201,7 @@ public slots:
     void openConfigDirectory();
     void reloadCustomRules();
     void showSettings();
+    bool savingSession() const;
     void quit();
     Q_INVOKABLE QString previewTyping(const QString& raw);
     [[nodiscard]] int previewLimit() const;
@@ -240,6 +241,7 @@ signals:
     void appearanceChanged();
     /// Emitted when the tray or a second instance asks for the window.
     void settingsWindowRequested();
+    void quitRequested();
 
 private:
     friend struct smoke::CaptureFixture;

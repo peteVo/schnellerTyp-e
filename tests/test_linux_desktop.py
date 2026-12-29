@@ -10,6 +10,96 @@ from unittest.mock import Mock
 desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify-linux-desktop.py"))
 
 
+class AsyncDispatchTest(unittest.TestCase):
+    def test_interruption_requires_pending_then_detached_error_and_clean_fields(self):
+        check = desktop["require_interruption"]
+        trace = "fault submitted\nfault waiting\nfault disconnected\nfault reply detached error\n"
+        state = dict(focus="second", normal="7 hôm ", second="", normalPreedit="", password="")
+        check(trace, state)
+        for invalid in (trace.replace("waiting", "submitted"), trace.replace("error", "result"),
+                        trace.replace("detached", "active"), trace + "fault destination preedit\n",
+                        trace + "fault destination edit\n", trace + "fault submitted\n"):
+            with self.assertRaises(RuntimeError):
+                check(invalid, state)
+        for key in state:
+            with self.assertRaises(RuntimeError):
+                check(trace, {**state, key: "unexpected"})
+
+    def test_reconnect_append_requires_preserved_text_and_collapsed_end_caret(self):
+        ready = desktop["source_ready_for_append"]
+        state = dict(focus="normal", normal="7 hôm ", second="tôi ", password="",
+                     normalPreedit="", cursor=6, normalSelection=0)
+        self.assertTrue(ready(state))
+        self.assertFalse(ready(dict(state, normalSelection=6)))
+        self.assertFalse(ready(dict(state, cursor=0)))
+        for field in ("focus", "normal", "second", "password", "normalPreedit"):
+            with self.assertRaises(RuntimeError):
+                ready({**state, field: "unexpected"})
+
+    def test_transition_uses_native_mode_and_checks_readback(self):
+        modes = [row[0] for row in desktop["GTK_TRANSITIONS"]]
+        self.assertEqual(modes[:2], ["Spanish", "Automatic"])
+        verify = desktop["require_confirmed_mode"]
+        for mode in modes:
+            reply = f"(<{{'Mode': <'{mode}'>, 'Method': <'Telex'>}}>, [])"
+            verify(reply, mode, "Telex")
+            with self.assertRaises(RuntimeError):
+                verify(reply, mode, "VNI")
+        for stale in ("()", "(<{'Mode': <'Spanish'>, 'Method': <'Telex'>}>, [('Mode', <'Automatic'>)])"):
+            with self.assertRaises(RuntimeError):
+                verify(stale, "Automatic", "Telex")
+
+    def test_transition_rejects_stale_preedit_wrong_focus_and_other_fields(self):
+        verify = desktop["require_transition_state"]
+        clean = {"focus": "normal", "normal": "hôm ", "normalPreedit": "", "second": "", "password": ""}
+        verify(clean, "hôm ")
+        for field, value in (("focus", "second"), ("normal", "hhôm "), ("normalPreedit", "h"),
+                             ("second", "h"), ("password", "h")):
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                verify(clean | {field: value}, "hôm ")
+
+    def test_failure_summary_omits_keys_other_fields_and_payloads(self):
+        trace = ("scratch-key 1 normal press keyval=55\n"
+                 "scratch-preedit 2 normal length=1 payload\n"
+                 "scratch-edit 3 second length=8\n"
+                 "scratch-selection 4 normal start=0 end=12\n"
+                 "scratch-edit 5 normal length=0 cursor=0\n")
+        summary = desktop["replacement_callbacks"]
+        self.assertEqual(summary(trace), "2 preedit length=1 | 4 selection start=0 | 5 edit length=0")
+        self.assertEqual(len(summary(trace * 20).split(" | ")), 32)
+
+    def test_recorded_backspace_boundary(self):
+        # VERIFICATION.md, GTK selection and preedit order. Retain the
+        # editor callbacks only, with their original monotonic timestamps.
+        installed = ("scratch-preedit 764145407 normal length=6\n"
+                     "scratch-edit 764145670 normal length=0\n"
+                     "scratch-edit 764145699 normal length=6\n")
+        private = ("scratch-edit 799102587 normal length=0\n"
+                   "scratch-preedit 799105755 normal length=1\n")
+        with self.assertRaisesRegex(RuntimeError, "before clearing"):
+            desktop["require_clear_before_preedit"](installed)
+        desktop["require_clear_before_preedit"](private)
+
+    def test_all_backspace_replay_positions(self):
+        # One unhandled Backspace followed by the six letters queued
+        # before @. FIFO replies alone leave seven possible positions for
+        # the editor clear. Model a reset that commits pending preedit.
+        for before_clear in range(7):
+            with self.subTest(before_clear=before_clear):
+                events = [f"preedit 1 normal length={i}" for i in range(1, 7)]
+                replay = ["edit 1 normal length=0"]
+                if before_clear:
+                    replay.append(f"edit 1 normal length={before_clear}")
+                events[before_clear:before_clear] = replay
+                trace = "".join(f"scratch-{event}\n" for event in events)
+                check = desktop["require_clear_before_preedit"]
+                if before_clear:
+                    with self.assertRaisesRegex(RuntimeError, "before clearing"):
+                        check(trace, expected_length=6)
+                else:
+                    check(trace, expected_length=6)
+
+
 class ReplacementOrderTest(unittest.TestCase):
     clear = "scratch-edit 21 normal length=0 cursor=0\n"
     compose = "scratch-preedit 22 normal length=1\n"
@@ -42,6 +132,12 @@ class ReplacementOrderTest(unittest.TestCase):
     def test_late_clear_fails_even_if_the_final_text_matches(self):
         with self.assertRaisesRegex(RuntimeError, "before clearing"):
             desktop["require_clear_before_preedit"](self.compose + self.clear + self.compose)
+
+    def test_address_cannot_restart_without_an_empty_notification(self):
+        trace = (self.clear + "scratch-preedit 21 normal length=7\n"
+                 + self.compose + "scratch-preedit 24 normal length=18\n")
+        with self.assertRaisesRegex(RuntimeError, "ended at 7"):
+            desktop["require_clear_before_preedit"](trace, expected_length=18)
 
     def test_address_can_arrive_in_batches(self):
         desktop["require_clear_before_preedit"](

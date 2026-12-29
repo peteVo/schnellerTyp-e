@@ -139,6 +139,8 @@ private:
     QVariantMap preferencePatch() const;
     void loadPreferences();
     void addApplication(const QString& program, const QString& mode);
+    void labelApplicationMode(int row);
+    bool hasApplicationDraft() const;
     void loadApplications();
     void saveApplications();
     void updateDraftActions();
@@ -644,7 +646,8 @@ void SettingsWindow::buildApplications()
             updateDraftActions();
         }
     });
-    connect(applications_, &QTableWidget::itemChanged, this, [this] {
+    connect(applications_, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* item) {
+        labelApplicationMode(item->row());
         if (!loading_) {
             applicationsDirty_ = true;
             updateDraftActions();
@@ -752,7 +755,7 @@ void SettingsWindow::refresh()
     if (!settings_.values.isEmpty()) {
         if (!preferencesDirty)
             loadPreferences();
-        if (!applicationsDirty_)
+        if (!hasApplicationDraft())
             loadApplications();
     }
     updateDraftActions();
@@ -904,6 +907,17 @@ void SettingsWindow::loadPreferences()
     updateDraftActions();
 }
 
+void SettingsWindow::labelApplicationMode(int row)
+{
+    // Insertion emits itemChanged before the picker is installed.
+    if (auto* picker = applications_->cellWidget(row, 1)) {
+        const auto id = applications_->item(row, 0)->text().trimmed();
+        // Qt exposes the current combo selection as its accessible name.
+        picker->setAccessibleDescription(id.isEmpty() ? tr("Application typing mode")
+                                                      : tr("Typing mode for %1").arg(id));
+    }
+}
+
 void SettingsWindow::addApplication(const QString& program, const QString& mode)
 {
     if (applications_->rowCount() >= 128)
@@ -912,12 +926,12 @@ void SettingsWindow::addApplication(const QString& program, const QString& mode)
     applications_->insertRow(row);
     applications_->setItem(row, 0, new QTableWidgetItem(program));
     auto* modes = new QComboBox;
-    modes->setAccessibleName(tr("Application typing mode"));
     populateModes(*modes, true);
     if (modes->findData(mode) < 0)
         modes->addItem(fromView(Multilingual.label), mode);
     modes->setCurrentIndex(modes->findData(mode));
     applications_->setCellWidget(row, 1, modes);
+    labelApplicationMode(row);
     connect(modes, &QComboBox::currentIndexChanged, this, [this] {
         if (!loading_) {
             applicationsDirty_ = true;
@@ -930,6 +944,17 @@ void SettingsWindow::addApplication(const QString& program, const QString& mode)
             applications_->editItem(applications_->item(row, 0));
         updateDraftActions();
     }
+}
+
+bool SettingsWindow::hasApplicationDraft() const
+{
+    // The table model only receives inline edits when the delegate commits.
+    const auto index = applications_->currentIndex();
+    if (index.isValid() && index.column() == 0) {
+        if (const auto* editor = qobject_cast<QLineEdit*>(applications_->indexWidget(index)))
+            return applicationsDirty_ || editor->text() != index.data().toString();
+    }
+    return applicationsDirty_;
 }
 
 void SettingsWindow::loadApplications()
@@ -1022,7 +1047,13 @@ void SettingsWindow::setMessage(const QString& text)
 
 void SettingsWindow::closeEvent(QCloseEvent* event)
 {
-    if ((applicationsDirty_ || !preferencePatch().isEmpty())
+#ifndef QT_NO_SESSIONMANAGER
+    if (qApp->isSavingSession()) {
+        QWidget::closeEvent(event);
+        return;
+    }
+#endif
+    if ((hasApplicationDraft() || !preferencePatch().isEmpty())
         && QMessageBox::question(this, tr("Discard unsaved changes"),
             tr("Close this window and discard your unsaved preferences or application rules?"),
             QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard) {

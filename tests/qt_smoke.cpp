@@ -27,6 +27,7 @@
 #include <QQuickWindow>
 #include <QScopedValueRollback>
 #include <QTemporaryDir>
+#include <QTemporaryFile>
 #include <QTimer>
 #include <algorithm>
 #include <cmath>
@@ -315,6 +316,7 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         int failures = 0;
         QJsonArray failedChecks;
         int frame = 0;
+        bool rendered = false;
         int revealRequests = 0;
         int revealsBeforeSecondLaunch = 0;
         bool ready = false;
@@ -821,6 +823,14 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     press(*window, Qt::Key_Return);
                     check("literal editor stages a word without changing saved options",
                           list->property("count").toInt() == 1 && controller.literalWords().isEmpty());
+                    auto* quitPrompt = window->findChild<QObject*>(QStringLiteral("discardOnQuit"));
+                    check("staged words alone require a quit decision",
+                          !window->close() && quitPrompt && quitPrompt->property("visible").toBool());
+                    press(*window, Qt::Key_Escape);
+                    entry->forceActiveFocus(Qt::TabFocusReason);
+                    entry->setProperty("text", QStringLiteral("pending"));
+                    check("Apply cannot silently omit a pending word", !applyWords->isEnabled()
+                          && discardWords->isEnabled() && controller.literalWords().isEmpty());
                     entry->setProperty("text", QStringLiteral("HEENS"));
                     press(*window, Qt::Key_Return);
                     check("duplicate input leaves the draft unchanged", list->property("count").toInt() == 1);
@@ -866,6 +876,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     press(*window, Qt::Key_Return);
                     window->setProperty("page", QStringLiteral("typing"));
                     window->setProperty("page", QStringLiteral("preferences"));
+                    preferences->setProperty("section", QStringLiteral("shortcuts"));
+                    controller.reloadLiteralWords();
+                    preferences->setProperty("section", QStringLiteral("literal"));
                     check("literal draft survives navigation", words->property("dirty").toBool()
                           && list->property("count").toInt() == 3 && controller.literalWords() == QStringLiteral("heens\nÜber"));
                     check("second writer changes the personal list",
@@ -880,6 +893,52 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("reset the isolated word list", controller.saveLiteralWordList(QString()).isEmpty());
                     preferences->setProperty("section", QStringLiteral("languages"));
                 }
+                // Exercise the real editor model even on a no-hook desktop where
+                // the Windows-only page is hidden. Never write application rules.
+                {
+                    auto* apps = window->findChild<QQuickItem*>(QStringLiteral("applicationsPage"));
+                    auto* combo = window->findChild<QQuickItem*>(QStringLiteral("applicationMode"));
+                    auto* stage = window->findChild<QQuickItem*>(QStringLiteral("stageApplicationRule"));
+                    check("application profile reload fixture", apps && combo && stage);
+                    if (apps && combo && stage) {
+                        const auto rules = Settings::configDirectory() + QStringLiteral("/rules/");
+                        QTemporaryFile earlier(rules + QStringLiteral("aa-XXXXXX.json"));
+                        QTemporaryFile chosen(rules + QStringLiteral("zz-XXXXXX.json"));
+                        const auto addProfile = [](QTemporaryFile& file, const QByteArray& id) {
+                            const QByteArray data = R"({"id":")" + id
+                                + R"(","rules":[{"trigger":"zz","replacement":"z"}]})";
+                            const bool ok = file.open() && !file.fileName().isEmpty() && file.write(data) == data.size();
+                            file.close();
+                            return ok;
+                        };
+                        check("write synthetic selected profile", addProfile(chosen, "chosen"));
+                        controller.reloadCustomRules();
+                        const QString id = QStringLiteral("custom:chosen");
+                        const QVariant row = QVariantMap{{"image", "scratch.exe"}, {"mode", id}};
+                        check("open custom mode by ID", QMetaObject::invokeMethod(apps, "edit", Q_ARG(QVariant, row))
+                              && combo->property("currentValue") == id);
+                        const auto before = combo->property("currentIndex").toInt();
+                        check("insert an earlier synthetic profile", addProfile(earlier, "earlier"));
+                        controller.reloadCustomRules();
+                        check("reorder preserves the selected ID without making the editor dirty",
+                              combo->property("currentValue") == id && combo->property("currentIndex").toInt() > before
+                              && !apps->property("editorChanged").toBool());
+                        check("remove selected synthetic profile", chosen.remove());
+                        controller.reloadCustomRules();
+                        check("missing profile blocks staging without silently selecting a replacement",
+                              combo->property("currentIndex").toInt() == -1 && !stage->isEnabled()
+                              && !apps->property("editorChanged").toBool());
+                        QMetaObject::invokeMethod(apps, "stage");
+                        check("missing mode cannot enter the draft", !apps->property("dirty").toBool());
+                        check("explicit pass-through recovers a missing mode",
+                              QMetaObject::invokeMethod(combo, "activated", Q_ARG(int, 0))
+                              && combo->property("currentValue") == QStringLiteral("literal")
+                              && stage->isEnabled() && apps->property("editorChanged").toBool());
+                        QMetaObject::invokeMethod(apps, "clearEditor");
+                        check("remove earlier synthetic profile", earlier.remove());
+                        controller.reloadCustomRules();
+                    }
+                }
                 if (controller.applicationRulesSupported()) {
                     window->setProperty("page", QStringLiteral("applications"));
                     auto* image = window->findChild<QQuickItem*>(QStringLiteral("applicationImage"));
@@ -892,9 +951,21 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                         check("inactive rule actions keep readable labels",
                               readableDisabledLabel(stage, window->color()) && readableDisabledLabel(apply, window->color()));
                         image->setProperty("text", QStringLiteral("diagnostic-app-canary.exe"));
+                        auto* exitDialog = window->findChild<QObject*>(QStringLiteral("discardOnQuit"));
+                        check("close protects an unstaged Windows rule", !window->close() && exitDialog
+                              && exitDialog->property("visible").toBool());
+                        press(*window, Qt::Key_Escape);
                         stage->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
                         check("application changes stay staged before Apply", controller.applicationRules().isEmpty());
+                        image->setProperty("text", QStringLiteral("pending.exe"));
+                        check("Apply cannot erase an unstaged executable", !apply->isEnabled()
+                              && stage->isEnabled() && controller.applicationRules().isEmpty());
+                        image->setProperty("text", QString());
+                        check("clearing the pending executable restores Apply", apply->isEnabled());
+                        check("close protects a staged Windows rule", !window->close() && exitDialog
+                              && exitDialog->property("visible").toBool());
+                        press(*window, Qt::Key_Escape);
                         apply->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
                         const auto savedRules = Settings{}.windowsApplicationRules();
@@ -922,6 +993,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                               && controller.applicationRules().size() == 1);
                         const QVariantMap newer{{QStringLiteral("newer.exe"), QStringLiteral("fr")}};
                         check("second writer changes application rules", saved.saveWindowsApplicationRules(newer));
+                        controller.reloadCustomRules();
+                        check("reload preserves a staged list and its conflict baseline",
+                              apps && apps->property("dirty").toBool()
+                              && apps->property("saved").toList() != controller.applicationRules());
                         activate(apply);
                         check("Apply protects newer rules and keeps the draft", apps && apps->property("error").toBool()
                               && apps->property("dirty").toBool() && saved.windowsApplicationRules() == newer);
@@ -939,6 +1014,12 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                         if (search && rows && remove && confirm) {
                             search->setProperty("text", QStringLiteral("NEWER"));
                             rows->setProperty("currentIndex", 0);
+                            image->setProperty("text", QStringLiteral("pending.exe"));
+                            rows->forceActiveFocus(Qt::TabFocusReason);
+                            press(*window, Qt::Key_Return);
+                            check("opening a rule preserves an unfinished executable",
+                                  image->property("text") == QStringLiteral("pending.exe") && image->hasActiveFocus());
+                            image->setProperty("text", QString());
                             rows->forceActiveFocus(Qt::TabFocusReason);
                             press(*window, Qt::Key_Return);
                             check("Enter edits the filtered application", image->property("text") == QStringLiteral("newer.exe"));
@@ -957,6 +1038,15 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                             activate(stage);
                             activate(apply);
                             check("restore synthetic application canary", saved.windowsApplicationRules() == savedRules);
+                            check("external writer changes the clean rule list", saved.saveWindowsApplicationRules(newer));
+                            controller.reloadCustomRules();
+                            check("reload refreshes clean saved and draft rules together",
+                                  apps && !apps->property("dirty").toBool()
+                                  && apps->property("saved").toList() == controller.applicationRules()
+                                  && apps->property("draft").toList() == controller.applicationRules()
+                                  && saved.windowsApplicationRules() == newer);
+                            check("restore after external reload", saved.saveWindowsApplicationRules(savedRules));
+                            controller.reloadCustomRules();
                         }
                     }
                 }
@@ -1021,6 +1111,8 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                       && contrast(actual, "onSelect", "select") >= 4.5
                       && contrast(actual, "focus", "field") >= 3);
             }
+            if (auto* pending = window->findChild<QQuickItem*>(QStringLiteral("literalWordEntry")))
+                pending->setProperty("text", QStringLiteral("unfinished"));
             run->revealsBeforeSecondLaunch = run->revealRequests;
             QProcess duplicate;
             duplicate.start(QCoreApplication::applicationFilePath(),
@@ -1048,10 +1140,20 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         // Let actual bindings/layout/render settle between changing and grabbing.
         if (run->frame % 2 == 0 && run->frame < frames) {
             const int shot = run->frame / 2;
+            // A slow duplicate launch can leave this timer overdue before
+            // Qt Quick has presented the resized layout. Wait for a frame
+            // from the requested page before measuring or grabbing it.
+            run->rendered = false;
             window->resize(sizes[shot / pages.size()]);
             window->setProperty("page", pages[shot % pages.size()]);
             window->show();
+            QObject::connect(window, &QQuickWindow::frameSwapped, timer,
+                             [run] { run->rendered = true; },
+                             static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+            window->update();
         } else if (run->frame < frames) {
+            if (!run->rendered)
+                return;
             const int shot = run->frame / 2;
             const auto size = sizes[shot / pages.size()];
             const int railWidth = window->property("navigationWidth").toInt();
@@ -1229,6 +1331,37 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
         } else {
             check("second isolated launch revealed the primary window",
                   run->revealRequests == run->revealsBeforeSecondLaunch + 1);
+            auto* pending = window->findChild<QQuickItem*>(QStringLiteral("literalWordEntry"));
+            auto* dialog = window->findChild<QObject*>(QStringLiteral("discardOnQuit"));
+            auto* footerQuit = window->findChild<QQuickItem*>(QStringLiteral("quitButton"));
+            const bool confirmExit = QCoreApplication::arguments().contains(QStringLiteral("--smoke-dark"));
+            check("quit controls loaded", pending && dialog && footerQuit);
+            if (pending && dialog && footerQuit) {
+                const auto unfinished = [&] { return pending->property("text") == QStringLiteral("unfinished"); };
+                const auto prompting = [&] { return dialog->property("visible").toBool(); };
+                check("second launch and section changes preserve pending input", unfinished());
+                check("no-tray close keeps unfinished text visible for a decision",
+                      !window->close() && window->isVisible() && prompting());
+                press(*window, Qt::Key_Escape);
+                check("Escape preserves the pending word", !prompting() && unfinished());
+                footerQuit->forceActiveFocus(Qt::TabFocusReason);
+                press(*window, Qt::Key_Space);
+                check("footer Quit prompts before losing pending input", prompting());
+                press(*window, Qt::Key_Space);
+                check("Cancel is the default action", !prompting() && unfinished());
+                controller.setTrayAvailable(true);
+                check("hide preserves pending input without a prompt",
+                      window->close() && !window->isVisible() && !prompting() && unfinished());
+                TrayController tray(controller);
+                if (auto* quit = tray.menu().findChild<QAction*>(QStringLiteral("trayQuit")))
+                    quit->trigger();
+                check("tray Quit reveals the confirmation", window->isVisible() && prompting() && unfinished());
+                controller.setTrayAvailable(false);
+                if (!confirmExit) {
+                    press(*window, Qt::Key_Escape);
+                    pending->setProperty("text", QString());
+                }
+            }
             check("capture remains stopped", !controller.hookRunning());
             const QJsonObject report{{QStringLiteral("checks"), run->checks},
                                      {QStringLiteral("failures"), run->failures},
@@ -1242,7 +1375,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             timer->stop();
             if (run->failures)
                 QCoreApplication::exit(1);
-            else if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_SYSTEM_COLORS") == 1) {
+            else if (confirmExit) {
+                press(*window, Qt::Key_Backtab, Qt::ShiftModifier);
+                press(*window, Qt::Key_Space);  // Discard and quit before the watchdog.
+            } else if (qEnvironmentVariableIntValue("SCHNELLERTYPE_SMOKE_SYSTEM_COLORS") == 1) {
                 TrayController tray(controller);
                 if (auto* quit = tray.menu().findChild<QAction*>(QStringLiteral("trayQuit")))
                     quit->trigger();  // The real Quit action must exit before the watchdog.

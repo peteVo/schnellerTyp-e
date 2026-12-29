@@ -70,7 +70,7 @@ TrayController::TrayController(AppController& controller, QObject* parent)
 
     auto* quitAction = menu_->addAction(tr("Quit schnellerTyp-e"));
     quitAction->setObjectName(QStringLiteral("trayQuit"));
-    connect(quitAction, &QAction::triggered, &controller_, &AppController::quit);
+    connect(quitAction, &QAction::triggered, &controller_, &AppController::quitRequested);
 
     connect(&controller_, &AppController::languageChanged, this, &TrayController::refresh);
     connect(&controller_, &AppController::statusChanged, this, &TrayController::refresh);

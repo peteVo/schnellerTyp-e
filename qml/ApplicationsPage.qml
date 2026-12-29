@@ -12,11 +12,34 @@ RetroScrollView {
     property var saved: App.applicationRules()
     property var draft: saved
     property string editing: ""
+    property string originalModeId: "literal"
+    property string selectedModeId: "literal"
+    readonly property bool validMode: modePicker.currentValue === selectedModeId
     property string message: ""
     property bool error: false
+    readonly property bool unsavedRules: dirty || editorChanged
+    readonly property bool editorChanged: editing.length
+        ? image.text !== editing || selectedModeId !== originalModeId
+        : image.length > 0
+    readonly property bool pendingRule: image.length > 0 || editing.length > 0
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(saved)
     readonly property var matches: draft.filter(rule => rule.image.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
     readonly property var modes: [{id: "literal", name: qsTr("Pass through")}].concat(App.languages)
+
+    Connections {
+        target: App
+        function onCustomRulesChanged() {
+            if (!App.applicationRulesSupported || apps.dirty || apps.pendingRule)
+                return
+            const latest = App.applicationRules()
+            if (JSON.stringify(latest) !== JSON.stringify(apps.saved)) {
+                apps.saved = latest
+                apps.draft = latest
+                apps.message = ""
+                apps.error = false
+            }
+        }
+    }
 
     function modeName(id) {
         const mode = modes.find(item => item.id === id)
@@ -24,19 +47,30 @@ RetroScrollView {
     }
 
     function edit(rule) {
+        if (editorChanged) {
+            message = qsTr("Finish or cancel this edit before opening another rule.")
+            error = true
+            image.forceActiveFocus(Qt.TabFocusReason)
+            return
+        }
         editing = rule.image
         image.text = rule.image
-        modePicker.currentIndex = modePicker.indexOfValue(rule.mode)
+        originalModeId = rule.mode
+        selectedModeId = rule.mode
     }
 
     function clearEditor() {
         editing = ""
         image.clear()
-        modePicker.currentIndex = 0
+        selectedModeId = "literal"
+        error = false
+        message = ""
     }
 
     function stage() {
-        const row = {image: image.text.trim(), mode: modePicker.currentValue}
+        if (!validMode)
+            return
+        const row = {image: image.text.trim(), mode: selectedModeId}
         const next = draft.filter(rule => rule.image !== editing)
         if (next.some(rule => rule.image.toLocaleLowerCase() === row.image.toLocaleLowerCase())) {
             error = true
@@ -158,6 +192,10 @@ RetroScrollView {
                     placeholderText: qsTr("editor.exe")
                     Accessible.name: qsTr("Executable name")
                     maximumLength: 256
+                    onTextChanged: {
+                        apps.error = false
+                        apps.message = ""
+                    }
                     padding: 8
                     background: RetroFrame { color: Theme.fieldSurface; focused: image.activeFocus; inset: true }
                 }
@@ -169,6 +207,9 @@ RetroScrollView {
                     model: apps.modes
                     textRole: "name"
                     valueRole: "id"
+                    currentIndex: model.findIndex(mode => mode.id === apps.selectedModeId)
+                    onActivated: index => apps.selectedModeId = model[index].id
+                    displayText: apps.validMode ? currentText : qsTr("Mode missing · choose a replacement")
                     Accessible.name: qsTr("Application typing mode")
                 }
             }
@@ -177,7 +218,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "stageApplicationRule"
                     text: apps.editing.length ? qsTr("Update rule") : qsTr("Add rule")
-                    enabled: image.text.trim().length > 0 && modePicker.currentIndex >= 0
+                    enabled: image.text.trim().length > 0 && apps.validMode
                     onClicked: apps.stage()
                 }
                 RetroButton {
@@ -192,7 +233,7 @@ RetroScrollView {
                 }
                 RetroButton {
                     text: qsTr("Cancel edit")
-                    enabled: apps.editing.length > 0
+                    enabled: apps.pendingRule
                     onClicked: apps.clearEditor()
                 }
             }
@@ -201,7 +242,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "saveApplicationRules"
                     text: qsTr("Apply rules")
-                    enabled: apps.dirty
+                    enabled: apps.dirty && !apps.pendingRule
                     primary: true
                     onClicked: {
                         if (apps.saved.some(rule => !apps.draft.some(next => next.image === rule.image)))
@@ -213,7 +254,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "discardApplicationRules"
                     text: qsTr("Discard changes")
-                    enabled: apps.dirty
+                    enabled: apps.dirty || apps.pendingRule
                     onClicked: {
                         apps.saved = App.applicationRules()
                         apps.draft = apps.saved
@@ -228,7 +269,10 @@ RetroScrollView {
             RetroLabel {
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: apps.message.length ? apps.message : apps.dirty ? qsTr("Unsaved rule changes") : ""
+                text: apps.message.length ? apps.message
+                      : apps.editing.length ? qsTr("Update the rule or cancel the edit before applying.")
+                      : apps.pendingRule ? qsTr("Add the rule or clear the field before applying.")
+                      : apps.dirty ? qsTr("Unsaved rule changes") : ""
                 color: apps.error ? Theme.danger : Theme.textSecondary
                 wrapMode: Text.WordWrap
             }

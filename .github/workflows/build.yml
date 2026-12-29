@@ -62,7 +62,27 @@ jobs:
         run: cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DUIOHOOK_ROOT=$env:RUNNER_TEMP/uiohook" -DSCHNELLERTYPE_BUILD_INTERACTIVE_TESTS=ON -DSCHNELLERTYPE_WERROR=ON
       - name: Compile Qt app and Windows scratch probe
         run: cmake --build build --config Release --parallel 2
-      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: ctest --test-dir build -C Release --output-on-failure --output-junit "$env:GITHUB_WORKSPACE/build/candidate-ctest.xml"
+      - name: Verify local x64 portable archive and extracted no-hook desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Missing Visual Studio C++ tools' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+          if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'Expected x64 developer shell' }
+          $out = Join-Path $env:RUNNER_TEMP 'portable-check'
+          ./tools/package-windows-runtime.ps1 -Compiler MSVC -BuildDir build -QtDir $env:QT_ROOT_DIR `
+            -UiohookSourceDir "$PWD/build-deps/libuiohook" -UiohookDll "$env:RUNNER_TEMP/uiohook/bin/uiohook.dll" `
+            -OutRoot $out -Candidate -Smoke
+          $zip = @(Get-ChildItem -LiteralPath $out -Filter '*.zip' -File)
+          if ($zip.Count -ne 1) { throw 'Expected one candidate ZIP' }
+          python tools/audit-portable.py $zip[0].FullName $env:GITHUB_SHA --qt-network "$env:QT_ROOT_DIR/bin/Qt6Network.dll" |
+            Set-Content -Encoding utf8 (Join-Path $out 'file-hashes.json')
+          if ($LASTEXITCODE) { throw 'Portable preflight failed' }
+          ./tools/verify-windows-portable.ps1 -ZipPath $zip[0].FullName -ScratchDir "$env:RUNNER_TEMP/portable-extracted"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -273,13 +293,13 @@ jobs:
               | tee "$evidence/$comparison.log" || status=1
           done
           exit "$status"
-      - name: Fetch the same pinned GTK frontend for the Arch comparison
+      - name: Fetch the newer pinned GTK frontend for the Arch comparison
         if: ${{ !cancelled() && (steps.arch-gtk.outcome == 'success' || steps.arch-gtk.outcome == 'failure') }}
         id: arch-source
         uses: actions/checkout@v4
         with:
           repository: fcitx/fcitx5-gtk
-          ref: ecd41935f2dbc2afbd6854dcd786234ecde60c35
+          ref: 078d30fd7949b0e2f48e1187e9dea51711c8d4fb
           path: build/fcitx5-gtk-src
           persist-credentials: false
       - name: Test ordered asynchronous dispatch in the private Arch session

@@ -16,7 +16,37 @@ ApplicationWindow {
     visible: false
     title: qsTr("schnellerTyp-e — Workstation")
     color: Theme.background
-    onClosing: { if (!App.trayAvailable) App.quit() }
+    property bool exitConfirmed: false
+
+    function requestQuit() {
+        if (!exitConfirmed && !App.savingSession()
+                && (preferencesScroll.unsavedWords || applicationsScroll.unsavedRules || App.unsavedPreferences)) {
+            if (!window.visible || window.visibility === Window.Minimized)
+                window.reveal()
+            if (!discardOnQuit.visible)
+                discardOnQuit.open()
+            return false
+        }
+        App.quit()
+        return true
+    }
+
+    onClosing: close => {
+        if (!App.trayAvailable && !exitConfirmed && !App.savingSession())
+            close.accepted = requestQuit()
+    }
+
+    RetroConfirmDialog {
+        id: discardOnQuit
+        objectName: "discardOnQuit"
+        title: qsTr("Discard unsaved changes?")
+        message: qsTr("Quitting will discard your unsaved settings. Cancel to keep editing.")
+        acceptText: qsTr("Discard and quit")
+        onAccepted: {
+            window.exitConfirmed = true
+            App.quit()
+        }
+    }
 
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSizeControl
@@ -87,6 +117,7 @@ ApplicationWindow {
 
     Connections {
         target: App
+        function onQuitRequested() { window.requestQuit() }
         function onSettingsWindowRequested() { window.reveal() }
     }
 
@@ -332,7 +363,7 @@ ApplicationWindow {
                     }
                 }
                 PreferencesPage { id: preferencesScroll }
-                ApplicationsPage {}
+                ApplicationsPage { id: applicationsScroll }
                 DiagnosticsPage { id: setupScroll }
                 AboutPage {}
             }
@@ -371,13 +402,14 @@ ApplicationWindow {
                 }
                 RetroButton {
                     id: quitButton
+                    objectName: "quitButton"
                     text: qsTr("Quit")
                     leftPadding: 10
                     rightPadding: 10
                     topPadding: 6
                     bottomPadding: 6
                     Accessible.name: qsTr("Quit schnellerTyp-e")
-                    onClicked: App.quit()
+                    onClicked: window.requestQuit()
                 }
             }
         }

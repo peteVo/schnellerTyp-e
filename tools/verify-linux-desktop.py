@@ -21,6 +21,50 @@ import urllib.request
 SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
 
 
+GTK_TRANSITIONS = (
+    ("Spanish", "manana@example.org ", "manana@example.org "),
+    ("Automatic", "hoom ", "hôm "),
+    ("Automatic (English + French)", "Bonjour, comment ca va? ", "Bonjour, comment ça va? "),
+    ("Automatic (European)", "Ich moechte Kaffee. Manana tambien. ", "Ich möchte Kaffee. Mañana también. "),
+)
+
+
+def require_interruption(trace, snapshot):
+    # One outstanding press and one unsent release. A connection loss is
+    # not an unhandled key, even if the public finish API returns false.
+    events = [line for line in trace.splitlines()
+              if line.startswith("fault ") and line not in ("fault disconnected", "fault focused connection")]
+    if events != ["fault submitted", "fault waiting", "fault reply detached error"]:
+        raise RuntimeError(f"Unexpected interruption trace: {events}")
+    if (snapshot.get("focus") != "second" or snapshot.get("normal") != "7 hôm "
+            or any(snapshot.get(key) != "" for key in ("normalPreedit", "second", "password"))):
+        raise RuntimeError("Interrupted input reached the wrong field")
+
+
+def source_ready_for_append(snapshot):
+    if (snapshot.get("focus") != "normal" or snapshot.get("normal") != "7 hôm "
+            or snapshot.get("second") != "tôi " or snapshot.get("password") != ""
+            or snapshot.get("normalPreedit") != ""):
+        raise RuntimeError("Source or destination changed before independent append")
+    return snapshot.get("normalSelection") == 0 and snapshot.get("cursor") == len("7 hôm ")
+
+
+def require_confirmed_mode(reply, mode, method):
+    # GetConfig returns a flat variant dictionary followed by option
+    # descriptions. Enum labels in the descriptions are not current values.
+    values, end, _ = reply.partition("}>")
+    if not end or any(f"'{key}': <'{value}'>" not in values
+                      for key, value in (("Mode", mode), ("Method", method))):
+        raise RuntimeError(f"Scratch Fcitx did not confirm {mode} with {method}")
+
+
+def require_transition_state(snapshot, expected):
+    if (snapshot.get("focus") != "normal" or snapshot.get("normal") != expected
+            or snapshot.get("normalPreedit") != "" or snapshot.get("second") != ""
+            or snapshot.get("password") != ""):
+        raise RuntimeError("Queued transition did not finish cleanly in the focused scratch field")
+
+
 def require_desktop(sway, fcitx):
     for service, name in ((sway, "sway"), (fcitx, "fcitx5")):
         status = service.poll()
@@ -28,9 +72,55 @@ def require_desktop(sway, fcitx):
             raise RuntimeError(f"Private {name} exited with status {status}. See {name}.log")
 
 
+def start_qt_debugger(build, output, env, trace_input):
+    """Launch only this run's Qt probe. Never attach to another process."""
+    debugger = shutil.which("gdb")
+    if not debugger:
+        raise RuntimeError("--qt-crash-stack requires Python-enabled GDB")
+    report = output / "qt-wayland.log"
+    private = dict(env, ST_QT_REPORT=str(report), QT_QPA_PLATFORM="wayland", DEBUGINFOD_URLS="")
+    if trace_input:
+        private["SCHNELLERTYPE_TRACE_SCRATCH_FOCUS"] = "1"
+    command = [debugger, "-nx", "-batch", "-iex", "set auto-load off",
+               "-iex", "set startup-with-shell off", "-iex", "set disable-randomization off",
+               "-iex", "python import resource; resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
+               "-ex", "starti", "-x", str(Path(__file__).with_name("qt-scratch-gdb.py")),
+               "--args", str(build / "schnellertype_qt_probe"), str(output / "qt-wayland.json")]
+    # GDB's raw console may contain arguments, paths and source text.
+    process = subprocess.Popen(command, env=private, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    process.qt_report = report
+    return process
+
+
+def qt_editor_status(report, debugger_status):
+    if not report.is_file():
+        raise RuntimeError(f"Qt debugger startup failed (status {debugger_status}). Check GDB Python and ptrace permissions.")
+    text = report.read_text()
+    crash = re.search(r"^SIG[A-Z0-9]+ status=(-[0-9]+) ", text, re.MULTILINE)
+    if crash and debugger_status == 128 - int(crash[1]):
+        return int(crash[1])
+    if debugger_status >= 0 and text.endswith(f"\nexit={debugger_status}\n"):
+        return debugger_status
+    raise RuntimeError(f"Qt debugger failed (status {debugger_status}), editor outcome unconfirmed")
+
+
+def finish_qt_debugger(process):
+    try:
+        status = process.wait(timeout=5)
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError("Qt debugger shutdown timed out, editor outcome unconfirmed") from error
+    outcome = qt_editor_status(process.qt_report, status)
+    if outcome:
+        raise RuntimeError(f"qt-wayland scratch editor exited with status {outcome}. See qt-wayland.log")
+
+
 def require_editor(process, client):
     status = process.poll()
     if status is not None:
+        report = getattr(process, "qt_report", None)
+        if isinstance(report, Path):
+            status = qt_editor_status(report, status)
         raise RuntimeError(f"{client} scratch editor exited with status {status}. See {client}.log")
 
 
@@ -76,6 +166,18 @@ def enter_empty_password(state, key):
     require_empty_password(state())
 
 
+def replacement_callbacks(trace):
+    """Summarize only editor metadata from the isolated synthetic burst."""
+    callbacks = []
+    for match in re.finditer(r"^scratch-(selection|edit|preedit) (\d+) normal "
+                             r"(start|length)=(\d+)\b", trace, re.M):
+        kind, stamp, field, value = match.groups()
+        callbacks.append(f"{stamp} {kind} {field}={value}")
+        if len(callbacks) == 32:
+            break
+    return " | ".join(callbacks)
+
+
 def require_clear_before_preedit(trace, *, expected_length=1):
     """Check editor callbacks for a single queued replacement, in delivery order."""
     cleared = False
@@ -84,7 +186,9 @@ def require_clear_before_preedit(trace, *, expected_length=1):
         size = int(length)
         # A late reset can erase the preedit even after the selection was
         # cleared in time. Don't let a subsequent token satisfy this check.
-        if composing and (kind == "edit" or not size):
+        # The synthetic address only appends letters and punctuation. A
+        # shorter nonempty update also signals a discontinuity.
+        if composing and (kind == "edit" or size < composing):
             break
         if kind == "edit":
             if size:
@@ -156,7 +260,8 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
+            gtk_transitions=False, qt_crash_stack=False):
     processes = []
     logs = []
     results = []
@@ -172,8 +277,12 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         addon_dirs = str(build / "stage" / module.parent.relative_to("/")) + ":" + addon_dirs
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
+    fault = env.pop("SCHNELLERTYPE_GTK_FAULT", "") == "1"
     comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
     gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
+    if fault and (comparison != "serialized" or not trace_input or engine != "addon"
+                  or gtk_delivery_repeats or verify_settings or standalone or password_repeats):
+        raise ValueError("Disconnect tests require a dedicated private GTK addon run")
     if comparison or gtk_build:
         if (comparison not in ("upstream", "serialized") or clients != ["gtk-wayland"]
                 or gtk_sync or native_protocol or installed or not gtk_build):
@@ -234,9 +343,13 @@ Layout=
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
     def set_mode(mode, method="Telex"):
-        run("gdbus", "call", "--session", "--dest", "org.fcitx.Fcitx5", "--object-path",
-            "/controller", "--method", "org.fcitx.Fcitx.Controller1.SetConfig",
-            "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
+        # Fcitx can acknowledge SetConfig while rejecting a malformed enum.
+        controller = ("gdbus", "call", "--session", "--dest", "org.fcitx.Fcitx5",
+                      "--object-path", "/controller", "--method")
+        uri = "fcitx://config/addon/schnellerTyp-e-fcitx5"
+        run(*controller, "org.fcitx.Fcitx.Controller1.SetConfig", uri,
+            f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
+        require_confirmed_mode(run(*controller, "org.fcitx.Fcitx.Controller1.GetConfig", uri), mode, method)
 
     keyboard = None
     traces = []
@@ -247,8 +360,24 @@ Layout=
             traces.append({"at_us": time.monotonic_ns() // 1000, "client": client,
                            "event": event, **details})
 
-    def send(command):
+    def bus_call(method):
+        return run("gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+                   "--object-path", "/org/freedesktop/DBus", "--method",
+                   "org.freedesktop.DBus." + method, "org.fcitx.Fcitx5").strip()
+
+    def confirm_owner():
         require_desktop(sway, fcitx)
+        if bus_call("GetConnectionUnixProcessID") != f"(uint32 {fcitx.pid},)":
+            raise RuntimeError("Private daemon PID does not own the controller")
+
+    def send(command, *, disconnected=False):
+        if disconnected:
+            if (not fault or fcitx.poll() is None or sway.poll() is not None
+                    or bus_call("NameHasOwner") != "(false,)" or command != {"text": "7 "}
+                    or read_state()["focus"] != "normal"):
+                raise RuntimeError("Unsafe offline scratch input")
+        else:
+            require_desktop(sway, fcitx)
         require_editor(application, client)
         action = next(iter(command))
         trace("send", action=action, length=len(command["text"]) if action == "text" else None)
@@ -299,7 +428,8 @@ Layout=
         run("swaymsg", "exec", shlex.join([sys.executable, "-c", script]))
         env.update(wait_for(lambda: json.loads(display_file.read_text())))
         run("dbus-update-activation-environment", "--all")
-        fcitx = start(["fcitx5", "--disable=notificationitem,notifications,classicui"], "fcitx5")
+        daemon = ["fcitx5", "--disable=notificationitem,notifications,classicui"]
+        fcitx = start(daemon, "fcitx5")
         wait_for(lambda: run("gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
                             "--object-path", "/org/freedesktop/DBus", "--method",
                             "org.freedesktop.DBus.NameHasOwner", "org.fcitx.Fcitx5"),
@@ -337,13 +467,19 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if fault:
+                    command.insert(1, "SCHNELLERTYPE_GTK_FAULT=1")
                 if comparison:
                     command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
                 if trace_input and name == "qt-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
-            application = start(command, name)
+            if qt_crash_stack and name == "qt-wayland":
+                application = start_qt_debugger(build, output, env, trace_input)
+                processes.append(application)
+            else:
+                application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")
                 connection = websocket.create_connection(endpoint, suppress_origin=True, timeout=5)
@@ -521,6 +657,89 @@ Layout=
                 wait_for(state, lambda value: value["focus"] == "second")
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
+            if fault:
+                log = output / "gtk-wayland.log"
+
+                def markers():
+                    require_editor(application, client)
+                    return log.read_text(errors="replace")[offset:]
+
+                def disconnect():
+                    fcitx.kill()
+                    fcitx.wait(timeout=5)
+                    wait_for(lambda: bus_call("NameHasOwner"), lambda result: result == "(false,)")
+                    wait_for(lambda: "fault disconnected" in markers())
+
+                def reconnect(label):
+                    nonlocal fcitx
+                    print(f"Private GTK reconnect: {label}", flush=True)
+                    boundary = len(markers())
+                    fcitx = start(daemon, "fcitx5-" + label)
+                    wait_for(lambda: bus_call("NameHasOwner"), lambda result: result == "(true,)")
+                    confirm_owner()
+                    wait_for(lambda: "fault focused connection" in markers()[boundary:])
+                    run("fcitx5-remote", "-o")
+                    run("fcitx5-remote", "-s", selected)
+                    wait_for(lambda: run("fcitx5-remote", "-n").strip() == selected)
+                    set_mode("Automatic")
+
+                confirm_owner()
+                wait_for(lambda: "fault focused connection" in log.read_text(errors="replace"))
+                offset = len(log.read_text(errors="replace"))
+                disconnect()
+                send({"text": "7 "}, disconnected=True)
+                wait_for(read_state, lambda value: value["normal"] == "7 ")
+                if "fault submitted" in markers():
+                    raise RuntimeError("Offline literal was submitted")
+                print("PASS private GTK offline literal before dispatch", flush=True)
+                reconnect("first")
+                send({"text": "hoom "})
+                check("First generation after reconnect", "normal", "7 hôm ")
+                wait_for(lambda: markers().count("fault reply active result") == 10)
+                if state()["focus"] != "normal":
+                    raise RuntimeError("Lost source focus before daemon pause")
+                confirm_owner()
+                offset = len(log.read_text(errors="replace"))
+                fcitx.send_signal(signal.SIGSTOP)
+                try:
+                    wait_for(lambda: Path(f"/proc/{fcitx.pid}/status").read_text(),
+                             lambda info: "State:\tT" in info, timeout=3)
+                    if state()["focus"] != "normal":
+                        raise RuntimeError("Lost scratch focus during daemon pause")
+                    send({"text": "x"})
+                    wait_for(lambda: "fault waiting" in markers(), timeout=3)
+                    application.send_signal(signal.SIGUSR1)
+                    wait_for(state, lambda value: value["focus"] == "second", timeout=3)
+                    disconnect()
+                finally:
+                    if fcitx.poll() is None:
+                        fcitx.kill()
+                        fcitx.wait(timeout=5)
+                wait_for(lambda: "fault reply detached" in markers())
+                reconnect("second")
+                require_interruption(markers(), state())
+                print("PASS private GTK detached transport error, press lost and release canceled", flush=True)
+                send({"text": "tooi "})
+                check("Independent destination after interruption", "second", "tôi ")
+                wait_for(lambda: markers().count("fault reply active result") == 10)
+                check("No old edit after reconnect", "normal", "7 hôm ")
+                if state()["focus"] != "second":
+                    raise RuntimeError("Lost destination before returning")
+                send({"key": "Tab", "shift": True})
+                wait_for(state, lambda value: value["focus"] == "normal")
+                # GTK can select the full entry when Shift+Tab returns focus.
+                # Check preservation before moving the caret and require an
+                # observed insertion point, not just compositor acknowledgement.
+                returned = state()
+                source_ready_for_append(returned)
+                print("Source selection on return", returned["normalSelection"], flush=True)
+                send({"key": "End"})
+                wait_for(state, source_ready_for_append, timeout=3)
+                send({"text": "hoom "})
+                check("Reused source after interruption", "normal", "7 hôm hôm ")
+                check("Destination unchanged on return", "second", "tôi ")
+                break
+
             if gtk_delivery_repeats:
                 trace_path = output / "gtk-wayland.log"
 
@@ -531,10 +750,18 @@ Layout=
                         return trace_path.stat().st_size
                     return None
 
-                def replacement_trace(offset):
+                def check_replacement_trace(offset, checker, expected_length):
                     with trace_path.open("rb") as log:
                         log.seek(offset)
-                        return log.read().decode(errors="replace")
+                        trace = log.read().decode(errors="replace")
+                    if gtk_transitions and comparison == "serialized":
+                        resets = re.findall(r"^scratch-reset (\d+) queued=(\d+)$", trace, re.M)
+                        print("GTK reset (time, waiting)", resets[:4], replacement_callbacks(trace)[:240], flush=True)
+                    try:
+                        checker(trace, expected_length=expected_length)
+                    except RuntimeError:
+                        print("GTK scratch callbacks:", replacement_callbacks(trace), file=sys.stderr, flush=True)
+                        raise
 
                 @contextmanager
                 def delivery_window():
@@ -559,8 +786,27 @@ Layout=
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_transitions:
+                        for mode, typed, expected in GTK_TRANSITIONS:
+                            set_mode(mode)
+                            clear("normal")
+                            send({"text": "12345 "})
+                            check(f"{mode} transition marker {attempt}", "normal", "12345 ")
+                            offset = replacement_offset()
+                            with delivery_window():
+                                send({"key": "a", "ctrl": True})
+                                send({"key": "BackSpace"})
+                                send({"text": typed})
+                            try:
+                                check(f"{mode} queued transition {attempt}", "normal", expected)
+                                require_transition_state(state(), expected)
+                            finally:
+                                check_replacement_trace(offset, require_clear_before_preedit,
+                                                        len(typed.rstrip()) if "@" in typed else 1)
+                            print(f"Ordered GTK transition {mode} {attempt}", flush=True)
+                        continue
                     if gtk_focus:
-                        set_mode("auto")
+                        set_mode("Automatic")
                         clear("normal")
                         # Tab ends the burst. Never queue typing across the focus boundary.
                         deliver({"text": "hoom"}, {"key": "Tab"})
@@ -602,12 +848,12 @@ Layout=
                         finally:
                             # Diagnose ordering on a failed exact check too.
                             if offset is not None:
-                                require_clear_before_preedit(replacement_trace(offset),
-                                                             expected_length=len(raw.partition(" ")[0]))
+                                check_replacement_trace(offset, require_clear_before_preedit,
+                                                        len(raw.partition(" ")[0]))
                                 print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
                         continue
                     if engine == "addon":
-                        set_mode("es")
+                        set_mode("Spanish")
                     send({"layout": "de"})
                     clear()
                     address = "manana@manana "
@@ -620,7 +866,7 @@ Layout=
                     send({"layout": "us"})
 
                     if engine == "addon":
-                        set_mode("auto")
+                        set_mode("Automatic")
                     clear()
                     marker = "replace 12345 "
                     type_text(marker)
@@ -631,7 +877,7 @@ Layout=
                         check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
                     finally:
                         if offset is not None:
-                            require_selected_replacement(replacement_trace(offset), len("hôm "))
+                            check_replacement_trace(offset, require_selected_replacement, len("hôm "))
                             print(f"GTK selection preceded single replacement {attempt}", flush=True)
                 break
 
@@ -874,8 +1120,11 @@ Layout=
                 check("typing after paste", "normal", pasted + " hôm ", pasted + " hoom ")
                 clear()
                 type_text("coffee hoom")
+                editor_pid = application.pid
+                if qt_crash_stack:
+                    editor_pid = int(application.qt_report.read_text().splitlines()[0].removeprefix("pid="))
                 def find_client(node):
-                    if node.get("pid") == application.pid or (browser and node.get("focused") and node.get("pid")):
+                    if node.get("pid") == editor_pid or (browser and node.get("focused") and node.get("pid")):
                         return node
                     for child in node.get("nodes", []) + node.get("floating_nodes", []):
                         found = find_client(child)
@@ -944,11 +1193,14 @@ Layout=
             if connection:
                 connection.close()
             run("swaymsg", "kill")
-            try:
-                application.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                application.terminate()
-                application.wait(timeout=5)
+            if qt_crash_stack:
+                finish_qt_debugger(application)
+            else:
+                try:
+                    application.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    application.terminate()
+                    application.wait(timeout=5)
             time.sleep(0.3)
         require_desktop(sway, fcitx)
     except Exception as error:
@@ -966,6 +1218,7 @@ Layout=
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,
+                "gtk_transitions": gtk_transitions,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -1001,6 +1254,8 @@ def main():
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
+    parser.add_argument("--qt-crash-stack", action="store_true",
+                        help="Run only the synthetic Qt Wayland client under Python-enabled GDB")
     parser.add_argument("--trace-input", action="store_true",
                         help="Record command timing and GTK delivery on the private scratch desktop")
     parser.add_argument("--verify-settings", action="store_true",
@@ -1013,6 +1268,8 @@ def main():
                         help="Queue the scenario input while the private GTK editor is suspended")
     parser.add_argument("--gtk-spanish-clear", action="store_true",
                         help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
+    parser.add_argument("--gtk-transitions", action="store_true",
+                        help="Queue a clear and complete replacement across four confirmed scratch modes")
     parser.add_argument("--gtk-focus", action="store_true",
                         help="Queue a word ending in Tab, then verify both scratch fields")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
@@ -1021,6 +1278,11 @@ def main():
                         help="Exercise the experimental native text-input protocol instead of toolkit modules")
     parser.add_argument("--session", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.qt_crash_stack:
+        if args.clients != ["qt-wayland"]:
+            parser.error("--qt-crash-stack requires --clients qt-wayland alone")
+        if not shutil.which("gdb"):
+            parser.error("--qt-crash-stack requires Python-enabled GDB")
     if not 0 <= args.password_repeats <= 100:
         parser.error("password repetitions must be between 0 and 100")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
@@ -1038,6 +1300,9 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
+    if args.gtk_transitions and (not args.gtk_delivery_backlog or not args.trace_input
+                                 or args.gtk_spanish_clear or args.gtk_focus or args.engine != "addon"):
+        parser.error("GTK transitions require a separate traced backlog comparison with the addon")
     if args.gtk_focus and (not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
         parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
@@ -1050,7 +1315,8 @@ def main():
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
-                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus)
+                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
+                gtk_transitions=args.gtk_transitions, qt_crash_stack=args.qt_crash_stack)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1075,12 +1341,14 @@ def main():
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
+                             *(["--qt-crash-stack"] if args.qt_crash_stack else []),
                              *(["--trace-input"] if args.trace_input else []),
                              *(["--verify-settings"] if args.verify_settings else []),
                              *(["--gtk-sync"] if args.gtk_sync else []),
                              "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
                              *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
+                             *(["--gtk-transitions"] if args.gtk_transitions else []),
                              *(["--gtk-focus"] if args.gtk_focus else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],

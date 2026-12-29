@@ -14,6 +14,7 @@ ColumnLayout {
     property var previous: null
     property string message: ""
     property bool error: false
+    readonly property bool pendingWord: entry.length > 0
     readonly property bool dirty: draft.join("\n") !== split(savedText).join("\n")
     readonly property var matching: draft.filter(word => word.toLocaleLowerCase().includes(filter.text.trim().toLocaleLowerCase()))
 
@@ -100,6 +101,10 @@ ColumnLayout {
             maximumLength: 256
             validator: RegularExpressionValidator { regularExpression: /[^,\s]+/ }
             padding: 8
+            onTextChanged: {
+                words.error = false
+                words.message = ""
+            }
             onAccepted: words.add()
             background: RetroFrame { color: Theme.fieldSurface; focused: entry.activeFocus; inset: true }
         }
@@ -182,7 +187,7 @@ ColumnLayout {
             objectName: "applyLiteralWords"
             text: qsTr("Apply words")
             primary: true
-            enabled: words.dirty
+            enabled: words.dirty && !words.pendingWord
             onClicked: {
                 if (words.split(words.savedText).some(word => !words.draft.includes(word)))
                     confirmRemoval.open()
@@ -193,7 +198,7 @@ ColumnLayout {
         RetroButton {
             objectName: "discardLiteralWords"
             text: qsTr("Discard changes")
-            enabled: words.dirty
+            enabled: words.dirty || words.pendingWord
             onClicked: {
                 App.reloadLiteralWords()
                 words.resetDraft()
@@ -205,7 +210,9 @@ ColumnLayout {
 
     RetroLabel {
         Layout.fillWidth: true
-        text: words.message.length ? words.message : words.dirty ? qsTr("Unsaved word changes") : ""
+        text: words.message.length ? words.message
+              : words.pendingWord ? qsTr("Add the word or clear the field before applying.")
+              : words.dirty ? qsTr("Unsaved word changes") : ""
         color: words.error ? Theme.danger : Theme.textSecondary
         wrapMode: Text.WordWrap
         visible: text.length > 0

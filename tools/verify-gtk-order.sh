@@ -3,15 +3,30 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 build=$(realpath "${1:?expected probe build directory}")
-source_dir=$(realpath "${2:?expected fcitx5-gtk 5.1.8 checkout}")
-revision=ecd41935f2dbc2afbd6854dcd786234ecde60c35
-test "$(git -C "$source_dir" rev-parse HEAD)" = "$revision"
+source_dir=$(realpath "${2:?expected pinned fcitx5-gtk checkout}")
+revision=$(git -C "$source_dir" rev-parse HEAD)
+case "$revision" in
+    ecd41935f2dbc2afbd6854dcd786234ecde60c35|078d30fd7949b0e2f48e1187e9dea51711c8d4fb) ;;
+    *) echo "Unverified GTK source" >&2; exit 2 ;;
+esac
 work=$(mktemp -d "$build/gtk-order.XXXXXX")
 mkdir "$work/src"
 git -C "$source_dir" archive "$revision" | tar -xf - -C "$work/src"
 variant=${3:-serialized}
 case "$variant" in
-    serialized) patch --batch --fuzz=0 -p1 -d "$work/src" < "$root/tools/gtk3-dispatch.patch" ;;
+    serialized|disconnect)
+        patch --batch --fuzz=0 -p1 -d "$work/src" < "$root/tools/gtk3-dispatch.patch"
+        # Exercise the exact patched cleanup functions without a display.
+        sed -n '/^static void release_async_key(/,/^static void fcitx_im_context_finalize(/{
+            /^static void fcitx_im_context_finalize(/!p
+        }' "$work/src/gtk3/fcitximcontext.cpp" > "$work/dispatch-state.inc"
+        sed -n '/^static void _fcitx_im_context_process_key_cb(/,/^}/{
+            /gpointer user_data) {/,/^}/p
+        }' "$work/src/gtk3/fcitximcontext.cpp" > "$work/dispatch-reply.inc"
+        c++ -std=c++17 -Wall -Wextra -Werror -I"$work" \
+            "$root/tests/gtk_dispatch_state.cpp" -o "$work/check-dispatch"
+        "$work/check-dispatch"
+        ;;
     upstream) ;; # Same commit, build flags, addon, compositor and synthetic inputs.
     *) echo "Unknown frontend comparison" >&2; exit 2 ;;
 esac
@@ -43,6 +58,13 @@ compare() {
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
     fi
+    if grep -Eq '^scratch-dispatch (rejected|overlapping)' "$output/gtk-wayland.log"; then
+        echo "Dispatch admission or ordering failed" >&2
+        return 1
+    fi
+    if [[ $variant == serialized && $label == transitions ]]; then
+        python3 "$root/tools/gtk-dispatch-times.py" "$output/gtk-wayland.log" || return 1
+    fi
     if [[ $variant == serialized && $label == focus ]]; then
         local forwarded
         forwarded=$(grep -Fc 'GTK3 async serialized forwarded Tab (' "$output/gtk-wayland.log" || true)
@@ -55,6 +77,30 @@ compare() {
     return "$result"
 }
 status=0
+if [[ $variant == serialized || $variant == disconnect ]]; then
+    echo "Private GTK daemon interruption ($revision)"
+    env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE \
+        SCHNELLERTYPE_GTK_FAULT=1 SCHNELLERTYPE_GTK_COMPARISON=serialized \
+        SCHNELLERTYPE_GTK_BUILD="$work" \
+        python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" \
+        --clients gtk-wayland --trace-input | tee "$work/disconnect.log" || status=1
+    output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/disconnect.log")
+    if [[ -n $output && -f "$output/gtk-wayland.log" ]]; then
+        grep '^fault ' "$output/gtk-wayland.log" || status=1
+    else
+        status=1
+    fi
+    if [[ $variant == disconnect ]]; then exit "$status"; fi
+fi
+transitions=(--gtk-transitions --gtk-delivery-repeats 3 --gtk-delivery-backlog --key-delay-ms 5)
+if [[ $variant == serialized ]]; then
+    echo "Installed asynchronous GTK 3 dispatch: transitions"
+    env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE -u SCHNELLERTYPE_GTK_COMPARISON \
+        -u SCHNELLERTYPE_GTK_BUILD -u GTK_IM_MODULE_FILE \
+        python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" --clients gtk-wayland \
+        --trace-input "${transitions[@]}" || status=1
+fi
+SCHNELLERTYPE_GTK_RESET_TRACE=1 compare transitions "${transitions[@]}" || status=1
 compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
 compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
 compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1

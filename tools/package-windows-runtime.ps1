@@ -45,7 +45,12 @@ if ($isMinGW -and !$MinGWBin) {
     $MinGWBin = Split-Path -Parent $cxx[0]
 }
 
-$exe = Join-Path $BuildDir 'schnellerTyp-e.exe'
+# Visual Studio puts the tested binaries under Release. CTest and the
+# generated build manifest still live at the top of the build tree.
+$binaryDir = if ($cache -match '^CMAKE_GENERATOR:INTERNAL=Visual Studio ') {
+    Join-Path $BuildDir 'Release'
+} else { $BuildDir }
+$exe = Join-Path $binaryDir 'schnellerTyp-e.exe'
 $windeployqt = Join-Path $QtDir 'bin\windeployqt.exe'
 if (-not (Test-Path $exe)) { Fail "Built executable not found: $exe" }
 if (-not (Test-Path $windeployqt)) { Fail "windeployqt.exe not found: $windeployqt" }
@@ -84,7 +89,7 @@ $uiohookRevision = git -C $UiohookSourceDir rev-parse HEAD
 $uiohookHash = (Get-FileHash -LiteralPath $UiohookDll -Algorithm SHA256).Hash
 $hookDll = if ($isMinGW) { 'libuiohook.dll' } else { 'uiohook.dll' }
 if ((Split-Path -Leaf $UiohookDll) -ne $hookDll -or
-    (Get-FileHash -LiteralPath (Join-Path $BuildDir $hookDll) -Algorithm SHA256).Hash -ne $uiohookHash) {
+    (Get-FileHash -LiteralPath (Join-Path $binaryDir $hookDll) -Algorithm SHA256).Hash -ne $uiohookHash) {
     Fail 'Packaging libuiohook differs from the DLL copied alongside the build.'
 }
 $verifiedTests = $null
@@ -152,8 +157,10 @@ try {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
+        # Qt 6.8.3 gates disabledPluginTypes on optVerboseLevel in windeployqt/main.cpp.
+        $excludedTypes = 'qmltooling,networkinformation,tls'
         & $windeployqt --release --qmldir (Join-Path $SourceDir 'qml') --no-compiler-runtime `
-            --include-plugins qoffscreen --skip-plugin-types qmltooling,networkinformation,tls --verbose 0 `
+            --include-plugins qoffscreen --skip-plugin-types $excludedTypes --verbose 1 `
             (Join-Path $stageDir 'schnellerTyp-e.exe')
         $windeployqtExitCode = $LASTEXITCODE
     } finally {
@@ -161,6 +168,11 @@ try {
     }
     if ($windeployqtExitCode -ne 0) { Fail "windeployqt failed with exit code $windeployqtExitCode." }
 
+    foreach ($pluginType in $excludedTypes.Split(',')) {
+        if (Test-Path -LiteralPath (Join-Path $stageDir $pluginType)) {
+            Fail "Unexpected excluded Qt plugin type: $pluginType"
+        }
+    }
     Copy-Item -LiteralPath $UiohookDll -Destination $stageDir
     if ($isMinGW) {
         $runtimeDir = $MinGWBin

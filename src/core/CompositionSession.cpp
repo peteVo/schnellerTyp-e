@@ -95,7 +95,7 @@ CompositionSession::Result CompositionSession::processKey(const KeyEvent& input)
     if (result.handled || forward) {
         const auto count = std::min(preedit_.size(),
                                     static_cast<std::size_t>(std::max(0, result.backspaces)));
-        preedit_.resize(preedit_.size() - count);
+        preedit_.erase(preedit_.size() - count);
         preedit_ += result.text;
     } else if (key.kind == KeyKind::Backspace) {
         preedit_.pop_back();

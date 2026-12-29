@@ -2,6 +2,24 @@
 
 **Active target:** a polished, reliable, offline multilingual desktop utility and locally buildable 0.7.0 candidate. The original M00–M10 multilingual work is archived at docs/history/PLANS-multilingual-0.6.0.md. Published Linux 0.6.1 code is the starting point. See VERIFICATION.md and docs/DEVELOPMENT-LOG.md for the evidence and remaining gates.
 
+## Disposable Linux desktop follow-up
+- [x] Add runner-local Windows candidate validation to windows-desktop. Verify the hosted result separately from physical acceptance.
+- [x] Confirm benchmark and privacy source identity and exercise portable archive preflight with synthetic fixtures.
+- [ ] Run the MSVC candidate procedure in RELEASE.md on a clean Windows x64 build host. Record actual ZIP hash, imports and extracted smoke results separately from physical acceptance.
+- [x] Audit R01, R04, R07 and R13 against DESIGN.md and current test scope. See docs/RETRO-ACCEPTANCE.md. Keep physical checks open.
+- [x] Exercise no-hook desktop startup, duplicate handoff, persistence retry, status and rendered frame checks across four scales. See VERIFICATION.md. Physical checks remain open.
+
+- [x] Check live and unavailable native settings, Tab traversal, long application IDs and per-row accessibility. See development log.
+
+## Private GTK follow-up from a0d10ce
+
+- [x] Replace scratch abort with reported rejection. Test extracted reply ownership on both pinned clients, including stale and nested callbacks. See docs/GTK-DISPATCH.md.
+- [x] Add private daemon interruption before dispatch and across a focus change. Verify real transport and reconnect behavior separately from lossless recovery.
+- [x] Corrected Shift+Tab append passed both private pins locally. See docs/GTK-DISPATCH.md. Lossless disconnect remains open.
+- [x] Measure private dispatch timing on Ubuntu and Arch at 879a154. Both pins passed the private checks. Keep installed GTK blocked. See docs/GTK-DISPATCH.md.
+- [x] Check productive ending transfer across unseen spellings on frozen train controls. Reject on sparse support and incorrect predictions. See VERIFICATION.md.
+- [ ] Lossless backpressure and authoritative disconnect outcomes require frontend protocol support. Keep the module private.
+
 ## December 19 owner update
 
 Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then French and Spanish, followed by German and European Automatic. Investigate architectural changes when incremental scoring stalls. The owner authorized further R11 optimization beyond the original three rounds. Keep the existing thresholds and all frozen cases. Freeze new independent evaluation material before changing policy, tune only on development material and report every result separately. Defer physical and owner-dependent tests. No unattended live hook, merge or publication.
@@ -59,7 +77,16 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Run the four fresh files and all preserved reports across both kits and core. Update draft #9 with the results. All builds agree, 13/54 strict files passed.
 - [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
 - [x] Check 3c34789 on Ubuntu and verify the new assertion on both Arch runners. Test French prepositional phrases and Spanish quantities independently on development data.
-- [ ] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged.
+- [x] Replay recorded Backspace boundaries offline and reject nonempty address restarts. Installed GTK remains open.
+- [x] Repair GCC 14 Release Werror build and compare all eleven core output checksums and the complete strict report.
+- [x] Inspect Ubuntu ordering at 32fce91 and 6344475. Check round thirty-three on 54 files and public test partitions. Reject the low-coverage distinct-context candidate.
+- [x] Compare 773f34d Arch and Ubuntu delivery logs, test cancellation of cached events on the private frontend and expose bounded failure diagnostics.
+- [x] Guard detached private GTK batches and add three cycles of queued multilingual mode transitions. Keep installed delivery open pending native evidence.
+- [x] Correct Fcitx enum labels and require controller readback before scratch typing. Recheck the previously unconfirmed profile transitions.
+- [x] Audit daily candidate generation before final ranking at 80a5804. Reject the locked hashed ranker after switch and disabled-profile losses.
+- [x] Freeze disjoint matched contrasts and test one pre-ranking eligibility change at d8b3e95. Reject on plain-word and prefix conflict losses. Stop this investigation.
+- [x] Verify both PUD licenses and freeze a disjoint-ID evaluation-only pilot before native replay.
+- [ ] Verify native packages and resolve installed GTK and R11 quality failures. Keep all gates unchanged.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up
@@ -242,3 +269,31 @@ Single-agent execution only: one primary local Codex session using the owner's s
 
 ## Completion rule
 GOAL.md is complete only after every implementable R00–R17 task is verified, all available mandatory automated gates passed at exact candidate, any optional experiment measured and disposition recorded, and code/doc commits pushed/draft PR updated. A failed available gate is not an owner-only gate. Physical hardware/signing/install/release approvals may remain documented, but do not describe the project as release-certified. If genuinely blocked, record exact last failure, attempts, smallest human action and complete independent work before stopping. Do not endlessly rerun identical failures or consume quota on cosmetic churn.
+
+- R15 after 0fffb69 — validate the exact Qt parser table against the external
+  installed kit and log safe scanner diagnostics. Hosted extraction and
+  clean-device acceptance remain separate gates.
+- R15 after e165b53 — enforce existing Qt plugin exclusions before archive creation. Keep private material preflight mandatory.
+
+- R07/R13 Dec 29 — block partial Apply while an executable or word awaits
+  staging. The real no-hook Linux light smoke failed the new pending-word
+  check before the fix and passed after it. Windows-only rule checks run
+  on the hosted desktop job. See docs/GTK-DISPATCH.md for the R01 blocker.
+
+- R06/R07/R13 Dec 29 — guard ordinary exit with staged and unfinished
+  settings edits. Preserve drafts through hide/reveal. Include an active
+  native application ID editor before the table model receives the change.
+  See docs/RETRO-ACCEPTANCE.md for the manual replay and limitations.
+
+- R06/R07 Dec 29 — preserve application mode IDs on profile reload.
+  Missing profiles require explicit replacement. Reload clean application
+  lists without replacing drafts. Separate campaign composition regression
+  isolated in scratch only, see docs/DEVELOPMENT-LOG.md.
+
+- R01/R10 diagnostic only — opt-in Qt Wayland first-signal stacks for
+  the scratch editor. See docs/GTK-DISPATCH.md. Native ordering, language
+  quality, physical device tests and exact release gates remain open.
+
+- Qt diagnostic follow-up — forward stops to the scratch editor, retain
+  a stack only for a confirmed fatal outcome and distinguish debugger
+  errors and timeouts. The intermittent hosted abort remains open.
