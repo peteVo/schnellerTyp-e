@@ -356,9 +356,23 @@ bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool all
     return true;
 }
 
+bool frenchPluralPassive(std::u32string_view word, const accent::Candidates& forms)
+{
+    // The plural may also be a plain adjective. Require the plural to
+    // lead on its own and the singular to pass the entire family check.
+    if (!word.ends_with(U"es") || !forms.accented.ends_with("és")
+        || forms.accentScore < 325 || forms.accentScore <= forms.rawScore
+        || forms.accentScore <= forms.runnerUp)
+        return false;
+    word.remove_suffix(1);
+    auto singular = accent::lookup(accent::Language::French, word);
+    return frenchPassive(word, singular, true)
+        && singular.accented == forms.accented.substr(0, forms.accented.size() - 1);
+}
+
 bool spanishPreterite(std::u32string_view word, accent::Candidates& forms)
 {
-    // After se, prefer an attested third person over a first person or
+    // After a third-person cue, prefer the preterite over a first person or
     // competing noun only for a regular -ar verb with independent evidence.
     constexpr auto language = accent::Language::Spanish;
     if (!word.ends_with(U'o') || (!forms.accented.ends_with("ó") && !forms.runnerUpSpelling.ends_with("ó")))
@@ -572,7 +586,7 @@ void AutoRuleEngine::reset() noexcept
 {
     clearWord();
     context_ = AutoLanguage::Literal;
-    cue_ = Cue::None;
+    cue_ = Cue::SentenceStart;
     literalArgument_ = false;
     literalClosing_ = 0;
     literalDepth_ = 0;
@@ -814,6 +828,10 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             return Cue::FrenchContextPassive;
         if (passive)
             return Cue::FrenchPassive;
+        if (candidate.text == word && candidate.language == AutoLanguage::French && context_ == AutoLanguage::French
+            && (word == U"sont" || word == U"étaient" || word == U"seront"
+                || word == U"furent" || word == U"sommes" || word == U"êtes"))
+            return Cue::FrenchPluralPassive;
         if (frenchAuxiliary(word)
             || (context_ == AutoLanguage::French && (word == U"a" || word == U"ai" || word == U"as")))
             return Cue::FrenchAuxiliary;
@@ -881,6 +899,10 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (candidate.language == AutoLanguage::Spanish && !word.empty()
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
         const auto normalized = lower(word);
+        // A tied preposition ("a ella") also has literal context. Require
+        // an actual sentence start and immediate adjacency to the verb.
+        if (cue_ == Cue::SentenceStart && (normalized == U"ella" || normalized == U"usted" || normalized == U"él"))
+            return FunctionCue::SpanishSubject;
         if (normalized == U"cada")
             return FunctionCue::SpanishCount;
         // Both "una más" and "una vez más" are valid.
@@ -1063,7 +1085,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 if ((cue_ == Cue::FrenchPassive || cue_ == Cue::FrenchContextPassive)
                     && dialect == accent::Language::French)
                     entry.verifiedVerb = frenchPassive(word, accents, cue_ == Cue::FrenchContextPassive);
-                if (cue_ == Cue::SpanishReflexive && dialect == accent::Language::Spanish)
+                if (cue_ == Cue::FrenchPluralPassive && dialect == accent::Language::French)
+                    entry.agreement = frenchPluralPassive(word, accents);
+                if (dialect == accent::Language::Spanish
+                    && (cue_ == Cue::SpanishReflexive || (functionCue_ == FunctionCue::SpanishSubject && !en.literal)))
                     entry.verifiedVerb = spanishPreterite(word, accents);
             }
             bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
@@ -1417,8 +1442,15 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
     // grammatical hint across a quote or a second separator.
     const auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
     if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
-        cue_ = space && !sentenceBoundary ? nextCue(candidate) : Cue::None;
+        if (sentenceBoundary)
+            cue_ = Cue::SentenceStart;
+        else
+            cue_ = space ? nextCue(candidate) : Cue::None;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
+    } else if (cue_ == Cue::FrenchPluralPassive) {
+        // A separate label may be an English verb. Only infer plural
+        // agreement directly after the auxiliary.
+        cue_ = Cue::None;
     }
     if (space || event.kind == KeyKind::Character) {
         const auto delimiter = space ? U' ' : event.character;

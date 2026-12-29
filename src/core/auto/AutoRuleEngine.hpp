@@ -46,15 +46,15 @@ private:
     Candidate chooseVietnameseFirst(std::u32string_view word, bool final);
     Candidate chooseEuropean(bool final);
     enum class Cue {
-        None, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchContextPassive, FrenchDeterminer,
-        SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
+        None, SentenceStart, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchContextPassive,
+        FrenchDeterminer, FrenchPluralPassive, SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
         DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
         FrenchPhrase, SpanishPhrase, GermanPhrase, GermanConnector,
         DistinctiveFrench, DistinctiveSpanish,
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
     enum class FunctionCue {
-        None, FrenchPar, FrenchPreposition, SpanishCount, SpanishCountOrDegree, SpanishDegree
+        None, FrenchPar, FrenchPreposition, SpanishCount, SpanishCountOrDegree, SpanishDegree, SpanishSubject
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
@@ -80,7 +80,7 @@ private:
     std::u32string raw_;
     std::u32string emitted_;
     AutoLanguage context_ = AutoLanguage::Literal;
-    Cue cue_ = Cue::None;
+    Cue cue_ = Cue::SentenceStart;
     FunctionCue functionCue_ = FunctionCue::None;
     bool literalArgument_ = false;
     bool literal_ = false;

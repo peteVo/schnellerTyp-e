@@ -899,6 +899,38 @@ void testCombinedProfiles()
     check("French subject expires", U"Elle. A prepare file. ", U"Elle. A prepare file. ", *french);
     check("French passive with agreement", U"Le texte est publie. Le port est situe ici. ",
           U"Le texte est publié. Le port est situé ici. ", *french);
+    check("French plural passive", U"Les tarifs sont appliques. Ils sont decides. ",
+          U"Les tarifs sont appliqués. Ils sont décidés. ", *french);
+    check("European plural passive", U"Les prix seront proposes. ",
+          U"Les prix seront proposés. ", *western);
+    check("French plural adjective and active forms", U"Ils sont fermes. Tu appliques les conseils. ",
+          U"Ils sont fermes. Tu appliques les conseils. ", *french);
+    check("French plural technical and boundary", U"Ils sont appliques.log SONT proposes. ",
+          U"Ils sont appliques.log SONT proposes. ", *french);
+    check("French plural quoted English label", U"Ils sont « decides ». ",
+          U"Ils sont « decides ». ", *french);
+    check("French plural extra separator", U"Ils sont  prepares. ",
+          U"Ils sont  prepares. ", *western);
+    check("Spanish third person after a pronoun", U"Ella firmo el contrato. Usted llego tarde. ",
+          U"Ella firmó el contrato. Usted llegó tarde. ", *spanish);
+    check("European personal pronoun", U"Ella anuncio un premio. ",
+          U"Ella anunció un premio. ", *western);
+    check("Spanish first person and object", U"Yo firmo el contrato. Con ella trabajo. ",
+          U"Yo firmo el contrato. Con ella trabajo. ", *spanish);
+    check("Spanish indirect object after a shared word", U"A ella regalo flores. Junto a usted trabajo. ",
+          U"A ella regalo flores. Junto a usted trabajo. ", *spanish);
+    check("Spanish subject requires adjacency", U"Ella  firmo. Ella « firmo ». ",
+          U"Ella  firmo. Ella « firmo ». ", *spanish);
+    check("Spanish pronoun versus article", U"Él anuncio la fecha. El anuncio fue breve. ",
+          U"Él anunció la fecha. El anuncio fue breve. ", *spanish);
+    check("English third person remains literal", U"She decides what to do. ",
+          U"She decides what to do. ", *western);
+    check("Spanish pronoun and English homographs", U"Ella gusto. Usted marco. ",
+          U"Ella gusto. Usted marco. ", *western);
+    check("Plural passive needs prior French context", U"The label seront proposes. ",
+          U"The label seront proposes. ", *western);
+    check("Spanish technical and boundary", U"Ella firmo.csv ELLA firmo. ",
+          U"Ella firmo.csv ELLA firmo. ", *spanish);
     check("French active present without auxiliary", U"Il publie un article. ", U"Il publie un article. ", *french);
     check("French adjective and technical", U"Il est calme. Le fichier est publie.txt ",
           U"Il est calme. Le fichier est publie.txt ", *french);

@@ -24,6 +24,48 @@ individual profile and 79 in European. Spanish gained 20 in each.
 Both Spanish-enabled modes also changed one unaccented `mas` after
 `Una vez`, counted as a loss. No other losses or disabled-language gains.
 
+### Round thirty-three results
+
+All 54 strict reports at `6344475` matched `3c34789`, exit 1. The public
+three-word test gained one French word in French/English (657/1,016)
+and European (642/1,016). No other public scores changed. Both
+[Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055017876/job/157636498648)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/51055030431/job/157636542384)
+passed the 424 desktop checks and the separate 15 Qt transitions per
+engine. Installed GTK left `example.org` or `@example.org` after the
+queued replacement. Unmodified 5.1.8 lost the local part on both runners.
+Preedit preceded the clear. Both Arch jobs passed. All four serialized
+comparisons passed 207/207. The installed frontend still blocks release.
+
+### Round thirty-four development
+
+After an established French phrase and a plural form of être, require
+the plural participle to lead both other spellings and its singular to
+pass the existing infinitive, feminine and plural checks. Extra spaces
+and opening quotes break the new cue. In Spanish distinguish a real
+sentence start from a word without a clear language. Only a directly
+adjacent subject pronoun at the start can introduce the new preterite
+check. This keeps `A ella regalo flores` distinct from `Ella regaló flores`.
+
+In the three-word development replay French/English gained one exact
+word and European two. No other scores changed. On the training
+partition the French auxiliary comparison gained 16 and 14 words
+respectively, and both Spanish modes gained three after pronouns.
+No losses observed on those comparisons. An earlier version changed
+first-person verbs after prepositions. The revision matched the parent
+on all 120 combinations of 20 prefixes, three pronouns and two modes.
+
+Synthetic switches expose a tradeoff. After six bare French auxiliaries,
+11,904 plain words per mode from the English list and the English,
+Spanish and German development data had unchanged outputs. After six
+complete French subject and auxiliary pairs, 66 of the same probes in
+French/English and 72 in European changed. For instance `Ils sont
+decides` now becomes `Ils sont décidés` even if an abrupt switch to
+the English verb was intended. These are switch differences, not
+accuracy gains. After the three Spanish subjects, the first version
+changed six English controls. With an English veto, all 981 switch
+probes per mode matched the parent. Escape remains available.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

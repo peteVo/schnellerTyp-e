@@ -1,5 +1,16 @@
 # Development checkpoint log
 
+## Campaign branch after December 22
+
+### 2026-12-29 — R01, R11 and R15
+
+- Parent `63444752d79518337434f600f1745b10f1487e21`, feat/retro-workstation. Fetched origin, checked draft #9 targeting open #8 and reviewed the separate #10 follow-up without merging. Both backup stashes, unrelated ignore edit and untracked file preserved.
+- At 32fce91 and 6344475 each push and PR passed 7/8 jobs. Ubuntu failed with replacement preedit before selection or clear. At 6344475 inspected the [four private traces and installed failures](../VERIFICATION.md#round-thirty-three-results), 60 ordered Qt transitions, 424/424 per Ubuntu run. Updated #9. No change to the installed GTK frontend.
+- At 6344475 core 16/16 and both Windows kits 29/29. Each passed 25 repeated synthetic delivery runs, 427 checks per stage and extraction, capture stopped, 18 simulated checks per scale. Verified 78 and 82 PE images, identical 204 PNGs and 54 strict reports. Strict exit 1, 13/54 files passed.
+- MinGW ZIP 45,456,543 bytes SHA-256 `eb0a11d4d20afb9ec2791457291c69f972910d1f4aeaab71808fbdd0880646f6`. MSVC ZIP 50,672,674 bytes SHA-256 `b51738a5cb1a4c0f66a54f4ffd7f4f81c8bbdddde835058c602e22a26f750777`.
+- Round thirty-four changed AutoRuleEngine and test_core. Four initial conversion failures, two additional separator failures. [Development comparison and limits](../VERIFICATION.md#round-thirty-four-development). MinGW Release Werror 513/513 engine checks, CTest 16/16, Python discovery 40/40. Three benchmark pairs per mode against R00, highest median p99 9.8 µs and the same nine matching checksums. French/English and European remain different from R00.
+- Next replay both locked evaluations, check native packages and remote CI. Installed GTK delivery and language quality remain open. No live hooks, physical acceptance, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

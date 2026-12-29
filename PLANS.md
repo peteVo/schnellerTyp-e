@@ -38,6 +38,12 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check whether distinctive words in disabled French and Spanish can protect common plain spellings. Measure abrupt language switches separately.
 - [x] Compare round thirty and verify both Windows packages. Review both hosted runs for 54833fd and f3b9961. The installed GTK failure persists.
 
+## December 29 campaign branch
+
+- [x] Complete the December 22 Ubuntu and round thirty-three follow-up below. Both Ubuntu jobs at 32fce91 and 6344475 failed the installed GTK gate. Verified 6344475 on both Windows kits and all 54 reports. Keep draft #10 separate from campaign evidence.
+- [x] Check plural French participles and sentence-initial Spanish subjects against development text, technical tokens, object pronouns and synthetic language switches. Record the homograph tradeoff in VERIFICATION.md.
+- [ ] Check round thirty-four on frozen inputs and separate public test partitions, then verify both Windows packages, inspect Linux callback order and update draft #9. Keep all thresholds.
+
 ## December 22 follow-up
 
 - [x] Separate the plain Qt source clear from Tab and abort before typing on either stale observation. Test scratch publication and failure handling offscreen.
