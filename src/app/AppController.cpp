@@ -715,6 +715,15 @@ void AppController::reloadCustomRules()
 
 void AppController::showSettings() { emit settingsWindowRequested(); }
 
+bool AppController::savingSession() const
+{
+#ifndef QT_NO_SESSIONMANAGER
+    return qGuiApp->isSavingSession();
+#else
+    return false;
+#endif
+}
+
 void AppController::quit()
 {
     QCoreApplication::quit();

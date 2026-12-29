@@ -140,6 +140,7 @@ private:
     void loadPreferences();
     void addApplication(const QString& program, const QString& mode);
     void labelApplicationMode(int row);
+    bool hasApplicationDraft() const;
     void loadApplications();
     void saveApplications();
     void updateDraftActions();
@@ -754,7 +755,7 @@ void SettingsWindow::refresh()
     if (!settings_.values.isEmpty()) {
         if (!preferencesDirty)
             loadPreferences();
-        if (!applicationsDirty_)
+        if (!hasApplicationDraft())
             loadApplications();
     }
     updateDraftActions();
@@ -945,6 +946,17 @@ void SettingsWindow::addApplication(const QString& program, const QString& mode)
     }
 }
 
+bool SettingsWindow::hasApplicationDraft() const
+{
+    // The table model only receives inline edits when the delegate commits.
+    const auto index = applications_->currentIndex();
+    if (index.isValid() && index.column() == 0) {
+        if (const auto* editor = qobject_cast<QLineEdit*>(applications_->indexWidget(index)))
+            return applicationsDirty_ || editor->text() != index.data().toString();
+    }
+    return applicationsDirty_;
+}
+
 void SettingsWindow::loadApplications()
 {
     loading_ = true;
@@ -1035,7 +1047,13 @@ void SettingsWindow::setMessage(const QString& text)
 
 void SettingsWindow::closeEvent(QCloseEvent* event)
 {
-    if ((applicationsDirty_ || !preferencePatch().isEmpty())
+#ifndef QT_NO_SESSIONMANAGER
+    if (qApp->isSavingSession()) {
+        QWidget::closeEvent(event);
+        return;
+    }
+#endif
+    if ((hasApplicationDraft() || !preferencePatch().isEmpty())
         && QMessageBox::question(this, tr("Discard unsaved changes"),
             tr("Close this window and discard your unsaved preferences or application rules?"),
             QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard) {

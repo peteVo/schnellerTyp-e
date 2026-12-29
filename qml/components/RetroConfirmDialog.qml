@@ -5,6 +5,7 @@ import QtQuick.Controls.Basic
 
 Dialog {
     id: confirmation
+    property string acceptText: qsTr("OK")
     property alias message: explanation.text
     readonly property real panelWidth: Overlay.overlay ? Math.max(240, Math.min(420, Overlay.overlay.width - 32)) : 420
     anchors.centerIn: Overlay.overlay
@@ -18,7 +19,7 @@ Dialog {
         spacing: 8
         padding: 12
         background: Item {}
-        RetroButton { text: qsTr("OK"); DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
+        RetroButton { text: confirmation.acceptText; DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole }
         RetroButton {
             id: cancel
             text: qsTr("Cancel")

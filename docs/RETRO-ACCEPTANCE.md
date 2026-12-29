@@ -56,3 +56,16 @@ native job run `python3 tools/verify-linux-desktop.py --build-dir build-native -
 Follow [the GTK procedure](GTK-DISPATCH.md) for disconnect-only verification.
 Keep strict R11, installed delivery, package and physical gates independent.
 No release certification follows from smoke tests.
+
+### R06/R07/R13 draft lifetime
+
+Stage a literal word and start another entry. Switch preference sections,
+navigate away and reopen settings. Both edits should survive. Repeat with
+an executable on Windows. Opening a different rule must preserve unfinished
+input. Closing to a tray should hide without prompting. With no tray, close
+or choose Quit from the footer. With a tray, try Quit while hidden. Cancel
+or Escape should retain edits. Discard and quit should exit without saving
+the drafts. Clean Quit should exit directly. On native Fcitx settings, edit
+a saved ID and close before leaving the cell. Cancel must preserve the edit
+and leave the controller value untouched. Session shutdown is excluded
+from these ordinary exit prompts. Physical OS shutdown remains untested.

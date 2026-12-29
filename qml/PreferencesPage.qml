@@ -10,6 +10,7 @@ RetroScrollView {
     id: preferencesScroll
 
     objectName: "preferencesPage"
+    readonly property bool unsavedWords: personalWords.dirty || personalWords.pendingWord
     property string section: "languages"
     property string language: App.accentMode ? App.languageId : App.usesVietnamese ? "vi" : App.usesGerman ? "de" : "fr"
 
@@ -244,6 +245,7 @@ RetroScrollView {
         }
 
         PersonalWords {
+            id: personalWords
             Layout.fillWidth: true
             visible: preferencesScroll.section === "literal"
         }

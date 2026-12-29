@@ -12,8 +12,13 @@ RetroScrollView {
     property var saved: App.applicationRules()
     property var draft: saved
     property string editing: ""
+    property int originalModeIndex: -1
     property string message: ""
     property bool error: false
+    readonly property bool unsavedRules: dirty || editorChanged
+    readonly property bool editorChanged: editing.length
+        ? image.text !== editing || modePicker.currentIndex !== originalModeIndex
+        : image.length > 0
     readonly property bool pendingRule: image.length > 0 || editing.length > 0
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(saved)
     readonly property var matches: draft.filter(rule => rule.image.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
@@ -25,15 +30,24 @@ RetroScrollView {
     }
 
     function edit(rule) {
+        if (editorChanged) {
+            message = qsTr("Finish or cancel this edit before opening another rule.")
+            error = true
+            image.forceActiveFocus(Qt.TabFocusReason)
+            return
+        }
         editing = rule.image
         image.text = rule.image
-        modePicker.currentIndex = modePicker.indexOfValue(rule.mode)
+        originalModeIndex = modePicker.indexOfValue(rule.mode)
+        modePicker.currentIndex = originalModeIndex
     }
 
     function clearEditor() {
         editing = ""
         image.clear()
         modePicker.currentIndex = 0
+        error = false
+        message = ""
     }
 
     function stage() {
@@ -197,7 +211,7 @@ RetroScrollView {
                 }
                 RetroButton {
                     text: qsTr("Cancel edit")
-                    enabled: apps.editing.length > 0
+                    enabled: apps.pendingRule
                     onClicked: apps.clearEditor()
                 }
             }

@@ -17,6 +17,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPalette>
 #include <QPlainTextEdit>
@@ -262,6 +263,25 @@ int main(int argc, char** argv)
               && !accessible->text(QAccessible::Description).contains(longId));
         save->click();
         check("exact application rule is confirmed by addon", read("ApplicationModes").contains(QStringLiteral("org.example.Scratch=literal")));
+    }
+    if (applications->rowCount() > row) {
+        auto* item = applications->item(row, 0);
+        applications->setCurrentItem(item);
+        applications->editItem(item);
+        QApplication::processEvents();
+        auto* editor = qobject_cast<QLineEdit*>(applications->indexWidget(applications->currentIndex()));
+        check("existing rule opens an inline editor", editor != nullptr);
+        if (editor) {
+            editor->setText(QStringLiteral("org.example.Pending"));
+            QPushButton closeWindow;
+            QObject::connect(&closeWindow, &QPushButton::clicked, window.get(), &QWidget::close);
+            check("closing during inline editing offers Cancel",
+                  answerPrompt(closeWindow, QMessageBox::Cancel) && window->isVisible());
+            const auto* active = qobject_cast<QLineEdit*>(applications->indexWidget(applications->currentIndex()));
+            check("Cancel preserves the draft without writing it",
+                  (active ? active->text() : item->text()) == QStringLiteral("org.example.Pending")
+                  && read("ApplicationModes").contains(QStringLiteral("org.example.Scratch=literal")));
+        }
     }
     tabs->setCurrentIndex(3);
     window->resize(window->minimumSize());

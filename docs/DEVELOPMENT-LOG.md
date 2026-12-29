@@ -1262,3 +1262,23 @@ The Linux minimum-size preferences screenshot showed the normal language
 section, not the Windows executable editor. See GTK-DISPATCH.md for the
 observed final clear and missing editor acknowledgement. No engine,
 input protocol or thresholds changed.
+
+### Dec 29 — pending settings on ordinary exit
+
+At 53181fc a no-tray close accepted an unfinished literal entry (1/414
+failed). The private native settings probe closed while editing a saved
+ID without offering Cancel (1/46 failed). Qt Quick now routes tray and
+footer Quit and no-tray close through the same Cancel-first confirmation.
+Window hiding keeps drafts. A changed executable cannot be overwritten
+by opening another row. The native close and refresh checks include the
+inline editor before its value reaches the table. Qt session saving
+bypasses the prompts. No hook or daemon policy changed.
+
+Local self-review and tests with synthetic settings and capture stopped:
+desktop CTest 25/25 including light 421 checks, dark keyboard discard,
+clean tray exit, re-entry and external list conflict. Native CTest 21/21.
+Private headless Sway verify-linux-desktop.py --clients gtk-wayland
+--verify-settings passed 47 connected and 7 unavailable checks. Python
+discovery 60/60. Windows-only checks and exact build evidence tracked
+on draft 10. Session shutdown, real notification area and device behavior
+remain outside this test.

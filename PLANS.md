@@ -271,3 +271,8 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
   staging. The real no-hook Linux light smoke failed the new pending-word
   check before the fix and passed after it. Windows-only rule checks run
   on the hosted desktop job. See docs/GTK-DISPATCH.md for the R01 blocker.
+
+- R06/R07/R13 Dec 29 — guard ordinary exit with staged and unfinished
+  settings edits. Preserve drafts through hide/reveal. Include an active
+  native application ID editor before the table model receives the change.
+  See docs/RETRO-ACCEPTANCE.md for the manual replay and limitations.
