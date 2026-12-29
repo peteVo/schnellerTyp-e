@@ -19,6 +19,12 @@
 - [Round thirty-five](../VERIFICATION.md#round-thirty-five-development) changes AutoRuleEngine and the German context generator. Four initial name failures. Added ten engine checks and a synthetic generator test. Verified both generator modes byte for byte. Release Werror MinGW 523/523, CTest 16/16, Python discovery 41/41. Three R00 benchmark pairs per mode, highest median p99 9.5 µs, nine matching checksums. French/English and European remain different.
 - Next replay locked evaluations, check the two Windows packages and hosted jobs, isolate the repeated Qt failure after pause. GTK and quality gates open. No live hooks, physical checks, merge or publication.
 
+### 2026-12-29 — R11 sharp S correction
+
+- Parent `e5ce5da3b8696fe5277e29c7a76355098c67b28b` confirmed on origin. Push and PR each 6/8. All four Linux native jobs reported one failure in 181 Fcitx adapter checks. No installed GTK or Qt desktop results on this revision. Core 16/16, strict exit 1 unchanged at 13/54, public test unchanged. Windows packaging interrupted before completion. Supersede that candidate.
+- [Reproduced the adapter failure in core](../VERIFICATION.md#round-thirty-five-adapter-regression). Before the correction `tres Strasse` remained unchanged. After restricting name protection, Release Werror MinGW 524/524, CTest 16/16, Python 41/41. Full public development results matched the parent. No adapter assertion or evaluation data changed.
+- Verify the corrected commit on both distributions and Windows kits. Check Qt pause and GTK dispatch separately. Language and delivery still block release. Preserve owner gates, stashes and unrelated local files.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

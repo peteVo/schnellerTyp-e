@@ -536,6 +536,8 @@ void testCombinedProfiles()
           U"Le livre de Raeder. Pedro y Koerner. ", *western);
     check("German pair avoids accents in foreign names", U"Pierre et Koerner. Libro de Raeder. ",
           U"Pierre et Koerner. Libro de Raeder. ", *registry.create("auto-de-en"));
+    check("German pair preserves sharp S after a foreign cue", U"tres Strasse ",
+          U"tres Straße ", *registry.create("auto-de-en"));
     check("Spanish mode protects a German name", U"Die Familie von Rios. ",
           U"Die Familie von Rios. ", *spanish);
     check("European German noun before a language change", U"Die Periode. Les Peres. El Rios. ",

@@ -1231,7 +1231,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             if (accentLanguage && (context_ == AutoLanguage::German || cue_ == Cue::DisabledGerman)
                 && std::binary_search(kGermanPlainKeys.begin(), kGermanPlainKeys.end(), unicode::toUtf8(spelling)))
                 continue;
-            if (entry.language == AutoLanguage::German
+            // German case folding equates ss and sharp S. Keep ordinary
+            // sharp-S decisions unless the spelling also changes a vowel.
+            if (entry.language == AutoLanguage::German && !entry.foldedGerman
                 && (cue_ == Cue::FrenchOrSpanishContext || cue_ == Cue::DisabledFrench
                     || cue_ == Cue::DisabledSpanish || cue_ == Cue::DisabledFrenchOrSpanish))
                 continue;

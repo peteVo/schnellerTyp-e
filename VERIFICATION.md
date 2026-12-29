@@ -108,6 +108,18 @@ changed one fewer French and one fewer Spanish word. The number of
 correct restorations was unchanged. A name and a noun can still share
 the same spelling and context.
 
+### Round thirty-five adapter regression
+
+The 54 reports and public three-word test were unchanged at `e5ce5da`,
+but [Ubuntu](https://github.com/peteVo/schnellerTyp-e/actions/runs/52490668695/job/162387727014)
+and [Arch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52490675115/job/162387751004)
+both caught a regression in the Fcitx application override test. In
+German/English the new name rule blocked the change from `Strasse` to
+`Straße` after a Spanish or French cue. A shared engine test reproduced
+the failure without Fcitx. Keep the prior decision when case folding
+and expanding sharp S produce the same dictionary key. This preserves
+the original adapter assertion and all development replay counts.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
