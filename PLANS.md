@@ -51,7 +51,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check French participle and Spanish noun agreement before short words. Narrow both changes after synthetic language switch tests.
 - [x] Inspect Qt traces on fbb7841. All 24 repeated pause cycles passed. Compare round thirty-six on both locked evaluations, verify both packages and update draft #9. Three additional exact passages with no new losses.
 - [x] Measure protection of disabled French and Spanish across a shared preposition and article. Document the tradeoff when a writer switches back to the enabled language.
-- [ ] Verify remaining Ubuntu traces on 6271ee2 and round thirty-seven. Compare locked evaluations and packages, review the campaign and update draft #9.
+- [x] Verify Ubuntu traces on 6271ee2, compare round thirty-seven locked evaluations and packages and update draft #9. Both installed Ubuntu clients and both unmodified upstream comparisons lost part of the address at 6271ee2.
+- [x] Check infrequent German nouns with attested related forms. Preserve the existing stem and compound tables and compare both German modes against the parent.
+- [ ] Review Ubuntu traces on fe6d8be and round thirty-eight. Verify new packages and both locked evaluations, check European selection and update draft #9.
 
 ## December 22 follow-up
 
@@ -66,7 +68,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Run the four fresh files and all preserved reports across both kits and core. Update draft #9 with the results. All builds agree, 13/54 strict files passed.
 - [x] Inspect the round thirty-two Ubuntu and Arch traces. Require the GTK selection notification before replacement preedit and one insertion in traced bursts without Backspace. Check archived failures and successes.
 - [x] Check 3c34789 on Ubuntu and verify the new assertion on both Arch runners. Test French prepositional phrases and Spanish quantities independently on development data.
-- [ ] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged.
+- [x] Inspect Ubuntu callback ordering at 32fce91. Check round thirty-three on all frozen passages, public test sets and native packages. Keep all gates unchanged. See December 29 follow-up.
 - [x] Check both hosted runs, recheck both Windows packages and update draft #9. The 60 Qt transitions were ordered and all four private GTK jobs passed. The earlier intermittent failures remain unexplained.
 
 ## December 20 follow-up

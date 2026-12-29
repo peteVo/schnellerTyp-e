@@ -48,6 +48,14 @@
 - [Round thirty-seven](../VERIFICATION.md#round-thirty-seven-development) in AutoRuleEngine and test_core. Two initial phrase failures, then a regression on a repeated connector. Confirmed on both binaries that a bare word after reset was ambiguous. Reset before the article tests context loss with a known positive. MinGW Werror 551/551 engine checks, CTest 16/16, Python 43/43. Three R00 benchmark pairs per mode, maximum median p99 5.7 µs, the same nine matching checksums.
 - Next verify both locked evaluations, hosted traces and Windows candidates. GTK, unexplained Qt aborts and quality targets remain open. Defer owner checks. No live hooks, merge or publication.
 
+### 2026-12-29 — R11 round thirty-eight
+
+- Parent `fe6d8be6cd4045f04651c732de8447833aa52d3e`, updated draft #9. At 6271ee2 push 6/8 and PR 7/8. Both Ubuntu matrices 424/424, 60 ordered Qt password transitions and 24 ordered pause cycles. Installed and unmodified 5.1.8 preedit preceded clearing the selection on both Ubuntu runs. All four serialized comparisons 207/207. At fe6d8be both Arch private comparisons 207/207, installed push returned `hômhôm `. Ubuntu pending.
+- [Round thirty-seven](../VERIFICATION.md#round-thirty-seven-results) strict exit 1, identical on three builds. Core 16/16 and both Windows kits 29/29 with 25 synthetic repeats each. Stage and extraction 427 checks each with capture stopped. Verified 78 and 82 PE images, 18 checks at each simulated scale per kit, 204 matching PNGs.
+- MinGW ZIP 45,471,172 bytes SHA-256 `880c20545e8e9f95b0a7c1b5ccf159db0487dd2c028d4a04d813427ee168f973`. MSVC ZIP 50,684,296 bytes SHA-256 `b705a4e66314e2ea090a34a5d790cfd04c047e7c1ae0c569f0d27f17cd07b0cd`.
+- [Round thirty-eight](../VERIFICATION.md#round-thirty-eight-development) in AutoRuleEngine, frequency generator, GermanContext, notice and tests. One initial generator failure and two failing engine examples. Both generation checks passed. MinGW Release Werror 559/559, CTest 16/16, Python 44/44. Three R00 benchmark pairs per mode, maximum median p99 5.7 µs, nine matching checksums. French/English and European still differ.
+- Next check hosted results, evaluate the locked revision and review European selection. Installed GTK, earlier Qt aborts and quality remain open. No live hooks, owner checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

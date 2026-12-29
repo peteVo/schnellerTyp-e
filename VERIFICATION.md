@@ -278,6 +278,39 @@ These are losses if the writer intended to change languages. Explicit
 accents remain available. These constructed probes do not measure the
 frequency of such switches in ordinary writing.
 
+### Round thirty-seven results
+
+At `fe6d8be` the three builds passed 13/54 files, exit 1. Compared
+with round thirty-six, one disabled-language passage in each of
+phrases-fr and phrases-es became exact. No losses. Relative to
+`5b782af`, 299 gains and two losses across 8,184 scenarios. The
+511 misses comprise 476 positive, 27 ambiguous and eight disabled
+cases. All literal and Escape cases passed. On the separate public
+test the sole change was a drop from 22 to 20 unwanted edits to
+Spanish text in French/English.
+
+### Round thirty-eight development
+
+The ordinary German supplement supports derivation. To avoid expanding
+that search, check rarer capitalized nouns only as whole words in German
+context. Require an independent spelling list to support both the
+capitalized noun and a possible inflection. The original 4,685 context
+entries and 1,333 protected keys remain byte-identical.
+
+On the public three-word development replay German/English restored
+701/804 instead of 699 and European restored 700 instead of 698.
+Unwanted plain changes stayed at eight and nine respectively. No other
+changes. On training words containing ae, oe or ue regardless of case,
+48 and 45 gains out of 15,693 German examples, with no losses. No
+changes on 8,586 French, 16,186 Spanish or 937 English examples.
+
+For a separate coverage check, replay each of the 2,840 generated
+spellings as a capitalized digraph form after Die. Both modes restored
+2,817, up from 1,984. All 833 changes per mode were exact. Both left
+every filename with .pdf and every word after Open unchanged. No
+differences from the parent on lowercase input, bare nouns or after
+Es war in. These synthetic checks measure table coverage only.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

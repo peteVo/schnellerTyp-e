@@ -1122,6 +1122,15 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 if (const int score = germanContextScore(word, entry.conversion.text)) {
                     entry.conversion.score = score;
                     entry.germanSupplement = true;
+                } else if (context_ == AutoLanguage::German && word.size() >= 10
+                           && unicode::isAsciiUpper(word.front()) && !en.literal && !germanParts(word)) {
+                    // Only a complete, capitalized noun can use the rarer
+                    // table. A shared connector alone is insufficient.
+                    if (const int noun = frequency(kGermanContextNouns, entry.conversion.text)) {
+                        entry.conversion.score = noun;
+                        entry.germanSupplement = true;
+                        entry.unopposed = true;
+                    }
                 }
             }
             break;

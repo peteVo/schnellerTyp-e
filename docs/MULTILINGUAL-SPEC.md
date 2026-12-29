@@ -242,6 +242,13 @@ support a spelling already produced with the current German options.
 It cannot establish context by itself. The ordinary winning margin,
 literal overrides and protection of technical tokens still apply.
 
+Below 2.50 Zipf a separate whole-noun lookup requires initial
+capitalization, at least ten typed letters and German context beyond
+a shared connector. Exclude possible plain compound splits. The
+independent spelling list must contain a second capitalized form
+related by a common noun ending. This is evidence of a possible
+inflection. These rarer forms never serve as stems or compound parts.
+
 An unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized

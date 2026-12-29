@@ -423,6 +423,16 @@ void testGermanEnglish()
           U"Die abfälligen Worte. ", *engine);
     check("German compound with a rare noun", U"Die Waermepumpentechnik. ",
           U"Die Wärmepumpentechnik. ", *engine);
+    check("German whole noun with an attested inflection", U"Die Lueftungstechnik. ",
+          U"Die Lüftungstechnik. ", *engine);
+    check("German noun needs case and context", U"Die lueftungstechnik. Die LueftungsTechnik. Open Lueftungstechnik. ",
+          U"Die lueftungstechnik. Die LueftungsTechnik. Open Lueftungstechnik. ", *engine);
+    check("German noun cannot serve as a prefix", U"Die Lueftungstechnikmarkt. ",
+          U"Die Lueftungstechnikmarkt. ", *engine);
+    check("German whole noun in a file name", U"Die Lueftungstechnik.pdf ",
+          U"Die Lueftungstechnik.pdf ", *engine);
+    check("German connector alone cannot authorize a rare noun", U"Es war in Lueftungstechnik. ",
+          U"Es war in Lueftungstechnik. ", *engine);
     check("German rare stem limits", U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ",
           U"Open fuehlbare. Die Waermepumpenxyzz. Die WaermepumpenTechnik. ", *engine);
     check("German rare form stays literal in a path", U"Die Waermepumpentechnik.pdf ",
@@ -459,6 +469,7 @@ void testGermanEnglish()
     engine->applyOptions({{"umlauts", "false"}});
     check("German supplement respects options", U"Die Pensionaere. ", U"Die Pensionaere. ", *engine);
     check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
+    check("German whole noun umlaut disabled", U"Die Lueftungstechnik. ", U"Die Lueftungstechnik. ", *engine);
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
@@ -475,6 +486,14 @@ void testGermanEnglish()
     (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Escape));
     const auto recovered = composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
     checkTrue("Escape restores a German supplemental word", recovered.commit && recovered.text == U"Pensionaere ");
+    composition.reset();
+    for (const auto letter : std::u32string_view(U"Die"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    (void)composition.processKey(st::KeyEvent::of(st::KeyKind::Space));
+    for (const auto letter : std::u32string_view(U"Lueftungstechnik"))
+        (void)composition.processKey(st::KeyEvent::character_(letter));
+    checkTrue("Escape restores a German whole noun",
+              composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Lueftungstechnik");
     composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
@@ -557,6 +576,8 @@ void testCombinedProfiles()
           U"Il faut tuer le temps. ", *western);
     check("European German noun", U"Eine Tuer aus Holz. ", U"Eine Tür aus Holz. ", *western);
     check("European German compound", U"Die Fruehlingsrolle. ", U"Die Frühlingsrolle. ", *western);
+    check("European German whole noun", U"Die Muellverbrennungsanlagen. ",
+          U"Die Müllverbrennungsanlagen. ", *western);
     check("European German adjective with a rare stem", U"Die einsatzfaehige Gruppe. ",
           U"Die einsatzfähige Gruppe. ", *western);
     check("European German inflected stem", U"Die feinfühlige Person. Die feinfuehligen Kinder. ",

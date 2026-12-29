@@ -13,6 +13,19 @@ context_entries = generator["context_entries"]
 
 
 class AccentEntryTests(unittest.TestCase):
+    def test_rare_german_nouns_need_case_number_length_and_no_competitors(self):
+        scores = {"wörterbuch": 200, "wörterbücher": 220, "kräutergarten": 199,
+                  "brückenkopf": 240, "schönheiten": 240, "türmen": 249,
+                  "hühnerstall": 245, "kühlgeräte": 230, "müllabfuhr": 249}
+        spellings = ["Wörterbuch", "Wörterbuchs", "Wörterbücher", "Wörterbüchern",
+                     "Kräutergarten", "Kräutergartens", "Brückenkopf", "schönheiten",
+                     "schönheit", "Türmen", "Türme", "Hühnerstall", "Hühnerstalls",
+                     "Kühlgeräte", "Kühlgeräten", "Kuehlgeraete", "Müllabfuhr", "Müllabfuhren"]
+        for source in (spellings, reversed(spellings)):
+            lists = {"de": scores, "en": ["huehnerstall"]}
+            self.assertEqual(context_entries("de", {"müllabfuhr"}, lists, scores.get, source),
+                             [("woerterbuch", "wörterbuch", 200), ("woerterbuecher", "wörterbücher", 220)])
+
     def test_german_plain_keys_check_every_accent_and_both_limits(self):
         entries = [("base", "basé", 400), ("base", "bâse", 300), ("mere", "mère", 450),
                    ("eleve", "élève", 350), ("fee", "fée", 400), ("plain", "", 500)]

@@ -117,6 +117,13 @@ spelling there either. Supply that file under
 Run `python tools/generate-frequency-data.py --german-context --check`
 to compare this table byte for byte. Omit `--check` to regenerate it.
 
+A separate whole-noun table has 2,840 entries (cap 3,000) scoring
+2.00–2.49 Zipf. The same spelling and collision checks apply, with a
+minimum of ten letters in the digraph key. The CC0 list must include
+the capitalized spelling and another capitalized form differing by a
+common noun ending. The data shares the same wordfreq attribution and
+CC BY-SA 4.0 license.
+
 The same file includes 1,333 plain spelling keys derived from the
 German, French and Spanish wordfreq lists above. For each primary
 French or Spanish accent key of at least four letters, compare the
