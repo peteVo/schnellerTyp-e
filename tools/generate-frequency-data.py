@@ -186,6 +186,23 @@ def context_entries(lang: str, existing: set[str], lists: dict[str, Iterable[str
     return sorted(ranked[:cap])
 
 
+def primary_accents(wordfreq, lang, cap):
+    def frequency(word: str) -> int:
+        return math.floor(wordfreq.zipf_frequency(word, lang) * 100 + 0.5)
+
+    return accent_entries(lang, wordfreq.top_n_list(lang, 250_000), frequency,
+                          cap, ACCENT_SUPPLEMENT_CAP)
+
+
+def german_plain_keys(entries: Iterable[tuple[str, str, int]], frequency: Callable[[str], int]) -> list[str]:
+    """Keep the raw German spelling only if it leads every accent alternative by one Zipf unit."""
+    competitors: dict[str, int] = {}
+    for key, spelling, _ in entries:
+        if spelling and len(key) >= 4:
+            competitors[key] = max(competitors.get(key, 0), frequency(spelling))
+    return sorted(key for key, score in competitors.items() if frequency(key) >= max(250, score + 100))
+
+
 def german_context_table(wordfreq) -> str:
     source = runpy.run_path(str(ROOT / "tools/generate-german-spelling.py"))
     data = source["DEFAULT_SOURCE"].read_bytes()
@@ -211,7 +228,13 @@ def german_context_table(wordfreq) -> str:
     ]
     for _, word, score in sorted(entries, key=lambda row: row[1].encode("utf-8")):
         lines.append(f'    {{"{word}", {score}}},')
-    print(f"German: {len(entries)} context-only rows")
+    plain = german_plain_keys(
+        (row for _, lang, cap, _ in ACCENT_TABLES for row in primary_accents(wordfreq, lang, cap)),
+        lambda word: math.floor(wordfreq.zipf_frequency(word, "de") * 100 + 0.5))
+    lines.extend(["}};", "", "// Capitalized words protected from French and Spanish accent changes.",
+                  f"constexpr std::array<std::string_view, {len(plain)}> kGermanPlainKeys{{{{"])
+    lines.extend(f'    "{key}",' for key in plain)
+    print(f"German: {len(entries)} context-only rows, {len(plain)} protected plain spellings")
     return "\n".join(lines + ["}};", ""])
 
 
@@ -260,8 +283,7 @@ def accent_tables(wordfreq) -> str:
         def frequency(word: str, language: str = lang) -> int:
             return math.floor(wordfreq.zipf_frequency(word, language) * 100 + 0.5)
 
-        entries = accent_entries(lang, wordfreq.top_n_list(lang, 250_000), frequency,
-                                 cap, ACCENT_SUPPLEMENT_CAP)
+        entries = primary_accents(wordfreq, lang, cap)
         lists = {code: wordfreq.iter_wordlist(code) for code in (*ACCENT_FOLDS, *CONTEXT_SOURCES)}
         context = context_entries(lang, {key for key, _, _ in entries}, lists, frequency)
         extra.append(f"constexpr std::array<AccentEntry, {len(context)}> k{name}ContextWords{{{{")

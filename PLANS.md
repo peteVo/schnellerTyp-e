@@ -42,7 +42,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 
 - [x] Complete the December 22 Ubuntu and round thirty-three follow-up below. Both Ubuntu jobs at 32fce91 and 6344475 failed the installed GTK gate. Verified 6344475 on both Windows kits and all 54 reports. Keep draft #10 separate from campaign evidence.
 - [x] Check plural French participles and sentence-initial Spanish subjects against development text, technical tokens, object pronouns and synthetic language switches. Record the homograph tradeoff in VERIFICATION.md.
-- [ ] Check round thirty-four on frozen inputs and separate public test partitions, then verify both Windows packages, inspect Linux callback order and update draft #9. Keep all thresholds.
+- [x] Check round thirty-four on frozen inputs and separate public test partitions, then verify both Windows packages, inspect Linux callback order and update draft #9. Both evaluations unchanged. Qt Wayland aborted on the push after held-key repeat.
+- [x] Check name protection against German usage and French and Spanish context. Reject the general veto after losses on German training examples.
+- [ ] Inspect round thirty-five on all 54 frozen reports, public partitions, packaged Windows builds and hosted jobs. Investigate the second Qt abort during the clear after pause.
 
 ## December 22 follow-up
 

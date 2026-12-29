@@ -50,7 +50,7 @@ private:
         FrenchDeterminer, FrenchPluralPassive, SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
         DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
         FrenchPhrase, SpanishPhrase, GermanPhrase, GermanConnector,
-        DistinctiveFrench, DistinctiveSpanish,
+        DistinctiveFrench, DistinctiveSpanish, FrenchOrSpanishContext,
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
     enum class FunctionCue {

@@ -117,3 +117,11 @@ spelling there either. Supply that file under
 Run `python tools/generate-frequency-data.py --german-context --check`
 to compare this table byte for byte. Omit `--check` to regenerate it.
 
+The same file includes 1,333 plain spelling keys derived from the
+German, French and Spanish wordfreq lists above. For each primary
+French or Spanish accent key of at least four letters, compare the
+German frequency of the unaccented form with every corresponding
+accented form. Keep keys scoring at least 2.50 Zipf in German and
+leading each alternative by at least 1.00. This second table uses
+wordfreq alone and has the same CC BY-SA 4.0 license.
+

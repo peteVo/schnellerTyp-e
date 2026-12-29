@@ -11,6 +11,14 @@
 - Round thirty-four changed AutoRuleEngine and test_core. Four initial conversion failures, two additional separator failures. [Development comparison and limits](../VERIFICATION.md#round-thirty-four-development). MinGW Release Werror 513/513 engine checks, CTest 16/16, Python discovery 40/40. Three benchmark pairs per mode against R00, highest median p99 9.8 µs and the same nine matching checksums. French/English and European remain different from R00.
 - Next replay both locked evaluations, check native packages and remote CI. Installed GTK delivery and language quality remain open. No live hooks, physical acceptance, merge or publication.
 
+### 2026-12-29 — R11 round thirty-five and R01 follow-up
+
+- Parent `e00552be1257661e3a969da9e961813ece0d1749`. [Round thirty-four results](../VERIFICATION.md#round-thirty-four-results). Push 7/8 and PR 6/8. Installed GTK lost and duplicated text. Ubuntu push stopped on Qt Wayland exit -6 after pause. Updated draft #9. Stashes and unrelated files unchanged.
+- Parent core 16/16, MinGW and MSVC 29/29 each. Per kit 25 repeated queue tests, 427 checks per stage and extraction, 18 simulated checks per scale. Verified 78 and 82 PE images, identical 204 PNGs and all 54 reports. Strict exit 1, 13/54.
+- MinGW ZIP 45,459,091 bytes SHA-256 `f7c6303f65c1bbc276ae682186309ba0cb32c68046581b5bca369ef00baf224f`. MSVC ZIP 50,673,910 bytes SHA-256 `cb14d092fdab8e27c8cdc314200716882b4a5e601beee8eacf597049de61ddce`.
+- [Round thirty-five](../VERIFICATION.md#round-thirty-five-development) changes AutoRuleEngine and the German context generator. Four initial name failures. Added ten engine checks and a synthetic generator test. Verified both generator modes byte for byte. Release Werror MinGW 523/523, CTest 16/16, Python discovery 41/41. Three R00 benchmark pairs per mode, highest median p99 9.5 µs, nine matching checksums. French/English and European remain different.
+- Next replay locked evaluations, check the two Windows packages and hosted jobs, isolate the repeated Qt failure after pause. GTK and quality gates open. No live hooks, physical checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

@@ -854,6 +854,13 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
             || word == U"esta" || word == U"ese" || word == U"esa")
             return Cue::SpanishModifier;
     }
+    // In European mode require the same strong lead over German and
+    // English as the disabled-language check in German/English.
+    if (french && spanish && candidate.text == raw_ && candidate.score >= 450
+        && (candidate.language == AutoLanguage::French || candidate.language == AutoLanguage::Spanish
+            || candidate.language == frenchOrSpanish)
+        && candidate.score >= std::max(frequency(kGermanWords, word), frequency(kEnglishWords, word)) + 100)
+        return Cue::FrenchOrSpanishContext;
     return Cue::None;
 }
 
@@ -1218,6 +1225,17 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         }
         if (!languageContext && context_ == AutoLanguage::English && titleCase)
             continue;
+        // A title after a German cue may be a name. Do not veto loanwords
+        // unless German usage strongly favors the plain spelling too.
+        if (profile_.policy == AutoPolicy::European && !languageContext && titleCase) {
+            if (accentLanguage && (context_ == AutoLanguage::German || cue_ == Cue::DisabledGerman)
+                && std::binary_search(kGermanPlainKeys.begin(), kGermanPlainKeys.end(), unicode::toUtf8(spelling)))
+                continue;
+            if (entry.language == AutoLanguage::German
+                && (cue_ == Cue::FrenchOrSpanishContext || cue_ == Cue::DisabledFrench
+                    || cue_ == Cue::DisabledSpanish || cue_ == Cue::DisabledFrenchOrSpanish))
+                continue;
+        }
         // Frequency alone cannot distinguish these valid plain spellings
         // from the unrelated word or orthographic variant with accents.
         if ((entry.language == AutoLanguage::German && spelling == U"busse")

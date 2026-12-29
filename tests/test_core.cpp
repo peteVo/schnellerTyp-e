@@ -528,6 +528,27 @@ void testCombinedProfiles()
     check("European shared article", U"La orquidea. Un abecedaire. ",
           U"La orquídea. Un abécédaire. ", *western);
     check("European shared article conflict", U"La decision ", U"La decision ", *western);
+    check("European names after German words", U"Der Autor war Peres. Die Familie von Rios. ",
+          U"Der Autor war Peres. Die Familie von Rios. ", *western);
+    check("European German after article", U"Die Raeder. Der Koerner. ",
+          U"Die Räder. Der Körner. ", *western);
+    check("European names after French or Spanish", U"Le livre de Raeder. Pedro y Koerner. ",
+          U"Le livre de Raeder. Pedro y Koerner. ", *western);
+    check("German pair avoids accents in foreign names", U"Pierre et Koerner. Libro de Raeder. ",
+          U"Pierre et Koerner. Libro de Raeder. ", *registry.create("auto-de-en"));
+    check("Spanish mode protects a German name", U"Die Familie von Rios. ",
+          U"Die Familie von Rios. ", *spanish);
+    check("European German noun before a language change", U"Die Periode. Les Peres. El Rios. ",
+          U"Die Periode. Les Pères. El Ríos. ", *western);
+    check("European loanword with competing German spelling", U"Im Departement. Der Fluss Rhone. ",
+          U"Im Département. Der Fluss Rhône. ", *western);
+    check("European weak prior language", U"Eine intime Atmosphaere. Mercure Saarbruecken. ",
+          U"Eine intime Atmosphäre. Mercure Saarbrücken. ", *western);
+    check("European name protection respects case and explicit accents", U"Von rios. Von Ríos. ",
+          U"Von ríos. Von Ríos. ", *western);
+    typeKeys(*western, U"Von ");
+    western->reset();
+    check("European name cue ends on reset", U"Rios. ", U"Ríos. ", *western);
     check("European context carries over article", U"Voici la decision. Tomamos la decision. ",
           U"Voici la décision. Tomamos la decisión. ", *western);
     check("European preserve French homograph", U"Il faut tuer le temps. ",

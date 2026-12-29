@@ -66,6 +66,48 @@ accuracy gains. After the three Spanish subjects, the first version
 changed six English controls. With an English veto, all 981 switch
 probes per mode matched the parent. Escape remains available.
 
+### Round thirty-four results
+
+At `e00552b` all 54 reports matched round thirty-three (13/54, exit 1)
+and the three-word public test was unchanged. On the [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52487694434/job/162377724387)
+the Qt Wayland editor aborted after 206 successful checks. As on
+`5958342`, the last success was held-key repeat. The compositor
+acknowledged both clear keys after pause. The editor failed the
+`wl_proxy_unref` reference count assertion before the harness observed
+the clear, so the harness stopped before typing the next word. The
+[Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52487702897/job/162377753615)
+passed 424/424. All 60 separate Qt password transitions were ordered.
+
+Both Ubuntu jobs lost the address prefix on installed GTK and failed
+on unmodified 5.1.8. The push also returned `hhôm ` instead of `hôm `.
+The [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52487702897/job/162377752658)
+returned `hôhôm `. In both duplicates the preedit started before GTK
+reported selection. All four private comparisons passed 207/207.
+
+### Round thirty-five development
+
+The broad rule protected capitalized words after a cue for another
+language. It also lost 54 correct German training examples in European
+mode and a Spanish restoration. Require a clear French or Spanish cue
+to suppress a German change. In the reverse direction, also require
+German usage to favor the plain spelling over every indexed accent
+alternative. See the [source and limits](src/core/auto/data/NOTICE-wordfreq.md#german-context-table).
+
+Replay the final title-cased word after one to three words of context
+from the public training partitions, with the original spelling as the
+target when enabled and literal input otherwise. On 51,551 German
+examples the revision gained two in French/English and eleven in
+European. On 20,393 Spanish examples it gained one in European.
+No losses observed. No change on 13,505 French or 8,907 English
+examples. These counts measure individual words, not complete passages.
+
+On the full three-word development replay European changed 13 plain
+French words, 54 Spanish and nine German, down from 14, 55 and eleven.
+Spanish/English changed one fewer German word and German/English
+changed one fewer French and one fewer Spanish word. The number of
+correct restorations was unchanged. A name and a noun can still share
+the same spelling and context.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

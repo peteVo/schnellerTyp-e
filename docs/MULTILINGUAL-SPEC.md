@@ -181,6 +181,16 @@ alone in European mode is insufficient. Existing spelling choices take
 precedence, and the same margin against competing spellings applies.
 Unknown names and specialized terms may be missing from the source lists.
 
+An initial capital can indicate a name in a different language.
+After a German cue, retain the plain spelling in preference to a French
+or Spanish accent when German usage strongly favors it. See the
+[frequency criteria](../src/core/auto/data/NOTICE-wordfreq.md#german-context-table).
+In German/English or European, a strong French or Spanish cue can
+likewise preserve an initial capital followed by a German digraph.
+For example, distinguish `Le livre de Raeder` from `Die Räder`.
+This is a one-word precaution. An abrupt language switch or an
+ambiguous name may still need explicit accents or Escape.
+
 In German/English and European modes, German context can support an
 umlaut in a compound with a linking `s` or a word with an adjective or
 genitive ending. This requires at least seven input letters, lowercase

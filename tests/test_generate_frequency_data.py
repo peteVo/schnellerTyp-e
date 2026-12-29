@@ -13,6 +13,14 @@ context_entries = generator["context_entries"]
 
 
 class AccentEntryTests(unittest.TestCase):
+    def test_german_plain_keys_check_every_accent_and_both_limits(self):
+        entries = [("base", "basé", 400), ("base", "bâse", 300), ("mere", "mère", 450),
+                   ("eleve", "élève", 350), ("fee", "fée", 400), ("plain", "", 500)]
+        scores = {"base": 310, "basé": 100, "bâse": 211, "mere": 250, "mère": 150,
+                  "eleve": 249, "élève": 0}
+        for rows in (entries, reversed(entries)):
+            self.assertEqual(generator["german_plain_keys"](rows, scores.__getitem__), ["mere"])
+
     def test_german_context_requires_two_sources_and_no_competing_key(self):
         words = ["fähiger", "löschen", "süßlich", "nützliche", "größer", "spätere", "spaetere",
                  "hölzern", "höflich", "gehörig", "zügiger", "kühlend", "kühn"]
