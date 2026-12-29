@@ -83,6 +83,7 @@ def start_qt_debugger(build, output, env, trace_input):
         private["SCHNELLERTYPE_TRACE_SCRATCH_FOCUS"] = "1"
     command = [debugger, "-nx", "-batch", "-iex", "set auto-load off",
                "-iex", "set startup-with-shell off", "-iex", "set disable-randomization off",
+               "-iex", "python import resource; resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
                "-ex", "starti", "-x", str(Path(__file__).with_name("qt-scratch-gdb.py")),
                "--args", str(build / "schnellertype_qt_probe"), str(output / "qt-wayland.json")]
     # GDB's raw console may contain arguments, paths and source text.
@@ -92,16 +93,34 @@ def start_qt_debugger(build, output, env, trace_input):
     return process
 
 
+def qt_editor_status(report, debugger_status):
+    if not report.is_file():
+        raise RuntimeError(f"Qt debugger startup failed (status {debugger_status}). Check GDB Python and ptrace permissions.")
+    text = report.read_text()
+    crash = re.search(r"^SIG[A-Z0-9]+ status=(-[0-9]+) ", text, re.MULTILINE)
+    if crash and debugger_status == 128 - int(crash[1]):
+        return int(crash[1])
+    if debugger_status >= 0 and text.endswith(f"\nexit={debugger_status}\n"):
+        return debugger_status
+    raise RuntimeError(f"Qt debugger failed (status {debugger_status}), editor outcome unconfirmed")
+
+
+def finish_qt_debugger(process):
+    try:
+        status = process.wait(timeout=5)
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError("Qt debugger shutdown timed out, editor outcome unconfirmed") from error
+    outcome = qt_editor_status(process.qt_report, status)
+    if outcome:
+        raise RuntimeError(f"qt-wayland scratch editor exited with status {outcome}. See qt-wayland.log")
+
+
 def require_editor(process, client):
     status = process.poll()
     if status is not None:
         report = getattr(process, "qt_report", None)
         if isinstance(report, Path):
-            if not report.is_file():
-                raise RuntimeError(f"Qt debugger startup failed (status {status}). Check GDB Python and ptrace permissions.")
-            crash = re.search(r"^SIG[A-Z]+ status=(-[0-9]+) ", report.read_text(), re.MULTILINE)
-            if crash:
-                status = int(crash[1])
+            status = qt_editor_status(report, status)
         raise RuntimeError(f"{client} scratch editor exited with status {status}. See {client}.log")
 
 
@@ -1174,13 +1193,14 @@ Layout=
             if connection:
                 connection.close()
             run("swaymsg", "kill")
-            try:
-                application.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                application.terminate()
-                application.wait(timeout=5)
-            if qt_crash_stack and application.returncode:
-                require_editor(application, client)
+            if qt_crash_stack:
+                finish_qt_debugger(application)
+            else:
+                try:
+                    application.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    application.terminate()
+                    application.wait(timeout=5)
             time.sleep(0.3)
         require_desktop(sway, fcitx)
     except Exception as error:

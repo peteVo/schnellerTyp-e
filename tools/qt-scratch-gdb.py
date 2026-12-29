@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """GDB command file used only by verify-linux-desktop's Qt Wayland probe."""
+import io
 import os
 import re
 import signal
@@ -43,21 +44,38 @@ def run():
     gdb.events.stop.connect(stops.append)
     with open(os.environ["ST_QT_REPORT"], "x", encoding="ascii") as report:
         print(f"pid={child.pid}", file=report, flush=True)
-        gdb.execute("continue")
-        if not stops:
-            return int(gdb.parse_and_eval("$_exitcode"))
-        event = stops[0]
-        if not isinstance(event, gdb.SignalEvent):
-            report.write("unexpected debugger stop\n")
-            return 1
-        signum = signal.Signals[event.stop_signal]
-        print(f"{signum.name} status={-signum.value} monotonic_us={time.monotonic_ns() // 1000}",
-              file=report, flush=True)
-        try:
-            stacks(report, child)
-        except Exception:
-            report.write("stack unavailable\n")
-        return 128 + signum.value
+        # A stop precedes delivery. Retain only the latest candidate in
+        # memory and publish it only if that signal terminates the probe.
+        pending = None
+        command = "continue"
+        while child.pid:
+            stops.clear()
+            gdb.execute(command)
+            if not child.pid:
+                break
+            if not stops or not isinstance(stops[-1], gdb.SignalEvent):
+                return 1
+            pending = stops[-1].stop_signal
+            when = time.monotonic_ns() // 1000
+            trace = io.StringIO()
+            try:
+                stacks(trace, child)
+            except Exception:
+                trace.write("stack unavailable\n")
+            command = f"signal {pending}"
+
+        fatal = gdb.parse_and_eval("$_exitsignal")
+        if fatal.type.code == gdb.TYPE_CODE_VOID:
+            code = int(gdb.parse_and_eval("$_exitcode"))
+            report.write(f"exit={code}\n")
+            return code
+        number = int(fatal)
+        name = signal.Signals(number).name
+        matched = pending == name
+        timestamp = when if matched else time.monotonic_ns() // 1000
+        report.write(f"{name} status={-number} monotonic_us={timestamp}\n")
+        report.write(trace.getvalue() if matched else "stack unavailable\n")
+        return 128 + number
 
 
 gdb.execute(f"quit {run()}")

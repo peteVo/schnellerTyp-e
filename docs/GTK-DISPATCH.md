@@ -287,12 +287,16 @@ and its first failure. No automatic retry. Only the harness's own Qt probe
 runs under GDB. The reported PID is the editor, not GDB. Inspect
 `qt-wayland.log` in the printed scratch directory alongside `input-trace.json`,
 `context.json`, `results.json` and the private Sway and Fcitx logs. The
-debugger replaces the editor console log with the PID and, on a signal
-stop, its monotonic time, signal and bounded backtraces. The stopped
+debugger replaces the editor console log with the PID and confirmed exit
+outcome. It forwards signal stops to the probe and keeps one provisional
+stack in memory. Only a matching fatal termination publishes that stack
+with its monotonic time. Handled signals leave no log entry. The stopped
 thread comes first, up to 12 threads and 40 frames each. Only module
 basenames, symbol prefixes and line numbers are retained. A question
 mark or line 0 means information is unavailable. No debugger arguments,
 locals, memory, raw console or core dump are collected. The existing
 trace is synthetic. Never point this at user applications or profiles.
-A SIGABRT stop yields debugger exit 134 and the harness reports editor
-status -6. Preserve that failure even if a valid snapshot remains.
+A fatal SIGABRT yields debugger exit 134 and editor status -6. An ordinary
+exit 134 remains 134. Preserve that failure even if a valid snapshot remains.
+A missing or inconsistent outcome or a debugger shutdown timeout leaves
+the editor result unconfirmed and fails the diagnostic run.

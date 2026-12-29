@@ -285,3 +285,7 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
 - R01/R10 diagnostic only — opt-in Qt Wayland first-signal stacks for
   the scratch editor. See docs/GTK-DISPATCH.md. Native ordering, language
   quality, physical device tests and exact release gates remain open.
+
+- Qt diagnostic follow-up — forward stops to the scratch editor, retain
+  a stack only for a confirmed fatal outcome and distinguish debugger
+  errors and timeouts. The intermittent hosted abort remains open.

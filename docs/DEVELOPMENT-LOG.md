@@ -1334,3 +1334,15 @@ slice. Do not close the installed GTK ordering gate, infer a Qt crash
 cause without a failing stack, change R11 thresholds or certify physical
 Windows/Omarchy/macOS behavior. The campaign composition handoff remains
 separate in draft 10. No new hosted matrix for the opt-in diagnostic.
+
+### Qt signal delivery review after cb4e4fe
+
+The disposable handled SIGUSR1 fixture exited 138 instead of zero before
+this change. Signal stops now reach the inferior. Only confirmed termination
+can publish a matching bounded trace. Verified normal exits 0, 23 and 134,
+handled SIGUSR1 exiting zero, direct SIGABRT and handled SIGUSR1 followed
+by SIGABRT (both reported -6). Missing, incomplete and timed out debugger
+runs fail separately. Python discovery with ST_TEST_QT_GDB=1 passed 63/63.
+Real isolated Qt Wayland --qt-crash-stack --trace-input passed 48/48 and
+recorded exit=0. A broken pipe followed the final pass without an editor
+crash. No change to the normal gate, system settings or hosted workflow.
