@@ -822,6 +822,9 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     press(*window, Qt::Key_Return);
                     check("literal editor stages a word without changing saved options",
                           list->property("count").toInt() == 1 && controller.literalWords().isEmpty());
+                    entry->setProperty("text", QStringLiteral("pending"));
+                    check("Apply cannot silently omit a pending word", !applyWords->isEnabled()
+                          && discardWords->isEnabled() && controller.literalWords().isEmpty());
                     entry->setProperty("text", QStringLiteral("HEENS"));
                     press(*window, Qt::Key_Return);
                     check("duplicate input leaves the draft unchanged", list->property("count").toInt() == 1);
@@ -896,6 +899,11 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                         stage->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
                         check("application changes stay staged before Apply", controller.applicationRules().isEmpty());
+                        image->setProperty("text", QStringLiteral("pending.exe"));
+                        check("Apply cannot erase an unstaged executable", !apply->isEnabled()
+                              && stage->isEnabled() && controller.applicationRules().isEmpty());
+                        image->setProperty("text", QString());
+                        check("clearing the pending executable restores Apply", apply->isEnabled());
                         apply->forceActiveFocus(Qt::TabFocusReason);
                         press(*window, Qt::Key_Space);
                         const auto savedRules = Settings{}.windowsApplicationRules();

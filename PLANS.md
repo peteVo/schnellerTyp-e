@@ -266,3 +266,8 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
   installed kit and log safe scanner diagnostics. Hosted extraction and
   clean-device acceptance remain separate gates.
 - R15 after e165b53 — enforce existing Qt plugin exclusions before archive creation. Keep private material preflight mandatory.
+
+- R07/R13 Dec 29 — block partial Apply while an executable or word awaits
+  staging. The real no-hook Linux light smoke failed the new pending-word
+  check before the fix and passed after it. Windows-only rule checks run
+  on the hosted desktop job. See docs/GTK-DISPATCH.md for the R01 blocker.

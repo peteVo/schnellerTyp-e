@@ -240,3 +240,25 @@ the serialized private module and the disconnect environment from the
 script directly, the second ran the disconnect command above. The local
 build included the GCC 14 preview-only erase change. No installed replay.
 One press lost and one release canceled per interruption remain expected.
+
+### Supported addon boundary at 3245717
+
+The [Arch installed trace](https://github.com/peteVo/schnellerTyp-e/actions/runs/52123052836/job/161172169457)
+shows a more severe ordering than the partial prefix above. At 439724698 µs
+preedit reached 18 characters. At 439724816 the field reached 25, then
+selection started at zero at 439724965 and the field emptied at 439725365.
+The final field was empty. Suppressing intermediate preedit alone would
+still allow the delimiter commit to precede the pending clear.
+
+In [GTK 3 at 078d30f](https://github.com/fcitx/fcitx5-gtk/blob/078d30fd7949b0e2f48e1187e9dea51711c8d4fb/gtk3/fcitximcontext.cpp#L630-L641)
+both the unhandled reply and the forward path (line 1304) post GDK events.
+Fcitx 5.1.12 inputcontext.h lines 160–193 expose surrounding text updates,
+commit with a cursor *after* insertion, range deletion and forwarding.
+None takes an expected editor revision or acknowledges an earlier shortcut.
+Lines 213–234 reserve event blocking for the frontend. Even a surrounding
+text change cannot identify a specific Ctrl+A or an already empty field.
+Deleting from a snapshot could affect another selection. A supported
+frontend needs to complete earlier GTK dispatch before admitting the next
+request and invalidate outstanding work on focus loss. A separate delivery
+outcome is still required for transport interruption. Keep the installed
+test and the disconnect requirements unchanged.

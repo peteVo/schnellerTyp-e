@@ -14,6 +14,7 @@ RetroScrollView {
     property string editing: ""
     property string message: ""
     property bool error: false
+    readonly property bool pendingRule: image.length > 0 || editing.length > 0
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(saved)
     readonly property var matches: draft.filter(rule => rule.image.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
     readonly property var modes: [{id: "literal", name: qsTr("Pass through")}].concat(App.languages)
@@ -158,6 +159,10 @@ RetroScrollView {
                     placeholderText: qsTr("editor.exe")
                     Accessible.name: qsTr("Executable name")
                     maximumLength: 256
+                    onTextChanged: {
+                        apps.error = false
+                        apps.message = ""
+                    }
                     padding: 8
                     background: RetroFrame { color: Theme.fieldSurface; focused: image.activeFocus; inset: true }
                 }
@@ -201,7 +206,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "saveApplicationRules"
                     text: qsTr("Apply rules")
-                    enabled: apps.dirty
+                    enabled: apps.dirty && !apps.pendingRule
                     primary: true
                     onClicked: {
                         if (apps.saved.some(rule => !apps.draft.some(next => next.image === rule.image)))
@@ -213,7 +218,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "discardApplicationRules"
                     text: qsTr("Discard changes")
-                    enabled: apps.dirty
+                    enabled: apps.dirty || apps.pendingRule
                     onClicked: {
                         apps.saved = App.applicationRules()
                         apps.draft = apps.saved
@@ -228,7 +233,10 @@ RetroScrollView {
             RetroLabel {
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: apps.message.length ? apps.message : apps.dirty ? qsTr("Unsaved rule changes") : ""
+                text: apps.message.length ? apps.message
+                      : apps.editing.length ? qsTr("Update the rule or cancel the edit before applying.")
+                      : apps.pendingRule ? qsTr("Add the rule or clear the field before applying.")
+                      : apps.dirty ? qsTr("Unsaved rule changes") : ""
                 color: apps.error ? Theme.danger : Theme.textSecondary
                 wrapMode: Text.WordWrap
             }

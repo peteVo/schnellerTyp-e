@@ -1247,3 +1247,18 @@ Its identity remains unproven. No additional scanner exceptions.
 conditions the disabled plugin type filter on verbosity. Use level 1 and
 assert all three previously excluded directories are absent before archiving.
 Checked source condition, command and assertion placement locally, Python 60/60.
+
+### Dec 29 — unfinished list edits and installed ordering
+
+At 3245717 Apply saved only staged entries. A pending executable was
+cleared after save and a pending word could be omitted despite success.
+The desktop now explains how to finish or clear the pending input, keeps
+Discard available and withholds Apply until then. Windows rule coverage
+is conditional on adapter support. Linux no-hook desktop-smoke-light
+went from 1 failure in 412 checks to 412 passes. Full desktop CTest 25/25
+in an isolated display and Python discovery 60/60 passed. Self-review
+covered staged list changes, conflicts, removal confirmation and discard.
+The Linux minimum-size preferences screenshot showed the normal language
+section, not the Windows executable editor. See GTK-DISPATCH.md for the
+observed final clear and missing editor acknowledgement. No engine,
+input protocol or thresholds changed.
