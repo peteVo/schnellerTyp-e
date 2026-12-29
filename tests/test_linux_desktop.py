@@ -10,6 +10,28 @@ from unittest.mock import Mock
 desktop = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/verify-linux-desktop.py"))
 
 
+class PauseReplayTest(unittest.TestCase):
+    def test_held_key_requires_repeats_followed_by_one_space(self):
+        validate = desktop["held_key_text"]
+        self.assertEqual(validate({"focus": "normal", "normal": "xxx "}), "xxx ")
+        for text in ("xx ", "    ", "x xx ", "xxx  ", "xxx", "other "):
+            with self.subTest(text=text), self.assertRaises(RuntimeError):
+                validate({"focus": "normal", "normal": text})
+        for extra in ({"focus": "none"}, {"focus": "password"}, {"normalPreedit": "x"}):
+            with self.subTest(extra=extra), self.assertRaises(RuntimeError):
+                validate({"focus": "normal", "normal": "xxxx "} | extra)
+
+    def test_normal_selection_and_clear_must_arrive_in_order(self):
+        validate = desktop["require_qt_clear"]
+        select = "scratch-normal 11 selected\n"
+        clear = "scratch-normal 12 cleared\n"
+        validate(select + clear)
+        for log in ("", clear, select, clear + select, (select + clear) * 2,
+                    (select + clear).replace("normal", "source")):
+            with self.subTest(log=log), self.assertRaises(RuntimeError):
+                validate(log)
+
+
 class ReplacementOrderTest(unittest.TestCase):
     clear = "scratch-edit 21 normal length=0 cursor=0\n"
     compose = "scratch-preedit 22 normal length=1\n"

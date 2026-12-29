@@ -76,6 +76,20 @@ def enter_empty_password(state, key):
     require_empty_password(state())
 
 
+def held_key_text(snapshot):
+    text = snapshot["normal"]
+    if (snapshot.get("focus") != "normal" or snapshot.get("normalPreedit")
+            or not re.fullmatch(r"x{3,} ", text)):
+        raise RuntimeError("Expected held-key repeats and one space in the focused normal field")
+    return text
+
+
+def require_qt_clear(trace):
+    events = re.findall(r"^scratch-normal \d+ (selected|cleared)$", trace, re.M)
+    if events != ["selected", "cleared"]:
+        raise RuntimeError(f"Expected one Qt selection then clear after pause, observed {events}")
+
+
 def require_clear_before_preedit(trace, *, expected_length=1):
     """Check editor callbacks for a single queued replacement, in delivery order."""
     cleared = False
@@ -154,7 +168,7 @@ def wait_for_browser_debugger(process, profile, log):
 
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
-            engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
+            engine="addon", password_repeats=0, browser_command="chromium", standalone=False, qt_pause_repeats=0,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
             gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False):
     processes = []
@@ -635,7 +649,38 @@ Layout=
                             print(f"GTK selection preceded single replacement {attempt}", flush=True)
                 break
 
-            if password_repeats and name == "qt-wayland":
+            def held_key_pause(attempt=None):
+                suffix = f" {attempt}" if attempt else ""
+                expected_focus = "normal" if attempt else None
+                clear(expected_focus)
+                send({"key": "x", "holdMs": 600})
+                type_text(" ")
+                held = wait_for(state, lambda value: len(value["normal"]) >= 4 and value["normal"].endswith(" "))
+                check("held key repeat" + suffix, "normal", held_key_text(held))
+                if attempt:
+                    log_path = output / "qt-wayland.log"
+                    offset = log_path.stat().st_size
+                trace("pause_start")
+                run("fcitx5-remote", "-c")
+                clear(expected_focus)
+                if attempt:
+                    with log_path.open("rb") as log:
+                        log.seek(offset)
+                        require_qt_clear(log.read().decode("utf-8", errors="replace"))
+                    trace("pause_clear_verified", attempt=attempt)
+                type_text("hoom ")
+                check("Fcitx pause" + suffix, "normal", "hoom ")
+                run("fcitx5-remote", "-o")
+                clear(expected_focus)
+                type_text("hoom ")
+                check("Fcitx resume" + suffix, "normal", "hôm ", "hoom ")
+
+            if qt_pause_repeats:
+                if engine == "addon":
+                    set_mode("Automatic")
+                for attempt in range(1, qt_pause_repeats + 1):
+                    held_key_pause(attempt)
+            elif password_repeats and name == "qt-wayland":
                 if engine == "addon":
                     set_mode("Automatic (Vietnamese + English)")
                 for attempt in range(1, password_repeats + 1):
@@ -909,21 +954,7 @@ Layout=
                     send({"key": "x", "caps": True})
                 type_text(" ")
                 check("Caps Lock preserves case", "normal", "XXX ")
-                clear()
-                send({"key": "x", "holdMs": 600})
-                type_text(" ")
-                held = wait_for(state, lambda value: len(value["normal"]) >= 4 and value["normal"].endswith(" "))["normal"]
-                if held.strip("x ") or not held.endswith(" "):
-                    raise RuntimeError(f"Held key corrupted text: {held!r}")
-                check("held key repeat", "normal", held)
-                run("fcitx5-remote", "-c")
-                clear()
-                type_text("hoom ")
-                check("Fcitx pause", "normal", "hoom ")
-                run("fcitx5-remote", "-o")
-                clear()
-                type_text("hoom ")
-                check("Fcitx resume", "normal", "hôm ", "hoom ")
+                held_key_pause()
                 clear()
                 type_text("tooi ddeens Berlin und moechte coffee " * 20)
                 check("20-sentence typing", "normal", "tôi đến Berlin und möchte coffee " * 20, "tooi ddeens Berlin und moechte coffee " * 20)
@@ -963,6 +994,7 @@ Layout=
                 "gtk_comparison": comparison or "installed",
                 "gtk_disable_snooper": env.get("FCITX_DISABLE_SNOOPER", "unset"),
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
+                "qt_pause_repeats": qt_pause_repeats,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,
@@ -998,6 +1030,8 @@ def main():
     parser.add_argument("--key-delay-ms", type=int, choices=range(0, 1001), default=20, metavar="0..1000")
     parser.add_argument("--engine", choices=["addon", "keyboard"], default="addon")
     parser.add_argument("--password-repeats", type=int, default=0)
+    parser.add_argument("--qt-pause-repeats", type=int, default=0, choices=range(31), metavar="0..30",
+                        help="Repeat held key, Fcitx pause, selection clear and resume on traced Qt Wayland")
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
@@ -1023,6 +1057,10 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.password_repeats <= 100:
         parser.error("password repetitions must be between 0 and 100")
+    if args.qt_pause_repeats and (args.clients != ["qt-wayland"] or not args.trace_input
+                                  or args.native_wayland_protocol or args.password_repeats
+                                  or args.standalone or args.automatic_profiles):
+        parser.error("Qt pause replay requires only the traced Qt Wayland toolkit client")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
         parser.error("mode checks require the addon matrix without password repetitions")
     if args.verify_settings and (args.engine != "addon" or args.password_repeats or args.standalone
@@ -1048,6 +1086,7 @@ def main():
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
                 standalone=args.standalone, automatic_profiles=args.automatic_profiles,
+                qt_pause_repeats=args.qt_pause_repeats,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
                 gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus)
@@ -1083,6 +1122,7 @@ def main():
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
                              *(["--gtk-focus"] if args.gtk_focus else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
+                             "--qt-pause-repeats", str(args.qt_pause_repeats),
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
                                  "SCHNELLERTYPE_ORIGINAL_BUS": os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")})

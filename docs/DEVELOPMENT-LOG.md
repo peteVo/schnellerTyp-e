@@ -25,6 +25,14 @@
 - [Reproduced the adapter failure in core](../VERIFICATION.md#round-thirty-five-adapter-regression). Before the correction `tres Strasse` remained unchanged. After restricting name protection, Release Werror MinGW 524/524, CTest 16/16, Python 41/41. Full public development results matched the parent. No adapter assertion or evaluation data changed.
 - Verify the corrected commit on both distributions and Windows kits. Check Qt pause and GTK dispatch separately. Language and delivery still block release. Preserve owner gates, stashes and unrelated local files.
 
+### 2026-12-29 — R01 isolated pause comparison
+
+- Parent `ad6c273d8d2c647f80579a1e3c1cf73b041f4f60`. Both distributions passed the adapter checks on push and PR. [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52618422217/job/162826396974) installed GTK returned `hômhôm ` with preedit before selection. Arch PR passed. Both private runs 207/207. Ubuntu desktop checks still in progress. Updated #9. Reviewed the separate diagnostic in #10 without changing or merging that branch.
+- Parent core 16/16, both Windows kits 29/29, 25 additional synthetic delivery passes each, 427 checks per stage and extraction with capture stopped. Verified 78 and 82 PE images, 18 simulated checks per scale, 204 matching PNGs. Strict exit 1, 13/54 identical across kits and unchanged from e00552b. Public three-word test unchanged.
+- MinGW ZIP 45,468,111 bytes SHA-256 `c7579c8c230dca731f638c1323e17860a3037dc5f80a2606ed9d56f17aa4e585`. MSVC ZIP 50,679,846 bytes SHA-256 `6d7c0d8b1ad93f493c515cbe18cc0bb2ebd3464249ac4354620b9bfe0596e033`.
+- [Qt comparison](../VERIFICATION.md#comparing-qt-wayland-pause-and-resume) in Linux Qt scratch probe, desktop harness, tests and workflow. Python 43/43, workflow parsed, twelve invalid CLI combinations rejected. Local C++20 Qt MinGW offscreen fixture initially exited 3 with a fixed 10 ms startup callback. Replaced the fixture timer assumption with a focus check. Traced, untraced and manual argument modes passed ten runs of 15 cycles each. Only traced automatic mode emitted markers. Direct widget calls only.
+- Next inspect both Ubuntu runs and new hosted pause traces. Original GTK and quality gates remain. No live hooks, physical testing, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

@@ -84,6 +84,14 @@ int main(int argc, char **argv)
         });
     }
     if (traceFocus) {
+        QObject::connect(&normal, &QLineEdit::selectionChanged, &timer, [&] {
+            if (normal.hasSelectedText() && normal.selectionLength() == normal.text().size())
+                std::fprintf(stderr, "scratch-normal %lld selected\n", scratch::nowUs());
+        });
+        QObject::connect(&normal, &QLineEdit::textChanged, &timer, [&] {
+            if (normal.text().isEmpty())
+                std::fprintf(stderr, "scratch-normal %lld cleared\n", scratch::nowUs());
+        });
         QObject::connect(&second, &QLineEdit::selectionChanged, &timer, [&] {
             if (second.hasSelectedText() && second.selectedText().size() == second.text().size())
                 std::fprintf(stderr, "scratch-source %lld selected\n", scratch::nowUs());

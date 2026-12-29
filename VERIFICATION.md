@@ -120,6 +120,34 @@ the failure without Fcitx. Keep the prior decision when case folding
 and expanding sharp S produce the same dictionary key. This preserves
 the original adapter assertion and all development replay counts.
 
+### Comparing Qt Wayland pause and resume
+
+The [first](https://github.com/peteVo/schnellerTyp-e/actions/runs/50633749165/job/156238193494)
+and [second](https://github.com/peteVo/schnellerTyp-e/actions/runs/52487694434/job/162377724387)
+Qt Wayland aborts followed held-key repeat and preceded a successful
+pause check. The second trace ends after the compositor acknowledged
+both clear commands. In the dedicated comparison, require the normal
+editor to observe one full selection followed by a clear before sending
+the next synthetic word. Confirm literal typing while paused and verify
+the active profile again after resume. Record only selection and clear
+markers and monotonic times for these callbacks.
+
+With the Ubuntu job's private desktop dependencies and probe build, run
+both commands in separate sessions. Each run contains six cycles and
+18 output checks. Fail at the first error. These are additional to
+the original matrix and dummy password transitions.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --qt-pause-repeats 6 --trace-input
+python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland --qt-pause-repeats 6 --engine keyboard --trace-input
+```
+
+The shared repeat check now requires three or more copies of the held
+letter followed by exactly one space. All 427 previously successful
+archived outputs had this shape. A string of spaces or a split sequence
+could pass the previous test. A successful replay cannot explain a
+past process abort.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

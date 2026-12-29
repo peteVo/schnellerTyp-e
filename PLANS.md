@@ -45,7 +45,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check round thirty-four on frozen inputs and separate public test partitions, then verify both Windows packages, inspect Linux callback order and update draft #9. Both evaluations unchanged. Qt Wayland aborted on the push after held-key repeat.
 - [x] Check name protection against German usage and French and Spanish context. Reject the general veto after losses on German training examples.
 - [x] Replay round thirty-five on all 54 frozen reports and public partitions. The hosted Fcitx override test caught a regression outside both evaluations. Reproduce it in core and restrict name protection to changes beyond sharp S.
-- [ ] Verify the correction across the two Linux distributions, public and frozen evaluations and both Windows kits. Investigate the second Qt abort during the clear after pause.
+- [x] Verify the sharp S correction across the two Linux distributions, public and frozen evaluations and both Windows kits. Both Arch private comparisons passed, installed GTK duplicated a word on push.
+- [x] Isolate the pause and clear after held-key repeat. Add independent addon and plain comparison runs with selection and clear diagnostics. Preserve the four-client and password checks.
+- [ ] Inspect remaining Ubuntu results on ad6c273, compare the new Qt traces on both runners and update draft #9. Installed GTK and strict language targets remain open.
 
 ## December 22 follow-up
 
