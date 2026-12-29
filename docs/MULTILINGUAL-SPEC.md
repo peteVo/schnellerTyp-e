@@ -129,6 +129,17 @@ A frequent infinitive and `-ado` participle can also support a less
 common past tense if it already outranks the plain spelling and other
 accented forms. Both checks are limited to lowercase words in context.
 
+For a following short word, use only adjacent cues separated by one
+space. In established French, a finite form of être and a matching
+participle ending in `-ée`, `-és` or `-ées` can introduce `à`. Require
+the corresponding infinitive and a lead over the English spelling.
+In Spanish a determiner and a regular noun can introduce `más` as in
+`los libros más nuevos`. The singular and plural must both occur with
+matching spelling and stress. Check the article's number and reject
+competing English, French and German entries. These rules keep no text
+from earlier words. Escape, literal settings and technical tokens still
+take precedence.
+
 After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
 can carry present-tense evidence to the next word. After an established
 French word the auxiliary `a` can tie the English article. A verified

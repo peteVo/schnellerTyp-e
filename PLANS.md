@@ -47,7 +47,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay round thirty-five on all 54 frozen reports and public partitions. The hosted Fcitx override test caught a regression outside both evaluations. Reproduce it in core and restrict name protection to changes beyond sharp S.
 - [x] Verify the sharp S correction across the two Linux distributions, public and frozen evaluations and both Windows kits. Both Arch private comparisons passed, installed GTK duplicated a word on push.
 - [x] Isolate the pause and clear after held-key repeat. Add independent addon and plain comparison runs with selection and clear diagnostics. Preserve the four-client and password checks.
-- [ ] Inspect remaining Ubuntu results on ad6c273, compare the new Qt traces on both runners and update draft #9. Installed GTK and strict language targets remain open.
+- [x] Inspect Ubuntu results on ad6c273 and measure queued replacement timing on three revisions. Installed GTK still loses text. Record both successful and failed attempts.
+- [x] Check French participle and Spanish noun agreement before short words. Narrow both changes after synthetic language switch tests.
+- [ ] Inspect Qt traces on fbb7841 and the next revision. Compare round thirty-six on both locked evaluations, verify both packages and update draft #9.
 
 ## December 22 follow-up
 

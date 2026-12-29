@@ -33,6 +33,13 @@
 - [Qt comparison](../VERIFICATION.md#comparing-qt-wayland-pause-and-resume) in Linux Qt scratch probe, desktop harness, tests and workflow. Python 43/43, workflow parsed, twelve invalid CLI combinations rejected. Local C++20 Qt MinGW offscreen fixture initially exited 3 with a fixed 10 ms startup callback. Replaced the fixture timer assumption with a focus check. Traced, untraced and manual argument modes passed ten runs of 15 cycles each. Only traced automatic mode emitted markers. Direct widget calls only.
 - Next inspect both Ubuntu runs and new hosted pause traces. Original GTK and quality gates remain. No live hooks, physical testing, merge or publication.
 
+### 2026-12-29 — R01 timing and R11 round thirty-six
+
+- Parent `fbb7841bb71abe639e76b8cff444dd159777e12d`. [Queued GTK timing](../VERIFICATION.md#gtk-queued-replacement-timing) from three revisions. At ad6c273 push 6/8, PR 7/8. Both Ubuntu jobs lost the Spanish address prefix despite passing both 424-check matrices. Six-page Windows visual review at 820×740 for Typing and 640×560 for the five other pages showed readable controls and stopped capture. No physical DPI claim.
+- At fbb7841 both private Arch comparisons passed 207/207. Installed Arch PR returned `hhôm ` with late selection. Both Ubuntu runs passed the new addon and plain pause comparison steps. Final logs and timings pending.
+- [Round thirty-six](../VERIFICATION.md#round-thirty-six-development) changes AutoRuleEngine and test_core. Four initial failures. Tightened agreement, infinitive and language checks after switch replay. Three Spanish training losses retained in the results. No frozen cases used for tuning. MinGW Werror 542/542, CTest 16/16, Python 43/43. R00 benchmark three pairs per profile, maximum median p99 5.7 µs. Nine checksums matched, French/English and European differed as before.
+- Next inspect fbb7841 and the corrected candidate on both runners, compare independent evaluations, build both Windows kits and update draft #9. GTK and language gates remain. No hook, physical tests, merge or release.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

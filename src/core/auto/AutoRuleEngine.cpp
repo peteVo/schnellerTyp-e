@@ -402,6 +402,39 @@ bool spanishDeterminer(std::u32string_view word)
         || word == U"unos" || word == U"unas";
 }
 
+bool frenchParticipleEnding(std::u32string_view word, bool plural)
+{
+    if (word.size() < 5 || word.ends_with(U's') != plural || word != lower(word))
+        return false;
+    if (plural)
+        word.remove_suffix(1);
+    if (word.ends_with(U"ée"))
+        word.remove_suffix(1);
+    else if (!plural || !word.ends_with(U'é'))
+        return false;
+    const auto infinitive = std::u32string(word.substr(0, word.size() - 1)) + U"er";
+    constexpr auto language = accent::Language::French;
+    return accent::lookup(language, infinitive).rawScore >= 325
+        || accent::spellingScore(language, infinitive) >= 325;
+}
+
+bool spanishNumberPair(std::u32string_view word, bool plural)
+{
+    // Only regular vowel + s pairs, with the same stress in both forms.
+    if (word.ends_with(U's') != plural)
+        return false;
+    if (plural)
+        word.remove_suffix(1);
+    if (word.size() < 4 || word != lower(word)
+        || std::u32string_view(U"aeo").find(word.back()) == std::u32string_view::npos)
+        return false;
+    std::u32string other(word);
+    if (!plural)
+        other.push_back(U's');
+    constexpr auto language = accent::Language::Spanish;
+    return accent::lookup(language, other).rawScore >= 300 || accent::spellingScore(language, other) >= 300;
+}
+
 bool spanishNominal(const accent::Candidates& forms)
 {
     // A determiner favours initial or internal stress over a competing
@@ -894,6 +927,20 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         && (cue_ == Cue::FrenchAuxiliary || cue_ == Cue::FrenchContextPassive)
         && word.ends_with(U'é') && word == lower(word))
         return FunctionCue::FrenchPreposition;
+    // A finite form of être followed by an inflected participle can
+    // introduce a preposition. An isolated feminine noun cannot.
+    if (functionCue_ == FunctionCue::FrenchCopula && candidate.language == AutoLanguage::French
+        && frenchParticipleEnding(word, cue_ == Cue::FrenchPluralPassive)
+        && candidate.score >= frequency(kEnglishWords, raw_) + 55)
+        return FunctionCue::FrenchPreposition;
+    const bool singular = functionCue_ == FunctionCue::SpanishSingularArticle
+        || functionCue_ == FunctionCue::SpanishCountOrDegree;
+    if (candidate.language == AutoLanguage::Spanish && candidate.score >= 350
+        && (functionCue_ == FunctionCue::SpanishPluralArticle || singular)
+        && spanishNumberPair(word, functionCue_ == FunctionCue::SpanishPluralArticle)
+        && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
+        && !foldedScore(accent::Language::French, raw_))
+        return FunctionCue::SpanishDegree;
     if (word.size() > 8)
         return FunctionCue::None;
     // Only finite forms in an established French phrase. The participle
@@ -902,7 +949,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         && (word == U"est" || word == U"était" || word == U"sera" || word == U"suis"
             || word == U"sommes" || word == U"êtes" || word == U"sont" || word == U"étaient"
             || word == U"seront"))
-        return FunctionCue::FrenchPreposition;
+        return FunctionCue::FrenchCopula;
     if (candidate.language == AutoLanguage::Spanish && !word.empty()
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
         const auto normalized = lower(word);
@@ -915,13 +962,16 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         // Both "una más" and "una vez más" are valid.
         if (normalized == U"otra" || normalized == U"una")
             return FunctionCue::SpanishCountOrDegree;
+        if (spanishDeterminer(normalized))
+            return normalized.ends_with(U's') ? FunctionCue::SpanishPluralArticle
+                                              : FunctionCue::SpanishSingularArticle;
         const bool count = functionCue_ == FunctionCue::SpanishCount
             || functionCue_ == FunctionCue::SpanishCountOrDegree;
         if ((count && word == U"vez")
             || normalized == U"mucho" || normalized == U"mucha" || normalized == U"muchos" || normalized == U"muchas"
             || normalized == U"cuanto" || normalized == U"cuanta" || normalized == U"cuantos" || normalized == U"cuantas"
             || normalized == U"bastante" || normalized == U"algo"
-            || normalized == U"con" || normalized == U"sin" || spanishDeterminer(normalized)
+            || normalized == U"con" || normalized == U"sin"
             || normalized == U"nada" || normalized == U"nadie" || normalized == U"nunca"
             || normalized == U"hay" || normalized == U"lo"
             || (context_ == AutoLanguage::Spanish && (word == U"o" || word == U"y" || word == U"de"))
@@ -1151,11 +1201,14 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // avoir and the comparative from the conjunction. A shared
             // article alone cannot rule out a French noun or a switch.
             const bool degree = functionCue_ == FunctionCue::SpanishDegree
-                || functionCue_ == FunctionCue::SpanishCountOrDegree;
+                || functionCue_ == FunctionCue::SpanishCountOrDegree
+                || functionCue_ == FunctionCue::SpanishPluralArticle
+                || functionCue_ == FunctionCue::SpanishSingularArticle;
+            const bool preposition = functionCue_ == FunctionCue::FrenchPreposition
+                || functionCue_ == FunctionCue::FrenchCopula;
             const bool functionWord = !prefix && context_ == entry.language
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
-                && ((functionCue_ == FunctionCue::FrenchPreposition && word == U"a")
-                    || (degree && word == U"mas"));
+                && ((preposition && word == U"a") || (degree && word == U"mas"));
             entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)

@@ -756,6 +756,34 @@ void testCombinedProfiles()
           U"Grâce à lui. Par rapport à toi. ", *western);
     check("French report as subject", U"Le rapport a disparu. Un rapport a suivi. ",
           U"Le rapport a disparu. Un rapport a suivi. ", *french);
+    check("French preposition after feminine participle", U"Elle est invitee a venir. ",
+          U"Elle est invitée à venir. ", *french);
+    check("European preposition after plural participles", U"Ils sont invites a venir. Elles sont liées a nous. ",
+          U"Ils sont invités à venir. Elles sont liées à nous. ", *western);
+    check("French feminine subject and separator", U"La journée a fini. Elle est invitée  a. ",
+          U"La journée a fini. Elle est invitée  a. ", *western);
+    check("Spanish singular comparison", U"El camino mas corto. ",
+          U"El camino más corto. ", *spanish);
+    check("European plural comparison", U"Las calles mas largas. Los libros mas nuevos. ",
+          U"Las calles más largas. Los libros más nuevos. ", *western);
+    check("Spanish comparison boundary", U"Los libros  mas. El camino mas.txt Los Libros Mas. ",
+          U"Los libros  mas. El camino mas.txt Los Libros Mas. ", *spanish);
+    check("Spanish comparison after a quantity", U"Una semana mas. Otra semana mas. ",
+          U"Una semana más. Otra semana más. ", *spanish);
+    check("Spanish article agreement and adjacency", U"Los libro mas. El libros mas. El  camino mas. ",
+          U"Los libro mas. El libros mas. El  camino mas. ", *spanish);
+    check("Spanish comparison needs a Spanish article", U"Le livre mas. Un livre mas. ",
+          U"Le livre mas. Un livre mas. ", *western);
+    check("French extended preposition technical suffix", U"Elle est invitée a.txt ",
+          U"Elle est invitée a.txt ", *western);
+    check("French extended preposition requires agreement", U"Ils sont invitée a. Elle est invités a. ",
+          U"Ils sont invitée a. Elle est invités a. ", *french);
+    check("French extended preposition requires an attested verb", U"Elle est journée a. ",
+          U"Elle est journée a. ", *french);
+    check("French extended preposition requires adjacency", U"Elle est  invitée a. ",
+          U"Elle est  invitée a. ", *french);
+    check("Spanish comparison disabled", U"Los libros mas nuevos. ", U"Los libros mas nuevos. ", *french);
+    check("French extended preposition disabled", U"Elle est invitée a venir. ", U"Elle est invitée a venir. ", *spanish);
     check("French noun as subject", U"La grâce a disparu. ", U"La grâce a disparu. ", *french);
     checkTrue("A capitalized name cannot turn avoir into a preposition",
               typeKeys(*french, U"Heureusement Grace a dit oui. ").ends_with(U" a dit oui. "));
@@ -800,10 +828,19 @@ void testCombinedProfiles()
     literals->applyOptions({{"literalWords", "a,mas"}});
     check("Short personal literals", U"Elle est a Brest. El mas grande. ",
           U"Elle est a Brest. El mas grande. ", *literals);
+    check("Longer phrases preserve personal literals", U"Elle est invitée a venir. El camino mas corto. ",
+          U"Elle est invitée a venir. El camino mas corto. ", *literals);
+    typeKeys(*spanish, U"Los libros ");
+    spanish->reset();
+    check("Spanish article comparison ends on reset", U"mas. ", U"mas. ", *spanish);
     st::CompositionSession degree(registry.create("auto-es-en"));
     for (const auto c : std::u32string_view(U"Mucho mas"))
         degree.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
     checkTrue("Spanish degree Escape", degree.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"mas");
+    st::CompositionSession comparison(registry.create("auto-european"));
+    for (const auto c : std::u32string_view(U"El camino mas"))
+        comparison.processKey(c == U' ' ? st::KeyEvent::of(st::KeyKind::Space) : st::KeyEvent::character_(c));
+    checkTrue("Spanish comparison Escape", comparison.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"mas");
     typeKeys(*french, U"Elle est ");
     french->reset();
     checkTrue("French location ends on reset", typeKeys(*french, U"a ") == U"a ");

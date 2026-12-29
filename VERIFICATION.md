@@ -148,6 +148,81 @@ archived outputs had this shape. A string of spaces or a split sequence
 could pass the previous test. A successful replay cannot explain a
 past process abort.
 
+### GTK queued replacement timing
+
+The [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52618422217/job/162826396740)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52618429935/job/162826422054)
+at `ad6c273` passed 424/424 desktop checks each. All 60 separate Qt
+transitions were ordered. Installed GTK returned `example.org` and
+`@example.org` on the separate queued clear. Unmodified 5.1.8 returned
+`example.org` and `mexample.org`. All four private runs passed 207/207.
+
+For `6344475`, `e00552b` and `ad6c273`, compare queued Ctrl+A and
+five input characters at 5 ms on both runners. Use the last text
+acknowledgement before resuming the editor in `input-trace.json` and
+the first four-character edit in `gtk-wayland.log`. Require the
+existing exact result and selection order in that interval through
+the matching snapshot. Include the two forced dispatch routes in the
+private totals. Count attempts that reached the replacement check.
+Some installed runs stopped before their second trial.
+
+| Frontend | Ordered exact / attempted | Median ms | 95th percentile ms |
+| --- | ---: | ---: | ---: |
+| Ubuntu installed | 11/12 | 1.67 | 2.11 |
+| Ubuntu unmodified 5.1.8 | 32/33 | 1.71 | 2.25 |
+| Ubuntu installed synchronous | 12/12 | 3.98 | 34.21 |
+| Ubuntu private serialized | 60/60 | 7.35 | 9.05 |
+| Arch installed | 8/10 | 2.08 | 2.46 |
+| Arch installed synchronous | 12/12 | 4.77 | 5.24 |
+| Arch private serialized | 60/60 | 9.75 | 11.06 |
+
+Only successful trials have timings. Use nearest rank for the percentile.
+These small samples measure the time to process the queued burst,
+including rescheduling the stopped editor. They cannot establish
+per-key latency in daily use. Serialization adds a visible cost in
+this comparison and still needs review before deployment.
+
+### Round thirty-six development
+
+Check the number of a French participle after être and the number of
+a Spanish noun after a determiner. Use these only for the following
+preposition or comparison. See the [typing rules](docs/MULTILINGUAL-SPEC.md).
+All results below compare with `ad6c273`.
+
+On the public development replay with three preceding words,
+French/English rose from 2,482 to 2,486 of 3,878. European rose from
+2,433 to 2,436. Spanish/English rose from 2,137 to 2,146 of 2,909
+and European from 2,107 to 2,116. Plain edits and other languages
+were unchanged.
+
+Replay lowercase `a` and `mas` with a nonempty prefix from the training
+partitions. Among 6,102 French examples, French/English gained 31
+and European 25 without losses. Among 6,595 Spanish examples, both
+Spanish modes gained 91 and lost three. These include an unaccented
+`mas` before an adjective. Count every difference from the original
+as a loss even if a comparison reading seems plausible. No changes
+on 3,362 English or 14 German examples or with the language disabled.
+
+For a separate switch test, pool the English frequency keys and
+unchanged lowercase spellings from the other three development
+languages. Follow three French subject and verb combinations with
+a potential inflection and `a`, or five Spanish determiners with a
+potential noun and `mas`. Count changes to the last word without
+assuming a particular language was intended.
+
+| Mode | Switch probes | Initial changes | After agreement and dictionary checks |
+| --- | ---: | ---: | ---: |
+| French/English | 6,291 | 142 | 26 |
+| European, French cues | 6,291 | 132 | 23 |
+| Spanish/English | 40,230 | 669 | 9 |
+| European, Spanish cues | 40,230 | 608 | 9 |
+
+For example, English `invites` is also a folded spelling of French
+`invités`. After `Ils sont` the engine can infer the French reading
+and supply the preposition even when an English article was intended.
+These switches remain a limitation. No switch result contributes
+to the passage accuracy scores.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

@@ -54,7 +54,8 @@ private:
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
     enum class FunctionCue {
-        None, FrenchPar, FrenchPreposition, SpanishCount, SpanishCountOrDegree, SpanishDegree, SpanishSubject
+        None, FrenchPar, FrenchPreposition, FrenchCopula, SpanishCount, SpanishCountOrDegree,
+        SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
