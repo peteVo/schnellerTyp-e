@@ -902,6 +902,24 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (profile_.policy != AutoPolicy::European || literal_)
         return FunctionCue::None;
     const auto& word = candidate.text;
+    // In a pairwise profile two common words can hide the last strong
+    // language cue. Allow exactly one preposition and one shared article.
+    if (word == raw_) {
+        if (functionCue_ == FunctionCue::DisabledWord && (word == U"de" || word == U"en" || word == U"a")) {
+            if (profile_.includes(AutoLanguage::French)
+                && (cue_ == Cue::DisabledSpanish || cue_ == Cue::DistinctiveSpanish))
+                return FunctionCue::DisabledSpanishLink;
+            if (profile_.includes(AutoLanguage::Spanish)
+                && (cue_ == Cue::DisabledFrench || cue_ == Cue::DistinctiveFrench))
+                return FunctionCue::DisabledFrenchLink;
+        }
+        if (word == U"la" || word == U"un") {
+            if (functionCue_ == FunctionCue::DisabledFrenchLink)
+                return FunctionCue::DisabledFrenchArticle;
+            if (functionCue_ == FunctionCue::DisabledSpanishLink)
+                return FunctionCue::DisabledSpanishArticle;
+        }
+    }
     // An isolated noun may be the subject of avoir. Remember the
     // preposition for one space only, so "le rapport a" stays plain.
     if (candidate.language == AutoLanguage::French && !word.empty()
@@ -982,8 +1000,20 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     return FunctionCue::None;
 }
 
-bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, int score) const
+bool AutoRuleEngine::keepDisabledSpelling(std::u32string_view word, const Candidate& proposed) const
 {
+    const int score = proposed.score;
+    // Across two connectors require competing accent placements, not
+    // just an ordinary word with the same letters in another language.
+    if ((functionCue_ == FunctionCue::DisabledFrenchArticle || functionCue_ == FunctionCue::DisabledSpanishArticle)
+        && word == lower(word)) {
+        const auto language = functionCue_ == FunctionCue::DisabledFrenchArticle
+            ? accent::Language::French : accent::Language::Spanish;
+        const auto other = accent::lookup(language, word);
+        if (other.confident() && other.accentScore >= std::max(450, score - 55)
+            && other.accented != unicode::toUtf8(proposed.text))
+            return true;
+    }
     // After a shared word, a dictionary entry for the exact plain form
     // needs less support than a match that itself requires adding accents.
     const auto phrase = [&](accent::Language language) {
@@ -1350,7 +1380,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     }
     if (bestConversion >= runnerUpConversion + 55) {
         // Only abstain if the current word is also attested in that language.
-        if (!prefix && keepDisabledSpelling(word, best.score))
+        if (!prefix && keepDisabledSpelling(word, best))
             return {raw_, literalLanguage, strongestRaw->literal};
         best.text.insert(0, token.substr(0, prefix));
         best.text += token.substr(last + 1);
@@ -1513,12 +1543,19 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
         || event.character == U'?' || (profile_.usesEuropeanTokens() && raw_.ends_with(U'.'));
     // Short function words need direct adjacency. Do not carry their
     // grammatical hint across a quote or a second separator.
-    const auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
+    auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
     if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
         if (sentenceBoundary)
             cue_ = Cue::SentenceStart;
         else
             cue_ = space ? nextCue(candidate) : Cue::None;
+        // A short connector or abbreviation is too weak to anchor a
+        // longer phrase. Keep this extra hint for exactly one space.
+        if (adjacent == FunctionCue::None && raw_.size() >= 5
+            && (cue_ == Cue::DisabledFrench || cue_ == Cue::DisabledSpanish
+                || cue_ == Cue::DistinctiveFrench || cue_ == Cue::DistinctiveSpanish)
+            && std::none_of(raw_.begin() + 1, raw_.end(), unicode::isAsciiUpper))
+            adjacent = FunctionCue::DisabledWord;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
     } else if (cue_ == Cue::FrenchPluralPassive) {
         // A separate label may be an English verb. Only infer plural

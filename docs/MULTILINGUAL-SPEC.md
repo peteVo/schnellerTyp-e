@@ -93,8 +93,18 @@ literal. An exact plain dictionary entry can support abstention at
 a lower frequency than a spelling needing accents. A short common
 German word such as `fast` can also carry a German cue if it competes
 with the enabled languages. A stronger competing spelling can still win. Consecutive
-shared words cannot extend the cue again. A sentence boundary or focus
-reset clears it. No previous text is stored in the cue.
+shared words cannot extend this general protection again.
+
+One narrower check handles competing accent placements across a
+preposition and article. A distinctive word of at least five letters
+in the disabled language can precede `de`, `en` or `a` and then `la`
+or `un`. Require one space between each pair. For the lowercase word after
+that article, the extra check requires a confident, differently
+accented spelling in the other language with a score of at least
+4.50 Zipf within 0.55 of the enabled score or higher. This can keep
+`ciudad de la region` literal in French/English, even if a switch to
+French was intended. A sentence boundary or focus reset clears the cue.
+No previous text is stored in it.
 
 In the French and Spanish pairwise modes, a less frequent word can
 also identify the other language if it has no competing entry in

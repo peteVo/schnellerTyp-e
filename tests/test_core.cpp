@@ -599,6 +599,27 @@ void testCombinedProfiles()
     spanish->reset();
     checkTrue("auto-es-en/focus reset drops option context", typeKeys(*spanish, U"manana ") == U"mañana ");
     auto french = registry.create("auto-fr-en");
+    check("French pair protects Spanish through a preposition and article",
+          U"Ciudad de la region. Ubicado en la region. ", U"Ciudad de la region. Ubicado en la region. ", *french);
+    check("Spanish pair protects French through a preposition and article",
+          U"Maison de la region. Ouverture de la television. ",
+          U"Maison de la region. Ouverture de la television. ", *spanish);
+    check("French pair still recognizes French after shared connectors",
+          U"Maison de la region. ", U"Maison de la région. ", *french);
+    check("Spanish pair still recognizes Spanish after shared connectors",
+          U"Ciudad de la region. ", U"Ciudad de la región. ", *spanish);
+    check("French pair connector cue ends after the article",
+          U"Ciudad de la la region. Ciudad de  la region. Ciudad de la  region. ",
+          U"Ciudad de la la région. Ciudad de  la région. Ciudad de la  région. ", *french);
+    check("French pair connector needs a nearby word", U"Ciudad  de la region. Ciudad. De la region. ",
+          U"Ciudad  de la région. Ciudad. De la région. ", *french);
+    check("French pair allows an unrelated switch", U"Ciudad de la securite. ",
+          U"Ciudad de la sécurité. ", *french);
+    check("Spanish pair protects explicit accents", U"Maison de la région. ",
+          U"Maison de la région. ", *spanish);
+    typeKeys(*french, U"Ciudad de ");
+    french->reset();
+    check("Connector protection ends on reset", U"la region. ", U"la région. ", *french);
     check("French mode keeps German quantifier", U"Wenn alle gehen. Nur alles zusammen. ",
           U"Wenn alle gehen. Nur alles zusammen. ", *french);
     check("French mode recognizes German digraph context", U"Fuer alle. Ueber fast alles. ",

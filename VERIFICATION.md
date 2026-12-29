@@ -223,6 +223,61 @@ and supply the preposition even when an English article was intended.
 These switches remain a limitation. No switch result contributes
 to the passage accuracy scores.
 
+### Qt pause comparison results
+
+At `fbb7841` the [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52619839376/job/162831254956)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52619845504/job/162831276530)
+each passed 424 desktop checks, 18 pause checks per engine and
+15 dummy password transitions per engine in both Qt and Chromium.
+In all 24 extra pause cycles the normal field reported selection
+then clear between `pause_start` and `pause_clear_verified`. The time
+from invoking pause to the clear callback ranged from 23.36 to
+24.72 ms including the 20 ms key delay. No abort in those cycles.
+The intermittent Qt abort remains unexplained.
+
+On the separate Spanish comparison, installed GTK left `@example.org`
+and `manan@example.org`. Unmodified GTK 5.1.8 left `example.org` and
+`@example.org`. The Arch PR duplicated the first letter. All four
+private comparisons passed 207/207. Keep the installed frontend gate.
+
+### Round thirty-six results
+
+At `6271ee2` the 54 strict files still returned exit 1 with 13 passing.
+Round4 Spanish rose to 127/160. Short Spanish and short European
+rose to 5/10 and 6/10. No new losses. Relative to `5b782af`, 297 passages became
+exact and two regressed. Of 513 misses, 476 were positives, 27 ambiguity
+cases and ten disabled-language cases. All literals and recoveries passed.
+The public test gained two French words (659/1,016 in French/English,
+644 in European) and one Spanish word (581/822 in Spanish/English, 578
+in European). No other public changes.
+
+### Round thirty-seven development
+
+An early attempt to protect the disabled language across a preposition
+and article broke the existing repeated connector check. Restrict the
+extra veto to competing accent placements. Short opening words also
+caused two losses on Spanish training text. Require at least five
+letters with no internal capitals and direct adjacency at each step.
+
+In the public three-word development replay, unwanted edits to Spanish
+in French/English fell from 75 to 67 and edits to French in Spanish/English
+from 50 to 48. No other scores changed. On the training partition,
+filter to a three-word prefix ending in a supported preposition and
+article. The revision prevented 45 edits on 5,326 Spanish examples
+and 18 on 2,601 French examples. No changes on twelve German cases.
+There were no matching English examples. No losses in this diagnostic.
+
+An abrupt switch can still be missed. Combine five foreign opening words,
+three prepositions and two articles per mode with every primary accent
+spelling scoring at least 4.00 Zipf, keeping the highest per key.
+Results matched the parent on 47,940 French and 36,300 Spanish controls
+outside the group with competing accents. In the 570 probes per mode
+with different accents, the engine kept 150 more French and 210 more
+Spanish inputs plain across five and seven spellings respectively.
+These are losses if the writer intended to change languages. Explicit
+accents remain available. These constructed probes do not measure the
+frequency of such switches in ordinary writing.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

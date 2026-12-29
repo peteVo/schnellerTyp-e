@@ -55,11 +55,12 @@ private:
     };
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, SpanishCount, SpanishCountOrDegree,
-        SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject
+        SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
+        DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
-    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, int score) const;
+    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, const Candidate& proposed) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);
     EngineResult finishWord(const KeyEvent& event);
