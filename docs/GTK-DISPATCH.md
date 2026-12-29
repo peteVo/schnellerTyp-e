@@ -262,3 +262,37 @@ frontend needs to complete earlier GTK dispatch before admitting the next
 request and invalidate outstanding work on focus loss. A separate delivery
 outcome is still required for transport interruption. Keep the installed
 test and the disconnect requirements unchanged.
+
+## Separate Qt Wayland abort diagnostic (opt in)
+
+For a disposable Ubuntu 24.04 runner with the Linux input-method job's
+desktop dependencies, Python-enabled GDB and permission to debug its own
+child, use a local RelWithDebInfo build. Matching local debug symbols for
+Qt Wayland, libwayland-client, libc and Fcitx Qt improve attribution.
+Do not change ptrace policy, global core handling or keyboard settings.
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_INSTALL_PREFIX=/usr -DSCHNELLERTYPE_BUILD_APP=OFF \
+  -DSCHNELLERTYPE_BUILD_FCITX5=ON -DSCHNELLERTYPE_WERROR=ON \
+  -DSCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON
+cmake --build build --parallel 2
+ST_TEST_QT_GDB=1 python3 -m unittest discover -s tests -p test_qt_crash_stack.py
+python3 tools/verify-linux-desktop.py --build-dir build --clients qt-wayland \
+  --standalone --automatic-profiles --trace-input --qt-crash-stack
+```
+
+This standalone diagnostic changes timing. Keep the ordinary client gate
+and its first failure. No automatic retry. Only the harness's own Qt probe
+runs under GDB. The reported PID is the editor, not GDB. Inspect
+`qt-wayland.log` in the printed scratch directory alongside `input-trace.json`,
+`context.json`, `results.json` and the private Sway and Fcitx logs. The
+debugger replaces the editor console log with the PID and, on a signal
+stop, its monotonic time, signal and bounded backtraces. The stopped
+thread comes first, up to 12 threads and 40 frames each. Only module
+basenames, symbol prefixes and line numbers are retained. A question
+mark or line 0 means information is unavailable. No debugger arguments,
+locals, memory, raw console or core dump are collected. The existing
+trace is synthetic. Never point this at user applications or profiles.
+A SIGABRT stop yields debugger exit 134 and the harness reports editor
+status -6. Preserve that failure even if a valid snapshot remains.

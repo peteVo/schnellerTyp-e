@@ -281,3 +281,7 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
   Missing profiles require explicit replacement. Reload clean application
   lists without replacing drafts. Separate campaign composition regression
   isolated in scratch only, see docs/DEVELOPMENT-LOG.md.
+
+- R01/R10 diagnostic only — opt-in Qt Wayland first-signal stacks for
+  the scratch editor. See docs/GTK-DISPATCH.md. Native ordering, language
+  quality, physical device tests and exact release gates remain open.

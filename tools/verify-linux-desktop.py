@@ -72,9 +72,36 @@ def require_desktop(sway, fcitx):
             raise RuntimeError(f"Private {name} exited with status {status}. See {name}.log")
 
 
+def start_qt_debugger(build, output, env, trace_input):
+    """Launch only this run's Qt probe. Never attach to another process."""
+    debugger = shutil.which("gdb")
+    if not debugger:
+        raise RuntimeError("--qt-crash-stack requires Python-enabled GDB")
+    report = output / "qt-wayland.log"
+    private = dict(env, ST_QT_REPORT=str(report), QT_QPA_PLATFORM="wayland", DEBUGINFOD_URLS="")
+    if trace_input:
+        private["SCHNELLERTYPE_TRACE_SCRATCH_FOCUS"] = "1"
+    command = [debugger, "-nx", "-batch", "-iex", "set auto-load off",
+               "-iex", "set startup-with-shell off", "-iex", "set disable-randomization off",
+               "-ex", "starti", "-x", str(Path(__file__).with_name("qt-scratch-gdb.py")),
+               "--args", str(build / "schnellertype_qt_probe"), str(output / "qt-wayland.json")]
+    # GDB's raw console may contain arguments, paths and source text.
+    process = subprocess.Popen(command, env=private, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    process.qt_report = report
+    return process
+
+
 def require_editor(process, client):
     status = process.poll()
     if status is not None:
+        report = getattr(process, "qt_report", None)
+        if isinstance(report, Path):
+            if not report.is_file():
+                raise RuntimeError(f"Qt debugger startup failed (status {status}). Check GDB Python and ptrace permissions.")
+            crash = re.search(r"^SIG[A-Z]+ status=(-[0-9]+) ", report.read_text(), re.MULTILINE)
+            if crash:
+                status = int(crash[1])
         raise RuntimeError(f"{client} scratch editor exited with status {status}. See {client}.log")
 
 
@@ -215,7 +242,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
             gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
-            gtk_transitions=False):
+            gtk_transitions=False, qt_crash_stack=False):
     processes = []
     logs = []
     results = []
@@ -429,7 +456,11 @@ Layout=
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
                 if trace_input and name == "qt-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
-            application = start(command, name)
+            if qt_crash_stack and name == "qt-wayland":
+                application = start_qt_debugger(build, output, env, trace_input)
+                processes.append(application)
+            else:
+                application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")
                 connection = websocket.create_connection(endpoint, suppress_origin=True, timeout=5)
@@ -1070,8 +1101,11 @@ Layout=
                 check("typing after paste", "normal", pasted + " hôm ", pasted + " hoom ")
                 clear()
                 type_text("coffee hoom")
+                editor_pid = application.pid
+                if qt_crash_stack:
+                    editor_pid = int(application.qt_report.read_text().splitlines()[0].removeprefix("pid="))
                 def find_client(node):
-                    if node.get("pid") == application.pid or (browser and node.get("focused") and node.get("pid")):
+                    if node.get("pid") == editor_pid or (browser and node.get("focused") and node.get("pid")):
                         return node
                     for child in node.get("nodes", []) + node.get("floating_nodes", []):
                         found = find_client(child)
@@ -1145,6 +1179,8 @@ Layout=
             except subprocess.TimeoutExpired:
                 application.terminate()
                 application.wait(timeout=5)
+            if qt_crash_stack and application.returncode:
+                require_editor(application, client)
             time.sleep(0.3)
         require_desktop(sway, fcitx)
     except Exception as error:
@@ -1198,6 +1234,8 @@ def main():
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
+    parser.add_argument("--qt-crash-stack", action="store_true",
+                        help="Run only the synthetic Qt Wayland client under Python-enabled GDB")
     parser.add_argument("--trace-input", action="store_true",
                         help="Record command timing and GTK delivery on the private scratch desktop")
     parser.add_argument("--verify-settings", action="store_true",
@@ -1220,6 +1258,11 @@ def main():
                         help="Exercise the experimental native text-input protocol instead of toolkit modules")
     parser.add_argument("--session", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.qt_crash_stack:
+        if args.clients != ["qt-wayland"]:
+            parser.error("--qt-crash-stack requires --clients qt-wayland alone")
+        if not shutil.which("gdb"):
+            parser.error("--qt-crash-stack requires Python-enabled GDB")
     if not 0 <= args.password_repeats <= 100:
         parser.error("password repetitions must be between 0 and 100")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
@@ -1253,7 +1296,7 @@ def main():
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
                 gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
-                gtk_transitions=args.gtk_transitions)
+                gtk_transitions=args.gtk_transitions, qt_crash_stack=args.qt_crash_stack)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1278,6 +1321,7 @@ def main():
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
+                             *(["--qt-crash-stack"] if args.qt_crash_stack else []),
                              *(["--trace-input"] if args.trace_input else []),
                              *(["--verify-settings"] if args.verify_settings else []),
                              *(["--gtk-sync"] if args.gtk_sync else []),

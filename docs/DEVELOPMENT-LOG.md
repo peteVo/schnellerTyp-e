@@ -1315,3 +1315,22 @@ This candidate also yielded `Libro de Straße` for `Libro de Strasse`
 in an extra exploratory contrast. If Strasse is a name here this is wrong.
 Keep this a handoff for review of ambiguous name versus noun intent,
 without changing the campaign, this draft's scorer or any assertion.
+
+### Dec 29 — first-stop Qt diagnostic after e20e8cf
+
+The Ubuntu 52487694434 Qt abort needs a stack. Opt-in child GDB now
+records bounded symbol names and line numbers with no external attach,
+auto-loaded scripts, online symbol service or raw debugger output.
+Local GDB 16.3 fixture retained exits 0 and 23, SIGABRT as -6, both
+threads and the 40-frame cutoff without path, argument or stderr
+canaries. Python discovery with ST_TEST_QT_GDB=1 passed 62/62. The
+isolated Debian Qt 6.8.2 Wayland addon command with --trace-input and
+--qt-crash-stack passed 48/48 including mouse placement, repeat, pause
+and resume. A broken pipe followed the last check without an editor
+abort. This is instrumentation evidence only. No default CI changes.
+
+R00–R17 self-review found no new reproducible product fault in this
+slice. Do not close the installed GTK ordering gate, infer a Qt crash
+cause without a failing stack, change R11 thresholds or certify physical
+Windows/Omarchy/macOS behavior. The campaign composition handoff remains
+separate in draft 10. No new hosted matrix for the opt-in diagnostic.
