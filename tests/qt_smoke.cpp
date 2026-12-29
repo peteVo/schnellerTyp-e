@@ -27,6 +27,7 @@
 #include <QQuickWindow>
 #include <QScopedValueRollback>
 #include <QTemporaryDir>
+#include <QTemporaryFile>
 #include <QTimer>
 #include <algorithm>
 #include <cmath>
@@ -892,6 +893,52 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                     check("reset the isolated word list", controller.saveLiteralWordList(QString()).isEmpty());
                     preferences->setProperty("section", QStringLiteral("languages"));
                 }
+                // Exercise the real editor model even on a no-hook desktop where
+                // the Windows-only page is hidden. Never write application rules.
+                {
+                    auto* apps = window->findChild<QQuickItem*>(QStringLiteral("applicationsPage"));
+                    auto* combo = window->findChild<QQuickItem*>(QStringLiteral("applicationMode"));
+                    auto* stage = window->findChild<QQuickItem*>(QStringLiteral("stageApplicationRule"));
+                    check("application profile reload fixture", apps && combo && stage);
+                    if (apps && combo && stage) {
+                        const auto rules = Settings::configDirectory() + QStringLiteral("/rules/");
+                        QTemporaryFile earlier(rules + QStringLiteral("aa-XXXXXX.json"));
+                        QTemporaryFile chosen(rules + QStringLiteral("zz-XXXXXX.json"));
+                        const auto addProfile = [](QTemporaryFile& file, const QByteArray& id) {
+                            const QByteArray data = R"({"id":")" + id
+                                + R"(","rules":[{"trigger":"zz","replacement":"z"}]})";
+                            const bool ok = file.open() && !file.fileName().isEmpty() && file.write(data) == data.size();
+                            file.close();
+                            return ok;
+                        };
+                        check("write synthetic selected profile", addProfile(chosen, "chosen"));
+                        controller.reloadCustomRules();
+                        const QString id = QStringLiteral("custom:chosen");
+                        const QVariant row = QVariantMap{{"image", "scratch.exe"}, {"mode", id}};
+                        check("open custom mode by ID", QMetaObject::invokeMethod(apps, "edit", Q_ARG(QVariant, row))
+                              && combo->property("currentValue") == id);
+                        const auto before = combo->property("currentIndex").toInt();
+                        check("insert an earlier synthetic profile", addProfile(earlier, "earlier"));
+                        controller.reloadCustomRules();
+                        check("reorder preserves the selected ID without making the editor dirty",
+                              combo->property("currentValue") == id && combo->property("currentIndex").toInt() > before
+                              && !apps->property("editorChanged").toBool());
+                        check("remove selected synthetic profile", chosen.remove());
+                        controller.reloadCustomRules();
+                        check("missing profile blocks staging without silently selecting a replacement",
+                              combo->property("currentIndex").toInt() == -1 && !stage->isEnabled()
+                              && !apps->property("editorChanged").toBool());
+                        QMetaObject::invokeMethod(apps, "stage");
+                        check("missing mode cannot enter the draft", !apps->property("dirty").toBool());
+                        check("explicit pass-through recovers a missing mode",
+                              QMetaObject::invokeMethod(combo, "activated", Q_ARG(int, 0))
+                              && combo->property("currentValue") == QStringLiteral("literal")
+                              && stage->isEnabled() && apps->property("editorChanged").toBool());
+                        QMetaObject::invokeMethod(apps, "clearEditor");
+                        check("remove earlier synthetic profile", earlier.remove());
+                        controller.reloadCustomRules();
+                    }
+                }
                 if (controller.applicationRulesSupported()) {
                     window->setProperty("page", QStringLiteral("applications"));
                     auto* image = window->findChild<QQuickItem*>(QStringLiteral("applicationImage"));
@@ -946,6 +993,10 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                               && controller.applicationRules().size() == 1);
                         const QVariantMap newer{{QStringLiteral("newer.exe"), QStringLiteral("fr")}};
                         check("second writer changes application rules", saved.saveWindowsApplicationRules(newer));
+                        controller.reloadCustomRules();
+                        check("reload preserves a staged list and its conflict baseline",
+                              apps && apps->property("dirty").toBool()
+                              && apps->property("saved").toList() != controller.applicationRules());
                         activate(apply);
                         check("Apply protects newer rules and keeps the draft", apps && apps->property("error").toBool()
                               && apps->property("dirty").toBool() && saved.windowsApplicationRules() == newer);
@@ -987,6 +1038,15 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                             activate(stage);
                             activate(apply);
                             check("restore synthetic application canary", saved.windowsApplicationRules() == savedRules);
+                            check("external writer changes the clean rule list", saved.saveWindowsApplicationRules(newer));
+                            controller.reloadCustomRules();
+                            check("reload refreshes clean saved and draft rules together",
+                                  apps && !apps->property("dirty").toBool()
+                                  && apps->property("saved").toList() == controller.applicationRules()
+                                  && apps->property("draft").toList() == controller.applicationRules()
+                                  && saved.windowsApplicationRules() == newer);
+                            check("restore after external reload", saved.saveWindowsApplicationRules(savedRules));
+                            controller.reloadCustomRules();
                         }
                     }
                 }

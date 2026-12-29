@@ -1282,3 +1282,36 @@ Private headless Sway verify-linux-desktop.py --clients gtk-wayland
 discovery 60/60. Windows-only checks and exact build evidence tracked
 on draft 10. Session shutdown, real notification area and device behavior
 remain outside this test.
+
+### Dec 29 — application profile identity at reload
+
+At f872d9c, the no-hook editor failed both reorder and removal checks.
+The smoke creates temporary JSON profiles in isolated settings, opens
+the later ID, inserts a profile before it and removes the selected file.
+Use IDs for original and selected mode, derive the index and reject staging
+on mismatch. Only an explicit activation selects another ID. Diagnostics
+Reload rules synchronizes Windows settings before rebuilding engines and
+refreshes a clean list. Preserve pending input, staged lists and the original
+conflict baseline. Self-review included the missing-mode label, stage action
+and mode selection, with no capture. Linux app CTest 25/25, light smoke
+431 checks, Python discovery 60/60. Linux exercises the actual hidden QML
+model. Windows exercises the visible adapter and second-writer cases.
+
+### Separate campaign investigation, no campaign changes
+
+Scratch Linux Fcitx 5.1.12 using the existing native build with separately
+compiled revision-specific engine objects and diagnostic output before
+tests/test_fcitx5.cpp:677. Both e00552b and e5ce5da produced editor
+`très interessant Strasse `, FR+EN, saved test.editor=auto-fr-en and
+default label DE+EN. Only the client text changed from `tres Straße `
+(181/181) to `tres Strasse ` (180/181).
+
+At e5ce5da in src/core/auto/AutoRuleEngine.cpp:1236, replacing only the
+final disjunct `cue_ == Cue::DisabledFrenchOrSpanish` with
+`(cue_ == Cue::DisabledFrenchOrSpanish && !entry.foldedGerman)` restored
+181/181 adapter and 523/523 core checks, including Raeder and Koerner.
+The shared disabled cue vetoed even a case-fold-equivalent sharp S.
+This candidate also yielded `Libro de Straße` for `Libro de Strasse`
+in an extra exploratory contrast. If Strasse is a name here this is wrong.
+Keep this a handoff for review of ambiguous name versus noun intent,
+without changing the campaign, this draft's scorer or any assertion.

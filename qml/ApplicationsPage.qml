@@ -12,17 +12,34 @@ RetroScrollView {
     property var saved: App.applicationRules()
     property var draft: saved
     property string editing: ""
-    property int originalModeIndex: -1
+    property string originalModeId: "literal"
+    property string selectedModeId: "literal"
+    readonly property bool validMode: modePicker.currentValue === selectedModeId
     property string message: ""
     property bool error: false
     readonly property bool unsavedRules: dirty || editorChanged
     readonly property bool editorChanged: editing.length
-        ? image.text !== editing || modePicker.currentIndex !== originalModeIndex
+        ? image.text !== editing || selectedModeId !== originalModeId
         : image.length > 0
     readonly property bool pendingRule: image.length > 0 || editing.length > 0
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(saved)
     readonly property var matches: draft.filter(rule => rule.image.toLocaleLowerCase().includes(search.text.trim().toLocaleLowerCase()))
     readonly property var modes: [{id: "literal", name: qsTr("Pass through")}].concat(App.languages)
+
+    Connections {
+        target: App
+        function onCustomRulesChanged() {
+            if (!App.applicationRulesSupported || apps.dirty || apps.pendingRule)
+                return
+            const latest = App.applicationRules()
+            if (JSON.stringify(latest) !== JSON.stringify(apps.saved)) {
+                apps.saved = latest
+                apps.draft = latest
+                apps.message = ""
+                apps.error = false
+            }
+        }
+    }
 
     function modeName(id) {
         const mode = modes.find(item => item.id === id)
@@ -38,20 +55,22 @@ RetroScrollView {
         }
         editing = rule.image
         image.text = rule.image
-        originalModeIndex = modePicker.indexOfValue(rule.mode)
-        modePicker.currentIndex = originalModeIndex
+        originalModeId = rule.mode
+        selectedModeId = rule.mode
     }
 
     function clearEditor() {
         editing = ""
         image.clear()
-        modePicker.currentIndex = 0
+        selectedModeId = "literal"
         error = false
         message = ""
     }
 
     function stage() {
-        const row = {image: image.text.trim(), mode: modePicker.currentValue}
+        if (!validMode)
+            return
+        const row = {image: image.text.trim(), mode: selectedModeId}
         const next = draft.filter(rule => rule.image !== editing)
         if (next.some(rule => rule.image.toLocaleLowerCase() === row.image.toLocaleLowerCase())) {
             error = true
@@ -188,6 +207,9 @@ RetroScrollView {
                     model: apps.modes
                     textRole: "name"
                     valueRole: "id"
+                    currentIndex: model.findIndex(mode => mode.id === apps.selectedModeId)
+                    onActivated: index => apps.selectedModeId = model[index].id
+                    displayText: apps.validMode ? currentText : qsTr("Mode missing · choose a replacement")
                     Accessible.name: qsTr("Application typing mode")
                 }
             }
@@ -196,7 +218,7 @@ RetroScrollView {
                 RetroButton {
                     objectName: "stageApplicationRule"
                     text: apps.editing.length ? qsTr("Update rule") : qsTr("Add rule")
-                    enabled: image.text.trim().length > 0 && modePicker.currentIndex >= 0
+                    enabled: image.text.trim().length > 0 && apps.validMode
                     onClicked: apps.stage()
                 }
                 RetroButton {

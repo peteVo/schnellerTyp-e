@@ -675,6 +675,8 @@ void AppController::openConfigDirectory()
 
 void AppController::reloadCustomRules()
 {
+    if (applicationRulesSupported())
+        settings_.sync();
     const QString configDir = Settings::configDirectory();
 
     LoadReport report;

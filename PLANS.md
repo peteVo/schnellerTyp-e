@@ -276,3 +276,8 @@ GOAL.md is complete only after every implementable R00–R17 task is verified, a
   settings edits. Preserve drafts through hide/reveal. Include an active
   native application ID editor before the table model receives the change.
   See docs/RETRO-ACCEPTANCE.md for the manual replay and limitations.
+
+- R06/R07 Dec 29 — preserve application mode IDs on profile reload.
+  Missing profiles require explicit replacement. Reload clean application
+  lists without replacing drafts. Separate campaign composition regression
+  isolated in scratch only, see docs/DEVELOPMENT-LOG.md.
