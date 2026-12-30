@@ -115,6 +115,20 @@ def require_clear_before_preedit(trace, *, expected_length=1):
     raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
+def require_gtk_commit_focus(trace, expected_length):
+    """A focus change during insertion must not commit the old preedit again."""
+    events = []
+    for line in trace.splitlines():
+        edit = re.match(r"^scratch-edit \d+ normal length=(\d+)\b", line)
+        move = re.match(r"^scratch-commit-focus \d+ (\w+)$", line)
+        if edit and (events or int(edit[1])):
+            events.append(int(edit[1]))
+        elif move:
+            events.append(move[1])
+    if events != [expected_length, "second"]:
+        raise RuntimeError(f"Expected one insertion followed by nested focus transfer, observed {events}")
+
+
 def require_gtk_reply_route(trace, comparison, tabs):
     """Verify actual signal delivery even when the daemon can decline batching."""
     route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
@@ -181,7 +195,8 @@ def wait_for_browser_debugger(process, profile, log):
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False, qt_pause_repeats=0,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
-            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False):
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
+            gtk_commit_focus=False):
     processes = []
     logs = []
     results = []
@@ -209,7 +224,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         private_module = (private_dir / "out/gtk3/im-fcitx5.so").resolve(strict=True)
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
                  "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
-                 "FCITX_ENABLE_SYNC_MODE", "SCHNELLERTYPE_GTK_BATCH"):
+                 "FCITX_ENABLE_SYNC_MODE", "SCHNELLERTYPE_GTK_BATCH", "SCHNELLERTYPE_GTK_COMMIT_FOCUS"):
         env.pop(name, None)
     if gtk_sync:
         env["FCITX_ENABLE_SYNC_MODE"] = "1"
@@ -368,6 +383,8 @@ Layout=
                         command.insert(1, "SCHNELLERTYPE_GTK_BATCH=1")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
+                    if gtk_commit_focus:
+                        command.insert(1, "SCHNELLERTYPE_GTK_COMMIT_FOCUS=1")
                 if trace_input and name == "qt-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
             application = start(command, name)
@@ -586,14 +603,23 @@ Layout=
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
-                    if gtk_focus:
+                    if gtk_focus or gtk_commit_focus:
                         set_mode("auto")
                         clear("normal")
-                        # Tab ends the burst. Never queue typing across the focus boundary.
-                        deliver({"text": "hoom"}, {"key": "Tab"})
+                        # End at the commit. Never queue typing across the focus boundary.
+                        expected = "hôm " if gtk_commit_focus else "hôm"
+                        label = "Commit focus" if gtk_commit_focus else "Queued Tab"
+                        if gtk_commit_focus:
+                            offset = replacement_offset()
+                            deliver({"text": "hoom "})
+                        else:
+                            deliver({"text": "hoom"}, {"key": "Tab"})
                         wait_for(state, lambda value: value["focus"] == "second", timeout=3)
-                        check(f"Queued Tab commits once {attempt}", "normal", "hôm")
-                        check(f"Queued Tab leaves destination empty {attempt}", "second", "")
+                        check(f"{label} commits once {attempt}", "normal", expected)
+                        check(f"{label} leaves destination empty {attempt}", "second", "")
+                        if gtk_commit_focus:
+                            require_gtk_commit_focus(replacement_trace(offset), len(expected))
+                            check(f"Commit focus clears preedit {attempt}", "normalPreedit", "")
                         if state()["focus"] != "second":
                             raise RuntimeError("Lost scratch destination before independent input")
                         type_text("tooi ")
@@ -601,7 +627,7 @@ Layout=
                         clear("second")
                         send({"key": "Tab", "shift": True})
                         wait_for(state, lambda value: value["focus"] == "normal", timeout=3)
-                        check(f"Source unchanged after returning {attempt}", "normal", "hôm")
+                        check(f"Source unchanged after returning {attempt}", "normal", expected)
                         continue
                     if gtk_spanish_clear:
                         if engine == "addon":
@@ -1015,6 +1041,7 @@ Layout=
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,
+                "gtk_commit_focus": gtk_commit_focus,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -1066,6 +1093,8 @@ def main():
                         help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
     parser.add_argument("--gtk-focus", action="store_true",
                         help="Queue a word ending in Tab, then verify both scratch fields")
+    parser.add_argument("--gtk-commit-focus", action="store_true",
+                        help="Move focus inside GTK insertion and check for a second commit")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -1093,7 +1122,10 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
-    if args.gtk_focus and (not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
+    if args.gtk_commit_focus and (not args.trace_input or args.gtk_focus):
+        parser.error("Commit focus requires a separate traced GTK comparison without Tab")
+    if (args.gtk_focus or args.gtk_commit_focus) and (
+            not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
         parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
     if args.session:
@@ -1106,7 +1138,8 @@ def main():
                 qt_pause_repeats=args.qt_pause_repeats,
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
-                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus)
+                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
+                gtk_commit_focus=args.gtk_commit_focus)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1138,6 +1171,7 @@ def main():
                              *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
                              *(["--gtk-focus"] if args.gtk_focus else []),
+                             *(["--gtk-commit-focus"] if args.gtk_commit_focus else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--qt-pause-repeats", str(args.qt_pause_repeats),
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],

@@ -33,6 +33,18 @@ class PauseReplayTest(unittest.TestCase):
 
 
 class ReplyRouteTest(unittest.TestCase):
+    def test_commit_can_move_focus_inside_the_edit(self):
+        verify = desktop["require_gtk_commit_focus"]
+        edit = "scratch-edit 11 normal length=4 cursor=0\n"
+        move = "scratch-commit-focus 12 second\n"
+        clear = "scratch-edit 13 normal length=0 cursor=0\n"
+        verify(clear + edit + move, 4)
+        for trace in (edit, move, move + edit, edit + edit + move, edit + move + edit,
+                      edit + move * 2, edit + move + clear, edit + move.replace("second", "none"),
+                      edit.replace("length=4", "length=3") + move):
+            with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "focus"):
+                verify(trace, 4)
+
     def test_require_the_actual_gtk_reply_path(self):
         verify = desktop["require_gtk_reply_route"]
         for variant, route, action in (("serialized", "signal", "forwarded"), ("batched", "reply", "returned")):

@@ -397,6 +397,36 @@ European 2,442, up four each. Spanish/English restored 2,151/2,909,
 European 2,121, up five each. Plain edits stayed at 9, 13, 48 and
 54 respectively. Other native counts held.
 
+### Round forty results
+
+At `0e59d63` one more Spanish passage in the short-word report was
+exact, 6/10. No new failures. All three local builds reported 13/54,
+exit 1. Across 8,184 cases, 475 positive, 27 ambiguous and eight
+disabled-language misses remain. All literal and recovery cases passed.
+On the separate three-word public test, French/English restored
+660/1,016, Spanish/English 583/822, European 647 and 580 respectively.
+Both French counts gained one, both Spanish counts two. No change
+to plain edits, disabled languages or German.
+
+An offline spelling experiment used [these French and Spanish
+dictionaries](https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries)
+to check words with exactly two competing forms in the frequency data.
+Approximate membership with dictionary roots and one prefix or suffix.
+Exclude lowercase and title-case dictionary matches for the plain
+form, and competing English, German or other Romance frequency entries.
+Require a lowercase word of at least four letters, accent score at
+least 300 and at least the raw score. Exclude î and û variants.
+Require the preceding word to score at least 375 and lead other
+languages by 80. Apply only to unchanged native output.
+
+On training windows this added 93 correct French restorations and
+eight unwanted changes per applicable mode. Spanish gained 80 and
+lost ten. On development text French gained eleven with no losses,
+but ten were ligatures and existing tests protect plain spellings.
+Spanish gained four and lost two. Missing a dictionary match cannot
+rule out a valid spelling. Rejected before test evaluation. No
+external dictionary, derived table or runtime dependency added.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1102,6 +1132,32 @@ and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52725629744/job/1
 each passed 207/207 separate-signal and 72/72 batched checks. The
 focus comparison recorded six explicit forwarded presses in the
 first case and six returns after a commit in the second.
+
+Both Ubuntu jobs at 3374837 and all four Linux jobs at 0e59d63
+also verified these counts with sync unset. At 0e59d63 both Ubuntu
+jobs passed the 424 checks, 30 Qt focus transitions and twelve pause
+cycles each, then lost the entire local part of the address on the
+installed client. The Arch branch produced `hômhôm ` on replacement.
+
+### GTK focus inside insertion
+
+The addon commits text before clearing preedit. An application may
+move focus from its changed signal while the commit is still on the
+stack. GTK's [focus-out handler](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L890-L924)
+can itself commit preedit. Test this separately from unhandled Tab.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland \
+  --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus \
+  --key-delay-ms 5 --trace-input
+```
+
+Run separately with `--gtk-sync`. Queue only `hoom `. The private GTK
+editor moves focus inside its first nonempty insertion. Require one
+four-character edit, confirmed transfer, exact text, empty destination
+and empty preedit. Verify focus before independent typing. Return to
+the source to verify its contents again. The private module comparisons
+include the same scenario. No application setting changes.
 
 ## December 20 follow-up
 

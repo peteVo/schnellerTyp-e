@@ -17,6 +17,7 @@ struct State {
     bool traceInput;
     bool failed = false;
     bool clearPending = false;
+    bool movingFocus = false;
 
     void publish();
 };
@@ -65,6 +66,22 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "scratch-selection %lld normal start=%d end=%d\n",
                          static_cast<long long>(g_get_monotonic_time()), start, end);
         }), nullptr);
+        if (g_strcmp0(g_getenv("SCHNELLERTYPE_GTK_COMMIT_FOCUS"), "1") == 0) {
+            // Model an editor that advances on insertion, before the IM's
+            // commit callback returns. Never redirect subsequent typing.
+            g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer data) {
+                auto& editor = *static_cast<State*>(data);
+                if (editor.movingFocus || !gtk_entry_get_text_length(entry)
+                    || !gtk_widget_has_focus(editor.normal))
+                    return;
+                editor.movingFocus = true;
+                gtk_widget_grab_focus(editor.second);
+                editor.movingFocus = false;
+                std::fprintf(stderr, "scratch-commit-focus %lld %s\n",
+                             static_cast<long long>(g_get_monotonic_time()),
+                             gtk_widget_has_focus(editor.second) ? "second" : "none");
+            }), &state);
+        }
     }
     g_signal_connect(state.normal, "preedit-changed", G_CALLBACK(+[](GtkEntry*, const gchar* text, gpointer data) {
         auto& current = *static_cast<State*>(data);

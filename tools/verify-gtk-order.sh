@@ -66,6 +66,7 @@ compare_bursts() {
     compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
     compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
     compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
+    compare commit-focus --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --key-delay-ms 5 || status=1
 }
 status=0
 compare_bursts

@@ -63,7 +63,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect Ubuntu traces on bb2688f. Both installed and unchanged 5.1.8 runs lost the local part of the address. Verify Arch callback delivery at 0687680 and distinguish returned Tab from an explicit forward.
 - [x] Inspect both distributions at 0687680. Both Arch jobs at 3374837 verified each returned Tab follows its own batched commit and six separate-signal forwards.
 - [x] Round forty extends adjacent grammatical evidence for French prepositions and Spanish comparatives. Compare number agreement, language switches, resets and protected words before evaluating independent sets.
-- [ ] Check the two Ubuntu jobs at 3374837, round forty frozen reports, native kits and both CI runs. Update #9 and the candidate record.
+- [x] Check the two Ubuntu jobs at 3374837, round forty frozen reports, native kits and both CI runs. Updated #9 at 0e59d63. Installed GTK still failed and 13/54 language reports passed.
+- [ ] Test a focus transfer inside GTK insertion. Compare installed asynchronous and synchronous clients, unchanged 5.1.8, ordered signals and batched replies. Keep queued Tab, selection and address checks independent.
 
 ## December 22 follow-up
 

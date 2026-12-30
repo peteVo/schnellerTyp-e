@@ -78,12 +78,18 @@
 - Core 16/16 and both Windows kits 29/29 plus 25 synthetic repeats each. Stage and extraction 427 checks each with capture stopped, 78 and 82 x64 images verified, 204 PNGs identical. All three strict replays 13/54, exit 1. MinGW ZIP 45,507,376 bytes SHA-256 `8f3394a724ef52e984bcace9d215009422d95fa8dcf14e30aad9776d7b312e16`. MSVC ZIP 50,720,308 bytes SHA-256 `c2996fe39f7871e0eacbcd396fb31c8f2ba792e2d6f7ef67416090ff38dc319e`.
 - Next compare the confirmed transport paths in CI and continue the separate language experiment. Installed GTK, Qt aborts and quality remain open. No physical acceptance, live hook, merge or publication.
 
-### 2026-12-30 — R13 adjacent grammatical evidence
+### 2026-12-30 — R11 adjacent grammatical evidence
 
 - Parent `3374837757f04ee1bcb54c0cc283a9aacc9103fa`. Both Arch jobs passed the [new callback assertions](../VERIFICATION.md#comparing-gtk-callback-delivery). The Ubuntu runs at 0687680 failed the original Tab assertion, installed Spanish clear and unchanged frontend controls. The PR also duplicated part of the Vietnamese replacement. Ubuntu at 3374837 still pending.
 - [Round forty](../VERIFICATION.md#round-forty-development) split the two languages' short-word logic. New tests first exposed missed French finite verbs, negation and Spanish superlatives and quantities. Tightened masculine agreement after three additional edits in switch probes. The final comparison on public development text gained four French and five Spanish restorations per applicable mode, no additional plain edits. On training data three Spanish mismatches remain among the changes.
 - Release Werror core 16/16, engine 591/591, Python 45/45. Nine R00 benchmark checksums match with the previously observed French/English and European differences. Highest median p99 6.4 µs. No test data or thresholds changed.
 - Next run independent and public tests on the committed code, package both kits, inspect CI and update #9. Installed GTK, Qt Wayland aborts and strict language gates remain open. Physical checks deferred. No hook, merge or publication.
+
+### 2026-12-30 — R01 nested GTK focus and R11 results
+
+- Parent `0e59d63bffd65729f6157aacbaa10a6e1f0d6bd4`. Rechecked origin after interruption and updated draft #9. [Branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52727039036) 6/8, [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52727048634) 7/8. Installed Ubuntu lost six address characters in both runs and installed Arch duplicated a word on push. Each of four private comparisons passed 207/207 and 72/72. Both Ubuntu jobs at 3374837 passed both callback checks but failed installed and unchanged address tests.
+- [Round forty](../VERIFICATION.md#round-forty-results) strict 13/54, exit 1 on all three builds. Excluded dictionary experiment after unwanted changes. Core 16/16. Both Windows kits passed 29/29, 25 synthetic repeats each and 427 stage and extracted checks each with capture stopped. Verified 78 and 82 x64 images, 204 matching captures. MinGW ZIP 45,510,326 bytes SHA-256 `64f6bbe8d59d7b24a085c5bfabe9e9d314db8bca566ec2bdc55474c668c63968`. MSVC ZIP 50,724,397 bytes SHA-256 `201cbebf4614ef940feb7988e3527fb57a7c7a63a7eebb7ca0f7da04c3e57133`.
+- New [nested focus probe](../VERIFICATION.md#gtk-focus-inside-insertion) initially failed with missing require_gtk_commit_focus. Python 46/46, four invalid argument combinations rejected, workflow YAML, Bash syntax and Python compilation passed. Native GTK build and replay pending. Inspect for duplicate preedit commits and preserve all prior gates. Physical tests deferred. No live hook, merge or publication.
 
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
