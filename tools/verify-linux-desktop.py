@@ -117,12 +117,13 @@ def require_clear_before_preedit(trace, *, expected_length=1):
 
 def require_gtk_reply_route(trace, comparison, tabs):
     """Verify actual signal delivery even when the daemon can decline batching."""
-    route = {"serialized": "signal", "batched": "reply"}[comparison]
-    callbacks = re.findall(r"GTK3 async (preedit|commit|forwarded Tab) via (\w+)$", trace, re.M)
+    route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
+    callbacks = re.findall(r"GTK3 async (preedit|commit|forwarded Tab|returned Tab) via (\w+)$", trace, re.M)
     if {phase for _, phase in callbacks} != {route} or not {"preedit", "commit"} <= {k for k, _ in callbacks}:
         raise RuntimeError(f"Expected GTK preedit and commit via {route}, observed {sorted(set(callbacks))}")
-    if sum(kind == "forwarded Tab" for kind, _ in callbacks) != tabs:
-        raise RuntimeError(f"Expected {tabs} queued GTK Tab callbacks via {route}")
+    observed = [kind for kind, _ in callbacks if kind.endswith(" Tab")]
+    if observed != [action] * tabs:
+        raise RuntimeError(f"Expected {tabs} {action} callbacks via {route}, observed {observed}")
 
 
 def require_selected_replacement(trace, expected_length):

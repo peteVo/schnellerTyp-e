@@ -35,10 +35,10 @@ class PauseReplayTest(unittest.TestCase):
 class ReplyRouteTest(unittest.TestCase):
     def test_require_the_actual_gtk_reply_path(self):
         verify = desktop["require_gtk_reply_route"]
-        for variant, route in (("serialized", "signal"), ("batched", "reply")):
+        for variant, route, action in (("serialized", "signal", "forwarded"), ("batched", "reply", "returned")):
             preedit = f"** Message: GTK3 async preedit via {route}\n"
             commit = f"** Message: GTK3 async commit via {route}\n"
-            tab = f"** Message: GTK3 async forwarded Tab via {route}\n"
+            tab = f"** Message: GTK3 async {action} Tab via {route}\n"
             verify(preedit + commit, variant, 0)
             verify((preedit + commit + tab) * 2, variant, 2)
             other = "signal" if route == "reply" else "reply"
@@ -46,9 +46,14 @@ class ReplyRouteTest(unittest.TestCase):
                           preedit + commit + commit.replace(route, other)):
                 with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "preedit and commit"):
                     verify(trace, variant, 0)
-            for trace in (preedit + commit, preedit + commit + tab * 3):
+            wrong = "returned" if action == "forwarded" else "forwarded"
+            for trace in (preedit + commit, preedit + commit + tab * 3,
+                          preedit + commit + tab.replace(action, wrong) * 2,
+                          preedit + commit + tab * 2 + tab.replace(action, wrong)):
                 with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "Tab callbacks"):
                     verify(trace, variant, 2)
+            with self.assertRaisesRegex(RuntimeError, "preedit and commit"):
+                verify(preedit + commit + tab.replace(route, "uncommitted") * 2, variant, 2)
 
 
 class ReplacementOrderTest(unittest.TestCase):

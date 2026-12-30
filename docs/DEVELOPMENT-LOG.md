@@ -71,6 +71,13 @@
 - Reviewed pinned GTK source ecd4193. Its GTK 3 initializer explicitly disables the client library's batch mode. Corrected the earlier description and added [matched callback checks](../VERIFICATION.md#comparing-gtk-callback-delivery) in gtk3-dispatch.patch and both verification scripts. New parser test initially failed with missing require_gtk_reply_route. Fixed hunk 12 after GNU patch rejected the one-sided context. All 18 hunks applied with fuzz zero, Bash syntax, Python compilation and discovery 45/45 passed locally.
 - Next check both hosted Linux jobs and artifacts for each trigger, including reply markers. Installed GTK, Qt Wayland aborts and quality remain open. No live hooks, upstream submission, merge or publication.
 
+### 2026-12-30 — R01 returned keys
+
+- Parent `06876800353fbdb68c6a1a60cf49bf9964211b67`. Both Ubuntu jobs on bb2688f passed the 424-check desktop matrix, 30 Qt transitions and twelve pause cycles per job, then failed installed and unmodified address replacement. All four private runs passed 207/207.
+- At 0687680 both Arch jobs failed the [new batched Tab assertion](../VERIFICATION.md#comparing-gtk-callback-delivery) after passing the exact text checks. Reviewed 5.1.25 daemon and 5.1.8 frontend. Added per-request commit tracking and separate six-Tab assertions. Parser tests initially missed an extra returned event and rejected the batch. Python 45/45, GNU patch with zero fuzz and Bash syntax passed. Both Ubuntu jobs pending.
+- Core 16/16 and both Windows kits 29/29 plus 25 synthetic repeats each. Stage and extraction 427 checks each with capture stopped, 78 and 82 x64 images verified, 204 PNGs identical. All three strict replays 13/54, exit 1. MinGW ZIP 45,507,376 bytes SHA-256 `8f3394a724ef52e984bcace9d215009422d95fa8dcf14e30aad9776d7b312e16`. MSVC ZIP 50,720,308 bytes SHA-256 `c2996fe39f7871e0eacbcd396fb31c8f2ba792e2d6f7ef67416090ff38dc319e`.
+- Next compare the confirmed transport paths in CI and continue the separate language experiment. Installed GTK, Qt aborts and quality remain open. No physical acceptance, live hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

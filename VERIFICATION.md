@@ -1035,15 +1035,34 @@ runs the same three queued scenarios in fresh private processes using
 the same module with batching requested. These add 72 checks. The
 editor must report nonempty preedit and commit callbacks while
 finishing the active reply in this variant. The unbatched comparison
-requires those callbacks outside reply processing. Each focus run
-also requires all six forwarded Tab presses on the corresponding
-path. Mixed or missing markers fail even if the final text matches.
+requires those callbacks outside reply processing and six explicit
+forwarded Tab presses. In the batched comparison require six original
+Tab presses returned unhandled, each after a nonempty commit from
+that same reply. Mixed, duplicate or missing paths fail even when the
+final text matches.
 The additional markers contain only callback kind and phase.
 
 This checks whether the frontend can defer those callbacks until
 after checking request ownership. It does not establish that focus
 cannot change during a reply. No installed client, service setting
 or unmodified 5.1.8 control uses this switch.
+
+On the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52724181956/job/163177174303)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52724190015/job/163177199067)
+at `0687680`, all 207 separate-signal checks and the 72 batched text
+checks passed, but both jobs failed the new transport assertion. The
+batched logs showed six normal-field Tab presses and zero forwarded
+Tabs. The first assertion assumed the two D-Bus methods handled
+unaccepted Tab presses the same way.
+
+In Fcitx 5.1.25 the [ordinary method](https://github.com/fcitx/fcitx5/blob/5.1.25/src/frontend/dbusfrontend/dbusfrontend.cpp#L139-L146)
+blocks input context events while processing the key. Pending commits
+can trigger [explicit forwarding](https://github.com/fcitx/fcitx5/blob/5.1.25/src/lib/fcitx/instance.cpp#L1770-L1777).
+The [batch method](https://github.com/fcitx/fcitx5/blob/5.1.25/src/frontend/dbusfrontend/dbusfrontend.cpp#L558-L577)
+collects the events in the frontend and returns them with the handled
+flag. A false flag requires GTK to deliver the original event after
+processing the batch. Counting only forwarded events cannot verify
+this path. Keep the two assertions separate.
 
 ## December 20 follow-up
 
