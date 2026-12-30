@@ -61,7 +61,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Compare round thirty-nine on the locked reports and public test, review both packages and check competing prefix requirements. Both Arch jobs and both private comparisons passed on bb2688f.
 - [x] Distinguish separate GTK signals from batched callbacks in the private experiment. Require real preedit, commit and forwarded Tab evidence and retain the non-batched comparisons.
 - [x] Inspect Ubuntu traces on bb2688f. Both installed and unchanged 5.1.8 runs lost the local part of the address. Verify Arch callback delivery at 0687680 and distinguish returned Tab from an explicit forward.
-- [ ] Verify each returned Tab follows its own batched commit. Keep six explicit forwards mandatory on the separate-signal path. Inspect both distributions and the remaining Ubuntu jobs at 0687680. Update #9 and the candidate record.
+- [x] Inspect both distributions at 0687680. Both Arch jobs at 3374837 verified each returned Tab follows its own batched commit and six separate-signal forwards.
+- [x] Round forty extends adjacent grammatical evidence for French prepositions and Spanish comparatives. Compare number agreement, language switches, resets and protected words before evaluating independent sets.
+- [ ] Check the two Ubuntu jobs at 3374837, round forty frozen reports, native kits and both CI runs. Update #9 and the candidate record.
 
 ## December 22 follow-up
 

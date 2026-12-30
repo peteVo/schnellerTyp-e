@@ -371,6 +371,32 @@ transfer-es, transfer-de and transfer-european, consuming the full
 allowance in each. The conflicts alone do not rule out the targets.
 No text from this audit is used for training or rule selection.
 
+### Round forty development
+
+Compared with bb2688f, extend adjacent grammatical cues before French
+`à` and Spanish `más`. Use the public training windows with up to three
+preceding words, nonempty history and folded target `a` or `mas`.
+On 6,102 French windows, French/English gained 58, European 57, no
+losses. On 6,595 Spanish windows each gained 43 and lost three. The
+training text contains both spellings following the same two words.
+Count all mismatches against the supplied text. No change for disabled
+languages, 3,362 English windows or 14 German windows.
+
+Stress the option of switching to literal text immediately after a
+plausible phrase. Combine a French subject with lowercase foreign
+vocabulary ending in e, then a. Of 12,525 combinations, 72 additional
+edits in French/English and 66 in European. Some are also ordinary
+French verbs. After a Spanish copula with a short intervening word,
+nine additional edits in each of 6,564 combinations. Following a
+number or un, requiring masculine agreement after un removed all
+three additional edits across 45,049 combinations. These deliberately
+ambiguous probes are separate from the quality targets.
+
+On public development text French/English restored 2,490/3,878,
+European 2,442, up four each. Spanish/English restored 2,151/2,909,
+European 2,121, up five each. Plain edits stayed at 9, 13, 48 and
+54 respectively. Other native counts held.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1063,6 +1089,19 @@ collects the events in the frontend and returns them with the handled
 flag. A false flag requires GTK to deliver the original event after
 processing the batch. Counting only forwarded events cannot verify
 this path. Keep the two assertions separate.
+
+Both [Ubuntu branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52724181956/job/163177174306)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52724190015/job/163177199256)
+at 0687680 also passed the 207 and 72 private text checks before
+failing the original transport assertion. Installed GTK lost six
+characters from the address before the @ sign on the branch and
+one on the PR. Unmodified 5.1.8 also lost text in both jobs.
+
+At 3374837 the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52725620689/job/163182055648)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52725629744/job/163182086508)
+each passed 207/207 separate-signal and 72/72 batched checks. The
+focus comparison recorded six explicit forwarded presses in the
+first case and six returns after a commit in the second.
 
 ## December 20 follow-up
 

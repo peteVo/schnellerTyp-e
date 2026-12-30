@@ -791,6 +791,27 @@ void testCombinedProfiles()
           U"Il faut penser à tout. ", *french);
     check("European French plural verb", U"Ils arrivent a temps. ",
           U"Ils arrivent à temps. ", *western);
+    check("French singular verb before a preposition", U"Il arrive a temps. Elle pense a lui. ",
+          U"Il arrive à temps. Elle pense à lui. ", *french);
+    check("European French singular verb", U"Elle commence a lire. ",
+          U"Elle commence à lire. ", *western);
+    check("French negation after a finite verb", U"Elle arrive pas a temps. Il est pas a Paris. ",
+          U"Elle arrive pas à temps. Il est pas à Paris. ", *french);
+    check("French negation with a subject", U"Elle ne pense pas a lui. Il n'arrive pas a lire. ",
+          U"Elle ne pense pas à lui. Il n'arrive pas à lire. ", *french);
+    check("European contracted negation and a reflexive verb", U"Il n’est pas a Paris. Elle se trouve a Nice. ",
+          U"Il n’est pas à Paris. Elle se trouve à Nice. ", *western);
+    check("French intervening words stay bounded", U"Elle se se trouve a. Il ne  pense pas a. ",
+          U"Elle se se trouve a. Il ne  pense pas a. ", *western);
+    check("French noun and nonadjacent subject", U"La marche a lieu. Elle  marche a. Un pas a suffi. ",
+          U"La marche a lieu. Elle  marche a. Un pas a suffi. ", *french);
+    check("French singular verb with an English switch", U"Elle made a cake. Elle arrive a.zip ",
+          U"Elle made a cake. Elle arrive a.zip ", *western);
+    (void)typeKeys(*french, U"Elle pense ");
+    french->reset();
+    checkTrue("Reset drops French finite verb", typeKeys(*french, U"a ") == U"a ");
+    check("French subject and target case", U"ELLE arrive a. Elle arrive A. ",
+          U"ELLE arrive a. Elle arrive A. ", *western);
     check("French noun before auxiliary", U"Le dossier a disparu. Le quartier a change. ",
           U"Le dossier a disparu. Le quartier a changé. ", *french);
     check("English nominal after article", U"We need a change. It was a double. ",
@@ -866,6 +887,35 @@ void testCombinedProfiles()
           U"Fue, mas no pudo. No hay nada mas.csv ", *spanish);
     check("European Spanish degree", U"Las mas caras. Mucho mas tarde. ",
           U"Las más caras. Mucho más tarde. ", *western);
+    check("Spanish superlative after a copula", U"Ella es la mas alta. Fue la mas cara. ",
+          U"Ella es la más alta. Fue la más cara. ", *spanish);
+    check("European Spanish superlative", U"Ella es la mas alta. ",
+          U"Ella es la más alta. ", *western);
+    check("Spanish superlative boundaries", U"Ella es  la mas. Fue la  mas. Fue la mas.csv ",
+          U"Ella es  la mas. Fue la  mas. Fue la mas.csv ", *spanish);
+    check("Spanish comparative after a copula with no article", U"Fue mas lento. Ella es mas alta. ",
+          U"Fue más lento. Ella es más alta. ", *western);
+    check("Spanish copula does not survive a clause break", U"Ella es. La mas. ",
+          U"Ella es. La mas. ", *western);
+    check("Spanish counted quantities", U"Dos anos mas. Cinco minutos mas. Tres veces mas. ",
+          U"Dos años más. Cinco minutos más. Tres veces más. ", *spanish);
+    check("European Spanish quantities", U"Dos anos mas. Tres veces mas. Seis meses mas. ",
+          U"Dos años más. Tres veces más. Seis meses más. ", *western);
+    check("Spanish counted agreement and gaps", U"Dos minuto mas. Cinco  minutos mas. Dos minutos  mas. ",
+          U"Dos minuto mas. Cinco  minutos mas. Dos minutos  mas. ", *spanish);
+    check("Spanish short comparison", U"Un poco mas. Por mas tiempo. Puede ser mas. ",
+          U"Un poco más. Por más tiempo. Puede ser más. ", *spanish);
+    check("Spanish counted quantity preserves technical and literal forms", U"Dos veces mas.xml Un mas. ",
+          U"Dos veces mas.xml Un mas. ", *western);
+    check("Spanish masculine article requires agreement", U"Un captura mas. Un conserva mas. ",
+          U"Un captura mas. Un conserva mas. ", *western);
+    (void)typeKeys(*spanish, U"Dos veces ");
+    spanish->reset();
+    checkTrue("Reset drops Spanish quantity", typeKeys(*spanish, U"mas ") == U"mas ");
+    western->applyOptions({{"literalWords", "mas\na"}});
+    check("Personal literals override adjacent cues", U"Dos veces mas. Elle pense a lui. ",
+          U"Dos veces mas. Elle pense a lui. ", *western);
+    western->applyOptions({{"literalWords", ""}});
     check("Spanish conjunction and technical forms", U"Quise ir, mas no pude. El mas.log ",
           U"Quise ir, mas no pude. El mas.log ", *spanish);
     check("European French farmhouse and Spanish name", U"Un mas en Provence. El Mas. ",

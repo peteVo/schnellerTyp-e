@@ -150,6 +150,17 @@ competing English, French and German entries. These rules keep no text
 from earlier words. Escape, literal settings and technical tokens still
 take precedence.
 
+In French, a singular present form ending in `-e` can introduce `à`
+after `il`, `elle` or `qui`. Require independent evidence for the
+infinitive, plural present and participle, and a lead over English.
+Allow one intervening `ne` or `se`, including elision, and one
+following `pas`. A noun alone cannot license this reading.
+In Spanish, `un` needs a following masculine form in `-o` with an
+attested plural. A number from two through ten needs a plural with a
+matching singular. This includes `meses` and the spelling change in
+`veces`. A copula can introduce `más` directly or through `la`.
+Also consider `por más` and, in Spanish context, `ser más`.
+
 After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
 can carry present-tense evidence to the next word. After an established
 French word the auxiliary `a` can tie the English article. A verified

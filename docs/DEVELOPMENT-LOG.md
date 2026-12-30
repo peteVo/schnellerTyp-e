@@ -78,6 +78,13 @@
 - Core 16/16 and both Windows kits 29/29 plus 25 synthetic repeats each. Stage and extraction 427 checks each with capture stopped, 78 and 82 x64 images verified, 204 PNGs identical. All three strict replays 13/54, exit 1. MinGW ZIP 45,507,376 bytes SHA-256 `8f3394a724ef52e984bcace9d215009422d95fa8dcf14e30aad9776d7b312e16`. MSVC ZIP 50,720,308 bytes SHA-256 `c2996fe39f7871e0eacbcd396fb31c8f2ba792e2d6f7ef67416090ff38dc319e`.
 - Next compare the confirmed transport paths in CI and continue the separate language experiment. Installed GTK, Qt aborts and quality remain open. No physical acceptance, live hook, merge or publication.
 
+### 2026-12-30 — R13 adjacent grammatical evidence
+
+- Parent `3374837757f04ee1bcb54c0cc283a9aacc9103fa`. Both Arch jobs passed the [new callback assertions](../VERIFICATION.md#comparing-gtk-callback-delivery). The Ubuntu runs at 0687680 failed the original Tab assertion, installed Spanish clear and unchanged frontend controls. The PR also duplicated part of the Vietnamese replacement. Ubuntu at 3374837 still pending.
+- [Round forty](../VERIFICATION.md#round-forty-development) split the two languages' short-word logic. New tests first exposed missed French finite verbs, negation and Spanish superlatives and quantities. Tightened masculine agreement after three additional edits in switch probes. The final comparison on public development text gained four French and five Spanish restorations per applicable mode, no additional plain edits. On training data three Spanish mismatches remain among the changes.
+- Release Werror core 16/16, engine 591/591, Python 45/45. Nine R00 benchmark checksums match with the previously observed French/English and European differences. Highest median p99 6.4 µs. No test data or thresholds changed.
+- Next run independent and public tests on the committed code, package both kits, inspect CI and update #9. Installed GTK, Qt Wayland aborts and strict language gates remain open. Physical checks deferred. No hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
