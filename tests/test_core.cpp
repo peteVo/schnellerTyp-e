@@ -793,6 +793,29 @@ void testCombinedProfiles()
           U"Ils arrivent à temps. ", *western);
     check("French singular verb before a preposition", U"Il arrive a temps. Elle pense a lui. ",
           U"Il arrive à temps. Elle pense à lui. ", *french);
+    check("French present participles", U"En pensant a vous. Un projet visant a aider. ",
+          U"En pensant à vous. Un projet visant à aider. ", *french);
+    check("European French participle and infinitive", U"Une maison appartenant a Paul. Il faut revenir a pied. ",
+          U"Une maison appartenant à Paul. Il faut revenir à pied. ", *western);
+    check("French infinitive with restored stem", U"Il faut repondre a la lettre. ",
+          U"Il faut répondre à la lettre. ", *french);
+    check("French noun and English switch", U"Le participant a fini. The servant a. Le soir a. ",
+          U"Le participant a fini. The servant a. Le soir a. ", *western);
+    check("French participle boundaries", U"En pensant  a. En pensant a.pdf ",
+          U"En pensant  a. En pensant a.pdf ", *french);
+    check("French attributive adjective before avoir", U"Ce fauteuil roulant a servi. ",
+          U"Ce fauteuil roulant a servi. ", *french);
+    check("French derived adverb", U"Il parle directement a Paul. ",
+          U"Il parle directement à Paul. ", *french);
+    check("European accented adverb", U"Il pense egalement a lui. ",
+          U"Il pense également à lui. ", *western);
+    check("French noun ending like an adverb", U"Le gouvernement a fini. ",
+          U"Le gouvernement a fini. ", *western);
+    check("French adverb in disabled mode", U"Il parle directement a Paul. ",
+          U"Il parle directement a Paul. ", *spanish);
+    (void)typeKeys(*western, U"Il pense directement ");
+    western->reset();
+    checkTrue("Reset drops a French adverb", typeKeys(*western, U"a ") == U"a ");
     check("European French singular verb", U"Elle commence a lire. ",
           U"Elle commence à lire. ", *western);
     check("French negation after a finite verb", U"Elle arrive pas a temps. Il est pas a Paris. ",
@@ -905,6 +928,22 @@ void testCombinedProfiles()
           U"Dos minuto mas. Cinco  minutos mas. Dos minutos  mas. ", *spanish);
     check("Spanish short comparison", U"Un poco mas. Por mas tiempo. Puede ser mas. ",
           U"Un poco más. Por más tiempo. Puede ser más. ", *spanish);
+    check("Spanish infinitive before degree", U"Quiero trabajar mas. Para aprender mas. ",
+          U"Quiero trabajar más. Para aprender más. ", *spanish);
+    check("European Spanish gerund", U"Estamos trabajando mas. Sigue haciendo mas. ",
+          U"Estamos trabajando más. Sigue haciendo más. ", *western);
+    check("Spanish derived adverb", U"Es claramente mas alto. Es realmente mas facil. ",
+          U"Es claramente más alto. Es realmente más fácil. ", *spanish);
+    check("Spanish adverb gap and protected argument", U"Es claramente  mas. Es claramente mas.csv ",
+          U"Es claramente  mas. Es claramente mas.csv ", *western);
+    check("Spanish gerund in disabled mode", U"Estamos trabajando mas. ",
+          U"Estamos trabajando mas. ", *french);
+    western->applyOptions({{"literalWords", "trabajar\npensant"}});
+    check("Literal verb cannot introduce a short accent", U"Para trabajar mas. En pensant a vous. ",
+          U"Para trabajar mas. En pensant a vous. ", *western);
+    western->applyOptions({{"literalWords", ""}});
+    check("Spanish nonverbal endings and boundaries", U"El hogar mas. Trabajar  mas. Para aprender mas.txt ",
+          U"El hogar mas. Trabajar  mas. Para aprender mas.txt ", *spanish);
     check("Spanish counted quantity preserves technical and literal forms", U"Dos veces mas.xml Un mas. ",
           U"Dos veces mas.xml Un mas. ", *western);
     check("Spanish masculine article requires agreement", U"Un captura mas. Un conserva mas. ",

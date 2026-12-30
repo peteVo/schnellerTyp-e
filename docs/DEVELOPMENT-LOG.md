@@ -91,6 +91,11 @@
 - [Round forty](../VERIFICATION.md#round-forty-results) strict 13/54, exit 1 on all three builds. Excluded dictionary experiment after unwanted changes. Core 16/16. Both Windows kits passed 29/29, 25 synthetic repeats each and 427 stage and extracted checks each with capture stopped. Verified 78 and 82 x64 images, 204 matching captures. MinGW ZIP 45,510,326 bytes SHA-256 `64f6bbe8d59d7b24a085c5bfabe9e9d314db8bca566ec2bdc55474c668c63968`. MSVC ZIP 50,724,397 bytes SHA-256 `201cbebf4614ef940feb7988e3527fb57a7c7a63a7eebb7ca0f7da04c3e57133`.
 - New [nested focus probe](../VERIFICATION.md#gtk-focus-inside-insertion) initially failed with missing require_gtk_commit_focus. Python 46/46, four invalid argument combinations rejected, workflow YAML, Bash syntax and Python compilation passed. Native GTK build and replay pending. Inspect for duplicate preedit commits and preserve all prior gates. Physical tests deferred. No live hook, merge or publication.
 
+### 2026-12-30 — R11 verb and adverb evidence
+
+- Parent `cbeac276b8ddb83259918734d8e3b3c3d510437e`. Both Arch jobs reproduced a second insertion during the new focus transfer with both callback paths. On the PR, lengths went from four to seven before preedit cleared, 122 µs apart in each trace. The other private checks passed. Ubuntu pending. Next check explicit commit ownership and ordinary focus-out behavior.
+- [Round forty-one](../VERIFICATION.md#round-forty-one-development) began with five failing verb cases. A second test exposed a mistaken adjective and three missed adverb phrases. Require independent exact forms and reject an inflecting French adjective. Release core 16/16, engine 609/609, Python 46/46. Nine benchmark checksums matched R00 with known French and European differences. Highest median p99 6.9 µs. Next run both independent evaluations, kits and hosted checks. No live hook, physical sign-off, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

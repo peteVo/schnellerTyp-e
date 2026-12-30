@@ -299,6 +299,57 @@ bool regularFrenchVerb(std::u32string_view word)
         && frenchVerbStem(word.substr(0, word.size() - suffix));
 }
 
+int exactFormScore(accent::Language language, std::u32string_view form)
+{
+    if (std::all_of(form.begin(), form.end(), unicode::isAsciiAlpha))
+        return accent::lookup(language, form).rawScore;
+    return accent::spellingScore(language, form);
+}
+
+bool derivedAdverb(accent::Language language, std::u32string_view word)
+{
+    // Require the same stem and accents in both numbers of the
+    // adjective. Simply ending in -ment would also admit gouvernement.
+    const bool french = language == accent::Language::French;
+    const std::u32string_view suffix = french ? U"ment" : U"mente";
+    if (!word.ends_with(suffix) || word.size() < suffix.size() + 4 || word != lower(word))
+        return false;
+    word.remove_suffix(suffix.size());
+    const bool consonant = !french && word.ends_with(U'l');
+    if (!consonant && !word.ends_with(U'e') && (french || !word.ends_with(U'a')))
+        return false;
+    return exactFormScore(language, word) >= 350
+        && exactFormScore(language, std::u32string(word) + (consonant ? U"es" : U"s")) >= 300;
+}
+
+// A nonfinite verb can introduce à or más. Match the stem in both
+// directions without inventing a spelling for the verb itself.
+bool nonfiniteVerb(accent::Language language, std::u32string_view word)
+{
+    if (word.size() < 5 || word.size() > 16)
+        return false;
+    const auto pair = [&](std::u32string_view infinitive, std::u32string_view participle) {
+        auto from = infinitive;
+        auto to = participle;
+        if (word.ends_with(participle))
+            std::swap(from, to);
+        if (word.size() < from.size() + 3 || !word.ends_with(from) || word != lower(word))
+            return false;
+        auto stem = std::u32string(word.substr(0, word.size() - from.size()));
+        return exactFormScore(language, stem.append(to)) >= 325;
+    };
+    if (language == accent::Language::French) {
+        // A present participle is invariable. A plural or feminine
+        // variant is evidence for a competing noun or adjective.
+        if (word.ends_with(U"ant") && (exactFormScore(language, std::u32string(word) + U's')
+                                      || exactFormScore(language, std::u32string(word) + U'e')))
+            return false;
+        return pair(U"ir", U"ant") || pair(U"ir", U"issant") || pair(U"re", U"ant")
+            || (word.ends_with(U"ant") && pair(U"er", U"ant"));
+    }
+    return pair(U"ar", U"ando") || pair(U"er", U"iendo") || pair(U"ir", U"iendo");
+}
+
 bool frenchParticipleAgreement(std::u32string_view word, const accent::Candidates& forms)
 {
     constexpr auto language = accent::Language::French;
@@ -418,8 +469,7 @@ bool frenchParticipleEnding(std::u32string_view word, bool plural)
         return false;
     const auto infinitive = std::u32string(word.substr(0, word.size() - 1)) + U"er";
     constexpr auto language = accent::Language::French;
-    return accent::lookup(language, infinitive).rawScore >= 325
-        || accent::spellingScore(language, infinitive) >= 325;
+    return exactFormScore(language, infinitive) >= 325;
 }
 
 bool spanishNumberPair(std::u32string_view word, bool plural)
@@ -436,7 +486,7 @@ bool spanishNumberPair(std::u32string_view word, bool plural)
     if (!plural)
         other.push_back(U's');
     constexpr auto language = accent::Language::Spanish;
-    return accent::lookup(language, other).rawScore >= 300 || accent::spellingScore(language, other) >= 300;
+    return exactFormScore(language, other) >= 300;
 }
 
 bool spanishCountedPlural(std::u32string_view word)
@@ -447,8 +497,7 @@ bool spanishCountedPlural(std::u32string_view word)
     // plurals. The singular must be common with the same written accents.
     constexpr auto language = accent::Language::Spanish;
     const auto attested = [](std::u32string_view singular) {
-        return accent::lookup(language, singular).rawScore >= 400
-            || accent::spellingScore(language, singular) >= 400;
+        return exactFormScore(language, singular) >= 400;
     };
     if (std::u32string_view(U"aeiouáéíóú").find(word[word.size() - 2]) != std::u32string_view::npos
         && attested(word.substr(0, word.size() - 1)))
@@ -970,7 +1019,18 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
                 return FunctionCue::DisabledSpanishArticle;
         }
     }
-    if (candidate.language == AutoLanguage::French)
+    const bool french = candidate.language == AutoLanguage::French;
+    const auto dialect = french ? accent::Language::French : accent::Language::Spanish;
+    if ((french || candidate.language == AutoLanguage::Spanish)
+        && (context_ == candidate.language || context_ == frenchOrSpanish)
+        && candidate.score >= 350 && cue_ != Cue::SharedArticle && cue_ != Cue::FrenchDeterminer
+        && cue_ != Cue::FrenchArticle && cue_ != Cue::FrenchContraction
+        && cue_ != Cue::SpanishDeterminer && cue_ != Cue::SpanishContraction
+        && (nonfiniteVerb(dialect, word) || derivedAdverb(dialect, word))
+        && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
+        && !foldedScore(french ? accent::Language::Spanish : accent::Language::French, raw_))
+        return french ? FunctionCue::FrenchPreposition : FunctionCue::SpanishDegree;
+    if (french)
         return frenchFunctionCue(candidate);
     if (candidate.language == AutoLanguage::Spanish || candidate.language == frenchOrSpanish)
         return spanishFunctionCue(candidate);

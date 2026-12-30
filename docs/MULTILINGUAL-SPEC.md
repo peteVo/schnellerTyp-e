@@ -161,6 +161,15 @@ matching singular. This includes `meses` and the spelling change in
 `veces`. A copula can introduce `más` directly or through `la`.
 Also consider `por más` and, in Spanish context, `ser más`.
 
+In established context a matching infinitive and participle or
+gerund can also support `à` or `más`. Check the same stem in the
+dictionary, retaining its accents. A French form ending in `-ant`
+with an attested feminine or plural can be an adjective or noun.
+Do not use it for this inference. For adverbs ending in `-ment` or
+`-mente` verify the adjective in both numbers. A competing language
+entry or an immediately preceding article can veto this extra cue.
+Only the following short word can change through these checks.
+
 After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
 can carry present-tense evidence to the next word. After an established
 French word the auxiliary `a` can tie the English article. A verified

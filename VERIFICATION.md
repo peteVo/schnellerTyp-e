@@ -427,6 +427,32 @@ Spanish gained four and lost two. Missing a dictionary match cannot
 rule out a valid spelling. Rejected before test evaluation. No
 external dictionary, derived table or runtime dependency added.
 
+### Round forty-one development
+
+Compare with 0e59d63 on the same training windows as round forty.
+The first verb comparison gained 66 French restorations in the
+pairwise mode and 63 in European. Both misread a French adjective
+as a present participle. Reject even a low-frequency competing
+feminine or plural. Add adverbs supported by adjective agreement.
+
+| Training language | Windows | Pairwise gains | European gains | Losses in each |
+| --- | ---: | ---: | ---: | ---: |
+| French | 6,102 | 106 | 102 | 0 |
+| Spanish | 6,595 | 19 | 23 | 1 |
+
+The source uses plain mas after an infinitive in the Spanish mismatch.
+No changes on 3,362 English or 14 German examples or when the source
+language was disabled. For a switch check, pool English frequency
+keys and unchanged lowercase words from the other three development
+languages. Keep words of at least five letters with a relevant ending
+and test three preceding phrases per language. No additional edits
+in 2,028 French and 4,731 Spanish probes per mode.
+
+On three-word public development text, French/English restored
+2,501/3,878, European 2,453, up eleven each. Spanish/English restored
+2,155/2,909, European 2,125, up four each. Unwanted changes held at
+9, 13, 48 and 54 respectively. All other native counts held.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
