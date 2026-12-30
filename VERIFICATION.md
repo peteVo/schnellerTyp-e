@@ -352,6 +352,25 @@ and eight German examples. No English examples matched. On public
 three-word development text European restored 2,438/3,878 French
 words, up two. Plain edits stayed at 13. No other scores changed.
 
+### Round thirty-nine results
+
+At `bb2688f` core, MinGW and MSVC returned identical strict results,
+13/54 passing, exit 1. No changes from round thirty-eight. On the
+separate public test European restored 646/1,016 French words, up
+two. Five plain words changed, as before. All other counts held.
+
+Across the 54 files, group by mode and exact input through each
+space, including the runner's final space. Skip the final boundary
+on recovery rows because Escape changes the key sequence. Compare
+the required spelling of the word at each boundary. Nine of 38,644
+distinct prefixes require conflicting spellings. Three conflicts
+occur in each of French/English and Spanish/English, one in
+German/English and two in European. Prioritizing categories with
+zero allowed misses forces at least one positive miss each on
+transfer-es, transfer-de and transfer-european, consuming the full
+allowance in each. The conflicts alone do not rule out the targets.
+No text from this audit is used for training or rule selection.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -995,14 +1014,36 @@ explain the [earlier missing Qt input](https://github.com/peteVo/schnellerTyp-e/
 
 The [earlier private GTK test](https://github.com/peteVo/schnellerTyp-e/actions/runs/50666644017/job/156341197649)
 committed the source word but left the focused destination empty.
-The trace showed an extra Tab press with the ignored flag. Fcitx can
-[emit forwarded keys while finishing a batched reply](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/fcitx-gclient/fcitxgclient.c).
+The trace showed an extra Tab press with the ignored flag. Although
+the [client library](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/fcitx-gclient/fcitxgclient.c#L597-L633)
+supports forwarding keys during reply processing, the
+[pinned GTK 3 frontend](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L404-L407)
+explicitly disables batching. A separate signal can arrive before
+the callback verifies the owner of the request.
 The [second dispatch path](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L1299-L1306)
 still queued that event with GDK. The private comparison now checks
 the original context before unpacking replies and dispatches explicitly
 forwarded keys while that request is active. The focus run requires
 six forwarded Tabs in addition to the existing 24 text checks.
 This tests an ordering hypothesis. The installed client remains unchanged.
+
+### Comparing GTK callback delivery
+
+`bash tools/verify-gtk-order.sh build build/fcitx5-gtk-src` retains
+the 207 checks with serialized requests and separate signals. It then
+runs the same three queued scenarios in fresh private processes using
+the same module with batching requested. These add 72 checks. The
+editor must report nonempty preedit and commit callbacks while
+finishing the active reply in this variant. The unbatched comparison
+requires those callbacks outside reply processing. Each focus run
+also requires all six forwarded Tab presses on the corresponding
+path. Mixed or missing markers fail even if the final text matches.
+The additional markers contain only callback kind and phase.
+
+This checks whether the frontend can defer those callbacks until
+after checking request ownership. It does not establish that focus
+cannot change during a reply. No installed client, service setting
+or unmodified 5.1.8 control uses this switch.
 
 ## December 20 follow-up
 

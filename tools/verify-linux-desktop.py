@@ -115,6 +115,16 @@ def require_clear_before_preedit(trace, *, expected_length=1):
     raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
+def require_gtk_reply_route(trace, comparison, tabs):
+    """Verify actual signal delivery even when the daemon can decline batching."""
+    route = {"serialized": "signal", "batched": "reply"}[comparison]
+    callbacks = re.findall(r"GTK3 async (preedit|commit|forwarded Tab) via (\w+)$", trace, re.M)
+    if {phase for _, phase in callbacks} != {route} or not {"preedit", "commit"} <= {k for k, _ in callbacks}:
+        raise RuntimeError(f"Expected GTK preedit and commit via {route}, observed {sorted(set(callbacks))}")
+    if sum(kind == "forwarded Tab" for kind, _ in callbacks) != tabs:
+        raise RuntimeError(f"Expected {tabs} queued GTK Tab callbacks via {route}")
+
+
 def require_selected_replacement(trace, expected_length):
     """Check a queued Ctrl+A and one word, without a Backspace in the burst."""
     selection = composing = False
@@ -189,7 +199,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
     comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
     gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
     if comparison or gtk_build:
-        if (comparison not in ("upstream", "serialized") or clients != ["gtk-wayland"]
+        if (comparison not in ("upstream", "serialized", "batched") or clients != ["gtk-wayland"]
                 or gtk_sync or native_protocol or installed or not gtk_build):
             raise ValueError("Invalid private GTK comparison")
         private_dir = Path(gtk_build).resolve(strict=True)
@@ -198,7 +208,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         private_module = (private_dir / "out/gtk3/im-fcitx5.so").resolve(strict=True)
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
                  "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
-                 "FCITX_ENABLE_SYNC_MODE"):
+                 "FCITX_ENABLE_SYNC_MODE", "SCHNELLERTYPE_GTK_BATCH"):
         env.pop(name, None)
     if gtk_sync:
         env["FCITX_ENABLE_SYNC_MODE"] = "1"
@@ -353,6 +363,8 @@ Layout=
                 command.append(str(state_file))
                 if comparison:
                     command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
+                    if comparison == "batched":
+                        command.insert(1, "SCHNELLERTYPE_GTK_BATCH=1")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
                 if trace_input and name == "qt-wayland":
@@ -647,6 +659,10 @@ Layout=
                         if offset is not None:
                             require_selected_replacement(replacement_trace(offset), len("hôm "))
                             print(f"GTK selection preceded single replacement {attempt}", flush=True)
+                if comparison in ("serialized", "batched"):
+                    require_gtk_reply_route(trace_path.read_text(errors="replace"), comparison,
+                                            gtk_delivery_repeats if gtk_focus else 0)
+                    print(f"Verified GTK callback route ({comparison})", flush=True)
                 break
 
             def held_key_pause(attempt=None):

@@ -32,6 +32,25 @@ class PauseReplayTest(unittest.TestCase):
                 validate(log)
 
 
+class ReplyRouteTest(unittest.TestCase):
+    def test_require_the_actual_gtk_reply_path(self):
+        verify = desktop["require_gtk_reply_route"]
+        for variant, route in (("serialized", "signal"), ("batched", "reply")):
+            preedit = f"** Message: GTK3 async preedit via {route}\n"
+            commit = f"** Message: GTK3 async commit via {route}\n"
+            tab = f"** Message: GTK3 async forwarded Tab via {route}\n"
+            verify(preedit + commit, variant, 0)
+            verify((preedit + commit + tab) * 2, variant, 2)
+            other = "signal" if route == "reply" else "reply"
+            for trace in ("", preedit, commit, (preedit + commit).replace(route, other),
+                          preedit + commit + commit.replace(route, other)):
+                with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "preedit and commit"):
+                    verify(trace, variant, 0)
+            for trace in (preedit + commit, preedit + commit + tab * 3):
+                with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "Tab callbacks"):
+                    verify(trace, variant, 2)
+
+
 class ReplacementOrderTest(unittest.TestCase):
     clear = "scratch-edit 21 normal length=0 cursor=0\n"
     compose = "scratch-preedit 22 normal length=1\n"

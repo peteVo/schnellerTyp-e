@@ -58,7 +58,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 ## December 30 follow-up
 
 - [x] Validate the tied French plural article in European mode against German genitives, English names and verbs, technical tokens, personal literals and reset. Record remaining ambiguities and protected cases.
-- [ ] Compare round thirty-nine on the locked reports and public test. Review both packages, hosted checks and private traces. Check remaining context limitations without fitting to evaluation inputs.
+- [x] Compare round thirty-nine on the locked reports and public test, review both packages and check competing prefix requirements. Both Arch jobs and both private comparisons passed on bb2688f.
+- [x] Distinguish separate GTK signals from batched callbacks in the private experiment. Require real preedit, commit and forwarded Tab evidence and retain the non-batched comparisons.
+- [ ] Inspect Ubuntu traces on bb2688f and verify the additional batched runs on both distributions. Review the results against installed GTK and unchanged 5.1.8. Update #9 and the candidate record.
 
 ## December 22 follow-up
 

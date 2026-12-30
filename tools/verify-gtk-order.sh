@@ -37,13 +37,13 @@ compare() {
     env -u FCITX_ENABLE_SYNC_MODE -u IBUS_ENABLE_SYNC_MODE \
         SCHNELLERTYPE_GTK_COMPARISON="$variant" SCHNELLERTYPE_GTK_BUILD="$work" \
         python3 "$root/tools/verify-linux-desktop.py" --build-dir "$build" --clients gtk-wayland \
-        --trace-input "$@" | tee "$work/$label.log" || result=1
-    output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/$label.log")
-    if [[ $variant == serialized ]] && ! grep -Fq "$marker" "$output/gtk-wayland.log"; then
+        --trace-input "$@" | tee "$work/$variant-$label.log" || result=1
+    output=$(sed -n 's/^Scratch desktop logs and results: //p' "$work/$variant-$label.log")
+    if [[ $variant != upstream ]] && ! grep -Fq "$marker" "$output/gtk-wayland.log"; then
         echo "Missing proof of private module dispatch for $label" >&2
         return 1
     fi
-    if [[ $variant == serialized && $label == focus ]]; then
+    if [[ $variant != upstream && $label == focus ]]; then
         local forwarded
         forwarded=$(grep -Fc 'GTK3 async serialized forwarded Tab (' "$output/gtk-wayland.log" || true)
         echo "Forwarded Tab presses dispatched inline: $forwarded"
@@ -54,10 +54,13 @@ compare() {
     fi
     return "$result"
 }
+compare_bursts() {
+    compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
+    compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
+    compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
+}
 status=0
-compare rapid --gtk-delivery-repeats 6 --gtk-delivery-backlog --key-delay-ms 5 || status=1
-compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
-compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
+compare_bursts
 if [[ $variant == serialized ]]; then
     compare profiles --standalone --automatic-profiles || status=1
     # Keep the default matrix. Exercise both entry points independently in
@@ -75,5 +78,9 @@ if [[ $variant == serialized ]]; then
             exit "$failed"
         ) || status=1
     done
+    # Keep every unbatched run. Only the private editor in these three
+    # additional sessions requests ProcessKeyEventBatch.
+    variant=batched
+    compare_bursts
 fi
 exit "$status"

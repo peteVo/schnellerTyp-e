@@ -64,6 +64,13 @@
 - [Round thirty-nine](../VERIFICATION.md#round-thirty-nine-development) in AutoRuleEngine and test_core. Reproduced five failing examples across iterations including English verbs and personal literals. MinGW Werror 568/568, CTest 16/16 and Python 44/44. Three R00 benchmark pairs per mode, maximum median p99 9.5 µs and nine unchanged checksums. French/English and European still differ from R00.
 - Next verify the locked reports, Windows candidates and hosted jobs. Installed GTK, earlier Qt aborts and strict quality remain open. No live hooks, physical acceptance, merge or release.
 
+### 2026-12-30 — R01 private GTK reply comparison
+
+- Parent `bb2688f84a8d6a2bba1d81f5e5f41a151f0ec8b1`, updated draft #9. Both Arch jobs passed with 207/207 private checks each. Ubuntu still running. [Round thirty-nine](../VERIFICATION.md#round-thirty-nine-results) strict exit 1, 13/54. Core 16/16, both Windows builds 29/29 and 25 synthetic repeats each. Both passed 427 stage and extracted checks with capture stopped. Verified 78 and 82 x64 images and 204 matching PNGs.
+- MinGW ZIP 45,506,596 bytes SHA-256 `20855139be27c52f6b1fd28a18e5dd35decb315000bf89ccde30ef56802c3891`. MSVC ZIP 50,719,528 bytes SHA-256 `31b1531991ad2385fd45fbe4faa9625fd7758669ddf8a1103bc28d6ba0266bbe`.
+- Reviewed pinned GTK source ecd4193. Its GTK 3 initializer explicitly disables the client library's batch mode. Corrected the earlier description and added [matched callback checks](../VERIFICATION.md#comparing-gtk-callback-delivery) in gtk3-dispatch.patch and both verification scripts. New parser test initially failed with missing require_gtk_reply_route. Fixed hunk 12 after GNU patch rejected the one-sided context. All 18 hunks applied with fuzz zero, Bash syntax, Python compilation and discovery 45/45 passed locally.
+- Next check both hosted Linux jobs and artifacts for each trigger, including reply markers. Installed GTK, Qt Wayland aborts and quality remain open. No live hooks, upstream submission, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
