@@ -277,6 +277,14 @@ independent spelling list must contain a second capitalized form
 related by a common noun ending. This is evidence of a possible
 inflection. These rarer forms never serve as stems or compound parts.
 
+In German/English and European modes two lowercase `ss` pairs in one
+word can require different spellings. If converting both is unsupported,
+try undoing each conversion separately. Require exactly one listed
+whole spelling and apply the usual capitalization, noun and frequency
+checks. For example, `Bundesstraße` keeps its first pair and
+`Reißverschluss` keeps its last. This inference only uses conversions
+that the configured German engine actually made.
+
 An unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized

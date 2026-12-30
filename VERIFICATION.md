@@ -461,6 +461,24 @@ restorations reached 661/1,016 in French/English, 648/1,016 on French
 in European and 581/822 on Spanish in European, each up one. No
 changes in plain edits or other native counts.
 
+### Round forty-two development
+
+Some German compounds have two typed ss pairs but only one sharp S.
+Compare against 87b45dc. On public training windows containing at
+least two nonoverlapping ss pairs, German/English and European each
+gained 32 of 97 German words without losses. No changes on 54 French,
+one Spanish and 29 English windows. On three-word development text,
+German/English restored 702/804 and European 701/804, up one each.
+Eight and nine unwanted plain edits respectively, unchanged.
+
+As a separate coverage check, take the 336 entries with a literal
+pair and one sharp S from the existing independent spelling table.
+Capitalize each folded word after Die. Both profiles gained 110
+restorations without losses. No change on 208 plain comparisons
+using four prefixes and ASCII dictionary keys without a listed
+single sharp-S restoration. These generated examples test coverage
+only and do not contribute to the independent scores.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1200,6 +1218,12 @@ traces the first insertion had length four. A second edit increased
 it to seven 117–135 µs later, before preedit cleared and before the
 focus call returned. No selection shortcut or Tab was queued in the
 burst. Serializing requests alone cannot prevent this duplicate.
+
+Both [Ubuntu branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52835162475/job/163554533892)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52835171154/job/163554565447)
+also reproduced the four-to-seven edit before clearing preedit
+in all five configurations, including installed synchronous GTK.
+The second edit followed the first by 78–152 µs.
 
 GTK 3 [advertises ClientUnfocusCommit](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L1148-L1150).
 The [daemon](https://github.com/fcitx/fcitx5/blob/5.1.25/src/lib/fcitx/instance.cpp#L1191-L1208)

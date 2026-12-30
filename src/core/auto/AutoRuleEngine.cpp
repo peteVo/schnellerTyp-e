@@ -161,6 +161,31 @@ bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
 }
 
+bool listedSharpS(std::u32string_view word)
+{
+    const auto spelling = unicode::toUtf8(lower(word));
+    return std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling);
+}
+
+bool resolveMixedSharpS(std::u32string& rendered)
+{
+    // Two digraphs can play different roles in a compound. Try only
+    // undoing one actual conversion, keeping all umlaut decisions.
+    const auto first = rendered.find(U'ß');
+    const auto second = rendered.rfind(U'ß');
+    if (first == second || first == 0 || rendered.find(U'ß', first + 1) != second)
+        return false;
+    auto left = rendered;
+    auto right = rendered;
+    left.replace(first, 1, U"ss");
+    right.replace(second, 1, U"ss");
+    const bool leftKnown = listedSharpS(left);
+    if (leftKnown == listedSharpS(right))
+        return false;
+    rendered = leftKnown ? std::move(left) : std::move(right);
+    return true;
+}
+
 int germanContextScore(std::u32string_view word, std::u32string_view rendered)
 {
     if (const int score = frequency(kGermanContextWords, rendered))
@@ -775,7 +800,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
     // Accept a sharp-S candidate only when an independent spelling list attests
     // that exact spelling. Absence favours preserving the user's original keys.
     if ((de.find(U'ß') != std::u32string::npos || de.find(U'ẞ') != std::u32string::npos)) {
-        const auto spelling = unicode::toUtf8(lower(de));
+        bool known = listedSharpS(de);
+        if (!known && profile_.policy == AutoPolicy::European
+            && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper))
+            known = resolveMixedSharpS(de);
         // "Floß" is a noun, but "floss" is already a correctly spelled verb.
         // Only veto a conversion if the matching ss alternative is attested.
         bool conflict = false;
@@ -784,7 +812,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
             conflict = std::binary_search(kGermanCaseConflicts.begin(), kGermanCaseConflicts.end(), cased)
                 || std::binary_search(kGermanNounConflicts.begin(), kGermanNounConflicts.end(), cased);
         }
-        if (conflict || !std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling)) {
+        if (conflict || !known) {
             if (profile_.policy == AutoPolicy::European && de.find_first_of(U"äöüÄÖÜ") != std::u32string::npos)
                 de = german_.withLiteralSs();
             else

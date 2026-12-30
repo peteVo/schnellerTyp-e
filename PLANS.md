@@ -64,10 +64,12 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect both distributions at 0687680. Both Arch jobs at 3374837 verified each returned Tab follows its own batched commit and six separate-signal forwards.
 - [x] Round forty extends adjacent grammatical evidence for French prepositions and Spanish comparatives. Compare number agreement, language switches, resets and protected words before evaluating independent sets.
 - [x] Check the two Ubuntu jobs at 3374837, round forty frozen reports, native kits and both CI runs. Updated #9 at 0e59d63. Installed GTK still failed and 13/54 language reports passed.
-- [ ] Test a focus transfer inside GTK insertion. Compare installed asynchronous and synchronous clients, unchanged 5.1.8, ordered signals and batched replies. Keep queued Tab, selection and address checks independent.
+- [x] Test a focus transfer inside GTK insertion. At cbeac27 all 14 comparisons duplicated the preedit, including installed synchronous GTK. Keep queued Tab, selection and address checks independent.
 - [x] Round forty-one checks verb pairs and adjective agreement before short accents. Verified development, protected and switch cases without changing held-out data.
 - [x] Replay round forty-one on independent data and package both Windows builds at 87b45dc. No changes to the 54 strict evaluations.
 - [ ] Verify the capability-based commit order on both Linux distributions. Check ordinary focus loss, nested transfer, sensitive transitions, Qt and GTK delivery separately.
+- [x] Round forty-two checks German compounds with two ss pairs against the existing spelling list. Test both orders, personal options, capitals, technical text and Escape in addition to development comparisons.
+- [ ] Check round forty-two on frozen reports and the public test split. Verify both Windows packages and review hosted jobs.
 
 ## December 22 follow-up
 

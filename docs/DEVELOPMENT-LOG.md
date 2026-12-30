@@ -102,6 +102,13 @@
 - Inspected the four [nested Arch traces](../VERIFICATION.md#gtk-focus-inside-insertion) from cbeac27. Both Ubuntu jobs also failed the installed nested comparison. Changed explicit commits for clients claiming focus-out ownership. Recheck focus and sensitive capabilities after a synchronous clear. Keep original server-side order, ordinary focus and reset assertions.
 - The extracted commit and clear methods passed a local 64-case stub simulation. Fcitx tests require hosted Linux on this machine. Only Docker Desktop is registered in WSL and no local engine pipe is available. Next inspect native results and exact traces, including the original queued Ctrl+A and Spanish clear failures. No live hooks, upstream submission, merge or publication.
 
+### 2026-12-30 — R11 German mixed pairs
+
+- Parent `3de988b0a58a4c91eb44b152a0628c110239af20`. Updated draft #9. Ubuntu confirmed the [nested focus failure](../VERIFICATION.md#gtk-focus-inside-insertion) at cbeac27 in every configuration. Both distributions passed the parent's native build and tests. Desktop traces pending.
+- At 87b45dc reviewed six 640×560 MinGW pages in alternating light and dark themes and the dark save failure capture. Visible controls were readable without clipping. Longer pages scroll. Synthetic settings with capture stopped.
+- [Round forty-two](../VERIFICATION.md#round-forty-two-development) began with three failing checks. Release MinGW Werror 619/619 engine checks, CTest 16/16 and Python discovery 46/46. Nine of eleven benchmark checksums matched R00, with the known French and European differences. Highest median p99 8.3 µs.
+- Next inspect nested and queued GTK results separately, replay frozen evaluations and verify both Windows archives. Physical tests and owner decisions deferred. No live hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

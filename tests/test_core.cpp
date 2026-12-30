@@ -401,6 +401,18 @@ void testGermanEnglish()
           U"Die Russen. Die Flossen. Die Geschosse. ", *engine);
     check("German sharp s without competing family", U"Die Strassen. Der Fuss. ",
           U"Die Straßen. Der Fuß. ", *engine);
+    check("German sharp s after a literal pair", U"Wir arbeiten ausschliesslich hier. Die Bundesstrasse. ",
+          U"Wir arbeiten ausschließlich hier. Die Bundesstraße. ", *engine);
+    check("German sharp s before a literal pair", U"Der Reissverschluss. Das Suesswasser. ",
+          U"Der Reißverschluss. Das Süßwasser. ", *engine);
+    check("German mixed pairs in a technical token", U"Die Bundesstrasse.txt ausschliesslich_2 ",
+          U"Die Bundesstrasse.txt ausschliesslich_2 ", *engine);
+    check("German multiple pairs remain literal without evidence", U"Die Wassermassen. Assessments. ",
+          U"Die Wassermassen. Assessments. ", *engine);
+    check("German mixed pairs respect uppercase", U"DIE BUNDESSTRASSE. AUSSCHLIESSLICH. ",
+          U"DIE BUNDESSTRASSE. AUSSCHLIESSLICH. ", *engine);
+    check("German mixed pairs respect internal capitals", U"Die BundesStrasse. ",
+          U"Die BundesStrasse. ", *engine);
     check("German compound linking s", U"Die Fruehlingsrolle. Die Ausstellungsraeume. ",
           U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
     check("German compound with less frequent second part", U"Die Kirchtuerme. Die Gartenabfaelle. ",
@@ -465,6 +477,12 @@ void testGermanEnglish()
     check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     engine->applyOptions({{"literalWords", "pensionaere"}});
     check("German supplement respects personal literals", U"Die Pensionaere ", U"Die Pensionaere ", *engine);
+    engine->applyOptions({{"literalWords", "Bundesstrasse"}});
+    check("German mixed pairs respect personal literals", U"Die Bundesstrasse. ", U"Die Bundesstrasse. ", *engine);
+    engine->applyOptions({{"sharpS", "false"}, {"literalWords", ""}});
+    check("German mixed pairs respect disabled sharp s", U"Der Reissverschluss. Die Bundesstrasse. ",
+          U"Der Reissverschluss. Die Bundesstrasse. ", *engine);
+    engine->applyOptions({{"sharpS", "true"}});
     engine->applyOptions({});
     engine->applyOptions({{"umlauts", "false"}});
     check("German supplement respects options", U"Die Pensionaere. ", U"Die Pensionaere. ", *engine);
@@ -494,6 +512,12 @@ void testGermanEnglish()
         (void)composition.processKey(st::KeyEvent::character_(letter));
     checkTrue("Escape restores a German whole noun",
               composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Lueftungstechnik");
+    composition.reset();
+    for (const auto letter : std::u32string_view(U"Die Bundesstrasse"))
+        (void)composition.processKey(letter == U' ' ? st::KeyEvent::of(st::KeyKind::Space)
+                                                    : st::KeyEvent::character_(letter));
+    checkTrue("Escape restores both German digraphs",
+              composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Bundesstrasse");
     composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
@@ -551,6 +575,8 @@ void testCombinedProfiles()
           U"Der Autor war Peres. Die Familie von Rios. ", *western);
     check("European German after article", U"Die Raeder. Der Koerner. ",
           U"Die Räder. Der Körner. ", *western);
+    check("European mixed sharp s", U"Die Bundesstrasse. Wir koennen ausschliessen. ",
+          U"Die Bundesstraße. Wir können ausschließen. ", *western);
     check("European names after French or Spanish", U"Le livre de Raeder. Pedro y Koerner. ",
           U"Le livre de Raeder. Pedro y Koerner. ", *western);
     check("German pair avoids accents in foreign names", U"Pierre et Koerner. Libro de Raeder. ",
