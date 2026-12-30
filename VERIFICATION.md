@@ -479,6 +479,29 @@ using four prefixes and ASCII dictionary keys without a listed
 single sharp-S restoration. These generated examples test coverage
 only and do not contribute to the independent scores.
 
+### Round forty-two results
+
+At `e430181`, core and both Windows builds matched the preceding
+54 strict reports. Exit 1, 13 passed. The independent public replay
+with three preceding words restored one more German word per applicable
+profile. German/English reached 971/1,118 and European 967/1,118.
+Unwanted plain edits stayed at seven and eleven respectively.
+All other public counts were unchanged.
+
+### Round forty-three development
+
+Compared with e430181, test French auxiliary agreement and Spanish
+verb and location cues. Filter the public training windows to lowercase
+ne, nee, nes, nees, esta, aqui, ahi, alli and alla, plus a after any of
+those four French forms. Keep up to three preceding words. In each
+applicable mode, French gained twelve of 990 words and Spanish seven
+of 943 with no losses. Two Spanish gains in European required allowing
+a shared French and Spanish context after the relative and clitic.
+No changes on the other language in each pairwise profile, two German
+and one English example, or 108 synthetic controls per mode combining
+the nine spellings with twelve English and German prefixes. No scores
+changed on the separate three-word public development replay.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1233,6 +1256,19 @@ committable until that point. For server-owned preedit keep commit
 before clear. Exercise direct and deferred delivery and a transition
 to sensitive input during synchronous clearing. This change does
 not order unrelated selection shortcuts already queued in GTK.
+
+At `87b45dc`, the last revision with the old commit order, all
+14 nested comparisons again showed four characters followed by seven.
+In the other queued tests both installed Ubuntu clients produced
+`hhôm ` and lost the last two characters before the @ in the address.
+
+At `3de988b` both [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52837628429/job/163562865728)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52837635594/job/163562891247)
+passed 15/15 nested checks with separate signals and 15/15 with
+batched replies. In each of the twelve cycles GTK cleared its preedit
+before the single insertion of length four, then moved focus. Both
+jobs at e430181 reproduced this sequence. All four jobs passed the
+original 207 and 72 private checks and both Tab delivery assertions.
 
 ## December 20 follow-up
 

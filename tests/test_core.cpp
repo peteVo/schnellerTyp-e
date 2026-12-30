@@ -797,6 +797,43 @@ void testCombinedProfiles()
           U"Le port est situé à Brest. ", *french);
     check("European preposition after a participle", U"Il est arrive a Paris. ",
           U"Il est arrivé à Paris. ", *western);
+    check("French irregular participle after etre", U"Il est ne a Lyon. Ils sont nes a Lille. ",
+          U"Il est né à Lyon. Ils sont nés à Lille. ", *french);
+    check("French first person agreement", U"Je suis ne a Metz. Nous sommes nes a Lyon. ",
+          U"Je suis né à Metz. Nous sommes nés à Lyon. ", *western);
+    check("European birth participle agreement", U"Il est ne a Paris. Elle est nee a Brest. Elles sont nees a Lyon. ",
+          U"Il est né à Paris. Elle est née à Brest. Elles sont nées à Lyon. ", *western);
+    check("French negation and initials", U"Il ne parle pas. La route est NE. Il est ne.js ",
+          U"Il ne parle pas. La route est NE. Il est ne.js ", *western);
+    check("French participle requires adjacent auxiliary", U"Il est  ne. Elle est « ne ». Le mot est. ne ",
+          U"Il est  ne. Elle est « ne ». Le mot est. ne ", *french);
+    check("French participle agrees in number", U"Ils sont ne. Il est nes. ",
+          U"Ils sont ne. Il est nes. ", *western);
+    check("Spanish copula after a subject", U"Ella esta bien. Usted esta aqui. ",
+          U"Ella está bien. Usted está aquí. ", *spanish);
+    check("Spanish location after estar", U"Estoy aqui. Estamos ahi. Están alli. Está alla. ",
+          U"Estoy aquí. Estamos ahí. Están allí. Está allá. ", *western);
+    check("Spanish location after punctuation", U"Estoy. aqui. Estamos aqui.org ",
+          U"Estoy. aqui. Estamos aqui.org ", *spanish);
+    check("European Spanish progressive", U"Lo que se esta haciendo. Donde se esta bien. ",
+          U"Lo que se está haciendo. Donde se está bien. ", *western);
+    check("European relative after shared article", U"La que se esta formando. ",
+          U"La que se está formando. ", *western);
+    check("Spanish demonstrative after a relative", U"Que esta casa. Donde esta casa. No se esta palabra. ",
+          U"Que esta casa. Donde esta casa. No se esta palabra. ", *spanish);
+    check("Spanish copula needs adjacent words", U"Ella  esta. Que se  esta. Que  se esta. ",
+          U"Ella  esta. Que se  esta. Que  se esta. ", *western);
+    check("Spanish longer words and paths", U"Ella estaba bien. Usted esta.txt ",
+          U"Ella estaba bien. Usted esta.txt ", *spanish);
+    check("French participle in Spanish mode", U"Il est ne. ", U"Il est ne. ", *spanish);
+    check("Spanish copula in French mode", U"Ella esta bien. ", U"Ella esta bien. ", *french);
+    western->applyOptions({{"literalWords", "ne,esta,aqui"}});
+    check("Personal literals override short verbs", U"Il est ne. Ella esta bien. Estoy aqui. ",
+          U"Il est ne. Ella esta bien. Estoy aqui. ", *western);
+    western->applyOptions({{"literalWords", ""}});
+    typeKeys(*western, U"Que se ");
+    western->reset();
+    check("Reset drops a relative clause", U"esta casa. ", U"esta casa. ", *western);
     check("French noun before avoir", U"La marche a lieu ici. Le comite a vote. ",
           U"La marche a lieu ici. Le comité a voté. ", *french);
     check("French participle followed by technical text", U"Il est arrive a.txt ",

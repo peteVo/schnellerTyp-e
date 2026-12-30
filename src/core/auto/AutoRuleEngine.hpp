@@ -57,6 +57,7 @@ private:
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPluralArticle, FrenchSubject, FrenchClitic, FrenchFinite,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
+        SpanishRelative, SpanishRelativeClitic, SpanishLocation,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;

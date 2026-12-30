@@ -484,6 +484,10 @@ bool spanishDeterminer(std::u32string_view word)
 
 bool frenchParticipleEnding(std::u32string_view word, bool plural)
 {
+    // Naître has no regular -er infinitive. Its four participles can
+    // introduce a location after the matching form of être.
+    if (plural ? (word == U"nés" || word == U"nées") : (word == U"né" || word == U"née"))
+        return true;
     if (word.size() < 5 || word.ends_with(U's') != plural || word != lower(word))
         return false;
     if (plural)
@@ -1138,6 +1142,12 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
     if (profile_.includes(AutoLanguage::Spanish) && (word == U"un" || word == U"Un")
         && candidate.score > 0)
         return FunctionCue::SpanishSharedArticle;
+    // A relative alone allows a demonstrative. Require an intervening
+    // clitic for the progressive, and leave isolated se / sé ambiguous.
+    if (functionCue_ == FunctionCue::SpanishRelative && word == U"se")
+        return FunctionCue::SpanishRelativeClitic;
+    if (word == U"que" || word == U"Que" || word == U"donde" || word == U"Donde")
+        return FunctionCue::SpanishRelative;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
     const bool cardinal = functionCue_ == FunctionCue::SpanishCardinal;
@@ -1160,6 +1170,9 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         // an actual sentence start and immediate adjacency to the verb.
         if (cue_ == Cue::SentenceStart && (normalized == U"ella" || normalized == U"usted" || normalized == U"él"))
             return FunctionCue::SpanishSubject;
+        if (normalized == U"estoy" || normalized == U"estás" || normalized == U"está"
+            || normalized == U"estamos" || normalized == U"estáis" || normalized == U"están")
+            return FunctionCue::SpanishLocation;
         if (functionCue_ == FunctionCue::SpanishCopula && word == U"la")
             return FunctionCue::SpanishDegree;
         if (normalized == U"cada")
@@ -1370,6 +1383,20 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 entry.verifiedVerb = true;
                 entry.agreement = true;
             }
+            if (!prefix && languageContext && profile_.policy == AutoPolicy::European) {
+                // French ne normally introduces negation before the verb.
+                // Only override that spelling after an adjacent auxiliary.
+                if (dialect == accent::Language::French && functionCue_ == FunctionCue::FrenchCopula
+                    && ((cue_ != Cue::FrenchPluralPassive && word == U"ne" && accents.accented == "né")
+                        || (cue_ == Cue::FrenchPluralPassive && word == U"nes" && accents.accented == "nés"))) {
+                    entry.verifiedVerb = true;
+                    entry.agreement = true;
+                }
+                if (dialect == accent::Language::Spanish && word == U"esta" && accents.accented == "está"
+                    && (functionCue_ == FunctionCue::SpanishSubject
+                        || functionCue_ == FunctionCue::SpanishRelativeClitic))
+                    entry.verifiedVerb = true;
+            }
             if (languageContext && !prefix && word.size() >= 5 && word == spelling) {
                 if ((cue_ == Cue::FrenchPassive || cue_ == Cue::FrenchContextPassive)
                     && dialect == accent::Language::French)
@@ -1445,9 +1472,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             const bool preposition = functionCue_ == FunctionCue::FrenchPreposition
                 || functionCue_ == FunctionCue::FrenchFinite
                 || functionCue_ == FunctionCue::FrenchCopula;
+            const bool location = functionCue_ == FunctionCue::SpanishLocation
+                && (word == U"aqui" || word == U"ahi" || word == U"alli" || word == U"alla");
             const bool functionWord = !prefix && context_ == entry.language
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
-                && ((preposition && word == U"a") || (degree && word == U"mas"));
+                && ((preposition && word == U"a") || (degree && word == U"mas") || location);
             entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)

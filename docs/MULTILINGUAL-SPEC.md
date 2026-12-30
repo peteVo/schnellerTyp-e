@@ -170,6 +170,12 @@ Do not use it for this inference. For adverbs ending in `-ment` or
 entry or an immediately preceding article can veto this extra cue.
 Only the following short word can change through these checks.
 
+After a finite form of être in a French phrase, distinguish the
+participle of naître from negation. For instance, `il est né` and
+`ils sont nés` require different endings. All four participle forms
+can support a following `à` when the number agrees with the auxiliary.
+Leave `ne` before the verb unchanged.
+
 After `il`, `elle` or relative `qui`, the pronouns `le`, `la` and `se`
 can carry present-tense evidence to the next word. After an established
 French word the auxiliary `a` can tie the English article. A verified
@@ -193,6 +199,12 @@ one adjacent lowercase plural ending in `-tions`, `-sions`, `-ments`,
 A plain German or Spanish spelling, or evidence of a regular English
 past tense, prevents the extra inference. A capitalized `Des` is
 eligible only at sentence start. English names remain ambiguous.
+
+In Spanish, sentence-initial `ella`, `usted` or explicit `él` can
+support `está`. A relative such as `que` or `donde` needs an intervening
+`se`. Keep a bare `esta` available as a demonstrative. A present form
+of estar can introduce the location adverbs `aquí`, `ahí`, `allí`
+or `allá`. These cues require one space between adjacent words.
 
 Spanish uses determiner, vowel and stress evidence. It checks for competing
 ordinary verbs before using early stress as extra evidence. After a
