@@ -66,7 +66,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check the two Ubuntu jobs at 3374837, round forty frozen reports, native kits and both CI runs. Updated #9 at 0e59d63. Installed GTK still failed and 13/54 language reports passed.
 - [ ] Test a focus transfer inside GTK insertion. Compare installed asynchronous and synchronous clients, unchanged 5.1.8, ordered signals and batched replies. Keep queued Tab, selection and address checks independent.
 - [x] Round forty-one checks verb pairs and adjective agreement before short accents. Verified development, protected and switch cases without changing held-out data.
-- [ ] Replay round forty-one on independent data and resolve the duplicate GTK commit reproduced during a nested focus transfer on both Arch jobs.
+- [x] Replay round forty-one on independent data and package both Windows builds at 87b45dc. No changes to the 54 strict evaluations.
+- [ ] Verify the capability-based commit order on both Linux distributions. Check ordinary focus loss, nested transfer, sensitive transitions, Qt and GTK delivery separately.
 
 ## December 22 follow-up
 

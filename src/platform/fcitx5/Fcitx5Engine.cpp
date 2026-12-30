@@ -145,7 +145,7 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::FocusOutEvent &>(baseEvent);
-            // Fcitx has already committed client preedit before this event.
+            // The client or Fcitx already owns the focus-out commit.
             discard(event.inputContext());
         });
     capabilityHandler_ = instance_->watchEvent(
@@ -303,8 +303,7 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
     if (!settings.addLiteralWord(QString::fromStdString(unicode::toUtf8(raw))))
         return false;
     context->session->reset();
-    ic->commitString(unicode::toUtf8(raw));
-    clearPreedit(ic, *context);
+    commit(ic, *context, raw);
     refreshContexts();
     return true;
 }
@@ -346,12 +345,28 @@ void Engine::showPreedit(fcitx::InputContext *ic, ContextState &contextState,
 void Engine::applyResult(fcitx::InputContext *ic, ContextState& context, const CompositionSession::Result& result)
 {
     if (result.commit) {
-        // Keep commit and preedit clearing in this order for fast Wayland input.
-        if (!result.text.empty()) ic->commitString(unicode::toUtf8(result.text));
-        clearPreedit(ic, context);
+        commit(ic, context, result.text);
     } else if (result.handled) {
         showPreedit(ic, context, result.text, result.cursor);
     }
+}
+
+void Engine::commit(fcitx::InputContext *ic, ContextState &context, std::u32string_view text)
+{
+    // Insertion can synchronously move focus. Clients which commit their
+    // own preedit on focus loss must retire it before the insertion.
+    // Preserve commit-before-clear delivery for server-owned preedit.
+    const bool clientCommits = ic->capabilityFlags().test(fcitx::CapabilityFlag::ClientUnfocusCommit);
+    if (clientCommits) {
+        const bool focused = ic->hasFocus();
+        clearPreedit(ic, context);
+        if (focused && !ic->hasFocus())
+            return;
+    }
+    if (!text.empty() && !bypass(ic->capabilityFlags()))
+        ic->commitString(unicode::toUtf8(text));
+    if (!clientCommits)
+        clearPreedit(ic, context);
 }
 
 void Engine::clearPreedit(fcitx::InputContext *ic, ContextState &contextState)
@@ -371,9 +386,10 @@ void Engine::finish(fcitx::InputContext *ic) noexcept
             return;
 
         auto result = contextState->session->finish();
-        if (result.commit && !result.text.empty())
-            ic->commitString(unicode::toUtf8(result.text));
-        clearPreedit(ic, *contextState);
+        if (result.commit)
+            commit(ic, *contextState, result.text);
+        else
+            clearPreedit(ic, *contextState);
     } catch (...) {
         discard(ic);
     }

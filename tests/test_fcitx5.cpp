@@ -38,6 +38,8 @@ public:
     std::string preedit;
     int cursor = 0;
     bool commitHadPreedit = false;
+    bool moveOnInsert = false;
+    bool sensitiveOnClear = false;
     std::string lastCommit;
 
 private:
@@ -46,6 +48,11 @@ private:
         commitHadPreedit = !preedit.empty();
         lastCommit = text;
         committed += text;
+        // Model a widget advancing focus inside its changed callback.
+        // A client that owns focus-out commits also inserts any preedit
+        // still visible at that moment.
+        if (moveOnInsert && capabilityFlags().test(fcitx::CapabilityFlag::ClientUnfocusCommit))
+            committed += preedit;
     }
     void deleteSurroundingTextImpl(int, unsigned int) override {}
     void forwardKeyImpl(const fcitx::ForwardKeyEvent &) override {}
@@ -53,6 +60,10 @@ private:
     {
         preedit = inputPanel().clientPreedit().toString();
         cursor = inputPanel().clientPreedit().cursor();
+        if (preedit.empty() && sensitiveOnClear) {
+            sensitiveOnClear = false;
+            setCapabilityFlags(capabilityFlags() | fcitx::CapabilityFlag::Sensitive);
+        }
     }
 };
 
@@ -141,6 +152,37 @@ int main(int argc, char **argv)
     check("Space is consumed", key(client, fcitx::Key(FcitxKey_space)));
     check("commit precedes preedit clearing", client.commitHadPreedit);
     check("Space commits and clears preedit", client.committed == "hôm " && client.preedit.empty());
+    client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit)
+                              | fcitx::CapabilityFlag::ClientUnfocusCommit);
+    client.moveOnInsert = true;
+    for (const bool blocked : {false, true}) {
+        reset(client);
+        type(client, "hoom");
+        check("client retains preedit until explicit commit", client.preedit == "hôm"
+              && client.inputPanel().clientPreedit().toStringForCommit() == "hôm");
+        if (blocked) {
+            fcitx::InputContextEventBlocker blocker(&client);
+            key(client, fcitx::Key(FcitxKey_space));
+            check("blocked client has not received the commit", client.committed.empty());
+        } else {
+            key(client, fcitx::Key(FcitxKey_space));
+        }
+        check("focus inside insertion cannot duplicate the word", !client.commitHadPreedit
+              && client.committed == "hôm " && client.preedit.empty());
+    }
+    reset(client);
+    type(client, "tooi");
+    check("client-side focus Tab stays unhandled", !key(client, fcitx::Key(FcitxKey_Tab)));
+    check("client-side focus Tab commits once", client.committed == "tôi" && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.sensitiveOnClear = true;
+    key(client, fcitx::Key(FcitxKey_space));
+    check("sensitive transition during preedit removal blocks insertion",
+          client.capabilityFlags().test(fcitx::CapabilityFlag::Sensitive)
+          && client.preedit.empty() && client.committed.empty());
+    client.moveOnInsert = false;
+    client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
     reset(client);
     type(client, "tooi ddeens Berlin und moechte coffee ");
     check("mixed-language sentence", client.committed == "tôi đến Berlin und möchte coffee ");

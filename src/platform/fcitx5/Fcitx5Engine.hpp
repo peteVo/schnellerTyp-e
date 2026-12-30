@@ -12,6 +12,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace st::fcitx5 {
 
@@ -47,6 +48,7 @@ private:
     void showPreedit(fcitx::InputContext *ic, ContextState &state,
                      const std::u32string &text, std::size_t cursor);
     void applyResult(fcitx::InputContext *ic, ContextState &state, const CompositionSession::Result& result);
+    void commit(fcitx::InputContext *ic, ContextState &state, std::u32string_view text);
     void clearPreedit(fcitx::InputContext *ic, ContextState &state);
     void finish(fcitx::InputContext *ic) noexcept;
     void discard(fcitx::InputContext *ic) noexcept;

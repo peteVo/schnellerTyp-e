@@ -453,6 +453,14 @@ On three-word public development text, French/English restored
 2,155/2,909, European 2,125, up four each. Unwanted changes held at
 9, 13, 48 and 54 respectively. All other native counts held.
 
+### Round forty-one results
+
+At 87b45dc all 54 strict reports matched round forty byte for byte
+on core, MinGW and MSVC. Exit 1, 13/54 passed. Three-word public test
+restorations reached 661/1,016 in French/English, 648/1,016 on French
+in European and 581/822 on Spanish in European, each up one. No
+changes in plain edits or other native counts.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1167,7 +1175,7 @@ installed client. The Arch branch produced `hômhôm ` on replacement.
 
 ### GTK focus inside insertion
 
-The addon commits text before clearing preedit. An application may
+At cbeac27 the addon committed text before clearing preedit. An application may
 move focus from its changed signal while the commit is still on the
 stack. GTK's [focus-out handler](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L890-L924)
 can itself commit preedit. Test this separately from unhandled Tab.
@@ -1184,6 +1192,23 @@ four-character edit, confirmed transfer, exact text, empty destination
 and empty preedit. Verify focus before independent typing. Return to
 the source to verify its contents again. The private module comparisons
 include the same scenario. No application setting changes.
+
+At cbeac27 the [Arch branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52835162475/job/163554533948)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52835171154/job/163554565287)
+each produced `hômhôm ` with both private dispatch paths. In all four
+traces the first insertion had length four. A second edit increased
+it to seven 117–135 µs later, before preedit cleared and before the
+focus call returned. No selection shortcut or Tab was queued in the
+burst. Serializing requests alone cannot prevent this duplicate.
+
+GTK 3 [advertises ClientUnfocusCommit](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L1148-L1150).
+The [daemon](https://github.com/fcitx/fcitx5/blob/5.1.25/src/lib/fcitx/instance.cpp#L1191-L1208)
+leaves the focus-out commit to these clients. Clear their visible
+preedit before inserting the final text. Leave normal composition
+committable until that point. For server-owned preedit keep commit
+before clear. Exercise direct and deferred delivery and a transition
+to sensitive input during synchronous clearing. This change does
+not order unrelated selection shortcuts already queued in GTK.
 
 ## December 20 follow-up
 
