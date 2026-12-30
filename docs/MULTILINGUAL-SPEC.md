@@ -166,6 +166,14 @@ the French reading of `du` can compete with the German pronoun.
 Established German context prevents the extra French cue. A capitalized
 `Al` or `Del` following English gets no extra Spanish cue.
 
+In European mode, `des` can introduce French plurals or a German
+genitive. When the dictionaries tie, consider the French reading for
+one adjacent lowercase plural ending in `-tions`, `-sions`, `-ments`,
+`-ances` or `-ences`. Require matching accents in singular and plural.
+A plain German or Spanish spelling, or evidence of a regular English
+past tense, prevents the extra inference. A capitalized `Des` is
+eligible only at sentence start. English names remain ambiguous.
+
 Spanish uses determiner, vowel and stress evidence. It checks for competing
 ordinary verbs before using early stress as extra evidence. After a
 Spanish determiner, a leading singular and a confident plural with

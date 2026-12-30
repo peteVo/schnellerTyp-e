@@ -56,6 +56,14 @@
 - [Round thirty-eight](../VERIFICATION.md#round-thirty-eight-development) in AutoRuleEngine, frequency generator, GermanContext, notice and tests. One initial generator failure and two failing engine examples. Both generation checks passed. MinGW Release Werror 559/559, CTest 16/16, Python 44/44. Three R00 benchmark pairs per mode, maximum median p99 5.7 µs, nine matching checksums. French/English and European still differ.
 - Next check hosted results, evaluate the locked revision and review European selection. Installed GTK, earlier Qt aborts and quality remain open. No live hooks, owner checks, merge or publication.
 
+### 2026-12-30 — R01, R11 and R15
+
+- Parent `fd2aa45d254a659b4a63f9fc09ec8af53646537f`. Fetched origin, verified open drafts #7–#10 and updated #9 over #8. No local divergence. Retained unrelated files and both stashes. At fe6d8be push 6/8, PR 7/8. Both Ubuntu installed and stock 5.1.8 runs corrupted queued addresses. Both matrices 424/424, all four private clients 207/207. [Round thirty-eight results](../VERIFICATION.md#round-thirty-eight-results).
+- Ignored build directory empty on resume. Rebuilt from committed files, pinned libuiohook 1.2.2 and all twelve SHA-verified public partitions. Resolved MinGW ADVAPI32-NOTFOUND with its own import library. Core 16/16, Windows 29/29 and 25 synthetic repeats per kit. Stage and extracted 427 checks each, capture stopped. Verified 78 and 82 x64 images, 204 identical PNGs and strict exit 1 on three builds.
+- Rebuilt MinGW ZIP 45,505,317 bytes SHA-256 `95767c46e538987c786d966ccec38e3433f85180c69f4d64103fb46c8558c139`. MSVC ZIP 50,718,051 bytes SHA-256 `27976752d919f6d1e6c5a3c7e0390c256c5c737208ecbe9aa3369d96caa30adb`. The rebuilt MinGW archive differs from the prior 45,505,311-byte build. No byte reproducibility claim.
+- [Round thirty-nine](../VERIFICATION.md#round-thirty-nine-development) in AutoRuleEngine and test_core. Reproduced five failing examples across iterations including English verbs and personal literals. MinGW Werror 568/568, CTest 16/16 and Python 44/44. Three R00 benchmark pairs per mode, maximum median p99 9.5 µs and nine unchanged checksums. French/English and European still differ from R00.
+- Next verify the locked reports, Windows candidates and hosted jobs. Installed GTK, earlier Qt aborts and strict quality remain open. No live hooks, physical acceptance, merge or release.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

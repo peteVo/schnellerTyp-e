@@ -475,6 +475,23 @@ bool hasRegularPlural(accent::Language dialect, std::u32string_view word, const 
     return matchingPlural(dialect, word, forms.accented, false);
 }
 
+bool frenchPluralNoun(std::u32string_view word, const accent::Candidates& forms)
+{
+    if (word.size() < 6 || !forms.confident() || !forms.accented.ends_with('s')
+        || !(word.ends_with(U"tions") || word.ends_with(U"sions") || word.ends_with(U"ments")
+             || word.ends_with(U"ances") || word.ends_with(U"ences"))
+        || accent::lookup(accent::Language::Spanish, word).rawScore)
+        return false;
+    // Des can also be a name before an English third-person verb.
+    // Reject a stem with an attested regular English past tense.
+    word.remove_suffix(1);
+    if (frequency(kEnglishWords, std::u32string(word) + (word.ends_with(U'e') ? U"d" : U"ed")))
+        return false;
+    const auto singular = accent::lookup(accent::Language::French, word);
+    return (singular.confident() || (singular.accentScore >= 275 && !singular.rawScore && !singular.runnerUp))
+        && forms.accented.substr(0, forms.accented.size() - 1) == singular.accented;
+}
+
 bool spanishNounFamily(std::u32string_view word, const accent::Candidates& forms)
 {
     // Both numbers must favour the accent. Exclude competing inflections,
@@ -902,6 +919,13 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (profile_.policy != AutoPolicy::European || literal_)
         return FunctionCue::None;
     const auto& word = candidate.text;
+    // German genitive des ties the French plural article. Keep the
+    // ambiguity for one word, without establishing a language.
+    if (candidate.language == AutoLanguage::Literal && candidate.score > 0
+        && profile_.includes(AutoLanguage::French) && profile_.includes(AutoLanguage::German)
+        && (word == U"des" || (word == U"Des" && cue_ == Cue::SentenceStart))
+        && (context_ == AutoLanguage::Literal || context_ == frenchOrSpanish))
+        return FunctionCue::FrenchPluralArticle;
     // In a pairwise profile two common words can hide the last strong
     // language cue. Allow exactly one preposition and one shared article.
     if (word == raw_) {
@@ -1204,6 +1228,11 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 if (languageContext && dialect == accent::Language::French && cue_ == Cue::FrenchDeterminer
                     && accents.accented.ends_with("é") && accents.runnerUpSpelling.ends_with('e'))
                     nominal = hasRegularPlural(dialect, word, accents);
+                if (dialect == accent::Language::French && functionCue_ == FunctionCue::FrenchPluralArticle
+                    && !de.literal && frenchPluralNoun(word, accents)) {
+                    entry.contractedNoun = true;
+                    nominal = true;
+                }
                 // French du can also be the German pronoun. Only let the
                 // next noun resolve a tie if it clearly outranks German.
                 if (dialect == accent::Language::French && cue_ == Cue::FrenchContraction

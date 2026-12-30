@@ -594,6 +594,26 @@ void testCombinedProfiles()
           U"Die Wahl des Kapitäns. ", *western);
     check("European German connector respects technical tokens", U"Die Wahl des Kapitaens.txt ",
           U"Die Wahl des Kapitaens.txt ", *western);
+    check("European French plural after a shared article", U"Des decorations. Des decisions. ",
+          U"Des décorations. Des décisions. ", *western);
+    check("European French singular and extra space", U"Des decoration. Des  decorations. ",
+          U"Des decoration. Des  decorations. ", *western);
+    check("European competing article after German or English", U"Die Wahl des decisions. Open des decisions. ",
+          U"Die Wahl des decisions. Open des decisions. ", *western);
+    check("European shared article and technical tokens", U"Des decisions.pdf DES decisions. ",
+          U"Des decisions.pdf DES decisions. ", *western);
+    check("European name before English verbs", U"Des defends his work. Des pretends to read. ",
+          U"Des defends his work. Des pretends to read. ", *western);
+    check("European English verbs with noun endings", U"Des petitions the board. Des complements the team. ",
+          U"Des petitions the board. Des complements the team. ", *western);
+    check("European French plural with a rare singular", U"Des repercussions. Des differences. ",
+          U"Des répercussions. Des différences. ", *western);
+    western->applyOptions({{"literalWords", "des"}});
+    check("European literal article does not supply plural context", U"Des decisions. ", U"Des decisions. ", *western);
+    western->applyOptions({});
+    typeKeys(*western, U"Des ");
+    western->reset();
+    checkTrue("European plural context ends on reset", typeKeys(*western, U"decisions ") == U"decisions ");
     check("European German connector does not force sharp S", U"Es war in gross numbers. ",
           U"Es war in gross numbers. ", *western);
     check("European German context supplement", U"Die Pensionaere. Das ist unpersoenlich. ",

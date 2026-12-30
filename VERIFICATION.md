@@ -311,6 +311,47 @@ every filename with .pdf and every word after Open unchanged. No
 differences from the parent on lowercase input, bare nouns or after
 Es war in. These synthetic checks measure table coverage only.
 
+### Round thirty-eight results
+
+At `fd2aa45` the strict exit remained 1 with 13/54 passing and no
+changed outcomes. On the separate public test German/English and
+European restored 970 and 966 of 1,118 respectively, up three each.
+Unwanted changes stayed at seven and eleven. No other counts changed.
+
+Both [push](https://github.com/peteVo/schnellerTyp-e/actions/runs/52624740176)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52624745617)
+passed six of eight jobs. Both installed Arch runs duplicated part of
+the synthetic Vietnamese replacement. Ubuntu accented the literal
+address on push and lost its local part on the PR. Unmodified 5.1.8
+also lost text on both. The four private serialized runs passed 207
+checks each with sync unset. Each Ubuntu matrix passed 424/424.
+Verified selection and clear order in 60 Qt password transitions and
+24 pause cycles across the two Ubuntu artifacts.
+
+### Round thirty-nine development
+
+In European mode the French plural article and German genitive
+`des` have similar frequencies. Singular and plural agreement alone
+changed English verbs after the name Des. A noun suffix reduced this
+problem but still changed verbs such as petitions and complements.
+Check the corresponding English past tense and exclude competing
+Spanish and German spellings. A personal literal has no dictionary
+score and cannot supply the article cue.
+
+Replay lowercase words of six or more letters ending in s from the
+primary plain tables. In 4,753 English probes after sentence-initial
+Des, extra edits fell from 103 to 44. These remain a risk on a switch
+to English, though they are also ordinary French plural nouns.
+Changes fell from three to zero on 2,108 German and from 22 to zero
+on 6,797 Spanish probes. No differences on the same words after
+Open des, Die Wahl des, Los des or after Des and extra whitespace.
+
+On training words in lowercase ending in s after des or Des, twelve
+gains on 3,036 French examples, no losses. No changes on one Spanish
+and eight German examples. No English examples matched. On public
+three-word development text European restored 2,438/3,878 French
+words, up two. Plain edits stayed at 13. No other scores changed.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

@@ -53,7 +53,12 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Measure protection of disabled French and Spanish across a shared preposition and article. Document the tradeoff when a writer switches back to the enabled language.
 - [x] Verify Ubuntu traces on 6271ee2, compare round thirty-seven locked evaluations and packages and update draft #9. Both installed Ubuntu clients and both unmodified upstream comparisons lost part of the address at 6271ee2.
 - [x] Check infrequent German nouns with attested related forms. Preserve the existing stem and compound tables and compare both German modes against the parent.
-- [ ] Review Ubuntu traces on fe6d8be and round thirty-eight. Verify new packages and both locked evaluations, check European selection and update draft #9.
+- [x] Review Ubuntu traces on fe6d8be and round thirty-eight. Verify new packages and both locked evaluations, check European selection and update draft #9. Both installed clients still fail on fd2aa45.
+
+## December 30 follow-up
+
+- [x] Validate the tied French plural article in European mode against German genitives, English names and verbs, technical tokens, personal literals and reset. Record remaining ambiguities and protected cases.
+- [ ] Compare round thirty-nine on the locked reports and public test. Review both packages, hosted checks and private traces. Check remaining context limitations without fitting to evaluation inputs.
 
 ## December 22 follow-up
 
