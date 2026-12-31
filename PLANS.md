@@ -81,8 +81,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Round forty-four checks participle families, subject agreement and Spanish noun number in development and synthetic switch cases.
 - [x] Run round forty-four on the frozen reports, public test and both Windows kits. One more exact passage. Inspected both Arch jobs and updated #9.
 - [x] Check rare German sharp S nouns against the capitalized dictionary, competing spellings and synthetic switches. Report the Swiss spelling loss.
-- [ ] Inspect the Ubuntu traces on ee53481. Compare round forty-five on the frozen reports and public test, verify both kits, check hosted results and update draft #9.
-- [ ] Test for an invalidated Fcitx session during a synchronous client callback.
+- [x] Compare round forty-five on the frozen reports and public test and verify both kits. One more German restoration per enabled mode on public test, strict results unchanged.
+- [x] Reproduce stale Fcitx insertion, preedit removal and lost reactivation in a local callback simulation. Add native tests and guard against invalidated edits.
+- [ ] Inspect hosted Linux traces at ee53481 and 464046b and native adapter results for the callback guards. Keep draft #9 current.
 
 ## December 22 follow-up
 

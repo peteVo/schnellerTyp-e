@@ -10,6 +10,7 @@
 #include <fcitx/inputmethodengine.h>
 #include <fcitx/instance.h>
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -19,6 +20,8 @@ namespace st::fcitx5 {
 class ContextState final : public fcitx::InputContextProperty {
 public:
     std::unique_ptr<CompositionSession> session;
+    // A client callback can synchronously reset, deactivate or type again.
+    std::uint64_t revision = 0;
     bool hasPreedit = false;
     std::string mode;
 };
@@ -47,10 +50,10 @@ private:
     ContextState *state(fcitx::InputContext *ic) const;
     void showPreedit(fcitx::InputContext *ic, ContextState &state,
                      const std::u32string &text, std::size_t cursor);
-    void applyResult(fcitx::InputContext *ic, ContextState &state, const CompositionSession::Result& result);
+    bool applyResult(fcitx::InputContext *ic, ContextState &state, const CompositionSession::Result& result);
     void commit(fcitx::InputContext *ic, ContextState &state, std::u32string_view text);
     void clearPreedit(fcitx::InputContext *ic, ContextState &state);
-    void finish(fcitx::InputContext *ic) noexcept;
+    void endSession(fcitx::InputContext *ic, bool reload) noexcept;
     void discard(fcitx::InputContext *ic) noexcept;
 
     fcitx::Instance *instance_;

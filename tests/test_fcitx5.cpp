@@ -20,7 +20,9 @@
 
 #include <cstdio>
 #include <algorithm>
+#include <functional>
 #include <string>
+#include <utility>
 
 // An in-memory client exercises real Fcitx callbacks without connecting to a
 // display, owning the session bus, or sending keys to desktop applications.
@@ -40,6 +42,8 @@ public:
     bool commitHadPreedit = false;
     bool moveOnInsert = false;
     bool sensitiveOnClear = false;
+    std::function<void()> onClear;
+    std::function<void()> onInsert;
     std::string lastCommit;
 
 private:
@@ -53,6 +57,8 @@ private:
         // still visible at that moment.
         if (moveOnInsert && capabilityFlags().test(fcitx::CapabilityFlag::ClientUnfocusCommit))
             committed += preedit;
+        if (onInsert)
+            std::exchange(onInsert, nullptr)();
     }
     void deleteSurroundingTextImpl(int, unsigned int) override {}
     void forwardKeyImpl(const fcitx::ForwardKeyEvent &) override {}
@@ -64,6 +70,8 @@ private:
             sensitiveOnClear = false;
             setCapabilityFlags(capabilityFlags() | fcitx::CapabilityFlag::Sensitive);
         }
+        if (preedit.empty() && onClear)
+            std::exchange(onClear, nullptr)();
     }
 };
 
@@ -176,6 +184,43 @@ int main(int argc, char **argv)
     check("client-side focus Tab commits once", client.committed == "tôi" && client.preedit.empty());
     reset(client);
     type(client, "hoom");
+    client.onClear = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+        type(client, "tooi");
+    };
+    check("reset during clear consumes the old boundary", key(client, fcitx::Key(FcitxKey_space)));
+    check("reset during clear cancels stale insertion", !client.onClear && client.committed.empty()
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("replacement preedit commits once", client.committed == "tôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextFocusOut);
+        engine.deactivate(entry, event);
+    };
+    check("deactivation inside insertion consumes the boundary", key(client, fcitx::Key(FcitxKey_space)));
+    check("deactivation leaves the client inactive", !client.onInsert && client.committed == "hôm "
+          && client.preedit.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    activate(client);
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] {
+        check("retiring session ignores keys", !key(client, fcitx::Key(FcitxKey_a)));
+        activate(client);
+        type(client, "tooi");
+    };
+    {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextFocusOut);
+        engine.deactivate(entry, event);
+    }
+    check("reactivation inside final commit keeps its preedit", !client.onInsert && client.committed == "hôm"
+          && client.preedit == "tôi");
+    check("reactivated session still accepts input", key(client, fcitx::Key(FcitxKey_space))
+          && client.committed == "hômtôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
     client.sensitiveOnClear = true;
     key(client, fcitx::Key(FcitxKey_space));
     check("sensitive transition during preedit removal blocks insertion",
@@ -183,6 +228,14 @@ int main(int argc, char **argv)
           && client.preedit.empty() && client.committed.empty());
     client.moveOnInsert = false;
     client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] { type(client, "tooi"); };
+    key(client, fcitx::Key(FcitxKey_space));
+    check("server-owned insertion preserves newer preedit", !client.onInsert && client.committed == "hôm "
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("new server-owned word commits once", client.committed == "hôm tôi " && client.preedit.empty());
     reset(client);
     type(client, "tooi ddeens Berlin und moechte coffee ");
     check("mixed-language sentence", client.committed == "tôi đến Berlin und möchte coffee ");

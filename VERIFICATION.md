@@ -595,6 +595,14 @@ Spanish or 4,717 English examples. The full public development
 counts stayed unchanged, including 702/804 and 701/804 German
 restorations respectively, with eight and nine plain edits.
 
+### Round forty-five results
+
+At `464046b` all three builds matched the previous 54 reports,
+including the 509 misses. The strict gate exited 1, 13/54 files.
+The three-word public test gained one German restoration per enabled
+profile. German/English reached 972/1,118 with seven plain edits,
+European 968 with eleven. All other counts matched round forty-four.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1397,6 +1405,22 @@ both passed 424 desktop checks, 30 ordered Qt transitions and twelve
 pause replays each. Both still lost all six letters before @ with
 installed asynchronous GTK. Unchanged 5.1.8 lost one or six letters.
 All four Linux jobs passed the separate and batched private comparisons.
+
+### Reentrant Fcitx session callbacks
+
+The in-memory adapter test calls the engine again inside a preedit
+clear or insertion. It covers a reset followed by new typing, deactivation
+while inserting, reactivation during the final commit, and nested input
+while the server still owns the original preedit. A deferred callback
+may run after the key handler has returned. This test targets the
+separate synchronous case.
+
+Before calling the client, retire a departing session and record which
+edit is in progress. After a callback, check the Fcitx context lifetime
+and edit revision before inserting, clearing, reloading or updating
+status. A reset on the same field can invalidate an edit even when
+the field still has focus. Never read a retired session to decide
+whether the status changed. This does not control GTK's queued keys.
 
 ## December 20 follow-up
 
