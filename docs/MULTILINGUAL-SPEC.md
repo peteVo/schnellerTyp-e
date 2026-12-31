@@ -238,6 +238,15 @@ spelling. For example, French and Spanish can both start with the same
 ASCII words `La reunion`. The user must supply the accent when the intent
 cannot be established at the word boundary.
 
+When both `en` and the following `la` remain shared between French and
+Spanish, European mode can resolve the next lowercase noun in Spanish.
+Require an unambiguous, common singular in `-ión` and an independently
+attested plain plural in `-iones`. For example, `en la región` has the
+plural `regiones`. Keep the competing French frequency but give only the
+Spanish noun the context bonus. The hint ends at an extra separator,
+reset or literal word. Established French context takes precedence.
+An isolated `en la` can still be French, so Escape remains available.
+
 In European mode a shared article can precede a common literal noun
 in one language and a possible
 accent in the other. When the evidence is nearly tied, keep the literal.

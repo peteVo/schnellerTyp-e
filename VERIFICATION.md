@@ -603,6 +603,25 @@ The three-word public test gained one German restoration per enabled
 profile. German/English reached 972/1,118 with seven plain edits,
 European 968 with eleven. All other counts matched round forty-four.
 
+### Round forty-six development
+
+On the three-word training windows containing `ion` in the input or
+its history (case insensitive), European mode gained 38 Spanish words
+out of 23,011 compared with 464046b. Of those, 31 were `región`, six
+were `versión` and one was the following word. No losses. No changes
+on 15,726 French, 6,549 English or 5,024 German windows. The separate
+public development replay gained four restorations in European mode
+on Spanish text, reaching 2,132/2,909 with 54 plain edits. All other
+counts matched the parent.
+
+Try each of 282 Spanish dictionary keys ending in ion with an accented
+form in -ión scoring at least 4.00 Zipf. The new rule changed four
+after `En la`, namely decisión, reflexión, región and versión. No change
+after de la, la, Elle en la, Dans la, Die, The, en La, EN LA, En una
+or after doubling either space in `En la `. These synthetic probes do
+not measure accuracy. All four changes can be unwanted if a user
+switches to French or English after the same ambiguous prefix.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

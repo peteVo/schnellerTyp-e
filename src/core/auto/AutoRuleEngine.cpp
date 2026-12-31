@@ -664,6 +664,17 @@ bool spanishNounFamily(std::u32string_view word, const accent::Candidates& forms
     return matchingPlural(accent::Language::Spanish, word, forms.accented, consonant);
 }
 
+bool spanishIonNoun(std::u32string_view word, const accent::Candidates& forms)
+{
+    // The stress stays on the same vowel, but only the singular takes
+    // an accent. The unaccented plural must stand on its own.
+    if (word.size() < 5 || !forms.confident() || forms.runnerUp || forms.accentScore < 400
+        || !forms.accented.ends_with("ión"))
+        return false;
+    const auto plural = accent::lookup(accent::Language::Spanish, std::u32string(word) + U"es");
+    return plural.rawScore >= 350 && !plural.accentScore;
+}
+
 bool contextualSpelling(accent::Language dialect, std::u32string_view word,
                         const accent::Candidates& forms)
 {
@@ -1247,11 +1258,18 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         return FunctionCue::SpanishRelativeClitic;
     if (word == U"que" || word == U"Que" || word == U"donde" || word == U"Donde")
         return FunctionCue::SpanishRelative;
+    if (candidate.language == frenchOrSpanish) {
+        if (word == U"en" || (word == U"En" && cue_ == Cue::SentenceStart))
+            return FunctionCue::SharedEn;
+        if (word == U"la" && functionCue_ == FunctionCue::SharedEn)
+            return FunctionCue::SpanishLocativeArticle;
+    }
     if ((word == U"la" || word == U"La") && functionCue_ != FunctionCue::SpanishCopula)
         return FunctionCue::SpanishFeminineArticle;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
-    const bool feminine = functionCue_ == FunctionCue::SpanishFeminineArticle;
+    const bool feminine = functionCue_ == FunctionCue::SpanishFeminineArticle
+        || functionCue_ == FunctionCue::SpanishLocativeArticle;
     const bool possessivePlural = functionCue_ == FunctionCue::SpanishPluralPossessive;
     if ((feminine || possessivePlural || functionCue_ == FunctionCue::SpanishSingularPossessive)
         && candidate.score >= 375 && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
@@ -1529,8 +1547,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 // Keep the stricter rule below for contractions (Al, Del),
                 // which can also introduce names and English phrases.
                 if (dialect == accent::Language::Spanish)
-                    entry.agreement = context_ == AutoLanguage::Spanish
-                        && cue_ == Cue::SpanishDeterminer && spanishNounFamily(word, accents);
+                    entry.agreement = (context_ == AutoLanguage::Spanish
+                        && cue_ == Cue::SpanishDeterminer && spanishNounFamily(word, accents))
+                        || (functionCue_ == FunctionCue::SpanishLocativeArticle && spanishIonNoun(word, accents));
                 // Contracted articles provide noun evidence only if the
                 // accented stem is independently supported by its plural.
                 if (languageContext && dialect == accent::Language::Spanish && cue_ == Cue::SpanishContraction
@@ -1635,6 +1654,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     const bool englishNameOrAbbreviation = english >= 300 && unicode::isAsciiUpper(word.front());
     const bool titleCase = unicode::isAsciiUpper(word.front())
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
+    // A verified Spanish noun after "en la" resolves the shared
+    // article. Keep the competing French word's own frequency.
+    const bool spanishPhrase = functionCue_ == FunctionCue::SpanishLocativeArticle && es.agreement;
     for (auto& entry : evidence) {
         auto& candidate = entry.conversion;
         if (candidate.text.empty() || candidate.text == word
@@ -1650,10 +1672,13 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
         // or change an attested name. Require an unopposed long umlaut.
         const bool connector = cue_ == Cue::GermanConnector && entry.language == AutoLanguage::German
             && !strongestRaw->literal && !entry.foldedGerman && longUmlaut(word, candidate.text);
-        const bool languageContext = hasContext(entry.language) || entry.contractedNoun || auxiliary || connector;
+        const bool languageContext = (hasContext(entry.language)
+            && !(spanishPhrase && entry.language == AutoLanguage::French))
+            || entry.contractedNoun || auxiliary || connector;
         // After a shared article, break a near tie (0.1 Zipf) in favor
         // of a common literal spelling in the competing language.
-        if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && cue_ == Cue::SharedArticle) {
+        if (profile_.policy == AutoPolicy::European && !prefix && accentLanguage && !spanishPhrase
+            && cue_ == Cue::SharedArticle) {
             const auto& other = entry.language == AutoLanguage::French ? es : fr;
             if (hasContext(other.language) && other.conversion.text.empty()
                 && other.literal >= 500 && other.literal + 10 >= candidate.score)

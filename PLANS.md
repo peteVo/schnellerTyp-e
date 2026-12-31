@@ -84,6 +84,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Compare round forty-five on the frozen reports and public test and verify both kits. One more German restoration per enabled mode on public test, strict results unchanged.
 - [x] Reproduce stale Fcitx insertion, preedit removal and lost reactivation in a local callback simulation. Add native tests and guard against invalidated edits.
 - [ ] Inspect hosted Linux traces at ee53481 and 464046b and native adapter results for the callback guards. Keep draft #9 current.
+- [x] Both Ubuntu native CTest steps passed at 0186de7. Check the original queued shortcut trials separately.
+- [x] Round forty-six checks Spanish noun stress after a shared preposition and article in European mode. Verify ambiguity, literal, technical and reset cases.
+- [ ] Replay round forty-six on the frozen reports, public test and both Windows kits and inspect hosted CI.
 
 ## December 22 follow-up
 

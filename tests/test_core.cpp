@@ -674,6 +674,24 @@ void testCombinedProfiles()
     check("European neutral and switched context", U"Un plan de la region. El plan is our final decision. ",
           U"Un plan de la region. El plan is our final decision. ", *western);
     check("European sentence resets evidence", U"El plan. La region. ", U"El plan. La region. ", *western);
+    check("European Spanish location and noun stress", U"En la region. En la decision. En la version. ",
+          U"En la región. En la decisión. En la versión. ", *western);
+    check("European French noun stress and plain ending", U"Dans la region. Dans la decision. Dans la version. ",
+          U"Dans la région. Dans la décision. Dans la version. ", *western);
+    check("European article cannot carry across separators", U"En. La region. En  la decision. En la  version. ",
+          U"En. La region. En  la decision. En la  version. ", *western);
+    check("European Spanish location protects names and files", U"En la Region. En la version.txt En la decision_id ",
+          U"En la Region. En la version.txt En la decision_id ", *western);
+    check("European shared article alone cannot decide", U"La region. De la decision. En la reunion. ",
+          U"La region. De la decision. En la reunion. ", *western);
+    check("European explicit French context survives shared words", U"Nous en la region. ",
+          U"Nous en la région. ", *western);
+    western->applyOptions({{"literalWords", "decision"}});
+    check("European location respects literal spelling", U"En la decision. ", U"En la decision. ", *western);
+    western->applyOptions({});
+    typeKeys(*western, U"En la ");
+    western->reset();
+    checkTrue("European location ends on focus reset", typeKeys(*western, U"region ") == U"region ");
     check("European Spanish nouns stay literal", U"La serie. Una serie. El general. ",
           U"La serie. Una serie. El general. ", *western);
     check("European French and Spanish nouns", U"Une serie. Una serie. Une version. ",
