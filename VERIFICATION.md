@@ -561,6 +561,40 @@ controls in each applicable profile. With the new checks only
 consistent with French but fails if the writer intended an abrupt
 switch to English. All Spanish controls matched the parent.
 
+### Round forty-four results
+
+At `ee53481`, round4 French gained one exact positive (118/160,
+precision 118/127). No other passage changed. All three builds
+reported 13/54 files passing, exit 1. Of 509 misses, 474 were
+positive, 27 ambiguous and eight disabled. All literal and recovery
+rows passed. Rebuilding `5b782af` and replaying the same 8,184 cases
+gave 301 gains and two losses relative to that baseline.
+
+On the three-word public test, French/English restored 662/1,016
+with three plain edits and European restored 649 with five. Each
+gained one restoration. No other counts changed.
+
+### Round forty-five development
+
+Check long nouns with sharp S after established German context.
+Using lowercase forms alone would change 2,793 of 5,355 title-case
+dictionary probes after `Die`. Require both capitalized relatives to
+be attested and unopposed in the pinned spelling list. Among alphabetic
+entries with at least ten letters and no umlaut this reduces the count
+to 1,261 changes, each matching the source. No changes without context
+or after The, Une or Una. These are coverage probes from the dictionary,
+excluded from accuracy estimates.
+
+Compare with ee53481 on three-word training windows containing ss
+in the input or its history, ignoring case. German/English gained
+25 restorations and European 23 on 16,540 German windows. Each changed
+one plain spelling, `Fussballmannschaft`. The source also contains
+the same input with the target `Fußballmannschaft` in other contexts.
+Count the plain edit as a loss. No changes on 11,414 French, 580
+Spanish or 4,717 English examples. The full public development
+counts stayed unchanged, including 702/804 and 701/804 German
+restorations respectively, with eight and nine plain edits.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1355,6 +1389,14 @@ that the complete preedit clears before the first insertion and
 does not restart. On archived logs it rejected all 28 failed
 transfers at cbeac27 and 87b45dc and accepted 42/42 cycles on
 each of the three fixed revisions. No wait was added to the burst.
+
+At `2c94362` the strengthened checks passed all 42 hosted cycles.
+The [Ubuntu branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52947260432/job/163927810796)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52947266005/job/163927829232)
+both passed 424 desktop checks, 30 ordered Qt transitions and twelve
+pause replays each. Both still lost all six letters before @ with
+installed asynchronous GTK. Unchanged 5.1.8 lost one or six letters.
+All four Linux jobs passed the separate and batched private comparisons.
 
 ## December 20 follow-up
 

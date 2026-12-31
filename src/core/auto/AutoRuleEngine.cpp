@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <cstdlib>
 #include <string_view>
 #include <vector>
@@ -165,6 +166,14 @@ bool listedSharpS(std::u32string_view word)
 {
     const auto spelling = unicode::toUtf8(lower(word));
     return std::binary_search(kGermanSharpSWords.begin(), kGermanSharpSWords.end(), spelling);
+}
+
+bool sharpSNounFamily(std::u32string_view rendered)
+{
+    const auto spelling = unicode::toUtf8(lower(rendered));
+    const auto it = std::lower_bound(kGermanSharpSNouns.begin(), kGermanSharpSNouns.end(), spelling,
+        [](auto index, std::string_view key) { return kGermanSharpSWords[index] < key; });
+    return it != kGermanSharpSNouns.end() && kGermanSharpSWords[*it] == spelling;
 }
 
 bool resolveMixedSharpS(std::u32string& rendered)
@@ -877,6 +886,14 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
         && longUmlaut(word, de)
         && !frequency(kEnglishWords, word) && !frequency(kGermanWords, word);
     int score = germanFrequency(de, derived);
+    // Like a supported compound, a listed noun with a second inflection
+    // may reach the floor in German context. Only change ss here.
+    if (score < 300 && profile_.policy == AutoPolicy::European && context_ == AutoLanguage::German
+        && de.size() >= 10 && de.find(U'ß') != std::u32string::npos
+        && unicode::isAsciiUpper(word.front()) && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)
+        && frequencyKey(de) == frequencyKey(word) && !frequency(kEnglishWords, word)
+        && sharpSNounFamily(de))
+        score = 300;
     if (!score && derived)
         score = germanInflection(de);
     // Only reach the conversion floor for an otherwise unknown compound

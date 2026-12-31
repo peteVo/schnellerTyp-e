@@ -76,10 +76,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 ## December 31 follow-up
 
 - [x] Require complete GTK preedit retirement before insertion alongside the existing nested focus test. Replay archived failures and fixed traces.
-- [ ] Inspect hosted Linux results with the stronger order check. Preserve all queued input comparisons.
+- [x] Inspect hosted Linux results with the stronger order check. All 42 nested cycles passed on 2c94362. Installed Ubuntu GTK still lost the address prefix twice.
 - [x] Investigate a broader language model using independent training evidence. Rejected the short-word decision trees due to switch and plain-text losses.
 - [x] Round forty-four checks participle families, subject agreement and Spanish noun number in development and synthetic switch cases.
-- [ ] Run round forty-four on the frozen reports, public test and both Windows kits. Inspect both CI runs and update #9.
+- [x] Run round forty-four on the frozen reports, public test and both Windows kits. One more exact passage. Inspected both Arch jobs and updated #9.
+- [x] Check rare German sharp S nouns against the capitalized dictionary, competing spellings and synthetic switches. Report the Swiss spelling loss.
+- [ ] Inspect the Ubuntu traces on ee53481. Compare round forty-five on the frozen reports and public test, verify both kits, check hosted results and update draft #9.
+- [ ] Test for an invalidated Fcitx session during a synchronous client callback.
 
 ## December 22 follow-up
 

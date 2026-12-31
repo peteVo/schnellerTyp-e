@@ -15,6 +15,13 @@ preserves the verb `floss` while allowing the noun `Floß`.
 A third table identifies 36 competing noun spellings. Each has a
 same-case plain spelling in a family with both `-e` and `-en` forms,
 such as `Russe` and `Russen`. A single match does not establish a family.
+
+The final table indexes 1,986 entries in the main table. Each noun
+has at least ten letters and another capitalized form differing by
+an ending (`e`, `en`, `n`, `s` or `er`). Neither has a listed
+capitalized ss counterpart. Replacing ß with ss must give an ASCII
+word. This is a spelling check, with no frequency estimate.
+
 The source is a Scrabble-oriented wordlist. Its README
 says it is incomplete and contains mistakes. The same pinned source
 also verifies umlaut spellings and excludes competing digraphs in the

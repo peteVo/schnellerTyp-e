@@ -18,6 +18,18 @@ REQUIRED = {"straße", "straßen", "grüße", "großstadt", "fuß", "weiß"}
 EXCLUDED = {"borußia", "großman"}
 
 
+def noun_indices(words, spellings):
+    """Index long sharp-S nouns with an unopposed capitalized relative."""
+    nouns = {s for s in spellings if "ß" in s and s.istitle()
+             and s.replace("ß", "ss") not in spellings}
+    endings = ("e", "en", "n", "s", "er")
+    return [i for i, word in enumerate(words)
+            if len(word) >= 10 and word.replace("ß", "ss").isascii()
+            and (noun := word.title()) in nouns
+            and any(noun + end in nouns or (noun.endswith(end) and noun[:-len(end)] in nouns)
+                    for end in endings)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
@@ -33,6 +45,7 @@ def main() -> None:
                  if line.strip() and not line.startswith("#")}
     word_set = {word.lower() for word in spellings if "ß" in word and word.isalpha()}
     words = sorted(word_set)
+    indices = noun_indices(words, spellings)
     # A noun in the folded table can look like a verb. Keep only conflicts
     # where the same-case plain spelling is independently attested.
     alternatives = {word.replace("ss", "ß") for word in spellings if "ss" in word}
@@ -70,6 +83,11 @@ def main() -> None:
         *(f"    {json.dumps(word, ensure_ascii=False)}," for word in families),
         "}};",
         "",
+        "// Zero-based positions in kGermanSharpSWords with independent noun family evidence.",
+        f"constexpr std::array<std::uint16_t, {len(indices)}> kGermanSharpSNouns{{{{",
+        *("    " + ", ".join(map(str, indices[i:i + 16])) + "," for i in range(0, len(indices), 16)),
+        "}};",
+        "",
     ]
     expected = "\n".join(lines).encode("utf-8")
     if args.check:
@@ -78,7 +96,7 @@ def main() -> None:
     else:
         OUTPUT.write_bytes(expected)
     print(f"{OUTPUT.relative_to(ROOT)}: {len(words)} words, {len(conflicts)} case conflicts, "
-          f"{len(families)} noun conflicts")
+          f"{len(families)} noun conflicts, {len(indices)} supported noun forms")
 
 
 if __name__ == "__main__":

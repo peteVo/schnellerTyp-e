@@ -413,6 +413,15 @@ void testGermanEnglish()
           U"DIE BUNDESSTRASSE. AUSSCHLIESSLICH. ", *engine);
     check("German mixed pairs respect internal capitals", U"Die BundesStrasse. ",
           U"Die BundesStrasse. ", *engine);
+    check("German rare sharp s noun", U"Die Schotterstrasse. Die Fussballmannschaft. ",
+          U"Die Schotterstraße. Die Fußballmannschaft. ", *engine);
+    check("German rare sharp s needs German context", U"Open Schotterstrasse. Fussballmannschaft. ",
+          U"Open Schotterstrasse. Fussballmannschaft. ", *engine);
+    check("German rare sharp s needs a listed word", U"Die Musterbeispielstrasse. ",
+          U"Die Musterbeispielstrasse. ", *engine);
+    check("German rare sharp s protects case", U"Die fussballmannschaft. Die FussBallmannschaft. ",
+          U"Die fussballmannschaft. Die FussBallmannschaft. ", *engine);
+    check("German rare sharp s path", U"Die Fussballmannschaft.csv ", U"Die Fussballmannschaft.csv ", *engine);
     check("German compound linking s", U"Die Fruehlingsrolle. Die Ausstellungsraeume. ",
           U"Die Frühlingsrolle. Die Ausstellungsräume. ", *engine);
     check("German compound with less frequent second part", U"Die Kirchtuerme. Die Gartenabfaelle. ",
@@ -477,9 +486,12 @@ void testGermanEnglish()
     check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     engine->applyOptions({{"literalWords", "pensionaere"}});
     check("German supplement respects personal literals", U"Die Pensionaere ", U"Die Pensionaere ", *engine);
+    engine->applyOptions({{"literalWords", "Fussballmannschaft"}});
+    check("German rare sharp s literal", U"Die Fussballmannschaft. ", U"Die Fussballmannschaft. ", *engine);
     engine->applyOptions({{"literalWords", "Bundesstrasse"}});
     check("German mixed pairs respect personal literals", U"Die Bundesstrasse. ", U"Die Bundesstrasse. ", *engine);
     engine->applyOptions({{"sharpS", "false"}, {"literalWords", ""}});
+    check("German rare sharp s disabled", U"Die Fussballmannschaft. ", U"Die Fussballmannschaft. ", *engine);
     check("German mixed pairs respect disabled sharp s", U"Der Reissverschluss. Die Bundesstrasse. ",
           U"Der Reissverschluss. Die Bundesstrasse. ", *engine);
     engine->applyOptions({{"sharpS", "true"}});
@@ -518,6 +530,12 @@ void testGermanEnglish()
                                                     : st::KeyEvent::character_(letter));
     checkTrue("Escape restores both German digraphs",
               composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Bundesstrasse");
+    composition.reset();
+    for (const auto letter : std::u32string_view(U"Die Fussballmannschaft"))
+        (void)composition.processKey(letter == U' ' ? st::KeyEvent::of(st::KeyKind::Space)
+                                                    : st::KeyEvent::character_(letter));
+    checkTrue("Escape restores rare German noun",
+              composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Fussballmannschaft");
     composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
@@ -577,6 +595,8 @@ void testCombinedProfiles()
           U"Die Räder. Der Körner. ", *western);
     check("European mixed sharp s", U"Die Bundesstrasse. Wir koennen ausschliessen. ",
           U"Die Bundesstraße. Wir können ausschließen. ", *western);
+    check("European rare German nouns", U"Die Fussballmannschaft. Die Durchgangsstrasse. ",
+          U"Die Fußballmannschaft. Die Durchgangsstraße. ", *western);
     check("European names after French or Spanish", U"Le livre de Raeder. Pedro y Koerner. ",
           U"Le livre de Raeder. Pedro y Koerner. ", *western);
     check("German pair avoids accents in foreign names", U"Pierre et Koerner. Libro de Raeder. ",

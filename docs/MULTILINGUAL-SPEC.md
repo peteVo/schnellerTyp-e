@@ -312,6 +312,13 @@ checks. For example, `Bundesstraße` keeps its first pair and
 `Reißverschluss` keeps its last. This inference only uses conversions
 that the configured German engine actually made.
 
+In established German context a long, capitalized noun can reach the
+ordinary conversion threshold when its only change is ss to sharp S.
+Require a [second capitalized form](../src/core/auto/data/NOTICE-german-spelling.md),
+no competing ss spelling for either form in that list and no English
+entry for the typed word. This can change intended Swiss spellings.
+Use a personal literal or disable sharp S to preserve them.
+
 An unattested sharp S does not
 invalidate a separately supported umlaut in the same word. The alternate
 spelling also keeps ss when the source attests a competing capitalized
