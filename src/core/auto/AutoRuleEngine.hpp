@@ -54,13 +54,17 @@ private:
         FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
     };
     enum class FunctionCue {
-        None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPluralArticle, FrenchSubject, FrenchClitic, FrenchFinite,
+        None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
+        FrenchSubject, FrenchClitic, FrenchFinite,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
         SpanishRelative, SpanishRelativeClitic, SpanishLocation,
+        SpanishFeminineArticle, SpanishSingularPossessive, SpanishPluralPossessive,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
+    enum class Gender { Unknown, Masculine, Feminine };
+    [[nodiscard]] Gender nextFrenchSubject(const Candidate& candidate, FunctionCue next) const;
     [[nodiscard]] FunctionCue frenchFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] FunctionCue spanishFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
@@ -88,6 +92,7 @@ private:
     AutoLanguage context_ = AutoLanguage::Literal;
     Cue cue_ = Cue::SentenceStart;
     FunctionCue functionCue_ = FunctionCue::None;
+    Gender frenchSubject_ = Gender::Unknown;
     bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;

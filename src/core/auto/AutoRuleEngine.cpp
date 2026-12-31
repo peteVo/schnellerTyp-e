@@ -501,6 +501,36 @@ bool frenchParticipleEnding(std::u32string_view word, bool plural)
     return exactFormScore(language, infinitive) >= 325;
 }
 
+bool frenchIrregularAgreement(std::u32string_view word, bool plural)
+{
+    if (word.size() < 4 || word != lower(word) || (plural && !word.ends_with(U's')))
+        return false;
+    // Test the infinitive as well as both agreement forms. An adjective
+    // such as petit also has a feminine and a plural.
+    constexpr auto language = accent::Language::French;
+    const auto family = [](std::u32string_view form) {
+        if (form.ends_with(U'e'))
+            form.remove_suffix(1);
+        const auto matches = [form](std::u32string_view ending, std::u32string_view replacement) {
+            if (!form.ends_with(ending))
+                return false;
+            auto infinitive = std::u32string(form.substr(0, form.size() - ending.size()));
+            return exactFormScore(language, infinitive.append(replacement)) >= 350;
+        };
+        if (!matches(U"i", U"ir") && !matches(U"u", U"ir") && !matches(U"u", U"re")
+            && !matches(U"it", U"ire") && !matches(U"ert", U"rir")
+            && !matches(U"is", U"ettre") && !matches(U"is", U"endre"))
+            return false;
+        const auto stem = std::u32string(form);
+        return exactFormScore(language, stem) >= 350
+            && exactFormScore(language, stem + U'e') >= 325
+            && exactFormScore(language, stem + (form.ends_with(U's') ? U"es" : U"s")) >= 300;
+    };
+    // Partis loses its plural s, but remis keeps it in the singular.
+    return family(plural ? word.substr(0, word.size() - 1) : word)
+        || (plural && word.ends_with(U"is") && family(word));
+}
+
 bool spanishNumberPair(std::u32string_view word, bool plural)
 {
     // Only regular vowel + s pairs, with the same stress in both forms.
@@ -537,6 +567,22 @@ bool spanishCountedPlural(std::u32string_view word)
     if (word.ends_with(U'c'))
         return attested(std::u32string(word.substr(0, word.size() - 1)) + U'z');
     return std::u32string_view(U"dlmnrs").find(word.back()) != std::u32string_view::npos && attested(word);
+}
+
+bool spanishSingularNoun(std::u32string_view word, bool feminine)
+{
+    if (word.size() < 4 || word != lower(word) || (feminine && word.ends_with(U'o')))
+        return false;
+    constexpr auto language = accent::Language::Spanish;
+    const auto stem = std::u32string(word);
+    // Do not infer the role from number alone for a regular present
+    // tense with the same spelling as the noun.
+    if (word.ends_with(U'a') && exactFormScore(language, stem + U'r') >= 325
+        && exactFormScore(language, stem + U'n') >= 300)
+        return false;
+    return spanishNumberPair(word, false)
+        || (std::u32string_view(U"dlmnr").find(word.back()) != std::u32string_view::npos
+            && exactFormScore(language, stem + U"es") >= 325);
 }
 
 bool spanishNominal(const accent::Candidates& forms)
@@ -726,6 +772,7 @@ AutoRuleEngine::AutoRuleEngine(const AutomaticProfile& profile)
 void AutoRuleEngine::clearWord() noexcept
 {
     functionCue_ = FunctionCue::None;
+    frenchSubject_ = Gender::Unknown;
     raw_.clear();
     emitted_.clear();
     literal_ = false;
@@ -1069,6 +1116,23 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     return FunctionCue::None;
 }
 
+AutoRuleEngine::Gender AutoRuleEngine::nextFrenchSubject(const Candidate& candidate, FunctionCue next) const
+{
+    // Keep only agreement, and only through one adjacent finite copula.
+    if (next == FunctionCue::FrenchCopula && functionCue_ != FunctionCue::FrenchCopula)
+        return frenchSubject_;
+    const auto& word = candidate.text;
+    if (candidate.language != AutoLanguage::French || word.size() < 2 || word.size() > 5
+        || std::any_of(word.begin() + 1, word.end(), unicode::isAsciiUpper))
+        return Gender::Unknown;
+    const auto pronoun = lower(word);
+    if (pronoun == U"il" || pronoun == U"ils")
+        return Gender::Masculine;
+    if (pronoun == U"elle" || pronoun == U"elles")
+        return Gender::Feminine;
+    return Gender::Unknown;
+}
+
 AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& candidate) const
 {
     const auto& word = candidate.text;
@@ -1118,12 +1182,30 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
         && (cue_ == Cue::FrenchAuxiliary || cue_ == Cue::FrenchContextPassive)
         && word.ends_with(U'é') && word == lower(word))
         return FunctionCue::FrenchPreposition;
-    // A finite form of être followed by an inflected participle can
-    // introduce a preposition. An isolated feminine noun cannot.
-    if (functionCue_ == FunctionCue::FrenchCopula
-        && frenchParticipleEnding(word, cue_ == Cue::FrenchPluralPassive)
-        && candidate.score >= frequency(kEnglishWords, raw_) + 55)
-        return FunctionCue::FrenchPreposition;
+    // A form of être followed by an inflected participle can introduce
+    // a preposition. Without finite number agreement require the word
+    // to be absent from all three competing dictionaries.
+    if ((functionCue_ == FunctionCue::FrenchCopula || functionCue_ == FunctionCue::FrenchPassiveLink)
+        && candidate.score >= frequency(kEnglishWords, raw_) + 55) {
+        const bool unmarked = functionCue_ == FunctionCue::FrenchPassiveLink;
+        const bool plural = cue_ == Cue::FrenchPluralPassive || (unmarked && word.ends_with(U's'));
+        const auto regular = frenchParticipleEnding(word, plural);
+        if (regular && !unmarked)
+            return FunctionCue::FrenchPreposition;
+        const bool feminine = word.ends_with(plural ? U"es" : U"e");
+        if (frenchSubject_ != Gender::Unknown && (frenchSubject_ == Gender::Feminine) != feminine)
+            return FunctionCue::None;
+        if (regular || (candidate.score >= 350 && frenchIrregularAgreement(word, plural))) {
+            const auto competition = std::max({frequency(kEnglishWords, raw_), frequency(kGermanWords, raw_),
+                                                foldedScore(accent::Language::Spanish, raw_)});
+            if (unmarked ? competition == 0 : candidate.score >= competition + 55)
+                return FunctionCue::FrenchPreposition;
+        }
+    }
+    // A nonfinite auxiliary does not itself specify the subject's
+    // number. Require the previous auxiliary for été (also summer).
+    if ((word == U"été" && cue_ == Cue::FrenchAuxiliary) || word == U"être")
+        return FunctionCue::FrenchPassiveLink;
     // Only finite forms in an established French phrase. The participle
     // été also means summer and can itself be the subject of avoir.
     if (context_ == AutoLanguage::French
@@ -1148,8 +1230,20 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         return FunctionCue::SpanishRelativeClitic;
     if (word == U"que" || word == U"Que" || word == U"donde" || word == U"Donde")
         return FunctionCue::SpanishRelative;
+    if ((word == U"la" || word == U"La") && functionCue_ != FunctionCue::SpanishCopula)
+        return FunctionCue::SpanishFeminineArticle;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
+    const bool feminine = functionCue_ == FunctionCue::SpanishFeminineArticle;
+    const bool possessivePlural = functionCue_ == FunctionCue::SpanishPluralPossessive;
+    if ((feminine || possessivePlural || functionCue_ == FunctionCue::SpanishSingularPossessive)
+        && candidate.score >= 375 && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
+        && !foldedScore(accent::Language::French, raw_)) {
+        // A shared article needs a Spanish noun. Only use the singular
+        // when its plural is also attested, including ciudad / ciudades.
+        if (possessivePlural ? spanishCountedPlural(word) : spanishSingularNoun(word, feminine))
+            return FunctionCue::SpanishDegree;
+    }
     const bool cardinal = functionCue_ == FunctionCue::SpanishCardinal;
     const bool plural = functionCue_ == FunctionCue::SpanishPluralArticle;
     const bool singular = functionCue_ == FunctionCue::SpanishSingularArticle
@@ -1173,6 +1267,10 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         if (normalized == U"estoy" || normalized == U"estás" || normalized == U"está"
             || normalized == U"estamos" || normalized == U"estáis" || normalized == U"están")
             return FunctionCue::SpanishLocation;
+        if (normalized == U"mi" || normalized == U"tu" || normalized == U"su")
+            return FunctionCue::SpanishSingularPossessive;
+        if (normalized == U"mis" || normalized == U"tus" || normalized == U"sus")
+            return FunctionCue::SpanishPluralPossessive;
         if (functionCue_ == FunctionCue::SpanishCopula && word == U"la")
             return FunctionCue::SpanishDegree;
         if (normalized == U"cada")
@@ -1782,6 +1880,8 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
     // Short function words need direct adjacency. Do not carry their
     // grammatical hint across a quote or a second separator.
     auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
+    const auto subject = stableEuropean && space && !sentenceBoundary && !literal_
+        ? nextFrenchSubject(candidate, adjacent) : Gender::Unknown;
     if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
         if (sentenceBoundary)
             cue_ = Cue::SentenceStart;
@@ -1806,6 +1906,7 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
         auto result = replace(std::move(candidate.text), delimiter);
         clearWord();
         functionCue_ = adjacent;
+        frenchSubject_ = subject;
         return result;
     }
     clearWord();

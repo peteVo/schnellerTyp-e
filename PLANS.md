@@ -77,7 +77,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 
 - [x] Require complete GTK preedit retirement before insertion alongside the existing nested focus test. Replay archived failures and fixed traces.
 - [ ] Inspect hosted Linux results with the stronger order check. Preserve all queued input comparisons.
-- [ ] Investigate a broader language model using independent training evidence. Measure switch and plain-text changes before considering integration.
+- [x] Investigate a broader language model using independent training evidence. Rejected the short-word decision trees due to switch and plain-text losses.
+- [x] Round forty-four checks participle families, subject agreement and Spanish noun number in development and synthetic switch cases.
+- [ ] Run round forty-four on the frozen reports, public test and both Windows kits. Inspect both CI runs and update #9.
 
 ## December 22 follow-up
 

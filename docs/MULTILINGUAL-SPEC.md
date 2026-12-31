@@ -150,6 +150,21 @@ competing English, French and German entries. These rules keep no text
 from earlier words. Escape, literal settings and technical tokens still
 take precedence.
 
+For French participles such as `construit`, `vendu` or `ouverte`,
+verify the infinitive, masculine, feminine and plural forms in the
+dictionary. Check number after the finite auxiliary. An adjacent
+`il`, `elle`, `ils` or `elles` also supplies a gender check for
+these forms. Keep only the category through the auxiliary. After
+infinitive `être` or auxiliary + `été`, require the participle to be
+absent from the competing dictionaries before extending this cue.
+
+For Spanish, `la` or a possessive can also introduce a noun before
+`más`. Require both numbers, including pairs such as `ciudad` and
+`ciudades`. Reject a conflicting number or a masculine ending in
+`-o` after `la`. With a singular ending in `-a`, an attested
+infinitive and plural verb can make the noun reading uncertain.
+The possessive alone cannot distinguish every use of `mas`.
+
 In French, a singular present form ending in `-e` can introduce `à`
 after `il`, `elle` or `qui`. Require independent evidence for the
 infinitive, plural present and participle, and a lead over English.

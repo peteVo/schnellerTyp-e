@@ -510,6 +510,57 @@ passing. Of 510 misses, 475 were positive, 27 ambiguous and eight
 disabled-language cases. All literal and recovery rows passed.
 Public test counts with three preceding words also stayed unchanged.
 
+### Classifying short words from the preceding pair
+
+Compared with 13b9cd4, try a separate decision tree for French `a`
+and Spanish `mas`. Use the same four public training partitions
+and lowercase targets with nonempty history. Treat a competing
+language as a negative example. Use the preceding two words' case,
+length, frequency bands (0.50 Zipf), leads over other languages,
+inflection families and grammatical categories. No evaluation tags
+or future words. Fit with scikit-learn 1.7.1, Gini criterion,
+random state 42 and at least 16 samples per leaf. Only consider
+changes when the native result is the original spelling.
+
+At depth eight and 95% training agreement, French/English gained
+259 development words but lost 23. It also changed 346 of 3,786
+separate switch controls from the [grammar experiment](#grammatical-context-experiment).
+Spanish/English gained 51, lost two and changed eight of nine switch
+controls. At 99%, French/English gained just one and changed two
+switches. Spanish/English gained 39, lost two and changed six switches.
+Depths five and twelve also produced switch errors. Rejected before
+test evaluation. No learned table or extra dependency ships.
+
+### Round forty-four development
+
+Instead of using the tree, verify the word family and require
+[adjacent agreement](docs/MULTILINGUAL-SPEC.md) before the short
+word. Compare with 13b9cd4 on the same training windows as round forty.
+
+| Training language | Windows | Pairwise gains | European gains | Losses in each |
+|---|---:|---:|---:|---:|
+| French | 6,102 | 21 | 19 | 0 |
+| Spanish | 6,595 | 41 | 40 | 2 |
+
+Both Spanish differences against the plain spelling occurred after
+a plural possessive and noun. Count both as losses. No changes on
+3,362 English or 14 German examples or with the language disabled.
+On the public three-word development replay French/English restored
+2,503/3,878 and European 2,455, up two each. Spanish/English restored
+2,158/2,909 and European 2,128, up three each. Plain edits unchanged.
+
+To probe switching, pool English dictionary keys and plain lowercase
+development words from the three other languages. Keep words of at
+least four letters. For French take endings i, u, s, t or e after
+`Il est`, `Elles sont`, `Elle a ete` and `Pour etre`, then type `a`.
+For Spanish take endings a, e, o, s, d, l, m, n or r after `La`,
+`Su`, `Sus` and `Mi`, then type `mas`. An early version changed
+66/54,468 French/English, 60/54,468 European and 6/88,660 Spanish
+controls in each applicable profile. With the new checks only
+`Il est conduit a` changed in each French-enabled profile. This is
+consistent with French but fails if the writer intended an abrupt
+switch to English. All Spanish controls matched the parent.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

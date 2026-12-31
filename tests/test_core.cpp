@@ -951,6 +951,56 @@ void testCombinedProfiles()
           U"Elle est journée a. ", *french);
     check("French extended preposition requires adjacency", U"Elle est  invitée a. ",
           U"Elle est  invitée a. ", *french);
+    check("French irregular passive", U"Le pont est construit a Lyon. Le billet est vendu a Paris. ",
+          U"Le pont est construit à Lyon. Le billet est vendu à Paris. ", *french);
+    check("European irregular predicate", U"La porte est ouverte a tous. Ils sont venus a pied. ",
+          U"La porte est ouverte à tous. Ils sont venus à pied. ", *western);
+    check("French compound passive", U"Elle a ete invitee a lire. Il a ete vendu a Nice. ",
+          U"Elle a été invitée à lire. Il a été vendu à Nice. ", *french);
+    check("French irregular agreement and adjacency", U"Ils sont venu a. Il est venus a. Il est  venu a. ",
+          U"Ils sont venu a. Il est venus a. Il est  venu a. ", *western);
+    check("French irregular predicate matches a personal pronoun", U"Elle est vendu a. Ils sont vendues a. ",
+          U"Elle est vendu a. Ils sont vendues a. ", *french);
+    check("French feminine predicate agrees with a plural pronoun", U"Elles sont vendues a Paris. ",
+          U"Elles sont vendues à Paris. ", *western);
+    check("French masculine predicate agrees with a singular pronoun", U"Il est conduit a Lyon. ",
+          U"Il est conduit à Lyon. ", *western);
+    check("French participles with distinct plural stems", U"Ils sont partis a pied. Le prix est remis a Jean. ",
+          U"Ils sont partis à pied. Le prix est remis à Jean. ", *western);
+    check("French adjective cannot supply a participle", U"Il est petit a. Elle est jolie a. Il est bourgeois a. ",
+          U"Il est petit a. Elle est jolie a. Il est bourgeois a. ", *french);
+    check("French irregular subject and path", U"Le parti a vote. Il est venu a.org ",
+          U"Le parti a voté. Il est venu a.org ", *french);
+    check("French passive in Spanish mode", U"Le pont est construit a Lyon. ",
+          U"Le pont est construit a Lyon. ", *spanish);
+    check("French compound passive needs specific language evidence", U"Pour etre conduit a. ",
+          U"Pour être conduit a. ", *western);
+    check("Spanish feminine superlative", U"La novela mas larga. La ciudad mas alta. ",
+          U"La novela más larga. La ciudad más alta. ", *spanish);
+    check("European feminine superlative", U"La temperatura mas alta. La mujer mas joven. ",
+          U"La temperatura más alta. La mujer más joven. ", *western);
+    check("Spanish possessive comparison", U"Su libro mas largo. Sus libros mas largos. Mi amiga mas fiel. ",
+          U"Su libro más largo. Sus libros más largos. Mi amiga más fiel. ", *spanish);
+    check("Spanish possessive agreement", U"Sus libro mas. Su libros mas. La libro mas. La libros mas. ",
+          U"Sus libro mas. Su libros mas. La libro mas. La libros mas. ", *western);
+    check("Spanish possessive boundaries", U"Su  libro mas. Mi amiga  mas. La ciudad mas.txt ",
+          U"Su  libro mas. Mi amiga  mas. La ciudad mas.txt ", *spanish);
+    check("Spanish possessive before competing present tense", U"Su entrega mas. Mi visita mas. ",
+          U"Su entrega mas. Mi visita mas. ", *spanish);
+    check("European French feminine article", U"La maison mas. La porte mas. La ville mas. ",
+          U"La maison mas. La porte mas. La ville mas. ", *western);
+    check("Spanish article in French mode", U"La novela mas larga. ",
+          U"La novela mas larga. ", *french);
+    typeKeys(*french, U"Il est venu ");
+    french->reset();
+    check("French irregular agreement ends on reset", U"a. ", U"a. ", *french);
+    typeKeys(*spanish, U"Su libro ");
+    spanish->reset();
+    check("Spanish possessive ends on reset", U"mas. ", U"mas. ", *spanish);
+    western->applyOptions({{"literalWords", "a,mas"}});
+    check("Literals override predicate and noun evidence", U"Il est venu a pied. La ciudad mas alta. ",
+          U"Il est venu a pied. La ciudad mas alta. ", *western);
+    western->applyOptions({{"literalWords", ""}});
     check("Spanish comparison disabled", U"Los libros mas nuevos. ", U"Los libros mas nuevos. ", *french);
     check("French extended preposition disabled", U"Elle est invitée a venir. ", U"Elle est invitée a venir. ", *spanish);
     check("French noun as subject", U"La grâce a disparu. ", U"La grâce a disparu. ", *french);

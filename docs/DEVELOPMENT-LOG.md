@@ -123,6 +123,12 @@
 - Both runs at the parent passed 6/8 jobs. Inspected Ubuntu and Arch logs and synthetic traces. [Nested focus and separate shortcut results](../VERIFICATION.md#gtk-focus-inside-insertion). Added the independent preedit order assertion to the existing insertion and focus checks. Python discovery 47/47. Replayed 28 prior failures and 126 fixed cycles.
 - Next check hosted ordering and broader language context. Installed asynchronous GTK and strict accuracy still block release. No global hook, physical sign-off, system install, merge or publication.
 
+### 2026-12-31 — R11 round forty-four and R01 early results
+
+- Parent `2c943624b43b17f8e99c3144642fb11f4f319890`. Both Arch jobs passed, including six nested transfers, 207 separate and 72 batched checks per job. Ubuntu pending. Updated #9 with the 13b9cd4 evidence.
+- [Short-word classifier](../VERIFICATION.md#classifying-short-words-from-the-preceding-pair) rejected for switch errors. [Round forty-four](../VERIFICATION.md#round-forty-four-development) instead checks grammatical agreement. Six initial failures. Additional tests caught plural interpretation, false adjective and noun cues and pronoun mismatches. Remaining switch risk after a French predicate and two Spanish training losses recorded.
+- MinGW Release Werror 660/660, CTest 16/16 and Python discovery 47/47. Three benchmark pairs per mode against R00. Highest median candidate p99 8.1 µs. Nine checksums matched with the known French and European differences. Next replay independent reports, check packages and inspect CI. No live hook, deployment, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
