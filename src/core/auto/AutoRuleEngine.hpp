@@ -55,11 +55,11 @@ private:
     };
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
-        FrenchSubject, FrenchClitic, FrenchFinite, FrenchDemonstrative, FrenchWhen,
+        FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchWhen,
         FrenchExpression,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
-        SpanishRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
+        SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
         SpanishFeminineArticle, SharedEn, SpanishLocativeArticle, SpanishSingularPossessive, SpanishPluralPossessive,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };

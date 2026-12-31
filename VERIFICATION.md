@@ -711,6 +711,28 @@ At `f4ba818` all 58 frozen reports matched c5a7a63. Strict exit 1,
 restorations per applicable mode, reaching 665 and 652 of 1,016.
 Plain edits stayed at three and five. All other counts were unchanged.
 
+### Round forty-nine development
+
+Compare the f4ba818 engine with French feminine agreement and Spanish
+article relatives. Keep public three-word training windows containing
+meme, mas or lo as a whole word, ignoring case. On 1,016 French windows
+each applicable profile gained 18 restorations without losses. On
+7,312 Spanish windows both applicable profiles gained 12 and changed
+one plain mas after lo que. Count it as a loss. No other changes.
+Only eight English windows qualified and none in German.
+
+On public development text the two French profiles gained three
+restorations each (2,510 and 2,462 of 3,878) and Spanish gained one
+each (2,166 and 2,140 of 2,909). No additional plain edits.
+
+For synthetic controls use four French and five Spanish phrases
+with 14 words and formatting variants across six contexts. Include
+case changes, filenames, identifiers, punctuation, double spaces
+and switches to English. Of 756 comparisons per mode, only adjacent
+lowercase meme and mas changed. Four French, five Spanish and nine
+European differences. A switch directly into a lowercase loanword
+can still be unwanted.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

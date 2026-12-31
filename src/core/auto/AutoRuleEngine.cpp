@@ -1231,8 +1231,14 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
             return FunctionCue::FrenchPreposition;
         if (normalized == U"par")
             return FunctionCue::FrenchPar;
-        if (normalized == U"cette")
-            return FunctionCue::FrenchDemonstrative;
+        if (normalized == U"dans" || normalized == U"sur" || normalized == U"avec"
+            || normalized == U"pour" || normalized == U"sous" || normalized == U"vers"
+            || normalized == U"selon" || normalized == U"depuis")
+            return FunctionCue::FrenchArticleLink;
+        const bool afterPreposition = functionCue_ == FunctionCue::FrenchArticleLink
+            || functionCue_ == FunctionCue::FrenchPar;
+        if (normalized == U"cette" || (word == U"la" && afterPreposition))
+            return FunctionCue::FrenchFeminine;
         if (normalized == U"quand")
             return FunctionCue::FrenchWhen;
         // An ASCII title can be a person's name, and after an article
@@ -1297,8 +1303,15 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         return FunctionCue::SpanishSharedArticle;
     // A relative alone allows a demonstrative. Require an intervening
     // clitic for the progressive, and leave isolated se / sé ambiguous.
-    if (functionCue_ == FunctionCue::SpanishRelative && word == U"se")
+    if ((functionCue_ == FunctionCue::SpanishRelative || functionCue_ == FunctionCue::SpanishArticleRelative)
+        && word == U"se")
         return FunctionCue::SpanishRelativeClitic;
+    const bool article = functionCue_ == FunctionCue::SpanishNeuter
+        || functionCue_ == FunctionCue::SpanishSingularArticle
+        || functionCue_ == FunctionCue::SpanishPluralArticle
+        || functionCue_ == FunctionCue::SpanishFeminineArticle;
+    if (article && word == U"que")
+        return FunctionCue::SpanishArticleRelative;
     if (word == U"que" || word == U"Que" || word == U"donde" || word == U"Donde")
         return FunctionCue::SpanishRelative;
     if (candidate.language == frenchOrSpanish) {
@@ -1357,6 +1370,8 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             return FunctionCue::SpanishDegree;
         if (normalized == U"cada")
             return FunctionCue::SpanishCount;
+        if (normalized == U"lo")
+            return FunctionCue::SpanishNeuter;
         if (normalized == U"dos" || normalized == U"tres" || normalized == U"cuatro" || normalized == U"cinco"
             || normalized == U"seis" || normalized == U"siete" || normalized == U"ocho"
             || normalized == U"nueve" || normalized == U"diez")
@@ -1376,7 +1391,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             || normalized == U"con" || normalized == U"sin" || normalized == U"por"
             || (context_ == AutoLanguage::Spanish && word == U"ser")
             || normalized == U"nada" || normalized == U"nadie" || normalized == U"nunca"
-            || normalized == U"hay" || normalized == U"lo"
+            || normalized == U"hay"
             || (context_ == AutoLanguage::Spanish && (word == U"o" || word == U"y" || word == U"de")))
             return FunctionCue::SpanishDegree;
         if (normalized == U"fue" || normalized == U"eran" || normalized == U"somos"
@@ -1535,10 +1550,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // not just an article shared by French and Spanish.
             entry.unopposed = accents.contextOnly && (context_ == entry.language || prefix != 0);
             // The French loanword mème can coexist with même and the literal
-            // English meme. Only the adverbial expression or a feminine
-            // demonstrative with a matching plural can lift the veto.
+            // English meme. Require an adverbial expression or a feminine
+            // phrase with independent plural evidence.
             if (dialect == accent::Language::French && spelling == U"meme") {
-                const bool agreement = functionCue_ == FunctionCue::FrenchDemonstrative
+                const bool agreement = functionCue_ == FunctionCue::FrenchFeminine
                     && hasRegularPlural(dialect, word, accents);
                 if (context_ != AutoLanguage::French || word != spelling || prefix
                     || (!agreement && functionCue_ != FunctionCue::FrenchWhen))
@@ -1657,6 +1672,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // avoir and the comparative from the conjunction. A shared
             // article alone cannot rule out a French noun or a switch.
             const bool degree = functionCue_ == FunctionCue::SpanishDegree
+                || functionCue_ == FunctionCue::SpanishNeuter
+                || functionCue_ == FunctionCue::SpanishArticleRelative
                 || functionCue_ == FunctionCue::SpanishCopula
                 || functionCue_ == FunctionCue::SpanishCountOrDegree
                 || functionCue_ == FunctionCue::SpanishPluralArticle
@@ -1667,7 +1684,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             const bool location = functionCue_ == FunctionCue::SpanishLocation
                 && (word == U"aqui" || word == U"ahi" || word == U"alli" || word == U"alla");
             const bool frenchPhrase = expression && dialect == accent::Language::French;
-            const bool functionWord = !prefix && (context_ == entry.language || frenchPhrase)
+            const bool relative = dialect == accent::Language::Spanish && context_ == frenchOrSpanish
+                && functionCue_ == FunctionCue::SpanishArticleRelative;
+            const bool functionWord = !prefix && (context_ == entry.language || frenchPhrase || relative)
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
                 && ((preposition && word == U"a") || (degree && word == U"mas") || location || frenchPhrase);
             entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;

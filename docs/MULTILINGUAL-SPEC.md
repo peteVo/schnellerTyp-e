@@ -243,10 +243,16 @@ ASCII words `La reunion`. The user must supply the accent when the intent
 cannot be established at the word boundary.
 
 French `meme` can stand for a loanword or several accented spellings.
-Allow the adverbial phrase `quand même` and the feminine demonstrative
-`cette même` when the latter has a matching plural in the dictionary.
-Require adjacency, French context and a lowercase target. Keep the
-ordinary article and isolated word ambiguous.
+Allow the adverbial phrase `quand même`. With a matching dictionary
+plural, accept feminine agreement after `cette` or after a French
+preposition followed by `la`, as in `dans la même salle`. Require
+adjacency, French context and a lowercase target. Keep an article
+alone and the isolated word ambiguous.
+
+In Spanish, an article or neuter `lo` followed by `que` supports
+comparative `más`, even when French and Spanish share both preceding
+words in European mode. Keep the relative available for the existing
+`que se está` rule and permit a demonstrative after `que` alone.
 
 For French prepositions, track a support verb for one space independently
 of the direct verb cue. Both `donner à` and `donner lieu à` are possible.

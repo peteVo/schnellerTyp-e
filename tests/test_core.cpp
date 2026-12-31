@@ -1212,6 +1212,26 @@ void testCombinedProfiles()
           U"A meme. Un meme. Le meme. Cette Meme. Cette meme.gif ", *french);
     check("French demonstrative needs adjacency", U"Cette. meme. Quand  meme. ",
           U"Cette. meme. Quand  meme. ", *french);
+    check("French feminine agreement after a preposition", U"Dans la meme salle. Par la meme porte. ",
+          U"Dans la même salle. Par la même porte. ", *french);
+    check("European French feminine agreement", U"Sur la meme route. Avec la meme amie. ",
+          U"Sur la même route. Avec la même amie. ", *western);
+    check("Feminine phrase needs two adjacent cues", U"Dans  la meme. Sur la  meme. La meme. Dans le meme. ",
+          U"Dans  la meme. Sur la  meme. La meme. Dans le meme. ", *western);
+    check("French feminine technical or named", U"Dans la meme.svg Pour la Meme. LA meme. ",
+          U"Dans la meme.svg Pour la Meme. LA meme. ", *french);
+    check("Spanish relative superlatives", U"Es lo que mas importa. La que mas sabe. El que mas tiene. ",
+          U"Es lo que más importa. La que más sabe. El que más tiene. ", *spanish);
+    check("European relative superlatives", U"Lo que mas importa. Los que mas saben. La que mas lee. ",
+          U"Lo que más importa. Los que más saben. La que más lee. ", *western);
+    check("Spanish relative requires adjacency", U"Lo  que mas. Los que  mas. Que mas. Lo que mas.csv ",
+          U"Lo  que mas. Los que  mas. Que mas. Lo que mas.csv ", *western);
+    check("Spanish relative still permits a demonstrative", U"Lo que esta mujer dijo. ",
+          U"Lo que esta mujer dijo. ", *spanish);
+    check("Spanish relative with name or technical token", U"Lo que Mas cree. Los que mas.csv ",
+          U"Lo que Mas cree. Los que mas.csv ", *western);
+    check("French article link in Spanish mode", U"Dans la meme. ", U"Dans la meme. ", *spanish);
+    check("Spanish article link in French mode", U"Lo que mas. ", U"Lo que mas. ", *french);
     western->applyOptions({{"literalWords", "meme,rio,album"}});
     check("European current word literals beat adjacent cues", U"Quand meme. El rio. El final del album. ",
           U"Quand meme. El rio. El final del album. ", *western);
