@@ -704,6 +704,13 @@ Public development gained three French restorations per applicable
 profile, reaching 2,507 and 2,459 of 3,878 with unchanged plain edits.
 Other public development counts stayed unchanged.
 
+### Round forty-eight results
+
+At `f4ba818` all 58 frozen reports matched c5a7a63. Strict exit 1,
+17/58 files passed. The three-word public test gained two French
+restorations per applicable mode, reaching 665 and 652 of 1,016.
+Plain edits stayed at three and five. All other counts were unchanged.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1415,6 +1422,19 @@ also verified these counts with sync unset. At 0e59d63 both Ubuntu
 jobs passed the 424 checks, 30 Qt focus transitions and twelve pause
 cycles each, then lost the entire local part of the address on the
 installed client. The Arch branch produced `hômhôm ` on replacement.
+
+### GTK focus during a Tab commit
+
+The private comparison now also ends the queued word with Tab while the
+editor moves focus on insertion. Keep the ordinary Tab and space tests
+separate. For this combination, require a single three-character edit,
+retired preedit and a transfer to the second field. The following
+ForwardKey signal must not enter GDK's queue after the first field
+lost focus. With batched delivery the original unhandled Tab must stay
+cancelled after unpacking the commit. Require one cancellation on the
+expected path after the nested focus change, then recheck focus before
+any independent input. Run three cycles for each private path in
+`tools/verify-gtk-order.sh`. The installed client remains unchanged.
 
 ### GTK focus inside insertion
 

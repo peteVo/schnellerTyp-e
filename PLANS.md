@@ -92,7 +92,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check round forty-seven against French grammatical expressions, Spanish singular and plural spellings and synthetic switches. Keep the two training losses and one development loss visible.
 - [x] Check the final Linux jobs on 41eb8b4. Replay round forty-seven on all 58 files and public test partitions, verify both kits and maintain draft #9. Nine exact gains, 17/58 passing.
 - [x] Test French support verbs independently of direct prepositions and Spanish duration cues. Keep the one Spanish training loss visible.
-- [ ] Check final Linux jobs on d480547 and c5a7a63, replay round forty-eight and check nested focus during a Tab commit on both GTK delivery paths.
+- [x] Check final Linux jobs on d480547. Replay round forty-eight across all 58 reports, public test and two Windows kits. Frozen results unchanged. Two extra French restorations per applicable mode in the public test.
+- [x] Reproduce stale ForwardKey delivery with a simulated focus change and check cancellation in the private GTK patch. Keep ordinary and nested focus trials independent.
+- [ ] Check final Linux jobs on c5a7a63 and f4ba818 and verify nested Tab cancellation on both GTK delivery paths in CI.
 
 ## December 22 follow-up
 

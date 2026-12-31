@@ -153,6 +153,14 @@ def require_gtk_commit_focus(trace, expected_length):
         raise RuntimeError(f"Expected one insertion followed by nested focus transfer, observed {events}")
 
 
+def require_cancelled_tab(trace, comparison):
+    """A Tab that commits into an auto-advancing field must not advance twice."""
+    route = {"serialized": "signal", "batched": "reply"}[comparison]
+    events = re.findall(r"^scratch-commit-focus \d+ (\w+)$|GTK3 async (\w+) Tab via (\w+)$", trace, re.M)
+    if events != [("second", "", ""), ("", "cancelled", route)]:
+        raise RuntimeError(f"Expected nested focus before one cancelled Tab via {route}, observed {events}")
+
+
 def require_gtk_reply_route(trace, comparison, tabs):
     """Verify actual signal delivery even when the daemon can decline batching."""
     route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
@@ -631,18 +639,26 @@ Layout=
                         set_mode("auto")
                         clear("normal")
                         # End at the commit. Never queue typing across the focus boundary.
-                        expected = "hôm " if gtk_commit_focus else "hôm"
+                        expected = "hôm" if gtk_focus else "hôm "
                         label = "Commit focus" if gtk_commit_focus else "Queued Tab"
-                        if gtk_commit_focus:
-                            offset = replacement_offset()
-                            deliver({"text": "hoom "})
-                        else:
+                        offset = replacement_offset()
+                        if gtk_focus:
                             deliver({"text": "hoom"}, {"key": "Tab"})
+                        else:
+                            deliver({"text": "hoom "})
                         wait_for(state, lambda value: value["focus"] == "second", timeout=3)
                         check(f"{label} commits once {attempt}", "normal", expected)
                         check(f"{label} leaves destination empty {attempt}", "second", "")
                         if gtk_commit_focus:
                             commit_trace = replacement_trace(offset)
+                            if gtk_focus:
+                                # The commit can publish focus before the separate
+                                # ForwardKey signal arrives. Do not type until it
+                                # has been accounted for.
+                                commit_trace = wait_for(lambda: replacement_trace(offset),
+                                                        lambda log: "GTK3 async cancelled Tab via" in log,
+                                                        timeout=3)
+                                require_cancelled_tab(commit_trace, comparison)
                             require_gtk_commit_focus(commit_trace, len(expected))
                             require_gtk_preedit_retired(commit_trace, len(expected.rstrip()))
                             check(f"Commit focus clears preedit {attempt}", "normalPreedit", "")
@@ -714,7 +730,7 @@ Layout=
                             print(f"GTK selection preceded single replacement {attempt}", flush=True)
                 if comparison in ("serialized", "batched"):
                     require_gtk_reply_route(trace_path.read_text(errors="replace"), comparison,
-                                            gtk_delivery_repeats if gtk_focus else 0)
+                                            gtk_delivery_repeats if gtk_focus and not gtk_commit_focus else 0)
                     print(f"Verified GTK callback route ({comparison})", flush=True)
                 break
 
@@ -1148,8 +1164,11 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
-    if args.gtk_commit_focus and (not args.trace_input or args.gtk_focus):
-        parser.error("Commit focus requires a separate traced GTK comparison without Tab")
+    if args.gtk_commit_focus and not args.trace_input:
+        parser.error("Commit focus requires a traced GTK comparison")
+    if (args.gtk_commit_focus and args.gtk_focus
+            and os.environ.get("SCHNELLERTYPE_GTK_COMPARISON") not in ("serialized", "batched")):
+        parser.error("Nested Tab requires the private asynchronous GTK module")
     if (args.gtk_focus or args.gtk_commit_focus) and (
             not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
         parser.error("Queued focus requires a separate GTK backlog comparison with the addon")

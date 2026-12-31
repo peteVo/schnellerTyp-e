@@ -125,7 +125,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -                gdk_event_copy((GdkEvent *)event));
 +            queue_async_key(fcitxcontext, event, state, "filter");
              event->state |= (guint32)HandledMask;
-@@ -632,10 +704,45 @@
+@@ -632,10 +704,49 @@
                                               gpointer user_data) {
 -    GdkEventKey *event = (GdkEventKey *)user_data;
 -    gboolean ret =
@@ -168,6 +168,10 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +                          key->committed ? "reply" : "uncommitted");
 +            }
 +            gtk_main_do_event(key->copy);
++        } else if (!ret && context->active != key && key->committed &&
++                   event->type == GDK_KEY_PRESS && event->keyval == GDK_KEY_Tab) {
++            // Insertion moved focus while unpacking the batched reply.
++            g_message("GTK3 async cancelled Tab via reply");
 +        }
 +        if (context->active == key) {
 +            context->active = nullptr;
@@ -179,7 +183,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
 +    release_async_key(key);
  }
-@@ -772,3 +879,11 @@
+@@ -772,3 +883,11 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (array && array->len && context->active) {
 +        static bool reported[2] = {};
@@ -192,13 +196,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
      gboolean visible = false;
-@@ -912,3 +1027,4 @@
+@@ -912,3 +1031,4 @@
      _focus_im_context = NULL;
 -
 +    cancel_async_keys(fcitxcontext);
 +
      fcitx_im_context_commit_preedit(fcitxcontext);
-@@ -1295,2 +1411,13 @@
+@@ -1295,2 +1415,13 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (context->active) {
 +        static bool reported[2] = {};
@@ -212,15 +216,23 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +        }
 +    }
      fcitx_im_context_commit_string(context, str);
-@@ -1302,5 +1429,20 @@
+@@ -1301,6 +1432,28 @@
+     FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
++    // A preceding commit signal can transfer focus and detach the active
++    // key before ForwardKey arrives. Never requeue it into the new field.
++    if (!_use_sync_mode && (!context->has_focus || _focus_im_context != GTK_IM_CONTEXT(context))) {
++        if (!isRelease && keyval == GDK_KEY_Tab) {
++            g_message("GTK3 async cancelled Tab via signal");
++        }
++        return;
++    }
      GdkEventKey *event = _create_gdk_event(context, keyval, state, isRelease);
      event->state |= (guint32)IgnoredMask;
 -    gdk_event_put((GdkEvent *)event);
 +    if (!_use_sync_mode && context->active) {
 +        // ForwardKey is a second delivery route. Queueing it with GDK
 +        // would let the next D-Bus request overtake the focus change.
-+        if (_focus_im_context == GTK_IM_CONTEXT(context) && context->has_focus &&
-+            event->window && !gdk_window_is_destroyed(event->window)) {
++        if (event->window && !gdk_window_is_destroyed(event->window)) {
 +            if (!isRelease && keyval == GDK_KEY_Tab) {
 +                g_message("GTK3 async forwarded Tab via %s",
 +                          context->active->finishing ? "reply" : "signal");
@@ -234,7 +246,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
      gdk_event_free((GdkEvent *)event);
  }
-@@ -1633,5 +1775,7 @@
+@@ -1633,5 +1786,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -246,13 +258,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -1639,3 +1783,3 @@
+@@ -1639,3 +1794,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              retval = fcitx_g_client_process_key_sync(
-@@ -1644,7 +1788,3 @@
+@@ -1644,7 +1799,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,

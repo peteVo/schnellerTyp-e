@@ -67,6 +67,9 @@ compare_bursts() {
     compare spanish --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-spanish-clear --key-delay-ms 20 || status=1
     compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
     compare commit-focus --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --key-delay-ms 5 || status=1
+    if [[ $variant != upstream ]]; then
+        compare commit-tab --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --gtk-focus --key-delay-ms 5 || status=1
+    fi
 }
 status=0
 compare_bursts
@@ -87,7 +90,7 @@ if [[ $variant == serialized ]]; then
             exit "$failed"
         ) || status=1
     done
-    # Keep every unbatched run. Only the private editor in these three
+    # Keep every unbatched run. Only the private editor in these
     # additional sessions requests ProcessKeyEventBatch.
     variant=batched
     compare_bursts
