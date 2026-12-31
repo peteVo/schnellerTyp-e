@@ -1177,6 +1177,33 @@ void testCombinedProfiles()
     check("French ligature avoids names", U"Mon Coeur. Le Phoenix. ", U"Mon Coeur. Le Phoenix. ", *french);
     check("Spanish regular plural evidence", U"El album. El puno. ",
           U"El álbum. El puño. ", *spanish);
+    check("Spanish hiatus after a masculine article", U"El rio. El borde del rio. Vamos al rio. ",
+          U"El río. El borde del río. Vamos al río. ", *spanish);
+    check("European Spanish hiatus", U"El rio. Agua del rio. ", U"El río. Agua del río. ", *western);
+    check("Spanish consonant plural after contraction", U"El titulo del album. ",
+          U"El título del álbum. ", *spanish);
+    check("Spanish preserves names and files near contractions", U"Ask Al rio. Visit Del Rio. El rio.txt ",
+          U"Ask Al rio. Visit Del Rio. El rio.txt ", *spanish);
+    check("Spanish hiatus needs a matching article", U"Los rio. Una rio. El  rio. Rio. ",
+          U"Los rio. Una rio. El  rio. Rio. ", *spanish);
+    check("French demonstrative and adverb", U"Cette meme route. Quand meme. ",
+          U"Cette même route. Quand même. ", *french);
+    check("European French demonstrative and adverb", U"Cette meme ville. Quand meme. ",
+          U"Cette même ville. Quand même. ", *western);
+    check("French preserves ambiguous loanword", U"A meme. Un meme. Le meme. Cette Meme. Cette meme.gif ",
+          U"A meme. Un meme. Le meme. Cette Meme. Cette meme.gif ", *french);
+    check("French demonstrative needs adjacency", U"Cette. meme. Quand  meme. ",
+          U"Cette. meme. Quand  meme. ", *french);
+    western->applyOptions({{"literalWords", "meme,rio,album"}});
+    check("European current word literals beat adjacent cues", U"Quand meme. El rio. El final del album. ",
+          U"Quand meme. El rio. El final del album. ", *western);
+    western->applyOptions({});
+    typeKeys(*western, U"Quand ");
+    western->reset();
+    checkTrue("French expression ends on focus reset", typeKeys(*western, U"meme ") == U"meme ");
+    typeKeys(*spanish, U"del ");
+    spanish->reset();
+    checkTrue("Spanish contraction ends on focus reset", typeKeys(*spanish, U"rio ") == U"rio ");
     check("European Spanish consonant plural", U"El album. ", U"El álbum. ", *western);
     check("Spanish article and English album", U"An album. El album.jpg ",
           U"An album. El album.jpg ", *spanish);

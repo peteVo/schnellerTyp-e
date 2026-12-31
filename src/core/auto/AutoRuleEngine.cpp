@@ -664,6 +664,16 @@ bool spanishNounFamily(std::u32string_view word, const accent::Candidates& forms
     return matchingPlural(accent::Language::Spanish, word, forms.accented, consonant);
 }
 
+bool spanishHiatusNoun(std::u32string_view word, const accent::Candidates& forms)
+{
+    // A masculine noun in -ío can compete with a preterite in -ió.
+    // Require both the singular and the plural to favor the hiatus.
+    return forms.accented.ends_with("ío") && forms.runnerUpSpelling.ends_with("ió")
+        && forms.accentScore >= 400 && forms.accentScore >= forms.runnerUp + 100
+        && forms.accentScore >= forms.rawScore + 55
+        && matchingPlural(accent::Language::Spanish, word, forms.accented, false);
+}
+
 bool spanishIonNoun(std::u32string_view word, const accent::Candidates& forms)
 {
     // The stress stays on the same vowel, but only the singular takes
@@ -1192,6 +1202,10 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
             return FunctionCue::FrenchPreposition;
         if (normalized == U"par")
             return FunctionCue::FrenchPar;
+        if (normalized == U"cette")
+            return FunctionCue::FrenchDemonstrative;
+        if (normalized == U"quand")
+            return FunctionCue::FrenchWhen;
         // An ASCII title can be a person's name, and after an article
         // grâce can itself be the subject of the verb.
         const bool preposition = normalized == U"grâce" && (word == raw_ || word == normalized)
@@ -1268,6 +1282,8 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         return FunctionCue::SpanishFeminineArticle;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
+    if (word == U"del" || word == U"al")
+        return FunctionCue::SpanishContraction;
     const bool feminine = functionCue_ == FunctionCue::SpanishFeminineArticle
         || functionCue_ == FunctionCue::SpanishLocativeArticle;
     const bool possessivePlural = functionCue_ == FunctionCue::SpanishPluralPossessive;
@@ -1487,9 +1503,15 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // not just an article shared by French and Spanish.
             entry.unopposed = accents.contextOnly && (context_ == entry.language || prefix != 0);
             // The French loanword mème can coexist with même and the literal
-            // English meme. A unigram preference cannot resolve that meaning.
-            if (dialect == accent::Language::French && spelling == U"meme")
-                break;
+            // English meme. Only the adverbial expression or a feminine
+            // demonstrative with a matching plural can lift the veto.
+            if (dialect == accent::Language::French && spelling == U"meme") {
+                const bool agreement = functionCue_ == FunctionCue::FrenchDemonstrative
+                    && hasRegularPlural(dialect, word, accents);
+                if (context_ != AutoLanguage::French || word != spelling || prefix
+                    || (!agreement && functionCue_ != FunctionCue::FrenchWhen))
+                    break;
+            }
             const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
             const bool rare = languageContext && accents.runnerUp == 0
                 && ((accents.accentScore >= 275 && accents.rawScore == 0)
@@ -1544,12 +1566,16 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 && (cue_ == Cue::SpanishDeterminer || cue_ == Cue::SharedArticle)
                 && languageContext && spanishNominal(accents);
             if (!prefix && word == spelling) {
-                // Keep the stricter rule below for contractions (Al, Del),
-                // which can also introduce names and English phrases.
-                if (dialect == accent::Language::Spanish)
-                    entry.agreement = (context_ == AutoLanguage::Spanish
-                        && cue_ == Cue::SpanishDeterminer && spanishNounFamily(word, accents))
-                        || (functionCue_ == FunctionCue::SpanishLocativeArticle && spanishIonNoun(word, accents));
+                if (dialect == accent::Language::Spanish && context_ == AutoLanguage::Spanish) {
+                    // Only lowercase contractions supply additional evidence.
+                    // Al and Del can introduce names and English phrases.
+                    const bool contracted = functionCue_ == FunctionCue::SpanishContraction;
+                    const bool masculine = contracted || functionCue_ == FunctionCue::SpanishSingularArticle;
+                    entry.agreement = ((cue_ == Cue::SpanishDeterminer || contracted) && spanishNounFamily(word, accents))
+                        || (masculine && spanishHiatusNoun(word, accents));
+                } else if (dialect == accent::Language::Spanish && functionCue_ == FunctionCue::SpanishLocativeArticle) {
+                    entry.agreement = spanishIonNoun(word, accents);
+                }
                 // Contracted articles provide noun evidence only if the
                 // accented stem is independently supported by its plural.
                 if (languageContext && dialect == accent::Language::Spanish && cue_ == Cue::SpanishContraction

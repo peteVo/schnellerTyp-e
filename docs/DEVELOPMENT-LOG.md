@@ -157,6 +157,13 @@
 - MinGW ZIP 45,525,658 bytes SHA-256 `5828f8d6ae06fe15da5a1b32e563a3780169dc9a978a28adb53cb2fee3aaffc2`. MSVC ZIP 50,741,476 bytes SHA-256 `226d179b97dc3414532e4031933c3b56934ba07a44bd1420c9d467fa8261ab4b`.
 - New [event notices](../tests/quality/README.md#event-notices-after-round-forty-six), manifest, verifier and input tests. Replaced two duplicate German strings before freezing. Python discovery 50/50 and 58 verified manifests, 8,448 passages. No first replay yet. Next compare all four reports on the same builds and check hosted jobs. No live hook, deployment, merge or release.
 
+### 2026-12-31 — R11 event notice evaluation and round forty-seven
+
+- Parent `d4805474e36bfc0cf817537aebad8a986a4e13db` verified on origin. Inspected CI for 41eb8b4. Arch push passed. Arch PR returned `hômhôm ` after queued selection. Both private modules passed their full comparisons on each runner. Ubuntu running. At d480547 the Arch PR installed comparison failed again.
+- [First event notice replay](../VERIFICATION.md#event-notice-results-after-round-forty-six). Strict exit 1, 15/58 across the unchanged 41eb8b4 core, MinGW and MSVC builds. Compared with a new 5b782af replay on all 8,448 cases. The new reports stay outside tuning.
+- [Round forty-seven](../VERIFICATION.md#round-forty-seven-development) in AutoRuleEngine and test_core. Five initial failures. After the changes, Release Werror MinGW 689/689, CTest 16/16 and Python discovery 50/50. Three R00 benchmark pairs per mode, highest median candidate p99 8.2 µs, nine matching checksums. French/English and European retain the previous differences. Additional Spanish plain edits and switch risks recorded.
+- Next replay frozen reports and public test, check Linux traces, verify packages and update draft #9. Installed GTK and language quality remain open. Both stashes and unrelated files preserved. No live hook, deployment, merge or release.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

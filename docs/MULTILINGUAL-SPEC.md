@@ -226,8 +226,12 @@ ordinary verbs before using early stress as extra evidence. After a
 Spanish determiner, a leading singular and a confident plural with
 identical stem and stress can together support the noun even when
 English has a competing spelling. This includes consonant plurals
-in `-es` such as `álbumes`. Shared articles and contractions get no
-additional support from this rule. A competing
+in `-es` such as `álbumes`. The same evidence can follow lowercase
+`del` or `al` in Spanish context. For a masculine noun in `-ío`
+competing with a verb in `-ió`, require an independent accented
+plural and a strong lead for the noun after the singular article or
+contraction. Names, technical tokens and individual literals retain
+their existing protections. A competing
 French participle can lose to a noun after an article if the regular
 plural independently supports the noun. Selected Spanish possessives
 and demonstratives can provide similar evidence. A contextual Spanish
@@ -237,6 +241,12 @@ cannot distinguish every switch of language, proper name or regional
 spelling. For example, French and Spanish can both start with the same
 ASCII words `La reunion`. The user must supply the accent when the intent
 cannot be established at the word boundary.
+
+French `meme` can stand for a loanword or several accented spellings.
+Allow the adverbial phrase `quand même` and the feminine demonstrative
+`cette même` when the latter has a matching plural in the dictionary.
+Require adjacency, French context and a lowercase target. Keep the
+ordinary article and isolated word ambiguous.
 
 When both `en` and the following `la` remain shared between French and
 Spanish, European mode can resolve the next lowercase noun in Spanish.

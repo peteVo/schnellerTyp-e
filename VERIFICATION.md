@@ -630,6 +630,51 @@ files passing, three of four development and eleven of 50 independent.
 Of 508 misses, 473 were positive, 27 ambiguous and eight disabled. All
 literal and recovery cases passed. Public test counts stayed unchanged.
 
+### Event notice results after round forty-six
+
+The [four manifests](tests/quality/README.md#event-notices-after-round-forty-six)
+were committed at `d480547` before evaluation. The first replay used the
+unchanged `41eb8b4` core and Windows builds. Each preserved 20/20
+literals, 10/10 ambiguous cases, 6/6 disabled cases and 6/6 recoveries
+per profile. Only German passed all thresholds.
+
+| Profile | Exact positives | Exact passages / changed passages |
+| --- | ---: | ---: |
+| French/English | 15/24 | 15/23 |
+| Spanish/English | 19/24 | 19/19 |
+| German/English | 24/24 | 24/24 |
+| European | 17/24 | 17/22 |
+
+The combined strict check exited 1. Of 58 files, 15 passed (3/4
+development, 12/54 independent). The original 54 reports stayed
+unchanged. Of 529 misses, 494 were positive, 27 ambiguous and eight
+disabled. Against 5b782af on the same 8,448 passages there were
+310 gains and two losses. Both Windows kits agreed with core.
+
+### Round forty-seven development
+
+Compare the 41eb8b4 engine with the new grammatical checks. Keep
+public three-word training windows containing meme, cette, quand,
+el, al or del as a whole word, ignoring case. In the French/English
+comparison only the 1,014 windows with meme were needed. Both it
+and European gained 17 French words with no losses. On 52,122 Spanish
+windows each applicable mode gained 98 words and changed two plain
+spellings of rio. Count both as losses. No other changes on the 3,557
+French, 39 German and 134 English windows in Spanish/English or European.
+
+The public development split gained one French restoration per applicable
+mode, reaching 2,504 and 2,456 of 3,878. Spanish gained seven each,
+reaching 2,165 and 2,139 of 2,909. One additional plain edit per
+Spanish mode, album after del. Keep this loss in the comparison.
+
+For switching, take Spanish keys having an accented alternative and
+an English, German or plain French dictionary entry. Prefix with al,
+del, Ask Al, Ask Del, El, Una or Los, or double the space after al or
+del. Of 7,254 controls per Spanish mode five changed. These were
+río and álbum after lowercase contractions and río after El. They
+can be unwanted on a language switch. Names and file extensions have
+separate unit checks.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

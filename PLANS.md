@@ -88,7 +88,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Round forty-six checks Spanish noun stress after a shared preposition and article in European mode. Verify ambiguity, literal, technical and reset cases.
 - [x] Replay round forty-six on the 54 reports, public test and both Windows kits. One additional exact European passage and 14/54 files passed.
 - [x] Freeze 264 original event notice cases across French, Spanish, German and European. Check all 58 manifests and distinct full inputs before the first replay.
-- [ ] Report all four new files separately, verify both CI runs for 41eb8b4 and confirm the new reports run in the strict verifier.
+- [x] Report all four new files separately and confirm the new reports run in the strict verifier. German passed. All four preserved every nonpositive case. Combined result 15/58 files.
+- [x] Check round forty-seven against French grammatical expressions, Spanish singular and plural spellings and synthetic switches. Keep the two training losses and one development loss visible.
+- [ ] Check the final Linux jobs on 41eb8b4 and d480547, replay round forty-seven on all 58 files and public test partitions, verify native kits and maintain draft #9.
 
 ## December 22 follow-up
 
