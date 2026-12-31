@@ -1,0 +1,66 @@
+positive	Die Probe beginnt um zwoelf.	Die Probe beginnt um zwölf.
+positive	Die Schueler proben ein neues Stueck.	Die Schüler proben ein neues Stück.
+positive	Bitte waehlen Sie zwei Plaetze.	Bitte wählen Sie zwei Plätze.
+positive	Der Eintritt ist fuer Kinder frei.	Der Eintritt ist für Kinder frei.
+positive	Der Vorverkauf laeuft bis Freitag.	Der Vorverkauf läuft bis Freitag.
+positive	Die Buehne ist schon aufgebaut.	Die Bühne ist schon aufgebaut.
+positive	Wir suchen Helfer fuer das Fest.	Wir suchen Helfer für das Fest.
+positive	Die Spenden gehen an zwei Kindergaerten.	Die Spenden gehen an zwei Kindergärten.
+positive	Die Kinder bringen Buecher mit.	Die Kinder bringen Bücher mit.
+positive	In der Kiste liegen Baelle.	In der Kiste liegen Bälle.
+positive	Unser Team aendert den Ablauf.	Unser Team ändert den Ablauf.
+positive	Die Kassenpruefung beginnt heute.	Die Kassenprüfung beginnt heute.
+positive	Die Frist laeuft morgen ab.	Die Frist läuft morgen ab.
+positive	Jedes Mitglied erhaelt eine Karte.	Jedes Mitglied erhält eine Karte.
+positive	Hier sind die jaehrlichen Ausgaben.	Hier sind die jährlichen Ausgaben.
+positive	Das Gebaeude bleibt geschlossen.	Das Gebäude bleibt geschlossen.
+positive	Die Buecherei verleiht Werkzeug.	Die Bücherei verleiht Werkzeug.
+positive	Der naechste Kurs ist ausgebucht.	Der nächste Kurs ist ausgebucht.
+positive	Der Schluessel fehlt seit gestern.	Der Schlüssel fehlt seit gestern.
+positive	Die Heizung laeuft wieder.	Die Heizung läuft wieder.
+positive	Wie gross ist der Saal?	Wie groß ist der Saal?
+positive	Der Kuchen enthaelt Nuesse.	Der Kuchen enthält Nüsse.
+positive	Die Getraenke stehen kuehl.	Die Getränke stehen kühl.
+positive	Bitte die Tuer abschliessen.	Bitte die Tür abschließen.
+literal	The stage is set for opening night.	The stage is set for opening night.
+literal	Keep a seat by the aisle.	Keep a seat by the aisle.
+literal	We need extra chairs for the choir.	We need extra chairs for the choir.
+literal	The glass case is locked.	The glass case is locked.
+literal	Please send the final agenda.	Please send the final agenda.
+literal	Our annual meeting starts early.	Our annual meeting starts early.
+literal	No cash is kept in this office.	No cash is kept in this office.
+literal	Enter the gross amount before tax.	Enter the gross amount before tax.
+literal	The blue crate goes upstairs.	The blue crate goes upstairs.
+literal	We will meet outside the west entrance.	We will meet outside the west entrance.
+literal	Gate B opens at 18:45.	Gate B opens at 18:45.
+literal	Call the venue after lunch.	Call the venue after lunch.
+literal	See https://example.org/scene/entree?dia=5	See https://example.org/scene/entree?dia=5
+literal	Email buero+scene@example.org	Email buero+scene@example.org
+literal	Open ./theatre/resume_espana.txt	Open ./theatre/resume_espana.txt
+literal	Set stage_fuer_alle = true	Set stage_fuer_alle = true
+literal	Use --numero-de-sala=12	Use --numero-de-sala=12
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Save C:\tickets\maerz\entree.csv	Save C:\tickets\maerz\entree.csv
+ambiguous	Die Kasse ist bis drei besetzt.	Die Kasse ist bis drei besetzt.
+ambiguous	Wir essen nach der Probe.	Wir essen nach der Probe.
+ambiguous	Das Wasser ist klar.	Das Wasser ist klar.
+ambiguous	Die Masse reicht aus.	Die Masse reicht aus.
+ambiguous	Neue Karten sind da.	Neue Karten sind da.
+ambiguous	Herr Bauer kommt morgen.	Herr Bauer kommt morgen.
+ambiguous	Die Gruppe reist heute an.	Die Gruppe reist heute an.
+ambiguous	Die Gasse ist frei.	Die Gasse ist frei.
+ambiguous	Der Fluss liegt hinter dem Zelt.	Der Fluss liegt hinter dem Zelt.
+ambiguous	Ein teurer Abend.	Ein teurer Abend.
+disabled	La repetition commence a midi.	La repetition commence a midi.
+disabled	Les eleves preparent une exposition.	Les eleves preparent une exposition.
+disabled	Veuillez reserver deux sieges.	Veuillez reserver deux sieges.
+disabled	L'entree est gratuite dimanche.	L'entree est gratuite dimanche.
+disabled	Le guichet ferme apres le spectacle.	Le guichet ferme apres le spectacle.
+disabled	Le cheque est deja signe.	Le cheque est deja signe.
+recovery	Badge buehne	Badge buehne
+recovery	Program schueler	Program schueler
+recovery	Code pruefung	Code pruefung
+recovery	Ticket plaetze	Ticket plaetze
+recovery	Tag tueren	Tag tueren
+recovery	Label groesse	Label groesse

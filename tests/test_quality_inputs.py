@@ -21,6 +21,19 @@ def inputs(path):
 
 
 class FrozenInputsTest(unittest.TestCase):
+    def test_notices_have_separate_inputs_and_all_profiles(self):
+        reports = [(mode, path, counts) for mode, path, counts in verifier["verified_cases"](QUALITY)
+                   if path.name.startswith("notices-")]
+        self.assertCountEqual([mode for mode, _, _ in reports], verifier["PROFILES"])
+        earlier = {raw for path in QUALITY.glob("*.tsv") if not path.name.startswith("notices-")
+                   for raw in inputs(path)}
+        for mode, path, counts in reports:
+            with self.subTest(mode=mode):
+                self.assertEqual(counts, ["24", "20", "10", "6", "6"])
+                rows = list(inputs(path))
+                self.assertEqual(len(rows), len(set(rows)))
+                self.assertFalse(earlier.intersection(rows))
+
     def test_manifest_and_daily_coverage(self):
         cases = verifier["verified_cases"](QUALITY)
         self.assertGreaterEqual(len(cases), 54)

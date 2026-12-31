@@ -83,10 +83,12 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check rare German sharp S nouns against the capitalized dictionary, competing spellings and synthetic switches. Report the Swiss spelling loss.
 - [x] Compare round forty-five on the frozen reports and public test and verify both kits. One more German restoration per enabled mode on public test, strict results unchanged.
 - [x] Reproduce stale Fcitx insertion, preedit removal and lost reactivation in a local callback simulation. Add native tests and guard against invalidated edits.
-- [ ] Inspect hosted Linux traces at ee53481 and 464046b and native adapter results for the callback guards. Keep draft #9 current.
+- [x] Inspect hosted Linux traces at ee53481, 464046b and 0186de7. Native tests and all 126 nested transfers passed. Installed GTK still failed. Updated draft #9.
 - [x] Both Ubuntu native CTest steps passed at 0186de7. Check the original queued shortcut trials separately.
 - [x] Round forty-six checks Spanish noun stress after a shared preposition and article in European mode. Verify ambiguity, literal, technical and reset cases.
-- [ ] Replay round forty-six on the frozen reports, public test and both Windows kits and inspect hosted CI.
+- [x] Replay round forty-six on the 54 reports, public test and both Windows kits. One additional exact European passage and 14/54 files passed.
+- [x] Freeze 264 original event notice cases across French, Spanish, German and European. Check all 58 manifests and distinct full inputs before the first replay.
+- [ ] Report all four new files separately, verify both CI runs for 41eb8b4 and confirm the new reports run in the strict verifier.
 
 ## December 22 follow-up
 

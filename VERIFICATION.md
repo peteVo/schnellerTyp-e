@@ -622,6 +622,14 @@ or after doubling either space in `En la `. These synthetic probes do
 not measure accuracy. All four changes can be unwanted if a user
 switches to French or English after the same ambiguous prefix.
 
+### Round forty-six results
+
+At `41eb8b4` one European passage became exact, lifting phrases-european
+from 5/6 to 6/6. No new losses. The strict check exited 1 with 14/54
+files passing, three of four development and eleven of 50 independent.
+Of 508 misses, 473 were positive, 27 ambiguous and eight disabled. All
+literal and recovery cases passed. Public test counts stayed unchanged.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1440,6 +1448,37 @@ and edit revision before inserting, clearing, reloading or updating
 status. A reset on the same field can invalidate an edit even when
 the field still has focus. Never read a retired session to decide
 whether the status changed. This does not control GTK's queued keys.
+
+At `0186de7` native CTest passed 21/21 on both Ubuntu jobs. Both Arch
+package builds passed their native checks. Across `ee53481`, `464046b`
+and `0186de7`, all 126 nested transfers passed the preedit order and
+exact text assertions. Each Ubuntu job passed 424 desktop checks,
+30 ordered Qt transitions and 12 pause replays. Each Linux job passed
+207 separate-signal and 72 batched private checks, with six Tabs
+delivered by each expected route.
+
+| Revision | Push | PR | Installed queued GTK failure |
+| --- | --- | --- | --- |
+| ee53481 | [6/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52948985321) | [7/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52948992553) | Ubuntu lost three or six address letters. Arch push started composing before selection. |
+| 464046b | [7/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52950372715) | [7/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52950382526) | Ubuntu retained only `m` before @ or changed the local part to `mañana`. |
+| 0186de7 | [6/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52951314428) | [6/8](https://github.com/peteVo/schnellerTyp-e/actions/runs/52951323783) | Both Ubuntu jobs lost everything through @. Arch retained the selection marker or returned `hôhôm `. |
+
+For the same three revisions compare default-route rapid replacement
+after queued Ctrl+A. Use the [previous timing method](#gtk-queued-replacement-timing)
+excluding the two forced routes. Require the selection notification,
+first preedit and four-character insertion in order between the final
+text acknowledgement and the matching snapshot. All 144 were exact.
+
+| Platform | Delivery | Ordered / attempted | Median ms | 95th percentile ms |
+| --- | --- | ---: | ---: | ---: |
+| Ubuntu | Separate signals | 36/36 | 8.857 | 11.409 |
+| Ubuntu | Batched reply | 36/36 | 8.826 | 11.358 |
+| Arch | Separate signals | 36/36 | 8.748 | 11.212 |
+| Arch | Batched reply | 36/36 | 8.903 | 11.801 |
+
+The two variants have similar timings in this small sample. Both
+serialize requests. This comparison does not isolate batching alone
+as a fix or measure ordinary desktop typing latency.
 
 ## December 20 follow-up
 

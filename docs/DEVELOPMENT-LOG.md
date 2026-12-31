@@ -149,6 +149,14 @@
 - [Round forty-six](../VERIFICATION.md#round-forty-six-development) in AutoRuleEngine and test_core. One initial failure with three missed accents. A plural check alone missed two because the shared article still supported French as strongly. Require the complete phrase and independent noun evidence before resolving that tie. MinGW Release Werror 677/677, CTest 16/16, Python discovery 49/49. Three benchmark pairs per mode against R00, highest median candidate p99 6.2 µs and the same nine matching checksums. Added the German spelling generator fixtures to the Linux job. Both fixtures passed and the workflow parsed locally.
 - Next check the independent reports, Windows kits and hosted traces. Installed GTK delivery and language quality remain open. No live hook, deployment, merge or publication.
 
+### 2026-12-31 — R01 hosted callbacks and R11 event notices
+
+- The initial round forty-six commit and push did not execute when automatic approval review hit its usage limit. After the retry time, fetched origin again and verified the unchanged branch, stashes, local edits and draft heads #7–10. The reviewed commit then pushed normally. No other refs changed.
+- [Hosted callback results and timings](../VERIFICATION.md#reentrant-fcitx-session-callbacks) from ee53481, 464046b and 0186de7. Native CTest passed at 0186de7 and 42 nested cycles passed per revision. Both runs at 0186de7 passed 6/8 jobs. Ordered private comparisons passed while installed clients lost or repeated text.
+- Parent `41eb8b4b039f8fb14bb751dbaeafc3e81e9a9f81` on origin. Updated draft #9. Six jobs passed per run so far. Arch PR failed the installed GTK comparison. [Round forty-six results](../VERIFICATION.md#round-forty-six-results) strict exit 1, 14/54. Core 16/16, both Windows kits 29/29 and 25 more synthetic delivery runs, 427 checks per stage and extraction. Verified 78 and 82 PE images, 204 matching PNGs and identical original reports.
+- MinGW ZIP 45,525,658 bytes SHA-256 `5828f8d6ae06fe15da5a1b32e563a3780169dc9a978a28adb53cb2fee3aaffc2`. MSVC ZIP 50,741,476 bytes SHA-256 `226d179b97dc3414532e4031933c3b56934ba07a44bd1420c9d467fa8261ab4b`.
+- New [event notices](../tests/quality/README.md#event-notices-after-round-forty-six), manifest, verifier and input tests. Replaced two duplicate German strings before freezing. Python discovery 50/50 and 58 verified manifests, 8,448 passages. No first replay yet. Next compare all four reports on the same builds and check hosted jobs. No live hook, deployment, merge or release.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

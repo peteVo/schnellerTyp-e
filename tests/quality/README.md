@@ -383,3 +383,25 @@ out of tuning. The 50 earlier reports and thresholds are unchanged.
 | `daily-es.tsv` | 150 | 150 | 50 | 30 | 30 | `84d4b13b9bb14a88b2a277f21e209fb59d884b7de1e745292eb749dc1ce31205` |
 | `daily-european.tsv` | 150 | 150 | 75 | 30 | 30 | `b56d3fa39a7a524e0f9db3cf27ed5a3abd7920a1ed0c1960aca7a31e772bcc49` |
 | `daily-fr.tsv` | 150 | 150 | 50 | 30 | 30 | `f4780523ef752c4e8288a060a2c658c77b5fa7d7d8099831044a1fbc522dca1c` |
+
+## Event notices after round forty-six
+
+Freeze these 264 synthetic scenarios before their first replay. They
+describe a community event, including ticket sales, rehearsal, a
+collection, supplies and accounts. The 24 European positives use
+separate mixed-language passages. Every word must be correct.
+
+All four profiles share 20 literal controls including English notices,
+technical tokens and a composed and decomposed badge label. The disabled
+cases reuse another profile's inputs or Vietnamese Telex. Each recovery
+case ends with Escape on the final word. No full input repeats any earlier
+TSV or another row within the same file. Similar vocabulary occurs across
+sets. Keep these reports separate from the preceding 54 and out of
+training and policy selection. The same five strict thresholds apply.
+
+| File | Positive | Literal | Ambiguous | Disabled | Recovery | SHA-256 (UTF-8 LF) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `notices-fr.tsv` | 24 | 20 | 10 | 6 | 6 | `5c9a578af147c3debe6fd88817c1c387a123cded634826348c531e89164bff41` |
+| `notices-es.tsv` | 24 | 20 | 10 | 6 | 6 | `8e540448cdcc79dd20216d08de4518894728c097b22d1ef0b1b28dda845dea38` |
+| `notices-de.tsv` | 24 | 20 | 10 | 6 | 6 | `b7b71a99f9d2913766f5fa3aee9643090cee7bf05227b47b06f3157ae2c199a4` |
+| `notices-european.tsv` | 24 | 20 | 10 | 6 | 6 | `adc87aaf52067cf41c22d33b1cd4b33e118a48761d41b607971ab9fe33daae44` |
