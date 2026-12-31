@@ -803,6 +803,7 @@ void AutoRuleEngine::clearWord() noexcept
 {
     functionCue_ = FunctionCue::None;
     frenchSubject_ = Gender::Unknown;
+    supportVerb_ = SupportVerb::None;
     raw_.clear();
     emitted_.clear();
     literal_ = false;
@@ -1137,6 +1138,16 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         }
     }
     const bool french = candidate.language == AutoLanguage::French;
+    // The English and French scores of "face" almost tie. The preceding
+    // verb can resolve the phrase without resolving that noun in isolation.
+    if (context_ == AutoLanguage::French && word == raw_) {
+        if (supportVerb_ == SupportVerb::Faire
+            && ((french && (word == U"appel" || word == U"suite"))
+                || (word == U"face" && candidate.language == AutoLanguage::Literal)))
+            return FunctionCue::FrenchExpression;
+        if (supportVerb_ == SupportVerb::Lieu && french && word == U"lieu")
+            return FunctionCue::FrenchExpression;
+    }
     const auto dialect = french ? accent::Language::French : accent::Language::Spanish;
     if ((french || candidate.language == AutoLanguage::Spanish)
         && (context_ == candidate.language || context_ == frenchOrSpanish)
@@ -1152,6 +1163,24 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
     if (candidate.language == AutoLanguage::Spanish || candidate.language == frenchOrSpanish)
         return spanishFunctionCue(candidate);
     return FunctionCue::None;
+}
+
+AutoRuleEngine::SupportVerb AutoRuleEngine::frenchSupportVerb(const Candidate& candidate) const
+{
+    // Independent of the direct preposition cue (donner à, donner lieu à).
+    const auto& word = candidate.text;
+    if (candidate.language != AutoLanguage::French || word.size() < 2 || word.size() > 7
+        || std::any_of(word.begin() + 1, word.end(), unicode::isAsciiUpper))
+        return SupportVerb::None;
+    const auto verb = lower(word);
+    // Keep English typeface terminology ("font face") literal.
+    if (verb == U"faire" || verb == U"fait" || verb == U"fais"
+        || verb == U"faisant" || (word == U"font" && context_ == AutoLanguage::French))
+        return SupportVerb::Faire;
+    if (verb == U"donner" || verb == U"donne" || verb == U"donné"
+        || verb == U"avoir" || verb == U"ont" || verb == U"eu")
+        return SupportVerb::Lieu;
+    return SupportVerb::None;
 }
 
 AutoRuleEngine::Gender AutoRuleEngine::nextFrenchSubject(const Candidate& candidate, FunctionCue next) const
@@ -1324,6 +1353,8 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             return FunctionCue::SpanishPluralPossessive;
         if (functionCue_ == FunctionCue::SpanishCopula && word == U"la")
             return FunctionCue::SpanishDegree;
+        if (normalized == U"hace" || normalized == U"durante")
+            return FunctionCue::SpanishDegree;
         if (normalized == U"cada")
             return FunctionCue::SpanishCount;
         if (normalized == U"dos" || normalized == U"tres" || normalized == U"cuatro" || normalized == U"cinco"
@@ -1449,8 +1480,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
     std::array evidence{Evidence{AutoLanguage::English}, Evidence{AutoLanguage::German},
                         Evidence{AutoLanguage::French}, Evidence{AutoLanguage::Spanish}};
     const auto& [en, de, fr, es] = evidence;
+    const bool expression = !prefix && functionCue_ == FunctionCue::FrenchExpression && word == U"a";
     const auto hasContext = [&](AutoLanguage language) {
-        return context_ == language || (prefix && language == AutoLanguage::French)
+        return context_ == language || ((prefix || expression) && language == AutoLanguage::French)
             || (context_ == frenchOrSpanish
                 && (language == AutoLanguage::French || language == AutoLanguage::Spanish));
     };
@@ -1634,9 +1666,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 || functionCue_ == FunctionCue::FrenchCopula;
             const bool location = functionCue_ == FunctionCue::SpanishLocation
                 && (word == U"aqui" || word == U"ahi" || word == U"alli" || word == U"alla");
-            const bool functionWord = !prefix && context_ == entry.language
+            const bool frenchPhrase = expression && dialect == accent::Language::French;
+            const bool functionWord = !prefix && (context_ == entry.language || frenchPhrase)
                 && accents.accentScore > accents.rawScore && accents.accentScore >= accents.runnerUp + 85
-                && ((preposition && word == U"a") || (degree && word == U"mas") || location);
+                && ((preposition && word == U"a") || (degree && word == U"mas") || location || frenchPhrase);
             entry.grammatical = verb || nominal || entry.verifiedVerb || entry.agreement || functionWord;
             if (accents.confident() || accents.contextOnly || rare || inflection
                 || entry.grammatical || entry.imperative || vowels || contextual)
@@ -1948,8 +1981,9 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
     // Short function words need direct adjacency. Do not carry their
     // grammatical hint across a quote or a second separator.
     auto adjacent = space && !sentenceBoundary ? nextFunctionCue(candidate) : FunctionCue::None;
-    const auto subject = stableEuropean && space && !sentenceBoundary && !literal_
-        ? nextFrenchSubject(candidate, adjacent) : Gender::Unknown;
+    const bool adjacentWord = stableEuropean && space && !sentenceBoundary && !literal_;
+    const auto subject = adjacentWord ? nextFrenchSubject(candidate, adjacent) : Gender::Unknown;
+    const auto support = adjacentWord ? frenchSupportVerb(candidate) : SupportVerb::None;
     if (sentenceBoundary || !profile_.usesEuropeanTokens() || !empty || (!space && !openingQuote)) {
         if (sentenceBoundary)
             cue_ = Cue::SentenceStart;
@@ -1975,6 +2009,7 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
         clearWord();
         functionCue_ = adjacent;
         frenchSubject_ = subject;
+        supportVerb_ = support;
         return result;
     }
     clearWord();

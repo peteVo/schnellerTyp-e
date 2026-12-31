@@ -929,6 +929,24 @@ void testCombinedProfiles()
           U"Elle se se trouve a. Il ne  pense pas a. ", *western);
     check("French noun and nonadjacent subject", U"La marche a lieu. Elle  marche a. Un pas a suffi. ",
           U"La marche a lieu. Elle  marche a. Un pas a suffi. ", *french);
+    check("French support verb and noun", U"Il fait appel a nous. Faire face a la mer. Il fait suite a cela. ",
+          U"Il fait appel à nous. Faire face à la mer. Il fait suite à cela. ", *french);
+    check("European French support verb and noun", U"Faire appel a lui. Cela donne lieu a un vote. ",
+          U"Faire appel à lui. Cela donne lieu à un vote. ", *western);
+    check("French support verb also takes a direct preposition", U"Il faut donner a tous. Il faut donner lieu a un vote. ",
+          U"Il faut donner à tous. Il faut donner lieu à un vote. ", *western);
+    check("French support verb needs an adjacent noun", U"Il fait  appel a. Faire face  a. ",
+          U"Il fait  appel a. Faire face  a. ", *french);
+    check("French noun subjects retain avoir", U"La suite a disparu. Un appel a suffi. Ce lieu a du charme. ",
+          U"La suite a disparu. Un appel a suffi. Ce lieu a du charme. ", *french);
+    check("English technical phrase stays literal", U"Font face a. Set font face a. The suite a. ",
+          U"Font face a. Set font face a. The suite a. ", *western);
+    check("Spanish duration compares quantities", U"Hace mas de un mes. Durante mas de dos horas. ",
+          U"Hace más de un mes. Durante más de dos horas. ", *spanish);
+    check("European Spanish duration", U"Desde hace mas de un mes. ",
+          U"Desde hace más de un mes. ", *western);
+    check("Spanish duration needs adjacency", U"Hace. mas. Durante  mas. Hace mas.csv ",
+          U"Hace. mas. Durante  mas. Hace mas.csv ", *spanish);
     check("French singular verb with an English switch", U"Elle made a cake. Elle arrive a.zip ",
           U"Elle made a cake. Elle arrive a.zip ", *western);
     (void)typeKeys(*french, U"Elle pense ");

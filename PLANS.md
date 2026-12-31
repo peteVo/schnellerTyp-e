@@ -90,7 +90,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Freeze 264 original event notice cases across French, Spanish, German and European. Check all 58 manifests and distinct full inputs before the first replay.
 - [x] Report all four new files separately and confirm the new reports run in the strict verifier. German passed. All four preserved every nonpositive case. Combined result 15/58 files.
 - [x] Check round forty-seven against French grammatical expressions, Spanish singular and plural spellings and synthetic switches. Keep the two training losses and one development loss visible.
-- [ ] Check the final Linux jobs on 41eb8b4 and d480547, replay round forty-seven on all 58 files and public test partitions, verify native kits and maintain draft #9.
+- [x] Check the final Linux jobs on 41eb8b4. Replay round forty-seven on all 58 files and public test partitions, verify both kits and maintain draft #9. Nine exact gains, 17/58 passing.
+- [x] Test French support verbs independently of direct prepositions and Spanish duration cues. Keep the one Spanish training loss visible.
+- [ ] Check final Linux jobs on d480547 and c5a7a63, replay round forty-eight and check nested focus during a Tab commit on both GTK delivery paths.
 
 ## December 22 follow-up
 

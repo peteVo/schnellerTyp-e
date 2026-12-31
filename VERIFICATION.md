@@ -675,6 +675,35 @@ río and álbum after lowercase contractions and río after El. They
 can be unwanted on a language switch. Names and file extensions have
 separate unit checks.
 
+### Round forty-seven results
+
+At `c5a7a63` nine additional passages became exact without losses. Both
+switch-es and articles-es passed all thresholds. Strict exit 1, 17/58
+files passing, three of four development and 14 of 54 independent.
+Of 520 misses, 485 were positive, 27 ambiguous and eight disabled.
+All literal and recovery cases passed. Across 8,448 passages the
+comparison with 5b782af gained 319 and lost two. Both Windows kits
+matched the core reports.
+
+On the separate public test with three preceding words each French
+mode gained one restoration and each Spanish mode gained three. Plain
+edits did not change. Pairwise French, Spanish and German restored
+663/1,016, 586/822 and 972/1,118. European restored 650, 584 and 968.
+
+### Round forty-eight development
+
+Compare c5a7a63 with adjacent support verbs and duration phrases.
+Keep public three-word training windows ending in the ASCII key
+`a` or `mas`. In 7,724 French windows the first version displaced
+an existing direct preposition in European mode. Independent cues
+removed that loss. French/English gained 44 and European gained 42
+restorations without losses. In 7,095 Spanish windows both applicable
+modes gained 12 and lost one literal `mas` after `hace`. No changes
+on the 3,572 English and 17 German windows across these three modes.
+Public development gained three French restorations per applicable
+profile, reaching 2,507 and 2,459 of 3,878 with unchanged plain edits.
+Other public development counts stayed unchanged.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

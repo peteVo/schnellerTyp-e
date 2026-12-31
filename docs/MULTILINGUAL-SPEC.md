@@ -248,6 +248,14 @@ Allow the adverbial phrase `quand même` and the feminine demonstrative
 Require adjacency, French context and a lowercase target. Keep the
 ordinary article and isolated word ambiguous.
 
+For French prepositions, track a support verb for one space independently
+of the direct verb cue. Both `donner à` and `donner lieu à` are possible.
+Allow `faire` with `face`, `appel` or `suite` and forms of `avoir` or
+`donner` with `lieu`. The noun alone cannot supply the cue. Keep the
+English phrase `font face` literal without prior French evidence. Spanish
+`hace` and `durante` can introduce a comparison of duration with `más`.
+The ordinary spelling margin and adjacency rules still apply.
+
 When both `en` and the following `la` remain shared between French and
 Spanish, European mode can resolve the next lowercase noun in Spanish.
 Require an unambiguous, common singular in `-ión` and an independently

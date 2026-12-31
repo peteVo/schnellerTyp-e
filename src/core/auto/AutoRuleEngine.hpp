@@ -56,6 +56,7 @@ private:
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
         FrenchSubject, FrenchClitic, FrenchFinite, FrenchDemonstrative, FrenchWhen,
+        FrenchExpression,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
         SpanishRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
@@ -64,6 +65,8 @@ private:
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
     enum class Gender { Unknown, Masculine, Feminine };
+    enum class SupportVerb { None, Faire, Lieu };
+    [[nodiscard]] SupportVerb frenchSupportVerb(const Candidate& candidate) const;
     [[nodiscard]] Gender nextFrenchSubject(const Candidate& candidate, FunctionCue next) const;
     [[nodiscard]] FunctionCue frenchFunctionCue(const Candidate& candidate) const;
     [[nodiscard]] FunctionCue spanishFunctionCue(const Candidate& candidate) const;
@@ -93,6 +96,7 @@ private:
     Cue cue_ = Cue::SentenceStart;
     FunctionCue functionCue_ = FunctionCue::None;
     Gender frenchSubject_ = Gender::Unknown;
+    SupportVerb supportVerb_ = SupportVerb::None;
     bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;
