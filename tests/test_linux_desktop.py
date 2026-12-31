@@ -33,6 +33,20 @@ class PauseReplayTest(unittest.TestCase):
 
 
 class ReplyRouteTest(unittest.TestCase):
+    def test_commit_must_retire_the_complete_preedit_before_insertion(self):
+        verify = desktop["require_gtk_preedit_retired"]
+        part = "scratch-preedit 8 normal length=1\n"
+        full = "scratch-preedit 9 normal length=3\n"
+        clear = "scratch-preedit 10 normal length=0\n"
+        edit = "scratch-edit 11 normal length=4 cursor=0\n"
+        verify(part + full + clear + edit, 3)
+        verify(clear + full + clear + clear + edit, 3)
+        for trace in (edit, clear + edit, part + clear + edit, full + clear, full + edit + clear,
+                      part + clear + full + clear + edit, full + clear + edit + part,
+                      full + clear.replace("normal", "second") + edit):
+            with self.subTest(trace=trace), self.assertRaisesRegex(RuntimeError, "preedit"):
+                verify(trace, 3)
+
     def test_commit_can_move_focus_inside_the_edit(self):
         verify = desktop["require_gtk_commit_focus"]
         edit = "scratch-edit 11 normal length=4 cursor=0\n"

@@ -67,11 +67,17 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Test a focus transfer inside GTK insertion. At cbeac27 all 14 comparisons duplicated the preedit, including installed synchronous GTK. Keep queued Tab, selection and address checks independent.
 - [x] Round forty-one checks verb pairs and adjective agreement before short accents. Verified development, protected and switch cases without changing held-out data.
 - [x] Replay round forty-one on independent data and package both Windows builds at 87b45dc. No changes to the 54 strict evaluations.
-- [ ] Verify the capability-based commit order on both Linux distributions. Check ordinary focus loss, nested transfer, sensitive transitions, Qt and GTK delivery separately.
+- [x] Verify the capability-based commit order on both Linux distributions. Native tests, the four-client matrices and 126 nested transfers passed across 3de988b, e430181 and 13b9cd4. The separate queued selection and deletion failures remain open.
 - [x] Round forty-two checks German compounds with two ss pairs against the existing spelling list. Test both orders, personal options, capitals, technical text and Escape in addition to development comparisons.
-- [x] Check round forty-two on frozen reports and the public test split. Verify both Windows packages and review both Arch jobs. Ubuntu pending.
+- [x] Check round forty-two on frozen reports and the public test split. Verify both Windows packages and review both distributions. Ubuntu failed queued delivery.
 - [x] Round forty-three tests short French participles and Spanish verbs and locations. Keep negation, demonstratives, literals and reset cases separate.
-- [ ] Replay round forty-three on independent sets and both kits. Inspect Ubuntu evidence for e430181 and compare the current CI runs.
+- [x] Replay round forty-three on independent sets and both kits. Inspect Ubuntu evidence for e430181 and compare both runs at 13b9cd4. Strict reports unchanged. Both runs passed 6/8 jobs.
+
+## December 31 follow-up
+
+- [x] Require complete GTK preedit retirement before insertion alongside the existing nested focus test. Replay archived failures and fixed traces.
+- [ ] Inspect hosted Linux results with the stronger order check. Preserve all queued input comparisons.
+- [ ] Investigate a broader language model using independent training evidence. Measure switch and plain-text changes before considering integration.
 
 ## December 22 follow-up
 

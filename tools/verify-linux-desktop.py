@@ -115,6 +115,30 @@ def require_clear_before_preedit(trace, *, expected_length=1):
     raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
 
 
+def require_gtk_preedit_retired(trace, expected_length):
+    """The focus callback can run before a late clear reaches the widget."""
+    size = 0
+    retired = inserted = False
+    for kind, length in re.findall(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", trace, re.M):
+        length = int(length)
+        if kind == "edit":
+            if length:
+                if not retired:
+                    raise RuntimeError("GTK inserted text before retiring the complete preedit")
+                inserted = True
+            continue
+        if length:
+            if retired:
+                raise RuntimeError("GTK restarted preedit during focus transfer")
+            size = length
+        elif size:
+            if size != expected_length:
+                raise RuntimeError(f"GTK retired preedit at {size} of {expected_length} characters")
+            retired = True
+    if not inserted:
+        raise RuntimeError("Missing GTK insertion after preedit")
+
+
 def require_gtk_commit_focus(trace, expected_length):
     """A focus change during insertion must not commit the old preedit again."""
     events = []
@@ -618,7 +642,9 @@ Layout=
                         check(f"{label} commits once {attempt}", "normal", expected)
                         check(f"{label} leaves destination empty {attempt}", "second", "")
                         if gtk_commit_focus:
-                            require_gtk_commit_focus(replacement_trace(offset), len(expected))
+                            commit_trace = replacement_trace(offset)
+                            require_gtk_commit_focus(commit_trace, len(expected))
+                            require_gtk_preedit_retired(commit_trace, len(expected.rstrip()))
                             check(f"Commit focus clears preedit {attempt}", "normalPreedit", "")
                         if state()["focus"] != "second":
                             raise RuntimeError("Lost scratch destination before independent input")

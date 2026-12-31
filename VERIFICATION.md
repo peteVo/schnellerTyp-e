@@ -502,6 +502,14 @@ and one English example, or 108 synthetic controls per mode combining
 the nine spellings with twelve English and German prefixes. No scores
 changed on the separate three-word public development replay.
 
+### Round forty-three results
+
+At `13b9cd4` core and both Windows kits returned identical scores and
+diagnostics to e430181. The strict gate exited 1, with 13/54 files
+passing. Of 510 misses, 475 were positive, 27 ambiguous and eight
+disabled-language cases. All literal and recovery rows passed.
+Public test counts with three preceding words also stayed unchanged.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1269,6 +1277,33 @@ batched replies. In each of the twelve cycles GTK cleared its preedit
 before the single insertion of length four, then moved focus. Both
 jobs at e430181 reproduced this sequence. All four jobs passed the
 original 207 and 72 private checks and both Tab delivery assertions.
+
+On the [Ubuntu branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52837628429/job/163562865535)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52837635594/job/163562891724)
+at 3de988b all five nested comparisons passed. In a separate burst
+both installed clients changed the local part of the address to
+`mañana`. Preedit reached six characters 280 and 263 µs before
+the edit deleting the selection. GTK then inserted six characters
+before clearing preedit. A reset in [GTK 3](https://github.com/fcitx/fcitx5-gtk/blob/ecd41935f2dbc2afbd6854dcd786234ecde60c35/gtk3/fcitximcontext.cpp#L1187-L1201)
+can commit visible preedit before the daemon receives the reset.
+Unchanged 5.1.8 lost one and six characters respectively.
+
+At e430181 both Ubuntu jobs failed queued address replacement. The
+PR also duplicated the beginning of the Vietnamese word. At 13b9cd4
+both [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/52840202819)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/52840209905)
+passed six of eight jobs. Arch produced `hhôm ` or `hômhôm ` with
+composition before selection. Ubuntu lost two or six characters
+before @. The unchanged 5.1.8 control lost one or six.
+
+Across all three revisions, each Ubuntu job passed 424 desktop
+checks, 15 Qt focus transitions per engine and six pause replays
+per engine. Each Linux job passed the 207 separate-signal and
+72 batched private checks. The new trace assertion also checks
+that the complete preedit clears before the first insertion and
+does not restart. On archived logs it rejected all 28 failed
+transfers at cbeac27 and 87b45dc and accepted 42/42 cycles on
+each of the three fixed revisions. No wait was added to the burst.
 
 ## December 20 follow-up
 

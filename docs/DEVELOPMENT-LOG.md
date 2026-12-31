@@ -116,6 +116,13 @@
 - [Round forty-three](../VERIFICATION.md#round-forty-three-development) started with four failures. Additional tests caught a capitalized form of estar, first-person French auxiliary and shared context after a relative. MinGW Werror 637/637, CTest 16/16, Python discovery 46/46. Three paired benchmark runs per mode against R00. Highest candidate median p99 7.7 µs with the same nine matching checksums. French and European remain different.
 - Next compare the frozen reports, public test, packages and hosted results. Verify preedit retirement in the GTK regression test. No live hook, physical acceptance, merge or publication.
 
+### 2026-12-31 — R01 preedit order and R11 results
+
+- Parent `13b9cd4f37b4347062cb9548969d0312a0da9db0`. Fetched origin. Draft #9 still targets open #8. Separate #7 and #10 unchanged. Preserved worktrees, both stashes and unrelated files.
+- [Round forty-three](../VERIFICATION.md#round-forty-three-results) strict exit 1, 13/54. Core 16/16 and each Windows kit 29/29, 427 checks per stage and extraction, capture stopped, 25 synthetic queue repeats each. Verified 204 matching captures and 78 and 82 x64 images. MinGW ZIP 45,514,275 bytes SHA-256 `fbe44e84834637b405caf3742cff7781aebf3144baa0fef7815532cfce6e5eff`. MSVC ZIP 50,731,996 bytes SHA-256 `0b5013bdc6f7915c37a40b02c608b7f550d871a1ac9a4bca0aa010fcfafd1bbd`.
+- Both runs at the parent passed 6/8 jobs. Inspected Ubuntu and Arch logs and synthetic traces. [Nested focus and separate shortcut results](../VERIFICATION.md#gtk-focus-inside-insertion). Added the independent preedit order assertion to the existing insertion and focus checks. Python discovery 47/47. Replayed 28 prior failures and 126 fixed cycles.
+- Next check hosted ordering and broader language context. Installed asynchronous GTK and strict accuracy still block release. No global hook, physical sign-off, system install, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

@@ -131,9 +131,11 @@ document and synthetic text. A command that reuses an existing process
 may leave its environment unchanged. Closing that process and launching
 normally ends the workaround.
 
-Synchronous processing did not prevent a separate duplicate insertion
-at cbeac27 when the editor moved focus during a commit. See the
-[nested focus test](VERIFICATION.md#gtk-focus-inside-insertion).
+A separate duplicate insertion when the editor moved focus during a
+commit was fixed in the addon at 3de988b. The
+[nested focus test](VERIFICATION.md#gtk-focus-inside-insertion)
+passed with both asynchronous and synchronous clients. The queued
+shortcut problem remains open.
 Synchronous processing can stall the application's event loop while it
 waits for Fcitx. Keep this setting out of login files and service
 configuration. The [private asynchronous comparison](VERIFICATION.md#private-gtk-3-frontend-comparison)
