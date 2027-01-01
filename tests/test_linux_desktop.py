@@ -25,11 +25,13 @@ class PauseReplayTest(unittest.TestCase):
         validate = desktop["require_qt_clear"]
         select = "scratch-normal 11 selected\n"
         clear = "scratch-normal 12 cleared\n"
-        validate(select + clear)
-        for log in ("", clear, select, clear + select, (select + clear) * 2,
-                    (select + clear).replace("normal", "source")):
-            with self.subTest(log=log), self.assertRaises(RuntimeError):
-                validate(log)
+        for phase in ("pause", "resume"):
+            validate(select + clear, phase)
+            for log in ("", clear, select, clear + select, (select + clear) * 2,
+                        (select + clear).replace("normal", "source"),
+                        select + "scratch-dispatch 14 erase begin\n"):
+                with self.subTest(log=log, phase=phase), self.assertRaisesRegex(RuntimeError, phase):
+                    validate(log, phase)
 
 
 class ReplyRouteTest(unittest.TestCase):

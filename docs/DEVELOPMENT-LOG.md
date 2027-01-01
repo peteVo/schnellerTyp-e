@@ -228,6 +228,13 @@
 - [Late signal evidence](../VERIFICATION.md#gtk-focus-before-the-tab-response). A delayed commit replaced the selection and forwarded Tab after the reply. Retain ownership until a same-proxy ping completes. C++20 callback replay with stub delivery went from two insertions and one Tab to one insertion and no Tab. Python discovery 56/56, Bash syntax and zero-fuzz patch dry run passed.
 - Next inspect live CI results, check the separate offline grammar experiment and update draft #9. Installed GTK and strict scores still block release. No system module deployment, live hooks, physical checks, merge or publication.
 
+### 2027-01-01 — R01 Qt Wayland resume
+
+- Parent `fcc365bcde6adf43f9c3b0065b45e35b38ffc8f9` verified after fetch. Draft #9 still targets #8. #7 and #10 unchanged. Preserved worktrees, stashes, unrelated ignore edit and untracked file.
+- [Private GTK comparison](../VERIFICATION.md#gtk-focus-before-the-tab-response) passed 24/24 early returns on this parent. Both runs passed 6/8. Both Ubuntu jobs passed 424 desktop checks and 30 ordered dummy transitions. Installed GTK still loses or duplicates synthetic text.
+- [Qt resume](../VERIFICATION.md#qt-wayland-clear-after-resume) failed after selection at f89c001, exit -11. Verified 223 successful transitions and the missing clear from eight historical Ubuntu artifacts. Now check both commands and trace the normal scratch field's command dispatch. MinGW C++20 Werror Qt offscreen smoke passed, Python discovery 58/58 including the separate pending language experiment.
+- Next verify the new callbacks in CI, update #9 and check the language experiment. Qt root cause, installed GTK and strict language quality remain unresolved. No live hooks, physical checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

@@ -120,6 +120,25 @@ the failure without Fcitx. Keep the prior decision when case folding
 and expanding sharp S produce the same dictionary key. This preserves
 the original adapter assertion and all development replay counts.
 
+### Qt Wayland clear after resume
+
+The [f89c001 Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53113115908/job/164471260969)
+completed 207 checks. The scratch editor exited with status -11 while
+clearing the normal field just after Fcitx resumed. The paused word
+was already correct. Selection occurred at 248283262 µs. The
+compositor acknowledged the second key at 248323302 µs but the
+editor never reported a clear. The editor log contains no stack.
+This occurred one transition later than the previous two aborts.
+
+The traced Qt Wayland runs now check selection followed by a single
+clear after both commands, including in the full matrix. The normal
+scratch field logs entry and return for select and erase, without
+recording the input. A local offscreen Qt test exercised both commands
+and confirmed the second field did not log them. Replaying all eight
+Ubuntu artifacts at 06a1ec6, f89c001, 89900f1 and fcc365b confirmed
+112/112 pause clears and 111/112 resume clears. The failed resume
+was the missing clear above. The cause remains open.
+
 ### Comparing Qt Wayland pause and resume
 
 The [first](https://github.com/peteVo/schnellerTyp-e/actions/runs/50633749165/job/156238193494)
@@ -1638,6 +1657,17 @@ The callback simulation now includes completion before the signals.
 It counted two insertions and one forwarded Tab before the change,
 then one insertion and no forwarded Tab. This experiment depends
 on the pinned client's result object and does not change installed GTK.
+
+At fcc365b the [Ubuntu push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53114316871/job/164475011355),
+[Ubuntu PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53114320783/job/164475024553),
+[Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53114316871/job/164475011504)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53114320783/job/164475024299)
+each passed 267 private serialized and 132 private batched checks.
+All 24 early returns passed the order check across both routes.
+Previously all four separate-signal trials failed on the first attempt
+at both f89c001 and 89900f1. The installed frontend still lost part of
+the address on Ubuntu and either duplicated text or left the old
+selection in place on Arch. Both runs passed six of eight jobs.
 
 ### GTK focus inside insertion
 

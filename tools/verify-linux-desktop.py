@@ -84,10 +84,10 @@ def held_key_text(snapshot):
     return text
 
 
-def require_qt_clear(trace):
+def require_qt_clear(trace, phase):
     events = re.findall(r"^scratch-normal \d+ (selected|cleared)$", trace, re.M)
     if events != ["selected", "cleared"]:
-        raise RuntimeError(f"Expected one Qt selection then clear after pause, observed {events}")
+        raise RuntimeError(f"Expected one Qt selection then clear after {phase}, observed {events}")
 
 
 def require_clear_before_preedit(trace, *, expected_length=1):
@@ -791,27 +791,31 @@ Layout=
 
             def held_key_pause(attempt=None):
                 suffix = f" {attempt}" if attempt else ""
-                expected_focus = "normal" if attempt else None
+                observe_clear = trace_input and name == "qt-wayland"
+                expected_focus = "normal" if observe_clear else None
+
+                def transition(phase, option):
+                    if observe_clear:
+                        log_path = output / "qt-wayland.log"
+                        offset = log_path.stat().st_size
+                    trace(f"{phase}_start")
+                    run("fcitx5-remote", option)
+                    clear(expected_focus)
+                    if observe_clear:
+                        with log_path.open("rb") as log:
+                            log.seek(offset)
+                            require_qt_clear(log.read().decode("utf-8", errors="replace"), phase)
+                        trace(f"{phase}_clear_verified", attempt=attempt)
+
                 clear(expected_focus)
                 send({"key": "x", "holdMs": 600})
                 type_text(" ")
                 held = wait_for(state, lambda value: len(value["normal"]) >= 4 and value["normal"].endswith(" "))
                 check("held key repeat" + suffix, "normal", held_key_text(held))
-                if attempt:
-                    log_path = output / "qt-wayland.log"
-                    offset = log_path.stat().st_size
-                trace("pause_start")
-                run("fcitx5-remote", "-c")
-                clear(expected_focus)
-                if attempt:
-                    with log_path.open("rb") as log:
-                        log.seek(offset)
-                        require_qt_clear(log.read().decode("utf-8", errors="replace"))
-                    trace("pause_clear_verified", attempt=attempt)
+                transition("pause", "-c")
                 type_text("hoom ")
                 check("Fcitx pause" + suffix, "normal", "hoom ")
-                run("fcitx5-remote", "-o")
-                clear(expected_focus)
+                transition("resume", "-o")
                 type_text("hoom ")
                 check("Fcitx resume" + suffix, "normal", "hôm ", "hoom ")
 

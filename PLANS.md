@@ -110,7 +110,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check French phrases and Spanish singular noun evidence on development data. Correct two new plain spelling errors before independent evaluation.
 - [x] Verify round fifty-two on frozen reports, public test and both Windows kits. Strict results unchanged. One additional public Spanish restoration per applicable mode.
 - [x] Verify immediate refocus on both Ubuntu jobs at 9c80729. Reproduce late signals after the cancelled reply at f89c001 on Arch and in simulation.
-- [ ] Inspect remaining Ubuntu and Arch runs, including the supported desktop failure at f89c001. Verify cancellation through a round trip on the same connection. Compare sequence tagging against the earlier grammar experiment.
+- [x] Inspect remaining Ubuntu and Arch runs. At fcc365b all 24 private early returns passed. Installed GTK still fails.
+- [x] Locate the desktop failure at f89c001 after Qt Wayland resume and require editor clear evidence on both transitions.
+- [ ] Inspect the new Qt clear and dispatch traces. Compare sequence tagging against the earlier grammar experiment.
 
 ## December 22 follow-up
 

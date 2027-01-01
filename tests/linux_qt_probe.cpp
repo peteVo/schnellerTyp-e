@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QInputMethodEvent>
+#include <QKeyEvent>
 #include "linux_probe_snapshot.hpp"
 #include <QTimer>
 #include <QVBoxLayout>
@@ -14,7 +15,25 @@
 class Field final : public QLineEdit {
 public:
     QString preedit;
+    bool traceClear = false;
 protected:
+    void keyPressEvent(QKeyEvent* event) override {
+        // Only the synthetic normal field can enable these markers. Keep
+        // key values and contents out of the log, including on failure.
+        const char* action = nullptr;
+        if (traceClear) {
+            if (event->matches(QKeySequence::SelectAll))
+                action = "select";
+            else if (event->key() == Qt::Key_Backspace)
+                action = "erase";
+        }
+        if (action)
+            std::fprintf(stderr, "scratch-dispatch %lld %s begin\n", scratch::nowUs(), action);
+        QLineEdit::keyPressEvent(event);
+        if (action)
+            std::fprintf(stderr, "scratch-dispatch %lld %s end\n", scratch::nowUs(), action);
+    }
+
     void inputMethodEvent(QInputMethodEvent* event) override {
         preedit = event->preeditString();
         QLineEdit::inputMethodEvent(event);
@@ -84,6 +103,7 @@ int main(int argc, char **argv)
         });
     }
     if (traceFocus) {
+        normal.traceClear = true;
         QObject::connect(&normal, &QLineEdit::selectionChanged, &timer, [&] {
             if (normal.hasSelectedText() && normal.selectionLength() == normal.text().size())
                 std::fprintf(stderr, "scratch-normal %lld selected\n", scratch::nowUs());
