@@ -171,6 +171,13 @@ def evaluate(mode, language, samples, model, observed, safe):
     print(mode, language, *totals, *(f"{hit} {totals[1] - kept}" for hit, kept in scores))
 
 
+def grammatical_tag(fields):
+    tag = fields[3]
+    if tag in ("AUX", "VERB"):
+        tag += next((s.partition("=")[2] for s in fields[5].split("|") if s.startswith("VerbForm=")), "")
+    return tag
+
+
 def word_tags(data, language):
     """Estimate a tag from the raw spelling alone, using only training tokens."""
     counts = defaultdict(Counter)
@@ -178,9 +185,7 @@ def word_tags(data, language):
         fields = line.split("\t")
         if len(fields) != 10 or not fields[0].isdigit() or not fields[1].isalpha():
             continue
-        tag = fields[3]
-        if tag in ("AUX", "VERB"):
-            tag += next((s.partition("=")[2] for s in fields[5].split("|") if s.startswith("VerbForm=")), "")
+        tag = grammatical_tag(fields)
         counts[fold(fields[1].lower(), language)][tag] += 1
     return {key: c.most_common(1)[0][0] for key, c in counts.items() if sum(c.values()) >= 2}
 
@@ -192,19 +197,14 @@ def histories(words, tags):
         yield (tags[words[-1]],)
 
 
-class Grammar:
+class LanguageEvidence:
     def __init__(self, data, language):
-        self.tags = word_tags(data, language)
         self.frequency = Counter()
         self.plain = set()
-        self.contexts = defaultdict(Counter)
-        for prefix, raw, target in windows(pairs(data, language), 3):
+        for _, raw, target in pairs(data, language):
             self.frequency[raw.lower()] += 1
             if raw == target:
                 self.plain.add(raw.lower())
-            if raw.islower():
-                for history in histories(prefix.lower().split(), self.tags):
-                    self.contexts[history, raw][target] += 1
         self.total = sum(self.frequency.values())
 
     def score(self, words):
@@ -212,6 +212,17 @@ class Grammar:
         # 100,000. Discount each preceding word by another factor of 0.65.
         return sum(0.65 ** i * math.log((self.frequency[w] + 0.5) / (self.total + 50000))
                    for i, w in enumerate(reversed(words)))
+
+
+class Grammar(LanguageEvidence):
+    def __init__(self, data, language):
+        super().__init__(data, language)
+        self.tags = word_tags(data, language)
+        self.contexts = defaultdict(Counter)
+        for prefix, raw, target in windows(pairs(data, language), 3):
+            if raw.islower():
+                for history in histories(prefix.lower().split(), self.tags):
+                    self.contexts[history, raw][target] += 1
 
     def restore(self, words, raw):
         for history in histories(words, self.tags):
@@ -222,6 +233,66 @@ class Grammar:
                 if best != raw and count * 100 >= 98 * sum(counts.values()):
                     return best
                 break
+        return None
+
+
+class SequenceGrammar(LanguageEvidence):
+    """Forward filtering over possible tags. No future text or evaluation tags."""
+
+    def __init__(self, data, language):
+        super().__init__(data, language)
+        self.forms = defaultdict(Counter)
+        self.tags = Counter()
+        self.transitions = defaultdict(Counter)
+        previous = None
+        for line in data.decode("utf-8").splitlines():
+            fields = line.split("\t")
+            if len(fields) != 10 or not fields[0].isdigit() or not fields[1].isalpha():
+                previous = None
+                continue
+            tag = grammatical_tag(fields)
+            form = fields[1].lower()
+            self.forms[fold(form, language)][tag, form] += 1
+            self.tags[tag] += 1
+            if previous:
+                self.transitions[previous][tag] += 1
+            previous = tag
+        self.outgoing = {tag: sum(counts.values()) for tag, counts in self.transitions.items()}
+        self.tokens = sum(self.tags.values())
+
+    def weights(self, previous, forms):
+        # Divide by the marginal tag frequency to turn the joint
+        # spelling/tag counts into emissions. Smooth each transition
+        # with one observation distributed over the training prior.
+        for (tag, form), count in forms.items():
+            if not previous:
+                yield tag, form, count
+                continue
+            prior = self.tags[tag] / self.tokens
+            probability = sum(mass * (self.transitions[src][tag] + prior)
+                              / (self.outgoing.get(src, 0) + 1) for src, mass in previous.items())
+            yield tag, form, probability * count / self.tags[tag]
+
+    def restore(self, words, raw):
+        forms = self.forms.get(raw)
+        if not forms or not any(form != raw and n >= 5 for (_, form), n in forms.items()):
+            return None
+        state = {}
+        for word in words:
+            distribution = Counter()
+            for tag, _, weight in self.weights(state, self.forms.get(word, {})):
+                distribution[tag] += weight
+            total = sum(distribution.values())
+            state = {tag: value / total for tag, value in distribution.items()}
+        if not state:
+            return None
+        scores = Counter()
+        for _, form, weight in self.weights(state, forms):
+            scores[form] += weight
+        best, weight = scores.most_common(1)[0]
+        if (best != raw and weight >= 0.98 * sum(scores.values())
+                and any(form == best and count >= 5 for (_, form), count in forms.items())):
+            return best
         return None
 
 
@@ -254,11 +325,18 @@ def switch_controls(validation):
                         yield lang, prefixes[i % len(prefixes)], raw, target
 
 
-def compare_grammar(runner, directory, split):
+def adjacent_language(models, prefix, language):
+    """Require independent support from the last word before an ambiguous change."""
+    previous = prefix.lower().split()[-1:]
+    scores = {lang: model.score(previous) for lang, model in models.items()}
+    return scores[language] >= 1 + max(score for lang, score in scores.items() if lang != language)
+
+
+def compare_grammar(runner, directory, split, model_type=Grammar):
     models = {}
     root = Path(__file__).resolve().parents[1] / "src/core"
     for lang, name in zip(LANGUAGES, ("French", "Spanish", "German", "English")):
-        model = Grammar(verified_data(directory, lang, "train"), lang)
+        model = model_type(verified_data(directory, lang, "train"), lang)
         path = root / ("accent" if lang in ("fr", "es") else "auto") / "FrequencyData.inc"
         table = path.read_text(encoding="utf-8").split(f"k{name}Words" + "{{")[1].split("}};")[0]
         plain = re.findall(r'\{"([a-z]+)"(?:sv, ""sv)?, \d+\}', table)
@@ -268,7 +346,10 @@ def compare_grammar(runner, directory, split):
         models[lang] = model
     validation = {l: list(windows(verified_samples(directory, l, split), 3)) for l in LANGUAGES}
     original = ((l, *row) for l, rows in validation.items() for row in rows)
-    print("sample mode source rows gained lost still_wrong guarded_gained guarded_lost guarded_still_wrong")
+    variants = ("", "guarded_")
+    if model_type is SequenceGrammar:
+        variants += ("adjacent_",)
+    print("sample mode source rows", *(v + name for v in variants for name in ("gained", "lost", "still_wrong")))
     for label, inputs in (("original", original), ("switch", switch_controls(validation))):
         totals = Counter()
         proposals = []
@@ -295,12 +376,14 @@ def compare_grammar(runner, directory, split):
                     outcome = "gain"
                 else:
                     outcome = "loss" if raw == expected else "still_wrong"
-                changes[source][False, outcome] += 1
+                changes[source]["", outcome] += 1
                 if guarded:
-                    changes[source][True, outcome] += 1
+                    changes[source]["guarded_", outcome] += 1
+                    if model_type is SequenceGrammar and adjacent_language(models, prefix, lang):
+                        changes[source]["adjacent_", outcome] += 1
             for source in LANGUAGES:
                 print(label, mode, source, totals[source],
-                      *(changes[source][g, result] for g in (False, True)
+                      *(changes[source][g, result] for g in variants
                         for result in ("gain", "loss", "still_wrong")))
 
 
@@ -312,14 +395,16 @@ def main():
     context = parser.add_mutually_exclusive_group()
     context.add_argument("--grammar", action="store_true",
                          help="measure native changes with training-only grammatical cues and switch controls")
+    context.add_argument("--sequence", action="store_true",
+                         help="compare causal tag filtering with the same language and switch controls")
     context.add_argument("--history", type=int, choices=(1, 2, 3), default=1,
                          help="raw words before each native prediction (default 1). The pair model still sees one.")
     context.add_argument("--after-apostrophe", action="store_true",
                          help="separate native diagnostic for words after one token with an internal apostrophe")
     args = parser.parse_args()
     runner = args.runner.resolve(strict=True)
-    if args.grammar:
-        compare_grammar(runner, args.directory, args.split)
+    if args.grammar or args.sequence:
+        compare_grammar(runner, args.directory, args.split, SequenceGrammar if args.sequence else Grammar)
         return
     if args.after_apostrophe:
         print("profile language positives literals native_hit changed")

@@ -205,6 +205,33 @@ to a three-word prefix from each other source, cycling through prefixes
 in file order using the original word index. These are synthetic stress
 tests. Keep them separate from the original rows and passage gates.
 
+### Causal tag sequence experiment
+
+Use the same pinned partitions and command as the grammatical comparison,
+replacing `--grammar` with `--sequence`. The two options are mutually
+exclusive. Keep the runner and split fixed when comparing the outputs.
+
+The sequence variant keeps several possible tags for earlier words.
+Count adjacent tag pairs and each tag's surface spellings on training
+tokens only. Reset transitions at sentence boundaries and nonalphabetic
+or noninteger rows. Use the same verb-form distinctions as in the
+earlier experiment. Smooth outgoing transitions with one observation
+split according to the overall tag distribution. For each of up to
+three preceding raw words, combine those transitions with the likelihood
+of that spelling given each tag and normalize. An unknown word clears
+the distribution. With no remaining history the model abstains.
+
+For the current word sum the resulting weights by spelling. The
+best spelling needs 98% of the weight and at least five observations
+with one tag. As before, only propose changes to lowercase words
+left literal by the engine. Report the unguarded comparison, the
+same competing-language dictionary check, and a third comparison
+in the `adjacent_` columns. This last variant additionally requires
+the immediately preceding word on its own to favor the proposed
+language by at least one natural log unit over all competitors.
+The source language and expected answer are used only for scoring.
+No training data, inferred tables or user input are saved.
+
 ## Disabled-language context
 
 These 80 original synthetic cases supplement the four existing groups.

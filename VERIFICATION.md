@@ -956,6 +956,27 @@ French/English and 641/1,016 in European. Spanish reached 580/822
 in Spanish/English and 577/822 in European. One more Spanish literal
 changed in each, bringing the totals to 24 and 23. No other changes.
 
+### Causal tag sequence development
+
+Against 89900f1, compare the [causal tag sequence](tests/quality/README.md#causal-tag-sequence-experiment)
+with the earlier grammar method. Each row covers 78,964 public
+development words and 214,113 separate switch controls. Each cell
+reports newly correct words, newly incorrect words and newly
+incorrect switch controls, in that order. No changes between two
+wrong spellings. Counts are relative to native output in each mode.
+
+| Mode | Earlier grammar with dictionary check | Sequence alone | With dictionary check | Also check preceding language |
+|---|---:|---:|---:|---:|
+| French/English | 28 / 2 / 4 | 178 / 0 / 86 | 29 / 0 / 1 | 12 / 0 / 0 |
+| Spanish/English | 21 / 1 / 0 | 41 / 0 / 18 | 26 / 0 / 0 | 17 / 0 / 0 |
+| German/English | 0 / 0 / 0 | 0 / 0 / 1 | 0 / 0 / 0 | 0 / 0 / 0 |
+| European | 50 / 2 / 4 | 231 / 0 / 142 | 57 / 0 / 1 | 30 / 0 / 0 |
+
+The adjacent language check eliminated the remaining switch error
+on this split. Freeze all three variants before test replay. These
+are final-word measurements. No variant runs in the app or changes
+the 58 strict evaluations.
+
 ### Grammatical context experiment
 
 The [offline comparison](tests/quality/README.md#grammatical-context-and-language-switches)

@@ -112,7 +112,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Verify immediate refocus on both Ubuntu jobs at 9c80729. Reproduce late signals after the cancelled reply at f89c001 on Arch and in simulation.
 - [x] Inspect remaining Ubuntu and Arch runs. At fcc365b all 24 private early returns passed. Installed GTK still fails.
 - [x] Locate the desktop failure at f89c001 after Qt Wayland resume and require editor clear evidence on both transitions.
-- [ ] Inspect the new Qt clear and dispatch traces. Compare sequence tagging against the earlier grammar experiment.
+- [x] Compare causal tag sequences against the earlier grammar experiment on development data and language switches. Freeze the three variants before public test replay.
+- [ ] Inspect the new Qt clear and dispatch traces. Replay the locked sequence comparison on public test data and assess runtime feasibility.
 
 ## December 22 follow-up
 

@@ -235,6 +235,12 @@
 - [Qt resume](../VERIFICATION.md#qt-wayland-clear-after-resume) failed after selection at f89c001, exit -11. Verified 223 successful transitions and the missing clear from eight historical Ubuntu artifacts. Now check both commands and trace the normal scratch field's command dispatch. MinGW C++20 Werror Qt offscreen smoke passed, Python discovery 58/58 including the separate pending language experiment.
 - Next verify the new callbacks in CI, update #9 and check the language experiment. Qt root cause, installed GTK and strict language quality remain unresolved. No live hooks, physical checks, merge or publication.
 
+### 2027-01-01 — R11 causal tag sequences
+
+- Parent `5534d5acd323e6b1c000c35bd72d50b6cf0c5d1c` verified on origin. Draft #9 updated, push and PR jobs running. Runtime code remains at 89900f1.
+- [Sequence experiment](../VERIFICATION.md#causal-tag-sequence-development) in compare-word-context and its tests. The earlier grammar report and the first two sequence variants matched their saved development counts. In European the extra adjacent check cut 57 gains to 30 and one switch loss to zero. No native model or data added.
+- Python discovery 59/59. Training hashes verified during both comparisons. Next run the public test once for all three variants and inspect Linux CI. Qt root cause, installed GTK delivery and strict evaluation remain open. No live hook or physical tests, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

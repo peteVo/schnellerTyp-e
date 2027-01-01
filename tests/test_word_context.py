@@ -85,6 +85,42 @@ class ContextTest(unittest.TestCase):
         self.assertIsNone(predict(models, "", "ecole"))
         self.assertIsNone(predict({"fr": french, "es": french}, "une", "ecole"))
 
+    def test_sequence_keeps_both_tags_until_the_context_resolves_them(self):
+        def sentence(*words):
+            return "".join(f"{i}\t{word}\t_\t{tag}\t_\t_\t0\troot\t_\t_\n"
+                           for i, (word, tag) in enumerate(words, 1)) + "\n"
+
+        # The same middle token has two equally frequent tags. A
+        # single most-frequent tag cannot distinguish the two paths.
+        left = sentence(("elle", "PRON"), ("porte", "VERB"), ("marché", "NOUN"))
+        right = sentence(("la", "DET"), ("porte", "NOUN"), ("marche", "VERB"))
+        model = context.SequenceGrammar(((left + right) * 100).encode(), "fr")
+        self.assertIsNone(model.restore(["porte"], "marche"))
+        self.assertEqual(model.restore(["elle", "porte"], "marche"), "marché")
+        self.assertIsNone(model.restore(["la", "porte"], "marche"))
+        self.assertIsNone(model.restore(["elle", "inconnu", "porte"], "marche"))
+
+    def test_sequence_rejects_rare_and_unsupported_forms(self):
+        pair = ("1\tune\t_\tDET\t_\t_\t0\troot\t_\t_\n"
+                "2\técole\t_\tNOUN\t_\t_\t0\troot\t_\t_\n\n")
+        rare = context.SequenceGrammar((pair * 4).encode(), "fr")
+        self.assertIsNone(rare.restore(["une"], "ecole"))
+        model = context.SequenceGrammar((pair * 5).encode(), "fr")
+        self.assertEqual(model.restore(["une"], "ecole"), "école")
+        self.assertIsNone(model.restore([], "ecole"))
+        self.assertIsNone(model.restore(["une", "inconnu"], "ecole"))
+        self.assertIsNone(model.restore(["une"], "inconnu"))
+        self.assertNotIn("NOUN", model.transitions)
+
+    def test_adjacent_language_needs_the_last_word_itself(self):
+        fr = context.LanguageEvidence(b"# text = une maison\n" * 20, "fr")
+        en = context.LanguageEvidence(b"# text = one house\n" * 20, "en")
+        models = {"fr": fr, "en": en}
+        self.assertTrue(context.adjacent_language(models, "one Une", "fr"))
+        for prefix in ("", "une house", "une unknown"):
+            self.assertFalse(context.adjacent_language(models, prefix, "fr"))
+        self.assertFalse(context.adjacent_language({"fr": fr, "es": fr}, "une", "fr"))
+
     def test_switches_only_attach_plain_words_to_foreign_prefixes(self):
         samples = {"fr": [("un deux trois", "cafe", "café"), ("", "ici", "ici")],
                    "en": [("one two three", "four", "four")]}
