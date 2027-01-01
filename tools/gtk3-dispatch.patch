@@ -136,7 +136,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -                gdk_event_copy((GdkEvent *)event));
 +            queue_async_key(fcitxcontext, event, state, "filter");
              event->state |= (guint32)HandledMask;
-@@ -632,10 +715,49 @@
+@@ -632,10 +715,52 @@
                                               gpointer user_data) {
 -    GdkEventKey *event = (GdkEventKey *)user_data;
 -    gboolean ret =
@@ -156,6 +156,9 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +         context->client != FCITX_G_CLIENT(source_object) ||
 +         !fcitx_g_client_is_valid(context->client))) {
 +        cancel_async_keys(context);
++    }
++    if (key->cancelled && event->type == GDK_KEY_PRESS && event->keyval == GDK_KEY_Tab) {
++        g_message("GTK3 async retired Tab before finish");
 +    }
 +    if (context && context->active == key && !key->cancelled) {
 +        key->finishing = true;
@@ -194,9 +197,12 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
 +    release_async_key(key);
  }
-@@ -772,3 +894,11 @@
+@@ -772,3 +897,14 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (array && array->len && context->active) {
++        if (context->active->cancelled) {
++            return;
++        }
 +        static bool reported[2] = {};
 +        const bool reply = context->active->finishing;
 +        if (!reported[reply]) {
@@ -207,15 +213,21 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
      gboolean visible = false;
-@@ -912,3 +1042,4 @@
+@@ -912,3 +1048,4 @@
      _focus_im_context = NULL;
 -
 +    cancel_async_keys(fcitxcontext);
 +
      fcitx_im_context_commit_preedit(fcitxcontext);
-@@ -1295,2 +1426,13 @@
+@@ -1295,2 +1432,19 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    if (context->active) {
++        // Focus-out already committed the visible preedit locally.
++        // Do not insert it again if a D-Bus signal arrives afterwards.
++        if (context->active->cancelled) {
++            g_message("GTK3 async skipped stale commit");
++            return;
++        }
 +        static bool reported[2] = {};
 +        const bool reply = context->active->finishing;
 +        if (reply && str && *str) {
@@ -227,7 +239,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +        }
 +    }
      fcitx_im_context_commit_string(context, str);
-@@ -1301,6 +1443,28 @@
+@@ -1301,6 +1455,28 @@
      FcitxIMContext *context = FCITX_IM_CONTEXT(user_data);
 +    // A commit can transfer focus and even restore it before ForwardKey.
 +    if (!_use_sync_mode && (!context->has_focus || _focus_im_context != GTK_IM_CONTEXT(context) ||
@@ -257,7 +269,7 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 +    }
      gdk_event_free((GdkEvent *)event);
  }
-@@ -1633,5 +1797,7 @@
+@@ -1633,5 +1809,7 @@
 -        _request_surrounding_text(&fcitxcontext);
 -        if (G_UNLIKELY(!fcitxcontext))
 -            return FALSE;
@@ -269,13 +281,13 @@ diff --git a/gtk3/fcitximcontext.cpp b/gtk3/fcitximcontext.cpp
 -
 +
          auto state = _update_auto_repeat_state(fcitxcontext, event);
-@@ -1639,3 +1805,3 @@
+@@ -1639,3 +1817,3 @@
 -        _fcitx_im_context_push_event(fcitxcontext, event);
 -        if (_use_sync_mode) {
 +        if (_use_sync_mode) {
 +            _fcitx_im_context_push_event(fcitxcontext, event);
              retval = fcitx_g_client_process_key_sync(
-@@ -1644,7 +1810,3 @@
+@@ -1644,7 +1822,3 @@
          } else {
 -            fcitx_g_client_process_key(
 -                fcitxcontext->client, event->keyval, event->hardware_keycode,

@@ -105,7 +105,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Reproduce stale Tab on immediate refocus with the private GTK callbacks and keep the cancelled request until its reply.
 - [ ] Inspect both Ubuntu runs at 971faca and check the new immediate return comparison in all four Linux jobs. Keep the installed frontend gate separate.
 - [x] Evaluate German adjective families and European language switches. Each applicable mode gained 105 training and four development restorations, with unchanged switch controls.
-- [ ] Replay round fifty-one on the frozen evaluations and public test. Verify builds and check both CI runs.
+- [x] Replay round fifty-one on the frozen evaluations and public test. Both Windows kits passed. Three more exact passages, eight more German public test restorations per applicable mode.
+- [x] Verify immediate refocus on both Arch jobs at 9c80729. Reproduce duplicate insertion in the private callback simulation when focus changes before the Tab response.
+- [ ] Inspect both CI runs at 06a1ec6 and verify the early return path in real GTK. Continue evaluating French and Spanish grammatical context.
 
 ## December 22 follow-up
 

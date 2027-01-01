@@ -51,7 +51,23 @@ int main(int argc, char **argv)
                              visible ? static_cast<unsigned>(event->key.hardware_keycode) : 0u,
                              visible ? event->key.state : 0u, static_cast<int>(event->key.send_event));
             }
+            const bool transfer = event->type == GDK_KEY_PRESS && event->key.keyval == GDK_KEY_Tab
+                && g_strcmp0(g_getenv("SCHNELLERTYPE_GTK_COMMIT_FOCUS"), "early") == 0
+                && gtk_widget_has_focus(s.normal) && !s.normalPreedit.isEmpty();
             gtk_main_do_event(event);
+            // Simulate an editor changing focus after filtering the Tab
+            // but before returning control to the D-Bus main loop.
+            if (transfer && gtk_widget_has_focus(s.normal)) {
+                gtk_widget_grab_focus(s.second);
+                std::fprintf(stderr, "scratch-early-focus %lld %s\n",
+                             static_cast<long long>(g_get_monotonic_time()),
+                             gtk_widget_has_focus(s.second) ? "second" : "none");
+                if (gtk_widget_has_focus(s.second))
+                    gtk_widget_grab_focus(s.normal);
+                std::fprintf(stderr, "scratch-early-return %lld %s\n",
+                             static_cast<long long>(g_get_monotonic_time()),
+                             gtk_widget_has_focus(s.normal) ? "normal" : "none");
+            }
         }, &state, nullptr);
         g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer) {
             std::fprintf(stderr, "scratch-edit %lld normal length=%u cursor=%d\n",

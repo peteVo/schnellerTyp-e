@@ -797,6 +797,17 @@ The separate development split improved from 702 to 706 of 804
 and 701 to 705 respectively. Plain edits stayed at eight and
 nine of 8,142. Other development counts were unchanged.
 
+### Round fifty-one results
+
+At `06a1ec6` the German and European holdout positives rose to
+150/160 and 88/108. German everyday writing reached 146/150.
+Three more exact passages, no losses. The strict run still exited
+1 with 17/58 files passing. Of 517 misses, 482 were positive, 27
+ambiguous and eight disabled. Literal and recovery cases all passed.
+On the public test, German/English and European improved by eight
+each to 980 and 976 of 1,118 with unchanged plain edits (seven
+and eleven of 10,358). All other public counts matched 971faca.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1549,6 +1560,33 @@ entry, return to the first, then cancellation on the expected route.
 Check that the refocused entry can still clear. Keep the one-way
 transfer and ordinary Tab trials separate. No input is sent to the
 second entry in this comparison.
+
+The [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53112052116/job/164467963925)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53112056975/job/164467979235)
+at 9c80729 each passed three immediate returns on each path. The
+installed push retained the selection marker in `replace 12345 hôm `.
+The installed PR passed. Both private runs preserved ordinary Tab
+and the one-way focus transfer.
+
+### GTK focus before the Tab response
+
+In the private module, cancellation during a commit and cancellation
+before the commit are distinct. In the latter case GTK can locally
+insert the visible preedit on focus loss. A separate commit signal
+can then insert it again even if the request callback never unpacks
+its reply. A local C++20 simulation using the actual cancellation and
+commit callbacks recorded two insertions with the 9c80729 patch and
+one after suppressing stale signals. The revised patch also rejects
+nonempty preedit updates from that request. Empty updates still clear
+the local preedit.
+
+The private `early-return` trial changes focus immediately after GTK
+filters Tab, before returning to the main loop. It requires a complete
+preedit first, one local insertion, focus on the second entry, return
+to the first and retirement of the Tab. With separate signals, the
+stale commit and forwarded Tab must both be accounted for. A batched
+reply must remain unopened. Only after verifying the original focus
+does the trial clear the field and check the next word.
 
 ### GTK focus inside insertion
 

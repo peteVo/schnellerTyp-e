@@ -165,6 +165,27 @@ def require_cancelled_tab(trace, comparison, *, returned=False):
         raise RuntimeError(f"Expected nested focus before one cancelled Tab via {route}, observed {events}")
 
 
+def require_early_return(trace, comparison):
+    """GTK commits on focus loss before the asynchronous Tab completes."""
+    events = []
+    for line in trace.splitlines():
+        edit = re.match(r"^scratch-edit \d+ normal length=(\d+)\b", line)
+        move = re.match(r"^scratch-early-(?:focus|return) \d+ (\w+)$", line)
+        callback = re.search(r"GTK3 async (skipped stale commit|retired Tab before finish|\w+ Tab via \w+)$", line)
+        if edit:
+            events.append(int(edit[1]))
+        elif move:
+            events.append(move[1])
+        elif callback:
+            events.append(callback[1])
+    expected = [3, "second", "normal"]
+    if comparison == "serialized":
+        expected.extend(["skipped stale commit", "cancelled Tab via signal"])
+    expected.append("retired Tab before finish")
+    if events != expected:
+        raise RuntimeError(f"Expected single local insertion and cancelled Tab, observed {events}")
+
+
 def require_gtk_reply_route(trace, comparison, tabs):
     """Verify actual signal delivery even when the daemon can decline batching."""
     route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
@@ -232,7 +253,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False, qt_pause_repeats=0,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
             gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
-            gtk_commit_focus=False, gtk_commit_return=False):
+            gtk_commit_focus=False, gtk_commit_return=False, gtk_early_return=False):
     processes = []
     logs = []
     results = []
@@ -419,7 +440,9 @@ Layout=
                         command.insert(1, "SCHNELLERTYPE_GTK_BATCH=1")
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
-                    if gtk_commit_focus:
+                    if gtk_early_return:
+                        command.insert(1, "SCHNELLERTYPE_GTK_COMMIT_FOCUS=early")
+                    elif gtk_commit_focus:
                         focus_mode = "return" if gtk_commit_return else "1"
                         command.insert(1, f"SCHNELLERTYPE_GTK_COMMIT_FOCUS={focus_mode}")
                 if trace_input and name == "qt-wayland":
@@ -640,6 +663,27 @@ Layout=
                 # used to isolate unrelated assertions in the main matrix.
                 for attempt in range(1, gtk_delivery_repeats + 1):
                     wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_early_return:
+                        set_mode("auto")
+                        clear("normal")
+                        type_text("hoom")
+                        check(f"Preedit before Tab {attempt}", "normalPreedit", "hôm")
+                        if state()["focus"] != "normal":
+                            raise RuntimeError("Lost scratch focus before Tab")
+                        offset = replacement_offset()
+                        deliver({"key": "Tab"})
+                        early_trace = wait_for(lambda: replacement_trace(offset),
+                                               lambda log: "GTK3 async retired Tab before finish" in log, timeout=3)
+                        require_early_return(early_trace, comparison)
+                        check(f"Local commit once {attempt}", "normal", "hôm")
+                        check(f"Early return clears preedit {attempt}", "normalPreedit", "")
+                        check(f"Early return destination empty {attempt}", "second", "")
+                        if state()["focus"] != "normal":
+                            raise RuntimeError("Lost scratch focus after early return")
+                        clear("normal")
+                        type_text("tooi ")
+                        check(f"Independent word after early return {attempt}", "normal", "tôi ")
+                        continue
                     if gtk_focus or gtk_commit_focus:
                         set_mode("auto")
                         clear("normal")
@@ -1096,6 +1140,7 @@ Layout=
                 "gtk_focus": gtk_focus,
                 "gtk_commit_focus": gtk_commit_focus,
                 "gtk_commit_return": gtk_commit_return,
+                "gtk_early_return": gtk_early_return,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -1151,6 +1196,8 @@ def main():
                         help="Move focus inside GTK insertion and check for a second commit")
     parser.add_argument("--gtk-commit-return", action="store_true",
                         help="Return to the same entry during a private nested Tab commit")
+    parser.add_argument("--gtk-early-return", action="store_true",
+                        help="Return to the original entry before the Tab reply")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -1180,12 +1227,16 @@ def main():
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
     if args.gtk_commit_return and not (args.gtk_commit_focus and args.gtk_focus):
         parser.error("Return requires the combined Tab and insertion focus test")
+    if args.gtk_early_return and (not args.trace_input or args.gtk_focus or args.gtk_commit_focus
+                                  or args.gtk_sync or os.environ.get("SCHNELLERTYPE_GTK_COMPARISON")
+                                  not in ("serialized", "batched")):
+        parser.error("Early return requires a dedicated private asynchronous GTK trace")
     if args.gtk_commit_focus and not args.trace_input:
         parser.error("Commit focus requires a traced GTK comparison")
     if (args.gtk_commit_focus and args.gtk_focus
             and os.environ.get("SCHNELLERTYPE_GTK_COMPARISON") not in ("serialized", "batched")):
         parser.error("Nested Tab requires the private asynchronous GTK module")
-    if (args.gtk_focus or args.gtk_commit_focus) and (
+    if (args.gtk_focus or args.gtk_commit_focus or args.gtk_early_return) and (
             not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
         parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
@@ -1200,7 +1251,8 @@ def main():
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
                 gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
-                gtk_commit_focus=args.gtk_commit_focus, gtk_commit_return=args.gtk_commit_return)
+                gtk_commit_focus=args.gtk_commit_focus, gtk_commit_return=args.gtk_commit_return,
+                gtk_early_return=args.gtk_early_return)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1234,6 +1286,7 @@ def main():
                              *(["--gtk-focus"] if args.gtk_focus else []),
                              *(["--gtk-commit-focus"] if args.gtk_commit_focus else []),
                              *(["--gtk-commit-return"] if args.gtk_commit_return else []),
+                             *(["--gtk-early-return"] if args.gtk_early_return else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--qt-pause-repeats", str(args.qt_pause_repeats),
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],

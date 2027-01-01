@@ -86,6 +86,24 @@ class ReplyRouteTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Tab"):
                 verify(move + back + cancel, variant)
 
+    def test_focus_out_commits_once_before_the_tab_response(self):
+        verify = desktop["require_early_return"]
+        edit = "scratch-edit 21 normal length=3 cursor=0\n"
+        move = "scratch-early-focus 22 second\nscratch-early-return 23 normal\n"
+        skip = "GTK3 async skipped stale commit\n"
+        cancel = "GTK3 async cancelled Tab via signal\n"
+        done = "GTK3 async retired Tab before finish\n"
+        for variant, signals in (("serialized", skip + cancel), ("batched", "")):
+            verify(edit + move + signals + done, variant)
+            for log in (move + signals + done, edit + move + signals + edit + done,
+                        edit + signals + done + move, edit + move + signals,
+                        edit + move + signals + "GTK3 async forwarded Tab via signal\n" + done,
+                        edit + move + signals + skip + done):
+                with self.subTest(log=log, variant=variant), self.assertRaisesRegex(RuntimeError, "Tab"):
+                    verify(log, variant)
+        with self.assertRaisesRegex(RuntimeError, "Tab"):
+            verify(edit + move + cancel + done, "serialized")
+
     def test_require_the_actual_gtk_reply_path(self):
         verify = desktop["require_gtk_reply_route"]
         for variant, route, action in (("serialized", "signal", "forwarded"), ("batched", "reply", "returned")):

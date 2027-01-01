@@ -206,6 +206,14 @@
 - Release Werror MinGW 733/733 engine checks, CTest 16/16 and Python discovery 55/55. Three benchmark pairs per mode against R00. Highest median candidate p99 5.7 µs, nine matching checksums. French/English and European remain different.
 - Next check locked evaluations, both kits and real asynchronous client traces. Installed GTK and strict language quality remain unresolved. No live hooks, physical checks, merge or publication.
 
+### 2027-01-01 — R01 focus loss before a delayed GTK commit
+
+- Parent `06a1ec662d7e85ac2b14f46c7a846190f09d766f` verified on origin. [Round fifty-one results](../VERIFICATION.md#round-fifty-one-results). Strict exit 1, 17/58, all three reports identical. Core 16/16, MinGW and MSVC 29/29 each. Per kit 25 repeated synthetic runs and 427 checks per stage and extraction with capture stopped. Verified 78 and 82 PE images and 204 matching PNGs.
+- MinGW ZIP 45,583,076 bytes SHA-256 `f40f46298a0a5ca0b9ae876d4bbd979ce4388a54a19065f9ccc3d549535fbdf3`. MSVC ZIP 50,807,904 bytes SHA-256 `527376d06aa678b817af2b0d724eab9612bf8e7d56c4f65331083742f8cd4702`.
+- Ubuntu PR at 971faca failed with `mañanaexample.org` in installed and unchanged upstream GTK. Arch at 9c80729 passed all twelve private immediate returns. Arch push retained the old marker with installed GTK. At 06a1ec6 the installed Arch push step failed. Other desktop jobs pending.
+- [Early focus change](../VERIFICATION.md#gtk-focus-before-the-tab-response) in the private GTK comparison. The C++ callback simulation counted two insertions before and one after. Python 56/56, Bash syntax and zero-fuzz patch dry run passed. Kept the real installed gate unchanged.
+- Next verify the new private trials and inspect outstanding CI results. Update #9 and continue French and Spanish. Quality and installed GTK block release. Owner checks deferred. No live hooks, system module changes, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
