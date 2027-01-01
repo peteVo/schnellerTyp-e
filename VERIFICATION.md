@@ -858,6 +858,29 @@ Strict exit 1, 17/58 files passed. Spanish/English and European each
 gained one restoration on the public test to reach 588 and 586 of
 822. No other counts changed.
 
+### Round fifty-three development
+
+The second-person present and the masculine plural participle can
+share a French key sequence. When plural evidence competes, check
+the regular present participle and feminine plural in the same family.
+Retain the feminine singular lead, existing frequency and context
+requirements, and exclude English and German collisions on this path.
+For Spanish, allow four-letter past forms immediately after reflexive
+se with evidence from the infinitive, participle and third person
+plural preterite. An extra separator now ends the reflexive cue.
+
+Compare native output with 89900f1 using three preceding words.
+On 236,679 French training words French/English gained 12 and
+European 18, with no losses. On 287,534 Spanish words both gained
+26 and lost one. The corpus marks that past-tense token Typo=Yes
+with CorrectForm matching the new output. It still counts as a loss.
+All three modes matched their prior outputs on 189,810 German and
+149,271 English training words. On development, French/English and
+European gained one each to 2,514 and 2,466 of 3,878. Spanish/English
+and European gained one each to 2,168 and 2,142 of 2,909.
+No additional plain edits there. A switch to a plain homograph or
+an unexpected adjective after the same cues can still be ambiguous.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -976,6 +999,26 @@ The adjacent language check eliminated the remaining switch error
 on this split. Freeze all three variants before test replay. These
 are final-word measurements. No variant runs in the app or changes
 the 58 strict evaluations.
+
+### Causal tag sequence results
+
+Locked at `f26f88c`, evaluated against 89900f1. Each mode used 44,944
+public test words and 125,964 switch controls. As above, cells show
+gains / losses / switch losses. Each variant also changed one wrong
+spelling to another in French/English and European.
+
+| Mode | Sequence alone | With dictionary check | Also check preceding language |
+|---|---:|---:|---:|
+| French/English | 46 / 0 / 75 | 8 / 0 / 0 | 2 / 0 / 0 |
+| Spanish/English | 11 / 1 / 10 | 5 / 1 / 0 | 5 / 1 / 0 |
+| German/English | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| European | 58 / 1 / 106 | 13 / 1 / 0 | 7 / 1 / 0 |
+
+Keep the model offline. The unguarded sequence lost more European
+switches than it gained ordinary words. Even both guards left a
+Spanish regression. The smaller gains fail to justify distributing
+additional tag tables and maintaining a second state across edits,
+focus changes and undo. No corpus or trained parameters ship.
 
 ### Grammatical context experiment
 

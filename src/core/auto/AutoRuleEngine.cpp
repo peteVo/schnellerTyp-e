@@ -472,11 +472,20 @@ bool frenchPassive(std::u32string_view word, accent::Candidates& forms, bool all
         if (other.accentScore < 325 || !other.accented.ends_with(suffix)
             || other.accented.substr(0, other.accented.size() - 1) != past.accented)
             return false;
-        // A common present tense can outrank the participle. Require
+        // A common present tense can outrank the participle. Prefer
         // both agreement forms to win independently by 0.20 Zipf.
         if (past.accentScore < past.rawScore
-            && other.accentScore < std::max(other.rawScore, other.runnerUp) + 20)
-            return false;
+            && other.accentScore < std::max(other.rawScore, other.runnerUp) + 20) {
+            // The plural also competes with the second person present.
+            // Corroborate a regular stem with -ant and -ées instead.
+            if (suffix != 's' || frequency(kEnglishWords, word) || frequency(kGermanWords, word)
+                || stem != unicode::toUtf8(word.substr(0, word.size() - 1))
+                || accent::lookup(language, std::u32string(word.substr(0, word.size() - 1)) + U"ant").rawScore < 350)
+                return false;
+            const auto femininePlural = accent::lookup(language, std::u32string(word) + U"es");
+            if (femininePlural.accentScore < 325 || femininePlural.accented != std::string(past.accented) + "es")
+                return false;
+        }
     }
     forms = past;
     return true;
@@ -508,6 +517,10 @@ bool spanishPreterite(std::u32string_view word, accent::Candidates& forms)
     if (infinitive < 350)
         return false;
     const auto past = unicode::toUtf8(stem) + "ó";
+    if (word.size() == 4)
+        return forms.accented == past && !forms.runnerUp && forms.accentScore >= 350
+            && accent::lookup(language, stem + U"aron").rawScore >= 325
+            && accent::lookup(language, stem + U"ado").rawScore >= 350;
     // Without a strong preterite plural, require both a common infinitive
     // and participle. Never displace a stronger literal with this evidence.
     if (forms.accentScore < 350 || accent::lookup(language, stem + U"aron").rawScore < 325)
@@ -1714,8 +1727,13 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 if (cue_ == Cue::FrenchModifiedParticiple && dialect == accent::Language::French
                     && !en.literal && !frequency(kGermanWords, word))
                     entry.verifiedVerb = frenchPassive(word, accents, true);
-                if (dialect == accent::Language::Spanish
-                    && (cue_ == Cue::SpanishReflexive || (functionCue_ == FunctionCue::SpanishSubject && !en.literal)))
+            }
+            if (dialect == accent::Language::Spanish && languageContext && !prefix && word == spelling
+                && word.ends_with(U'o')) {
+                const bool reflexive = cue_ == Cue::SpanishReflexive;
+                const bool subject = functionCue_ == FunctionCue::SpanishSubject && !en.literal;
+                if ((word.size() >= 5 && (reflexive || subject))
+                    || (word.size() == 4 && reflexive && !en.literal && !frequency(kGermanWords, word)))
                     entry.verifiedVerb = spanishPreterite(word, accents);
             }
             bool nominal = dialect == accent::Language::Spanish && word.size() >= 4
@@ -2131,7 +2149,8 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
             && std::none_of(raw_.begin() + 1, raw_.end(), unicode::isAsciiUpper))
             adjacent = FunctionCue::DisabledWord;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
-    } else if (cue_ == Cue::FrenchPluralPassive || cue_ == Cue::FrenchModifiedParticiple) {
+    } else if (cue_ == Cue::FrenchPluralPassive || cue_ == Cue::FrenchModifiedParticiple
+               || cue_ == Cue::SpanishReflexive) {
         // A separate label may be an English verb. Do not carry the
         // agreement cue beyond the adjacent word.
         cue_ = Cue::None;

@@ -103,7 +103,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check French intervening adverbs and Spanish adjective families with development text. Compare against English and German words, including disabled German in French/English.
 - [x] Replay round fifty on all frozen reports and public test. At 971faca both Windows kits passed. Strict 17/58 unchanged, one additional French restoration in each public test mode.
 - [x] Reproduce stale Tab on immediate refocus with the private GTK callbacks and keep the cancelled request until its reply.
-- [ ] Inspect both Ubuntu runs at 971faca and check the new immediate return comparison in all four Linux jobs. Keep the installed frontend gate separate.
+- [x] Inspect both Ubuntu runs at 971faca and check the immediate return comparison in all four jobs at 9c80729. All 24 private returns passed. Installed GTK failed.
 - [x] Evaluate German adjective families and European language switches. Each applicable mode gained 105 training and four development restorations, with unchanged switch controls.
 - [x] Replay round fifty-one on the frozen evaluations and public test. Both Windows kits passed. Three more exact passages, eight more German public test restorations per applicable mode.
 - [x] Verify immediate refocus on both Arch jobs at 9c80729. Reproduce duplicate insertion in the private callback simulation when focus changes before the Tab response.
@@ -113,7 +113,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Inspect remaining Ubuntu and Arch runs. At fcc365b all 24 private early returns passed. Installed GTK still fails.
 - [x] Locate the desktop failure at f89c001 after Qt Wayland resume and require editor clear evidence on both transitions.
 - [x] Compare causal tag sequences against the earlier grammar experiment on development data and language switches. Freeze the three variants before public test replay.
-- [ ] Inspect the new Qt clear and dispatch traces. Replay the locked sequence comparison on public test data and assess runtime feasibility.
+- [x] Replay the locked sequence comparison on public test data. Keep it offline given the Spanish regression even with both safeguards.
+- [ ] Inspect the new Qt clear and dispatch traces.
+- [x] Measure competing French plural forms and short Spanish reflexive past forms on training and development data. Keep the annotated Spanish typo as a scored loss.
+- [ ] Verify round fifty-three on all frozen files, public test data and both Windows kits.
 
 ## December 22 follow-up
 
@@ -171,8 +174,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R07 | Application profiles and configuration integrity | R06 | Application reload, target switches and sensitive transitions replayed against the real queue. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private serialized module passed 207/207 on Ubuntu and Arch at 63633ca. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 13/50 strict files passed at 327afe0, including 10/46 independent files. All literal and recovery rows passed |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private module passed 267/267 serialized and 132/132 batched checks on Ubuntu and Arch at fcc365b. Installed gate remains open |
+| R11 | Language correctness and technical literals | R01,R05 | 17/58 strict files passed at 89900f1, including 14/54 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

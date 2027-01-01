@@ -241,6 +241,12 @@
 - [Sequence experiment](../VERIFICATION.md#causal-tag-sequence-development) in compare-word-context and its tests. The earlier grammar report and the first two sequence variants matched their saved development counts. In European the extra adjacent check cut 57 gains to 30 and one switch loss to zero. No native model or data added.
 - Python discovery 59/59. Training hashes verified during both comparisons. Next run the public test once for all three variants and inspect Linux CI. Qt root cause, installed GTK delivery and strict evaluation remain open. No live hook or physical tests, merge or publication.
 
+### 2027-01-01 — R11 round fifty-three
+
+- Parent `f26f88c6f5a1959296e8246cd2de2a0c45ff1d97` verified on origin. Both push and PR passed seven jobs including Arch, Ubuntu still running. [Sequence results](../VERIFICATION.md#causal-tag-sequence-results) rule out shipping the model.
+- [Round fifty-three development](../VERIFICATION.md#round-fifty-three-development). Four new failures reproduced before changing the rules. First attempt also broke Spanish progressive forms and let an extra space preserve a reflexive cue. Restricted the new verb check to final o and ended the cue at a second separator. No assertion changes.
+- MinGW Release Werror 754/754 engine checks and 16/16 suites. Python 59/59. Three paired passes per profile at 139,360 keys each. Highest median candidate p99 5.7 µs, nine of eleven checksums matched R00. Next verify frozen data, both kits and CI. Installed GTK, Qt failure diagnosis, strict thresholds and physical gates remain open. No unattended hooks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

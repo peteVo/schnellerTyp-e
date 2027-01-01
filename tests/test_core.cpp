@@ -1414,6 +1414,21 @@ void testCombinedProfiles()
     check("Spanish unrelated noun", U"El traslado es gratis. Se llama traslado.csv ",
           U"El traslado es gratis. Se llama traslado.csv ", *spanish);
     check("Spanish verb technical suffix", U"Se traslado.json ", U"Se traslado.json ", *spanish);
+    check("Spanish short reflexive past", U"Se caso. Se gano el premio. ",
+          U"Se casó. Se ganó el premio. ", *spanish);
+    check("European short reflexive past", U"Se creo un grupo. Se tomo el tren. ",
+          U"Se creó un grupo. Se tomó el tren. ", *western);
+    check("Spanish nouns and present tense", U"El caso. Yo gano. Creo que se llama Ana. ",
+          U"El caso. Yo gano. Creo que se llama Ana. ", *spanish);
+    check("Spanish short verb boundaries", U"Se  caso. Se. caso. Se caso.txt ",
+          U"Se  caso. Se. caso. Se caso.txt ", *spanish);
+    check("French participle with competing plural", U"Il est touche. Le projet est accepte. ",
+          U"Il est touché. Le projet est accepté. ", *french);
+    check("European participle with competing plural", U"Il est trouve. Il est touche. ",
+          U"Il est trouvé. Il est touché. ", *western);
+    check("French present tense and nouns", U"Il trouve. Il touche. Il est juge. Il est touche.txt ",
+          U"Il trouve. Il touche. Il est juge. Il est touche.txt ", *french);
+    check("Disabled language verb cues", U"Se caso. Se gano. ", U"Se caso. Se gano. ", *french);
     check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
     check("French passive with an ordinary present form", U"Le projet est confirme. Le prix est ajoute. ",
           U"Le projet est confirmé. Le prix est ajouté. ", *french);
