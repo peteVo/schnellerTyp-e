@@ -96,7 +96,12 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Reproduce stale ForwardKey delivery with a simulated focus change and check cancellation in the private GTK patch. Keep ordinary and nested focus trials independent.
 - [x] Check final Linux jobs on c5a7a63. All 42 nested transfers passed. Both installed Ubuntu clients lost text after queued selection and deletion.
 - [x] Compare round forty-nine feminine and relative phrases against the development partitions, English switches and formatting controls. Record the one Spanish training loss.
-- [ ] Check final Linux jobs on f4ba818 and 8917f26, verify both nested Tab routes, compare round forty-nine across all frozen reports and public test, and update draft #9.
+- [x] Inspect f4ba818, 8917f26 and 94d0b70. On each of the latter two revisions all 24 private nested Tab cancellations passed. Both Ubuntu clients still lost text in the installed module. Verified round forty-nine on all frozen reports, public test and both Windows kits and updated draft #9.
+
+## January 1 follow-up
+
+- [x] Check French intervening adverbs and Spanish adjective families with development text. Compare against English and German words, including disabled German in French/English.
+- [ ] Replay round fifty on all frozen reports and public test. Verify packages and exact revision CI. Continue GTK ordering work without deploying a system module.
 
 ## December 22 follow-up
 

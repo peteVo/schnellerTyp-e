@@ -1371,6 +1371,37 @@ void testCombinedProfiles()
     check("French stronger adjective", U"Le ton est ferme. ", U"Le ton est ferme. ", *french);
     check("French passive with an ordinary present form", U"Le projet est confirme. Le prix est ajoute. ",
           U"Le projet est confirmé. Le prix est ajouté. ", *french);
+    check("French participle across a modifier", U"Le village est bien situe. Il a aussi publie un livre. ",
+          U"Le village est bien situé. Il a aussi publié un livre. ", *french);
+    check("European French adverbial passive", U"Le projet est finalement confirme. ",
+          U"Le projet est finalement confirmé. ", *western);
+    check("French modifier needs an adjacent auxiliary", U"Il publie. Il se situe. Il a  aussi publie. Il a aussi  publie. ",
+          U"Il publie. Il se situe. Il a  aussi publie. Il a aussi  publie. ", *french);
+    check("French modifier with English or technical text", U"Il a bien change. Il a aussi publie.md ",
+          U"Il a bien change. Il a aussi publie.md ", *western);
+    check("French modifier keeps German dictionary spellings", U"Il a bien termine. Il a aussi signale. ",
+          U"Il a bien termine. Il a aussi signale. ", *french);
+    check("Spanish adjective stem in both genders", U"Es muy frio. Es muy especifica. Es muy valido. ",
+          U"Es muy frío. Es muy específica. Es muy válido. ", *spanish);
+    check("European Spanish adjective stem", U"Es muy critico. Una idea muy practica. ",
+          U"Es muy crítico. Una idea muy práctica. ", *western);
+    check("Spanish adjective needs modifier", U"Yo valido. El equipo publica. Muy  valido. Muy valido.csv ",
+          U"Yo valido. El equipo publica. Muy  valido. Muy valido.csv ", *spanish);
+    check("Spanish adjective after copula or emphasis", U"El plan es valido. Demasiado frio. Muy comodas. ",
+          U"El plan es válido. Demasiado frío. Muy cómodas. ", *spanish);
+    check("Spanish adjective with competing past verb", U"Se publico. Es muy publico. ",
+          U"Se publicó. Es muy público. ", *western);
+    check("Spanish plain adjective and first person verb", U"Es muy seria. Yo publico. ",
+          U"Es muy seria. Yo publico. ", *spanish);
+    western->applyOptions({{"literalWords", "valido,situe"}});
+    check("Personal literals beat adjective and participle cues", U"Muy valido. Le village est bien situe. ",
+          U"Muy valido. Le village est bien situe. ", *western);
+    western->applyOptions({});
+    (void)typeKeys(*western, U"Muy ");
+    western->reset();
+    checkTrue("Spanish adjective after reset", typeKeys(*western, U"valido ") == U"valido ");
+    check("French modifier cannot chain", U"Il a aussi bien confirme. Il a aussi « publie ». ",
+          U"Il a aussi bien confirme. Il a aussi « publie ». ", *french);
     check("European passive with plural evidence", U"Il est considere. Le plan est confirme. ",
           U"Il est considéré. Le plan est confirmé. ", *western);
     check("French future passive", U"Le texte sera publie. Le film sera diffuse. ",

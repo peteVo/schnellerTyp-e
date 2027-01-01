@@ -184,6 +184,13 @@
 - [Round forty-nine](../VERIFICATION.md#round-forty-nine-development) in AutoRuleEngine and test_core. Four initial failures. After the change, MinGW Release Werror 709/709, CTest 16/16, Python discovery 51/51. Three R00 benchmark pairs per mode, highest median candidate p99 6.6 µs. Nine matching checksums, existing differences in French/English and European.
 - Next inspect actual Tab cancellation in CI, verify locked results and kits and investigate broader morphological evidence. Installed GTK and strict language quality still block acceptance. No live hook, deployment, merge or release.
 
+### 2027-01-01 — R01 private focus evidence and R11 round fifty
+
+- After resuming, fetched origin and checked PRs #7–10, all worktrees and both stashes. Parent `94d0b70344b999a43b040eb31a98d28b1f51e95a` matches origin and draft #9, still stacked on #8. PR body updated. [Round forty-nine results](../VERIFICATION.md#round-forty-nine-results) strict exit 1, 17/58. Rechecked both 29/29 test manifests, 25 synthetic queue trials each, 204 matching screenshots, 78/82 PE files and both extracted 427/427 results. MinGW 45,530,535 bytes SHA-256 `104346430db68d134d7a4e8db8618097e3385a98b60d7fa86ea3ffbf6e7f39fd`. MSVC 50,745,106 bytes SHA-256 `f1ec6b284d9742dafce500d0a4ebd079ce12380e5cd384653131dd1bd3d4fe58`.
+- At f4ba818 and 8917f26 push 7/8 and PR 6/8. Installed Ubuntu lost text and both Arch PRs failed queued replacement. At 94d0b70 both runs passed 7/8. [Nested Tab evidence](../VERIFICATION.md#gtk-focus-during-a-tab-commit). Each revision passed 42 original nested cycles, 207 serialized and 72 batched checks per Linux job and 424 desktop, 30 ordered dummy transitions and 12 pause checks per Ubuntu job.
+- [Round fifty](../VERIFICATION.md#round-fifty-development) in AutoRuleEngine and test_core. Four initial failures and then one case missing válido and cómodas. Added independent four-form support and protected German homographs. Release Werror MinGW 723/723, CTest 16/16 and Python discovery 51/51. Three R00 benchmark pairs per mode, highest median candidate p99 7.2 µs and nine matching checksums. Existing French/English and European differences remain.
+- Next replay frozen and public test reports, verify packages and inspect CI. Installed GTK and strict language quality still block release. No live hook, deployment, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

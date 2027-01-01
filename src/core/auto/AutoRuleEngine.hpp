@@ -51,14 +51,14 @@ private:
         DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
         FrenchPhrase, SpanishPhrase, GermanPhrase, GermanConnector,
         DistinctiveFrench, DistinctiveSpanish, FrenchOrSpanishContext,
-        FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle
+        FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle, FrenchModifiedParticiple
     };
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
         FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchWhen,
-        FrenchExpression,
+        FrenchExpression, FrenchHave,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
-        SpanishDegree, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
+        SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
         SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
         SpanishFeminineArticle, SharedEn, SpanishLocativeArticle, SpanishSingularPossessive, SpanishPluralPossessive,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle

@@ -254,6 +254,17 @@ comparative `más`, even when French and Spanish share both preceding
 words in European mode. Keep the relative available for the existing
 `que se está` rule and permit a demonstrative after `que` alone.
 
+A French auxiliary can precede one lowercase adverb and a regular
+participle, as in `est bien situé`. Require independent infinitive,
+feminine and plural evidence. Skip this inference for an English or
+German dictionary word. A second separator ends the cue.
+
+Spanish adjective evidence after a modifier or copula requires the
+same stressed stem in all four forms ending in `o`, `a`, `os` and
+`as`. Each needs a 0.20 Zipf lead over other spellings and a score of
+at least 3.00, with a family mean of at least 3.50. This allows a less
+frequent plural without inferring an adjective from an isolated verb.
+
 For French prepositions, track a support verb for one space independently
 of the direct verb cue. Both `donner à` and `donner lieu à` are possible.
 Allow `faire` with `face`, `appel` or `suite` and forms of `avoir` or

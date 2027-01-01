@@ -733,6 +733,40 @@ lowercase meme and mas changed. Four French, five Spanish and nine
 European differences. A switch directly into a lowercase loanword
 can still be unwanted.
 
+### Round forty-nine results
+
+At `94d0b70` all 58 frozen reports matched f4ba818. Strict exit 1,
+17/58 files passed. Core and both Windows builds agreed. The separate
+three-word public test gained one Spanish restoration each in
+Spanish/English and European, reaching 587 and 585 of 822. No other
+counts changed.
+
+### Round fifty development
+
+Word families alone were unreliable. For example, the plain French
+present and the participle can both have substantial support. Compare
+94d0b70 with a single adverb between auxiliary and participle and
+with adjective agreement after Spanish copulas and modifiers. Keep
+three-word training windows whose preceding word folds to one of the
+tested modifiers or copulas, or ends in ment. In 4,332 French windows
+French/English gained 16 and European gained 15. In 7,690 Spanish
+windows Spanish/English gained four and European gained three.
+No losses or other changes in those windows or on the 365 English
+and 920 German controls.
+
+Intersect each accent dictionary with English or German entries of
+at least four letters. For French use keys ending in e after three
+auxiliary and adverb pairs. For Spanish use keys ending in o, a, os
+or as after five modifier or copula phrases. Initially French/English
+changed five German words in each of the three contexts. Checking
+the German table even in pairwise mode restored agreement with the
+parent on all 1,959 French and 670 Spanish comparisons per applicable
+mode. These are switch controls, not additional accuracy samples.
+
+On the public development partitions each applicable profile gained
+one French and one Spanish restoration. Pairwise reached 2,511/3,878
+and 2,167/2,909. European reached 2,463 and 2,141. No extra plain edits.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1457,6 +1491,16 @@ cancelled after unpacking the commit. Require one cancellation on the
 expected path after the nested focus change, then recheck focus before
 any independent input. Run three cycles for each private path in
 `tools/verify-gtk-order.sh`. The installed client remains unchanged.
+
+At 8917f26 and 94d0b70 the two Ubuntu and two Arch jobs per revision
+each recorded three cancellations after the focus change via signal
+and three via reply. Across the two revisions all 48 were in order.
+The ordinary Tab trials still produced six forwards and six returned
+keys per job. At 94d0b70 both Arch jobs passed. In the installed Ubuntu
+[branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/53027723668/job/164196268914)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53027780208/job/164196451399)
+jobs the queued clear instead yielded `@example.org` and `example.org`.
+Unmodified private GTK 5.1.8 lost the local part in both jobs too.
 
 ### GTK focus inside insertion
 

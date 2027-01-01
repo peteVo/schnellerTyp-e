@@ -594,6 +594,33 @@ bool spanishSingularNoun(std::u32string_view word, bool feminine)
             && exactFormScore(language, stem + U"es") >= 325);
 }
 
+bool spanishAdjective(std::u32string_view word, const accent::Candidates& forms)
+{
+    // A verb can share one surface form with an adjective. Require the
+    // same accented stem in both genders and both numbers independently.
+    if (word.size() < 4 || forms.accentScore < 300
+        || (forms.runnerUp && !forms.runnerUpSpelling.ends_with("ó")))
+        return false;
+    const auto size = word.size() - (word.ends_with(U's') ? 2 : 1);
+    if (size < 3 || (word[size] != U'a' && word[size] != U'o'))
+        return false;
+    const auto stem = std::u32string(word.substr(0, size));
+    const auto accented = unicode::fromUtf8(forms.accented).substr(0, size);
+    if (accented == stem)
+        return false;
+    int total = 0;
+    for (const auto suffix : {U"o", U"a", U"os", U"as"}) {
+        const auto form = word.substr(size) == suffix ? forms
+            : accent::lookup(accent::Language::Spanish, stem + suffix);
+        if (form.accentScore < 300 || form.accentScore < std::max(form.rawScore, form.runnerUp) + 20
+            || form.accented != unicode::toUtf8(accented + suffix))
+            return false;
+        total += form.accentScore;
+    }
+    // A rarer plural needs support from the rest of the paradigm.
+    return total >= 4 * 350;
+}
+
 bool spanishNominal(const accent::Candidates& forms)
 {
     // A determiner favours initial or internal stress over a competing
@@ -1039,6 +1066,14 @@ AutoRuleEngine::Cue AutoRuleEngine::nextCue(const Candidate& candidate) const
         && (profile_.includes(AutoLanguage::French) || profile_.includes(AutoLanguage::Spanish)))
         return Cue::SharedArticle;
     if (profile_.includes(AutoLanguage::French)) {
+        // Carry an auxiliary across exactly one adverb. Keep the
+        // separate function cue available for a following preposition.
+        if ((functionCue_ == FunctionCue::FrenchHave
+             || (functionCue_ == FunctionCue::FrenchCopula && cue_ == Cue::FrenchContextPassive))
+            && candidate.language == AutoLanguage::French && candidate.text == word
+            && (word == U"bien" || word == U"aussi" || word == U"déjà" || word == U"encore"
+                || derivedAdverb(accent::Language::French, word)))
+            return Cue::FrenchModifiedParticiple;
         // An elided subject, object or negation can share the same token
         // as the verb. Interpret only compatible pairs, never an arbitrary
         // apostrophe suffix (English contractions and names included).
@@ -1348,7 +1383,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
         && !foldedScore(accent::Language::French, raw_))
         return FunctionCue::SpanishDegree;
-    if (word.size() > 8)
+    if (word.size() > 9)
         return FunctionCue::None;
     if (!word.empty()
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper)) {
@@ -1372,6 +1407,10 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             return FunctionCue::SpanishCount;
         if (normalized == U"lo")
             return FunctionCue::SpanishNeuter;
+        if (normalized == U"muy" || normalized == U"más" || normalized == U"menos" || normalized == U"demasiado"
+            || (word == U"es" && context_ == AutoLanguage::Literal && cue_ != Cue::DisabledGerman)
+            || (normalized == U"tan" && context_ == AutoLanguage::Spanish))
+            return FunctionCue::SpanishAdjective;
         if (normalized == U"dos" || normalized == U"tres" || normalized == U"cuatro" || normalized == U"cinco"
             || normalized == U"seis" || normalized == U"siete" || normalized == U"ocho"
             || normalized == U"nueve" || normalized == U"diez")
@@ -1605,6 +1644,9 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                     entry.verifiedVerb = frenchPassive(word, accents, cue_ == Cue::FrenchContextPassive);
                 if (cue_ == Cue::FrenchPluralPassive && dialect == accent::Language::French)
                     entry.agreement = frenchPluralPassive(word, accents);
+                if (cue_ == Cue::FrenchModifiedParticiple && dialect == accent::Language::French
+                    && !en.literal && !frequency(kGermanWords, word))
+                    entry.verifiedVerb = frenchPassive(word, accents, true);
                 if (dialect == accent::Language::Spanish
                     && (cue_ == Cue::SpanishReflexive || (functionCue_ == FunctionCue::SpanishSubject && !en.literal)))
                     entry.verifiedVerb = spanishPreterite(word, accents);
@@ -1618,7 +1660,10 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                     // Al and Del can introduce names and English phrases.
                     const bool contracted = functionCue_ == FunctionCue::SpanishContraction;
                     const bool masculine = contracted || functionCue_ == FunctionCue::SpanishSingularArticle;
-                    entry.agreement = ((cue_ == Cue::SpanishDeterminer || contracted) && spanishNounFamily(word, accents))
+                    const bool adjective = functionCue_ == FunctionCue::SpanishAdjective
+                        || functionCue_ == FunctionCue::SpanishCopula || functionCue_ == FunctionCue::SpanishLocation;
+                    entry.agreement = (adjective && !en.literal && !de.literal && spanishAdjective(word, accents))
+                        || ((cue_ == Cue::SpanishDeterminer || contracted) && spanishNounFamily(word, accents))
                         || (masculine && spanishHiatusNoun(word, accents));
                 } else if (dialect == accent::Language::Spanish && functionCue_ == FunctionCue::SpanishLocativeArticle) {
                     entry.agreement = spanishIonNoun(word, accents);
@@ -2008,6 +2053,8 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
             cue_ = Cue::SentenceStart;
         else
             cue_ = space ? nextCue(candidate) : Cue::None;
+        if (cue_ == Cue::FrenchAuxiliary && adjacent == FunctionCue::None)
+            adjacent = FunctionCue::FrenchHave;
         // A short connector or abbreviation is too weak to anchor a
         // longer phrase. Keep this extra hint for exactly one space.
         if (adjacent == FunctionCue::None && raw_.size() >= 5
@@ -2016,9 +2063,9 @@ EngineResult AutoRuleEngine::finishWord(const KeyEvent& event)
             && std::none_of(raw_.begin() + 1, raw_.end(), unicode::isAsciiUpper))
             adjacent = FunctionCue::DisabledWord;
         context_ = sentenceBoundary ? AutoLanguage::Literal : candidate.language;
-    } else if (cue_ == Cue::FrenchPluralPassive) {
-        // A separate label may be an English verb. Only infer plural
-        // agreement directly after the auxiliary.
+    } else if (cue_ == Cue::FrenchPluralPassive || cue_ == Cue::FrenchModifiedParticiple) {
+        // A separate label may be an English verb. Do not carry the
+        // agreement cue beyond the adjacent word.
         cue_ = Cue::None;
     }
     if (space || event.kind == KeyKind::Character) {
