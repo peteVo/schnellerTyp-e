@@ -101,7 +101,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 ## January 1 follow-up
 
 - [x] Check French intervening adverbs and Spanish adjective families with development text. Compare against English and German words, including disabled German in French/English.
-- [ ] Replay round fifty on all frozen reports and public test. Verify packages and exact revision CI. Continue GTK ordering work without deploying a system module.
+- [x] Replay round fifty on all frozen reports and public test. At 971faca both Windows kits passed. Strict 17/58 unchanged, one additional French restoration in each public test mode.
+- [x] Reproduce stale Tab on immediate refocus with the private GTK callbacks and keep the cancelled request until its reply.
+- [ ] Inspect both Ubuntu runs at 971faca and check the new immediate return comparison in all four Linux jobs. Keep the installed frontend gate separate.
+- [ ] Evaluate German adjective families on development material and verify European language switches.
 
 ## December 22 follow-up
 

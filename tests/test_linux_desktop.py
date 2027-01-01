@@ -71,6 +71,21 @@ class ReplyRouteTest(unittest.TestCase):
                 with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, "Tab"):
                     verify(log, variant)
 
+    def test_returning_to_the_same_entry_does_not_restore_the_cancelled_tab(self):
+        verify = desktop["require_cancelled_tab"]
+        move = "scratch-commit-focus 12 second\n"
+        back = "scratch-commit-return 13 normal\n"
+        for variant, route in (("serialized", "signal"), ("batched", "reply")):
+            cancel = f"** Message: GTK3 async cancelled Tab via {route}\n"
+            verify(move + back + cancel, variant, returned=True)
+            for log in (move + cancel, move + cancel + back, back + move + cancel,
+                        move + back * 2 + cancel, move + back.replace("normal", "second") + cancel,
+                        move + back + cancel.replace("cancelled", "forwarded")):
+                with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, "Tab"):
+                    verify(log, variant, returned=True)
+            with self.assertRaisesRegex(RuntimeError, "Tab"):
+                verify(move + back + cancel, variant)
+
     def test_require_the_actual_gtk_reply_path(self):
         verify = desktop["require_gtk_reply_route"]
         for variant, route, action in (("serialized", "signal", "forwarded"), ("batched", "reply", "returned")):

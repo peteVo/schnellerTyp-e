@@ -191,6 +191,14 @@
 - [Round fifty](../VERIFICATION.md#round-fifty-development) in AutoRuleEngine and test_core. Four initial failures and then one case missing válido and cómodas. Added independent four-form support and protected German homographs. Release Werror MinGW 723/723, CTest 16/16 and Python discovery 51/51. Three R00 benchmark pairs per mode, highest median candidate p99 7.2 µs and nine matching checksums. Existing French/English and European differences remain.
 - Next replay frozen and public test reports, verify packages and inspect CI. Installed GTK and strict language quality still block release. No live hook, deployment, merge or publication.
 
+### 2027-01-01 — R01 immediate return to the same entry
+
+- Parent `971faca9b3923d50c28a7a9e00cd8565f2cc5dea`. [Round fifty results](../VERIFICATION.md#round-fifty-results). Core 16/16, MinGW and MSVC 29/29 each, 25 synthetic queue repeats per kit. Each stage and extraction passed 427 checks with capture stopped. Verified 78 and 82 PE images and 204 matching PNGs. All three strict runs exited 1 with identical reports, 17/58.
+- MinGW ZIP 45,532,955 bytes SHA-256 `e719a33593516fa172440edd37158633b5a23f023f0bd5513e4eeaf4b7cfd855`. MSVC ZIP 50,746,755 bytes SHA-256 `09a8eaae6c29b2c41df715bde0010879c89f7359a4359c76b9239ab0b03efe1b`.
+- [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53111093112/job/164464990577) installed GTK yielded `hhôm ` with composition before selection. Arch PR passed. Each private comparison passed 207 serialized checks and 72 batched checks, including six nested Tab cancellations. Ubuntu jobs in progress.
+- [GTK immediate refocus](../VERIFICATION.md#gtk-focus-returning-to-the-same-entry) in the private patch and probe. Local callback simulation showed one stale Tab before and zero after. Fixed the new test's missing return argument. Python discovery 52/52, Bash syntax and zero-fuzz patch dry run passed. No system deployment.
+- Next verify the real return order on Arch and Ubuntu, continue German and European work and update draft #9. Installed GTK and strict language quality still block release. Owner checks deferred. No live hooks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

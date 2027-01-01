@@ -69,6 +69,7 @@ compare_bursts() {
     compare commit-focus --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --key-delay-ms 5 || status=1
     if [[ $variant != upstream ]]; then
         compare commit-tab --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --gtk-focus --key-delay-ms 5 || status=1
+        compare return-tab --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --gtk-focus --gtk-commit-return --key-delay-ms 5 || status=1
     fi
 }
 status=0

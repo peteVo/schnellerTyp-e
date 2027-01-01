@@ -153,11 +153,15 @@ def require_gtk_commit_focus(trace, expected_length):
         raise RuntimeError(f"Expected one insertion followed by nested focus transfer, observed {events}")
 
 
-def require_cancelled_tab(trace, comparison):
+def require_cancelled_tab(trace, comparison, *, returned=False):
     """A Tab that commits into an auto-advancing field must not advance twice."""
     route = {"serialized": "signal", "batched": "reply"}[comparison]
-    events = re.findall(r"^scratch-commit-focus \d+ (\w+)$|GTK3 async (\w+) Tab via (\w+)$", trace, re.M)
-    if events != [("second", "", ""), ("", "cancelled", route)]:
+    events = re.findall(r"^scratch-commit-(focus|return) \d+ (\w+)$|GTK3 async (\w+) Tab via (\w+)$", trace, re.M)
+    expected = [("focus", "second", "", "")]
+    if returned:
+        expected.append(("return", "normal", "", ""))
+    expected.append(("", "", "cancelled", route))
+    if events != expected:
         raise RuntimeError(f"Expected nested focus before one cancelled Tab via {route}, observed {events}")
 
 
@@ -228,7 +232,7 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
             engine="addon", password_repeats=0, browser_command="chromium", standalone=False, qt_pause_repeats=0,
             automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
             gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
-            gtk_commit_focus=False):
+            gtk_commit_focus=False, gtk_commit_return=False):
     processes = []
     logs = []
     results = []
@@ -416,7 +420,8 @@ Layout=
                 if trace_input and name == "gtk-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
                     if gtk_commit_focus:
-                        command.insert(1, "SCHNELLERTYPE_GTK_COMMIT_FOCUS=1")
+                        focus_mode = "return" if gtk_commit_return else "1"
+                        command.insert(1, f"SCHNELLERTYPE_GTK_COMMIT_FOCUS={focus_mode}")
                 if trace_input and name == "qt-wayland":
                     command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
             application = start(command, name)
@@ -646,7 +651,8 @@ Layout=
                             deliver({"text": "hoom"}, {"key": "Tab"})
                         else:
                             deliver({"text": "hoom "})
-                        wait_for(state, lambda value: value["focus"] == "second", timeout=3)
+                        destination = "normal" if gtk_commit_return else "second"
+                        wait_for(state, lambda value: value["focus"] == destination, timeout=3)
                         check(f"{label} commits once {attempt}", "normal", expected)
                         check(f"{label} leaves destination empty {attempt}", "second", "")
                         if gtk_commit_focus:
@@ -658,12 +664,17 @@ Layout=
                                 commit_trace = wait_for(lambda: replacement_trace(offset),
                                                         lambda log: "GTK3 async cancelled Tab via" in log,
                                                         timeout=3)
-                                require_cancelled_tab(commit_trace, comparison)
+                                require_cancelled_tab(commit_trace, comparison, returned=gtk_commit_return)
                             require_gtk_commit_focus(commit_trace, len(expected))
                             require_gtk_preedit_retired(commit_trace, len(expected.rstrip()))
                             check(f"Commit focus clears preedit {attempt}", "normalPreedit", "")
-                        if state()["focus"] != "second":
+                        if state()["focus"] != destination:
                             raise RuntimeError("Lost scratch destination before independent input")
+                        if gtk_commit_return:
+                            clear("normal")
+                            check(f"Refocused entry accepts clear {attempt}", "normal", "")
+                            check(f"Refocused entry keeps focus {attempt}", "focus", "normal")
+                            continue
                         type_text("tooi ")
                         check(f"Independent destination after backlog {attempt}", "second", "tôi ")
                         clear("second")
@@ -1084,6 +1095,7 @@ Layout=
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,
                 "gtk_commit_focus": gtk_commit_focus,
+                "gtk_commit_return": gtk_commit_return,
                 "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
         if trace_input:
@@ -1137,6 +1149,8 @@ def main():
                         help="Queue a word ending in Tab, then verify both scratch fields")
     parser.add_argument("--gtk-commit-focus", action="store_true",
                         help="Move focus inside GTK insertion and check for a second commit")
+    parser.add_argument("--gtk-commit-return", action="store_true",
+                        help="Return to the same entry during a private nested Tab commit")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -1164,6 +1178,8 @@ def main():
         parser.error("GTK delivery backlog requires the focused delivery comparison")
     if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
         parser.error("Spanish clear replay requires the focused GTK delivery comparison")
+    if args.gtk_commit_return and not (args.gtk_commit_focus and args.gtk_focus):
+        parser.error("Return requires the combined Tab and insertion focus test")
     if args.gtk_commit_focus and not args.trace_input:
         parser.error("Commit focus requires a traced GTK comparison")
     if (args.gtk_commit_focus and args.gtk_focus
@@ -1184,7 +1200,7 @@ def main():
                 trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
                 gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
                 gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
-                gtk_commit_focus=args.gtk_commit_focus)
+                gtk_commit_focus=args.gtk_commit_focus, gtk_commit_return=args.gtk_commit_return)
         return
     commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
     if not args.clients or any(client.startswith("chromium") for client in args.clients):
@@ -1217,6 +1233,7 @@ def main():
                              *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
                              *(["--gtk-focus"] if args.gtk_focus else []),
                              *(["--gtk-commit-focus"] if args.gtk_commit_focus else []),
+                             *(["--gtk-commit-return"] if args.gtk_commit_return else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
                              "--qt-pause-repeats", str(args.qt_pause_repeats),
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],

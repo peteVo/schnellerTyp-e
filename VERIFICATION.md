@@ -767,6 +767,13 @@ On the public development partitions each applicable profile gained
 one French and one Spanish restoration. Pairwise reached 2,511/3,878
 and 2,167/2,909. European reached 2,463 and 2,141. No extra plain edits.
 
+### Round fifty results
+
+The `971faca` policy matched all 58 frozen reports from 94d0b70.
+Strict exit 1, 17/58 files passed. French/English and European each
+gained one restoration in the public test, reaching 666 and 653
+of 1,016. No other counts changed.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1501,6 +1508,24 @@ keys per job. At 94d0b70 both Arch jobs passed. In the installed Ubuntu
 and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53027780208/job/164196451399)
 jobs the queued clear instead yielded `@example.org` and `example.org`.
 Unmodified private GTK 5.1.8 lost the local part in both jobs too.
+
+### GTK focus returning to the same entry
+
+A validator can give focus back to the original entry during insertion.
+The widget identity and its current focus flag then look the same as
+before the transfer. With the previous private patch, the detached
+request's ForwardKey could enter the fallback queue. A local C++20
+simulation using the actual cancellation and forward callbacks and
+stubbed GTK delivery counted one stale Tab after return. It counted
+zero when a cancelled request kept its slot until completion. This
+also prevents a newer request from claiming the old signal.
+
+The `return-tab` comparison in `tools/verify-gtk-order.sh` adds three
+cycles per private path. Require one insertion, transfer to the second
+entry, return to the first, then cancellation on the expected route.
+Check that the refocused entry can still clear. Keep the one-way
+transfer and ordinary Tab trials separate. No input is sent to the
+second entry in this comparison.
 
 ### GTK focus inside insertion
 

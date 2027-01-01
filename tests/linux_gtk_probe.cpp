@@ -66,7 +66,8 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "scratch-selection %lld normal start=%d end=%d\n",
                          static_cast<long long>(g_get_monotonic_time()), start, end);
         }), nullptr);
-        if (g_strcmp0(g_getenv("SCHNELLERTYPE_GTK_COMMIT_FOCUS"), "1") == 0) {
+        const auto* focusMode = g_getenv("SCHNELLERTYPE_GTK_COMMIT_FOCUS");
+        if (g_strcmp0(focusMode, "1") == 0 || g_strcmp0(focusMode, "return") == 0) {
             // Model an editor that advances on insertion, before the IM's
             // commit callback returns. Never redirect subsequent typing.
             g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer data) {
@@ -76,10 +77,19 @@ int main(int argc, char **argv)
                     return;
                 editor.movingFocus = true;
                 gtk_widget_grab_focus(editor.second);
-                editor.movingFocus = false;
                 std::fprintf(stderr, "scratch-commit-focus %lld %s\n",
                              static_cast<long long>(g_get_monotonic_time()),
                              gtk_widget_has_focus(editor.second) ? "second" : "none");
+                if (g_strcmp0(g_getenv("SCHNELLERTYPE_GTK_COMMIT_FOCUS"), "return") == 0
+                    && gtk_widget_has_focus(editor.second)) {
+                    // A form validator can restore the original entry before
+                    // the input method finishes processing the same Tab.
+                    gtk_widget_grab_focus(editor.normal);
+                    std::fprintf(stderr, "scratch-commit-return %lld %s\n",
+                                 static_cast<long long>(g_get_monotonic_time()),
+                                 gtk_widget_has_focus(editor.normal) ? "normal" : "none");
+                }
+                editor.movingFocus = false;
             }), &state);
         }
     }
