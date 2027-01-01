@@ -808,6 +808,30 @@ On the public test, German/English and European improved by eight
 each to 980 and 976 of 1,118 with unchanged plain edits (seven
 and eleven of 10,358). All other public counts matched 971faca.
 
+### Round fifty-two development
+
+Compare against 06a1ec6 on public training windows whose final
+input is meme, mas or esta ignoring case. Use three preceding
+words. French/English and European each gained 27 restorations on
+391 French windows. A first pass on 2,301 Spanish windows changed
+two plain spellings in both applicable profiles. Limit the subject
+inference to sentence start and require an explicit accent on the
+noun if its input is shared with another language. The revised
+Spanish/English policy gained 13 restorations and European gained
+12 with neither loss. No other changes. No English or German
+training rows matched this filter.
+
+Separately, test 20 synthetic phrases with each of the three words,
+seven formats and five intervening contexts. Only adjacent lowercase
+words changed in 2,100 comparisons per mode. French/English changed
+four, Spanish/English eight and European twelve. Case changes,
+filenames, identifiers, options, extra separators and switches through
+English were unchanged. A switch directly to a plain homograph
+can still give an unwanted accent.
+
+On the public development split French/English reached 2,513/3,878
+and European 2,465/3,878, up two each. No other counts changed.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

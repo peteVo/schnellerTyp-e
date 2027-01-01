@@ -243,11 +243,19 @@ ASCII words `La reunion`. The user must supply the accent when the intent
 cannot be established at the word boundary.
 
 French `meme` can stand for a loanword or several accented spellings.
-Allow the adverbial phrase `quand même`. With a matching dictionary
+Allow the adverbial phrases `quand même` and `tout de même`. With a matching dictionary
 plural, accept feminine agreement after `cette` or after a French
 preposition followed by `la`, as in `dans la même salle`. Require
 adjacency, French context and a lowercase target. Keep an article
-alone and the isolated word ambiguous.
+alone and the isolated word ambiguous. For `de la même`, require
+French context before `de` because both preceding words are shared.
+
+For a Spanish singular noun in `-ión`, check its plural in `-iones`
+before using it as evidence for `más` after `la` or a singular
+possessive. A competing language entry blocks this cue unless the
+noun already has its written accent. Only infer the subject of
+`está` when the determiner begins the sentence. Keep the postposed
+demonstrative possible inside longer phrases.
 
 In Spanish, an article or neuter `lo` followed by `que` supports
 comparative `más`, even when French and Spanish share both preceding

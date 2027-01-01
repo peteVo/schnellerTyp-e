@@ -214,6 +214,12 @@
 - [Early focus change](../VERIFICATION.md#gtk-focus-before-the-tab-response) in the private GTK comparison. The C++ callback simulation counted two insertions before and one after. Python 56/56, Bash syntax and zero-fuzz patch dry run passed. Kept the real installed gate unchanged.
 - Next verify the new private trials and inspect outstanding CI results. Update #9 and continue French and Spanish. Quality and installed GTK block release. Owner checks deferred. No live hooks, system module changes, merge or publication.
 
+### 2027-01-01 — R11 round fifty-two
+
+- Parent `f89c001603ba1f98ac65c5064fba9b4672959c14` verified on origin. Updated draft #9. At 06a1ec6 both Arch jobs confirmed all immediate returns and both ordinary Tab paths. The installed push produced `hôhôm ` before selection, PR passed. Both installed Arch comparisons at f89c001 failed. Ubuntu push also failed the supported desktop step. Logs unavailable while running.
+- [French phrases and Spanish nouns](../VERIFICATION.md#round-fifty-two-development). Seven failures before implementation. Narrowed the Spanish cue after two new plain edits on training text. Release Werror MinGW 746/746 engine checks, CTest 16/16, Python discovery 56/56. Three benchmark pairs per mode against R00. Highest median candidate p99 6.6 µs, nine matching checksums. French/English and European remain different.
+- Next inspect desktop failure logs and async traces as soon as available. Check locked evaluations, both kits and CI. Installed GTK and strict language quality still block release. No live hooks, physical checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

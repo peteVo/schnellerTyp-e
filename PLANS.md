@@ -107,7 +107,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Evaluate German adjective families and European language switches. Each applicable mode gained 105 training and four development restorations, with unchanged switch controls.
 - [x] Replay round fifty-one on the frozen evaluations and public test. Both Windows kits passed. Three more exact passages, eight more German public test restorations per applicable mode.
 - [x] Verify immediate refocus on both Arch jobs at 9c80729. Reproduce duplicate insertion in the private callback simulation when focus changes before the Tab response.
-- [ ] Inspect both CI runs at 06a1ec6 and verify the early return path in real GTK. Continue evaluating French and Spanish grammatical context.
+- [x] Check French phrases and Spanish singular noun evidence on development data. Correct two new plain spelling errors before independent evaluation.
+- [ ] Inspect remaining Ubuntu and Arch runs, including the early return path and the desktop failure at f89c001. Verify round fifty-two on frozen reports, public test and both Windows kits.
 
 ## December 22 follow-up
 

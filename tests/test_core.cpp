@@ -1235,6 +1235,31 @@ void testCombinedProfiles()
           U"Cette. meme. Quand  meme. ", *french);
     check("French feminine agreement after a preposition", U"Dans la meme salle. Par la meme porte. ",
           U"Dans la même salle. Par la même porte. ", *french);
+    check("French concessive phrase", U"Tout de meme. Elle reste tout de meme. ",
+          U"Tout de même. Elle reste tout de même. ", *french);
+    check("European French concessive phrase", U"Tout de meme. ", U"Tout de même. ", *western);
+    check("French preposition after French context", U"Il parle de la meme ville. ",
+          U"Il parle de la même ville. ", *french);
+    check("European preposition after French context", U"Il parle de la meme ville. ",
+          U"Il parle de la même ville. ", *western);
+    check("Shared articles leave loanword undecided", U"De la meme. El nombre de la meme. Tout de  meme. ",
+          U"De la meme. El nombre de la meme. Tout de  meme. ", *western);
+    check("French phrase technical or name", U"Tout de meme.png Tout de Meme. ",
+          U"Tout de meme.png Tout de Meme. ", *french);
+    check("Spanish singular accented subject", U"La estacion esta. Su cancion esta. ",
+          U"La estación está. Su canción está. ", *spanish);
+    check("European singular accented subject", U"La estacion esta. Su cancion esta. ",
+          U"La estación está. Su canción está. ", *western);
+    check("Spanish explicit accent and plural evidence", U"La región esta. La versión mas reciente. ",
+          U"La región está. La versión más reciente. ", *spanish);
+    check("Spanish needs adjacent singular", U"La región. esta. La región  esta. Las regiones esta. ",
+          U"La región. esta. La región  esta. Las regiones esta. ", *spanish);
+    check("Spanish subject technical or name", U"La región esta.txt La región Esta. ",
+          U"La región esta.txt La región Esta. ", *western);
+    check("Spanish noun inside a phrase", U"En la región esta. Con su canción esta. ",
+          U"En la región esta. Con su canción esta. ", *spanish);
+    check("Spanish shared spelling needs explicit accent", U"La version esta. La versión esta. ",
+          U"La versión esta. La versión está. ", *spanish);
     check("European French feminine agreement", U"Sur la meme route. Avec la meme amie. ",
           U"Sur la même route. Avec la même amie. ", *western);
     check("Feminine phrase needs two adjacent cues", U"Dans  la meme. Sur la  meme. La meme. Dans le meme. ",

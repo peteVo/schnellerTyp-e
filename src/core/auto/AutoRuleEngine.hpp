@@ -55,12 +55,13 @@ private:
     };
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
-        FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchWhen,
+        FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchTout, FrenchAdverb,
         FrenchExpression, FrenchHave,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
-        SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject,
+        SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject, SpanishNounSubject,
         SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
-        SpanishFeminineArticle, SharedEn, SpanishLocativeArticle, SpanishSingularPossessive, SpanishPluralPossessive,
+        SpanishFeminineArticle, SpanishInitialFeminine, SharedEn, SpanishLocativeArticle,
+        SpanishSingularPossessive, SpanishInitialPossessive, SpanishPluralPossessive,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;

@@ -1309,6 +1309,13 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
             return FunctionCue::FrenchPreposition;
         if (normalized == U"par")
             return FunctionCue::FrenchPar;
+        if (normalized == U"tout" && context_ != AutoLanguage::English)
+            return FunctionCue::FrenchTout;
+        if (word == U"de" && context_ == AutoLanguage::French) {
+            if (functionCue_ == FunctionCue::FrenchTout)
+                return FunctionCue::FrenchAdverb;
+            return FunctionCue::FrenchArticleLink;
+        }
         if (normalized == U"dans" || normalized == U"sur" || normalized == U"avec"
             || normalized == U"pour" || normalized == U"sous" || normalized == U"vers"
             || normalized == U"selon" || normalized == U"depuis")
@@ -1318,7 +1325,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
         if (normalized == U"cette" || (word == U"la" && afterPreposition))
             return FunctionCue::FrenchFeminine;
         if (normalized == U"quand")
-            return FunctionCue::FrenchWhen;
+            return FunctionCue::FrenchAdverb;
         // An ASCII title can be a person's name, and after an article
         // grâce can itself be the subject of the verb.
         const bool preposition = normalized == U"grâce" && (word == raw_ || word == normalized)
@@ -1384,10 +1391,12 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
     if ((functionCue_ == FunctionCue::SpanishRelative || functionCue_ == FunctionCue::SpanishArticleRelative)
         && word == U"se")
         return FunctionCue::SpanishRelativeClitic;
+    const bool feminineArticle = functionCue_ == FunctionCue::SpanishFeminineArticle
+        || functionCue_ == FunctionCue::SpanishInitialFeminine;
     const bool article = functionCue_ == FunctionCue::SpanishNeuter
         || functionCue_ == FunctionCue::SpanishSingularArticle
         || functionCue_ == FunctionCue::SpanishPluralArticle
-        || functionCue_ == FunctionCue::SpanishFeminineArticle;
+        || feminineArticle;
     if (article && word == U"que")
         return FunctionCue::SpanishArticleRelative;
     if (word == U"que" || word == U"Que" || word == U"donde" || word == U"Donde")
@@ -1399,15 +1408,28 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             return FunctionCue::SpanishLocativeArticle;
     }
     if ((word == U"la" || word == U"La") && functionCue_ != FunctionCue::SpanishCopula)
-        return FunctionCue::SpanishFeminineArticle;
+        return cue_ == Cue::SentenceStart ? FunctionCue::SpanishInitialFeminine : FunctionCue::SpanishFeminineArticle;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
     if (word == U"del" || word == U"al")
         return FunctionCue::SpanishContraction;
-    const bool feminine = functionCue_ == FunctionCue::SpanishFeminineArticle
-        || functionCue_ == FunctionCue::SpanishLocativeArticle;
+    const bool feminine = feminineArticle || functionCue_ == FunctionCue::SpanishLocativeArticle;
+    const bool possessive = functionCue_ == FunctionCue::SpanishSingularPossessive
+        || functionCue_ == FunctionCue::SpanishInitialPossessive;
     const bool possessivePlural = functionCue_ == FunctionCue::SpanishPluralPossessive;
-    if ((feminine || possessivePlural || functionCue_ == FunctionCue::SpanishSingularPossessive)
+    // Singular -ión loses its accent in the plural. Only infer a subject
+    // at sentence start. Elsewhere allow just the comparative más.
+    if ((feminineArticle || possessive)
+        && word.size() >= 6 && word.ends_with(U"ión") && word == lower(word)
+        && candidate.score >= 375
+        && (word == raw_ || (!frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
+                             && !foldedScore(accent::Language::French, raw_)))
+        && exactFormScore(accent::Language::Spanish, word.substr(0, word.size() - 2) + U"ones") >= 325) {
+        const bool initial = functionCue_ == FunctionCue::SpanishInitialFeminine
+            || functionCue_ == FunctionCue::SpanishInitialPossessive;
+        return initial ? FunctionCue::SpanishNounSubject : FunctionCue::SpanishDegree;
+    }
+    if ((feminine || possessivePlural || possessive)
         && candidate.score >= 375 && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
         && !foldedScore(accent::Language::French, raw_)) {
         // A shared article needs a Spanish noun. Only use the singular
@@ -1439,7 +1461,8 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             || normalized == U"estamos" || normalized == U"estáis" || normalized == U"están")
             return FunctionCue::SpanishLocation;
         if (normalized == U"mi" || normalized == U"tu" || normalized == U"su")
-            return FunctionCue::SpanishSingularPossessive;
+            return cue_ == Cue::SentenceStart ? FunctionCue::SpanishInitialPossessive
+                                              : FunctionCue::SpanishSingularPossessive;
         if (normalized == U"mis" || normalized == U"tus" || normalized == U"sus")
             return FunctionCue::SpanishPluralPossessive;
         if (functionCue_ == FunctionCue::SpanishCopula && word == U"la")
@@ -1638,7 +1661,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 const bool agreement = functionCue_ == FunctionCue::FrenchFeminine
                     && hasRegularPlural(dialect, word, accents);
                 if (context_ != AutoLanguage::French || word != spelling || prefix
-                    || (!agreement && functionCue_ != FunctionCue::FrenchWhen))
+                    || (!agreement && functionCue_ != FunctionCue::FrenchAdverb))
                     break;
             }
             const bool extended = profile_.policy == AutoPolicy::European && word.size() >= 7;
@@ -1678,6 +1701,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 }
                 if (dialect == accent::Language::Spanish && word == U"esta" && accents.accented == "está"
                     && (functionCue_ == FunctionCue::SpanishSubject
+                        || functionCue_ == FunctionCue::SpanishNounSubject
                         || functionCue_ == FunctionCue::SpanishRelativeClitic))
                     entry.verifiedVerb = true;
             }
@@ -1760,6 +1784,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
             // avoir and the comparative from the conjunction. A shared
             // article alone cannot rule out a French noun or a switch.
             const bool degree = functionCue_ == FunctionCue::SpanishDegree
+                || functionCue_ == FunctionCue::SpanishNounSubject
                 || functionCue_ == FunctionCue::SpanishNeuter
                 || functionCue_ == FunctionCue::SpanishArticleRelative
                 || functionCue_ == FunctionCue::SpanishCopula
