@@ -146,6 +146,8 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::FocusOutEvent &>(baseEvent);
             // The client or Fcitx already owns the focus-out commit.
+            if (auto* context = state(event.inputContext()))
+                context->reloadPending = false;
             discard(event.inputContext());
         });
     capabilityHandler_ = instance_->watchEvent(
@@ -226,6 +228,7 @@ Engine::~Engine()
 
 void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextState)
 {
+    contextState.reloadPending = false;
     ++contextState.revision;
     Settings settings;
     contextState.mode = settings.enabled() ? settings.nativeLanguageId(ic->program()).toStdString() : "off";
@@ -389,13 +392,17 @@ void Engine::endSession(fcitx::InputContext *ic, bool reload) noexcept
             return;
         // A callback must not type into the retiring session or destroy
         // a replacement session when the old commit returns.
-        const auto revision = ++contextState->revision;
+        ++contextState->revision;
+        contextState->reloadPending = reload;
         auto session = std::move(contextState->session);
         if (!session || bypass(ic->capabilityFlags()))
             clearPreedit(ic, *contextState);
         else
             commit(ic, *contextState, session->finish().text);
-        if (reload && owner.get() && contextState->revision == revision)
+        // A reset during clear invalidates the insertion but the same
+        // field still needs the new settings. Activation, deactivation
+        // and focus loss each supersede this request.
+        if (reload && owner.get() && contextState->reloadPending)
             configureContext(ic, *contextState);
     } catch (...) {
         if (owner.get())

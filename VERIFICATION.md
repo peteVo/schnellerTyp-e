@@ -881,6 +881,24 @@ and European gained one each to 2,168 and 2,142 of 2,909.
 No additional plain edits there. A switch to a plain homograph or
 an unexpected adjective after the same cues can still be ambiguous.
 
+### Round fifty-three results
+
+At `2f79a53` the strict runner gained four exact positives and lost
+none. Core, MinGW and MSVC all reported 17/58, exit 1. Of 513 remaining
+misses, 478 were positives, 27 ambiguous and eight disabled language.
+All literals and recoveries passed. The separate public test gained
+one Spanish restoration each in Spanish/English and European, reaching
+589 and 587 of 822, with no other count changes.
+
+Both local Windows candidates passed 29/29 suites, 25 synthetic queue
+repeats and 427 isolated checks each on stage and extraction, capture
+stopped. All 204 screenshot pairs matched. The ZIPs remain local.
+
+| Kit | x64 PE files | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MinGW | 78 | 45,587,145 | `eafd14d9d8315773e6e5e340480982e3e1f93e542ae33f6dec6c5cba68001c64` |
+| MSVC | 82 | 50,813,314 | `6e2ade0ee3a815592deba3e4639061c55c236afabfcfde023820aae2fc7dea59` |
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1839,6 +1857,14 @@ and edit revision before inserting, clearing, reloading or updating
 status. A reset on the same field can invalidate an edit even when
 the field still has focus. Never read a retired session to decide
 whether the status changed. This does not control GTK's queued keys.
+
+A settings change retires the current session before sending any final
+text. A synchronous reset from the field used to cancel both the text
+and the creation of a new session. Keep the reload request separate
+from the edit revision. A reset still invalidates the edit. Focus loss,
+deactivation or a newer activation also supersede the restart.
+The native test switches from VNI to Telex inside one field and checks
+the first word afterwards, including after a sensitive transition.
 
 At `0186de7` native CTest passed 21/21 on both Ubuntu jobs. Both Arch
 package builds passed their native checks. Across `ee53481`, `464046b`

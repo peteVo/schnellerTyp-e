@@ -341,6 +341,56 @@ int main(int argc, char **argv)
     fcitx::RawConfig update;
     update.setValueByPath("Mode", "Automatic (Vietnamese + English)");
     update.setValueByPath("Method", "Telex");
+    reset(client);
+    client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit)
+                              | fcitx::CapabilityFlag::ClientUnfocusCommit);
+    type(client, "to6i");
+    check("reload starts with the old VNI preedit", client.preedit == "tôi");
+    client.onClear = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+        check("reset cannot type into a retiring session", !key(client, fcitx::Key(FcitxKey_a)));
+    };
+    engine.setConfig(update);
+    check("reset during reload cancels old insertion", !client.onClear && client.committed.empty()
+          && client.preedit.empty());
+    type(client, "hoom ");
+    check("same field accepts new Telex after reset during reload", client.committed == "hôm ");
+    reset(client);
+    type(client, "hoom");
+    client.onClear = [&] { engine.deactivate(entry, deactivate); };
+    engine.setConfig(update);
+    check("deactivation during reload cancels both insertion and restart", !client.onClear
+          && client.committed.empty() && client.preedit.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    activate(client);
+    type(client, "hoom");
+    client.onClear = [&] {
+        activate(client);
+        type(client, "tooi");
+    };
+    engine.setConfig(update);
+    check("reactivation supersedes the pending reload", !client.onClear && client.committed.empty()
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("reactivated preedit survives the outer reload", client.committed == "tôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.sensitiveOnClear = true;
+    engine.setConfig(update);
+    check("sensitive reload suppresses pending text and bypasses keys",
+          client.capabilityFlags().test(fcitx::CapabilityFlag::Sensitive) && client.preedit.empty()
+          && client.committed.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
+    type(client, "hoom");
+    check("ordinary field resumes after sensitive reload", client.preedit == "hôm");
+    client.onInsert = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+    };
+    engine.setConfig(update);
+    type(client, "tooi ");
+    check("server-owned reload survives reset inside insertion", !client.onInsert
+          && client.committed == "hômtôi " && client.preedit.empty());
     engine.setConfig(update);
     reset(client);
     type(client, "heens nuawx ww New York Strasse ");

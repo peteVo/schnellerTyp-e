@@ -247,6 +247,12 @@
 - [Round fifty-three development](../VERIFICATION.md#round-fifty-three-development). Four new failures reproduced before changing the rules. First attempt also broke Spanish progressive forms and let an extra space preserve a reflexive cue. Restricted the new verb check to final o and ended the cue at a second separator. No assertion changes.
 - MinGW Release Werror 754/754 engine checks and 16/16 suites. Python 59/59. Three paired passes per profile at 139,360 keys each. Highest median candidate p99 5.7 µs, nine of eleven checksums matched R00. Next verify frozen data, both kits and CI. Installed GTK, Qt failure diagnosis, strict thresholds and physical gates remain open. No unattended hooks, merge or publication.
 
+### 2027-01-01 — R01 Fcitx reload after reset and R11 results
+
+- Parent `2f79a538db0c679eee27b13dd28008e1cd047a70` verified on origin. Draft #9 current. [Round fifty-three results](../VERIFICATION.md#round-fifty-three-results) include both local ZIP checksums. Core 16/16, both kits 29/29, Python 59/59. Strict exit 1 on all three builds with identical results. No physical testing.
+- [Reentrant callbacks](../VERIFICATION.md#reentrant-fcitx-session-callbacks). In a temporary MinGW harness with the actual commit, endSession and discard bodies and a simulated editor, reset and sensitive transitions during reload left both types of client inactive. Four of 20 failed at 2f79a53, zero after the change. The harness covers both ownership orders, reload versus deactivation, and five callback choices.
+- Added native addon assertions. Linux build and execution require hosted CI. Inspect those jobs and the Qt command traces next. The installed asynchronous GTK shortcut failure is separate and still open. No system changes, live hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

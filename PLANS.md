@@ -116,7 +116,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay the locked sequence comparison on public test data. Keep it offline given the Spanish regression even with both safeguards.
 - [ ] Inspect the new Qt clear and dispatch traces.
 - [x] Measure competing French plural forms and short Spanish reflexive past forms on training and development data. Keep the annotated Spanish typo as a scored loss.
-- [ ] Verify round fifty-three on all frozen files, public test data and both Windows kits.
+- [x] Verify round fifty-three on all frozen files, public test data and both Windows kits. Four more exact positives, no losses. Both kits passed 29/29.
+- [x] Separate Fcitx reset during a settings reload from deactivation. Check old and new ordering with simulated callbacks.
+- [ ] Confirm reload and sensitive transitions in native Fcitx CI. Evaluate German compound words and European selection.
 
 ## December 22 follow-up
 
