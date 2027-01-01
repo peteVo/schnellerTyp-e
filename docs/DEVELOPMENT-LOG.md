@@ -220,6 +220,14 @@
 - [French phrases and Spanish nouns](../VERIFICATION.md#round-fifty-two-development). Seven failures before implementation. Narrowed the Spanish cue after two new plain edits on training text. Release Werror MinGW 746/746 engine checks, CTest 16/16, Python discovery 56/56. Three benchmark pairs per mode against R00. Highest median candidate p99 6.6 µs, nine matching checksums. French/English and European remain different.
 - Next inspect desktop failure logs and async traces as soon as available. Check locked evaluations, both kits and CI. Installed GTK and strict language quality still block release. No live hooks, physical checks, merge or publication.
 
+### 2027-01-01 — R01 late signals after the key reply
+
+- Parent `89900f10f82d0eecd07680bfce625b1c3da70b4c` verified on origin. [Round fifty-two results](../VERIFICATION.md#round-fifty-two-results). Core 16/16, MinGW and MSVC 29/29 each. Per kit 25 repeated synthetic runs and 427 checks per stage and extraction with capture stopped. Verified 78 and 82 PE images and 204 matching PNGs. Strict exit 1, all three reports identical, 17/58.
+- MinGW ZIP 45,584,385 bytes SHA-256 `8f9483f8a319a5feb28851b659cb3b338161f0924ca33b9f351e60882e0cf39c`. MSVC ZIP 50,809,513 bytes SHA-256 `49eb049c1dc4822863aa4c431617d5f41eedb591de96d6ef3a0fb5814ae4efb3`.
+- At 971faca and 9c80729 push passed 6/8 and PR 7/8 per revision. Each Ubuntu job passed 424 desktop checks, 30 ordered dummy transitions and 12 pause trials. All 24 private immediate returns at 9c80729 passed, while both installed Ubuntu clients returned `example.org` after the queued clear. At f89c001 both Arch jobs failed the new unbatched comparison after the local insertion. Ubuntu desktop failure still awaiting logs.
+- [Late signal evidence](../VERIFICATION.md#gtk-focus-before-the-tab-response). A delayed commit replaced the selection and forwarded Tab after the reply. Retain ownership until a same-proxy ping completes. C++20 callback replay with stub delivery went from two insertions and one Tab to one insertion and no Tab. Python discovery 56/56, Bash syntax and zero-fuzz patch dry run passed.
+- Next inspect live CI results, check the separate offline grammar experiment and update draft #9. Installed GTK and strict scores still block release. No system module deployment, live hooks, physical checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

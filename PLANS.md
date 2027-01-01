@@ -108,7 +108,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay round fifty-one on the frozen evaluations and public test. Both Windows kits passed. Three more exact passages, eight more German public test restorations per applicable mode.
 - [x] Verify immediate refocus on both Arch jobs at 9c80729. Reproduce duplicate insertion in the private callback simulation when focus changes before the Tab response.
 - [x] Check French phrases and Spanish singular noun evidence on development data. Correct two new plain spelling errors before independent evaluation.
-- [ ] Inspect remaining Ubuntu and Arch runs, including the early return path and the desktop failure at f89c001. Verify round fifty-two on frozen reports, public test and both Windows kits.
+- [x] Verify round fifty-two on frozen reports, public test and both Windows kits. Strict results unchanged. One additional public Spanish restoration per applicable mode.
+- [x] Verify immediate refocus on both Ubuntu jobs at 9c80729. Reproduce late signals after the cancelled reply at f89c001 on Arch and in simulation.
+- [ ] Inspect remaining Ubuntu and Arch runs, including the supported desktop failure at f89c001. Verify cancellation through a round trip on the same connection. Compare sequence tagging against the earlier grammar experiment.
 
 ## December 22 follow-up
 

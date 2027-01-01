@@ -832,6 +832,13 @@ can still give an unwanted accent.
 On the public development split French/English reached 2,513/3,878
 and European 2,465/3,878, up two each. No other counts changed.
 
+### Round fifty-two results
+
+At `89900f1`, the 58 frozen reports matched 06a1ec6 byte for byte.
+Strict exit 1, 17/58 files passed. Spanish/English and European each
+gained one restoration on the public test to reach 588 and 586 of
+822. No other counts changed.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -1611,6 +1618,26 @@ to the first and retirement of the Tab. With separate signals, the
 stale commit and forwarded Tab must both be accounted for. A batched
 reply must remain unopened. Only after verifying the original focus
 does the trial clear the field and check the next word.
+
+In the [Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53113115908/job/164471261335)
+and [Arch PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53113121942/job/164471279231)
+at f89c001, the batch path passed 15/15 per job. Separate signals
+arrived **after** retirement in both. The client inserted three
+characters locally. Returning focus selected them. After the Tab
+reply the commit signal replaced the selection (length 0 then 3)
+and GTK forwarded Tab again. Checking the final string alone would
+have missed the extra edit. Both tests failed at the ordering check.
+
+The revised private module keeps the cancelled request active
+through an [asynchronous D-Bus call](https://docs.gtk.org/gio/method.DBusProxy.call.html)
+to `org.freedesktop.DBus.Peer.Ping` on the same proxy. This allows
+already pending signals to finish before sending the next key.
+Only a cancellation before unpacking a reply takes this extra
+round trip. A missing proxy or failed ping fails the private process.
+The callback simulation now includes completion before the signals.
+It counted two insertions and one forwarded Tab before the change,
+then one insertion and no forwarded Tab. This experiment depends
+on the pinned client's result object and does not change installed GTK.
 
 ### GTK focus inside insertion
 

@@ -103,6 +103,13 @@ class ReplyRouteTest(unittest.TestCase):
                     verify(log, variant)
         with self.assertRaisesRegex(RuntimeError, "Tab"):
             verify(edit + move + cancel + done, "serialized")
+        # Arch f89c001. Refocus selected the local commit, so the late
+        # insertion replaced it and left the final text looking correct.
+        replaced = "scratch-edit 27 normal length=0 cursor=0\n" + edit
+        with self.assertRaisesRegex(RuntimeError, "Tab"):
+            verify(edit + move + done + replaced + "GTK3 async forwarded Tab via signal\n", "serialized")
+        with self.assertRaisesRegex(RuntimeError, "Tab"):
+            verify(edit + move + done + skip + cancel, "serialized")
 
     def test_require_the_actual_gtk_reply_path(self):
         verify = desktop["require_gtk_reply_route"]
