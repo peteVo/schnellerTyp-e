@@ -253,6 +253,12 @@
 - [Reentrant callbacks](../VERIFICATION.md#reentrant-fcitx-session-callbacks). In a temporary MinGW harness with the actual commit, endSession and discard bodies and a simulated editor, reset and sensitive transitions during reload left both types of client inactive. Four of 20 failed at 2f79a53, zero after the change. The harness covers both ownership orders, reload versus deactivation, and five callback choices.
 - Added native addon assertions. Linux build and execution require hosted CI. Inspect those jobs and the Qt command traces next. The installed asynchronous GTK shortcut failure is separate and still open. No system changes, live hook, merge or publication.
 
+### 2027-01-01 — R11 round fifty-four and R01 checks
+
+- Parent `fe50a24184e660d7f8992c8018877658f0f08d72` verified on origin. Draft #9 updated. Both Ubuntu native CTest steps passed the reload checks. Desktop runs pending. [Qt traces](../VERIFICATION.md#qt-wayland-clear-after-resume) at 5534d5a and f26f88c confirmed all 112 clears in order. Installed GTK still failed all four Ubuntu jobs.
+- [German noun families](../VERIFICATION.md#round-fifty-four-development). Reproduced two missing noun conversions and then two unwanted edits after a name and a repeated space. Require a single adjacent article or common lowercase word in German context. Checked all generated forms. Existing sharp-S and adjective data unchanged.
+- Pinned generator check, MinGW Release Werror 763/763 engine, 16/16 core, Python 61/61. Highest median candidate p99 5.9 µs in three paired passes per profile, 139,360 keys per pass. Nine of eleven checksums matched R00. Next replay independent data and package both Windows kits. Strict, installed GTK, intermittent Qt and physical gates open. No hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

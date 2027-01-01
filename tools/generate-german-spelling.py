@@ -15,6 +15,7 @@ SOURCE_SHA256 = "20095928ca70974fb5d86e44f10181cee16e2831b0d4b1a4ddd12c261aebc5e
 DEFAULT_SOURCE = ROOT / "build" / "german-spelling-source" / "words"
 OUTPUT = ROOT / "src" / "core" / "auto" / "data" / "GermanSharpS.inc"
 ADJECTIVES = OUTPUT.with_name("GermanAdjectives.inc")
+NOUNS = OUTPUT.with_name("GermanNouns.inc")
 REQUIRED = {"straße", "straßen", "grüße", "großstadt", "fuß", "weiß"}
 EXCLUDED = {"borußia", "großman"}
 
@@ -31,18 +32,17 @@ def noun_indices(words, spellings):
                     for end in endings)]
 
 
-def adjective_stems(spellings):
-    """Keep complete lowercase adjective families with unique ASCII keys."""
-    endings = ("", "e", "em", "en", "er", "es")
+def key(word):
+    return word.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
 
-    def key(word):
-        return word.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
 
+def unopposed_stems(spellings, endings, *, noun):
     stems = {word for word in spellings
-             if len(word) >= 6 and word.islower() and word.isalpha()
-             and not word.isascii() and "ss" not in word and key(word).isascii()
+             if len(word) >= (8 if noun else 6) and word.isalpha()
+             and (word.istitle() if noun else word.islower())
+             and not word.isascii() and "ss" not in word.lower() and key(word.lower()).isascii()
              and all(word + end in spellings for end in endings)}
-    forms = {word + end for word in stems for end in endings}
+    forms = {word.lower() + end for word in stems for end in endings}
     # Check every capitalization, including alternatives which keep only
     # some of the umlauts. Two distinct family forms can also collide.
     by_key = {key(form): form for form in forms}
@@ -52,7 +52,18 @@ def adjective_stems(spellings):
         plain = key(lower)
         if plain in by_key and lower != by_key[plain]:
             conflicts.add(plain)
-    return sorted(word for word in stems if all(key(word + end) not in conflicts for end in endings))
+    return sorted(word for word in stems if all(key(word.lower() + end) not in conflicts for end in endings))
+
+
+def adjective_stems(spellings):
+    """Keep complete lowercase adjective families with unique ASCII keys."""
+    return unopposed_stems(spellings, ("", "e", "em", "en", "er", "es"), noun=False)
+
+
+def noun_stems(spellings):
+    """Require the base, genitive in -s and a separate dative plural."""
+    return (unopposed_stems(spellings, ("", "s", "n"), noun=True),
+            unopposed_stems(spellings, ("", "s", "e", "en"), noun=True))
 
 
 def main() -> None:
@@ -125,7 +136,21 @@ def main() -> None:
         "}};",
         "",
     ]
-    for output, content in ((OUTPUT, lines), (ADJECTIVES, adjectives)):
+    short, long = noun_stems(spellings)
+    noun_lines = [
+        *lines[:3],
+        "// Capitalized umlaut nouns with independently attested endings.",
+        "// See data/NOTICE-german-spelling.md and data/LICENSE-CC0-1.0.txt.",
+        "",
+    ]
+    for ending, bases in (("N", short), ("En", long)):
+        noun_lines.extend([
+            f"constexpr std::array<std::string_view, {len(bases)}> kGermanNouns{ending}{{{{",
+            *(f"    {json.dumps(word, ensure_ascii=False)}," for word in bases),
+            "}};",
+            "",
+        ])
+    for output, content in ((OUTPUT, lines), (ADJECTIVES, adjectives), (NOUNS, noun_lines)):
         expected = "\n".join(content).encode("utf-8")
         if args.check:
             if output.read_bytes() != expected:
@@ -135,6 +160,7 @@ def main() -> None:
     print(f"{OUTPUT.relative_to(ROOT)}: {len(words)} words, {len(conflicts)} case conflicts, "
           f"{len(families)} noun conflicts, {len(indices)} supported noun forms")
     print(f"{ADJECTIVES.relative_to(ROOT)}: {len(stems)} adjective stems")
+    print(f"{NOUNS.relative_to(ROOT)}: {len(short)} -n and {len(long)} -en noun stems")
 
 
 if __name__ == "__main__":

@@ -139,6 +139,16 @@ Ubuntu artifacts at 06a1ec6, f89c001, 89900f1 and fcc365b confirmed
 112/112 pause clears and 111/112 resume clears. The failed resume
 was the missing clear above. The cause remains open.
 
+On both Ubuntu runs at each of `5534d5a` and `f26f88c`, check the
+interval from the start of each command to the verified clear.
+All 56 pause and 56 resume intervals had select entry, full selection,
+select return, erase entry, empty text and erase return in order.
+Each run also passed 424 desktop checks and 30 ordered dummy-field
+transitions. All eight Ubuntu and Arch jobs passed 267 serialized
+and 132 batched private GTK checks each. All four Ubuntu jobs still
+failed installed GTK delivery. Both runs for each revision passed
+seven of eight jobs.
+
 ### Comparing Qt Wayland pause and resume
 
 The [first](https://github.com/peteVo/schnellerTyp-e/actions/runs/50633749165/job/156238193494)
@@ -898,6 +908,24 @@ stopped. All 204 screenshot pairs matched. The ZIPs remain local.
 |---|---:|---:|---|
 | MinGW | 78 | 45,587,145 | `eafd14d9d8315773e6e5e340480982e3e1f93e542ae33f6dec6c5cba68001c64` |
 | MSVC | 82 | 50,813,314 | `6e2ade0ee3a815592deba3e4639061c55c236afabfcfde023820aae2fc7dea59` |
+
+### Round fifty-four development
+
+Compare against 2f79a53. The [pinned noun families](src/core/auto/data/NOTICE-german-spelling.md)
+add 83,781 bytes of source. Require an adjacent common lowercase
+German word or article. Without this restriction the first version
+changed a surname on the training split. With the restriction, across
+189,810 German training words, German/English gained 21 exact words
+and European 20. No losses. No changes among 233 French, 226 Spanish
+and 13 English training words with a capital initial, at least nine
+letters and a potential umlaut digraph. Public development counts
+were unchanged.
+
+Separately replay all 11,320 generated spellings after each of
+`Die`, `Open`, `Les`, `El` and `Frau Anna`. Each mode changed 5,781
+spellings after the German article, all to the listed form. No other
+changes. This dictionary coverage check measures neither accuracy
+on independent text nor how often the words occur.
 
 ### Everyday writing results
 

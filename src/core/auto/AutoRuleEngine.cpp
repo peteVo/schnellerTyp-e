@@ -26,6 +26,7 @@ struct LexiconEntry {
 #include "core/auto/data/GermanContext.inc"
 #include "core/auto/data/GermanSharpS.inc"
 #include "core/auto/data/GermanAdjectives.inc"
+#include "core/auto/data/GermanNouns.inc"
 
 char32_t lowerLatin(char32_t c)
 {
@@ -161,6 +162,21 @@ bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
 {
     return word.size() >= 7 && rendered != word && rendered.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
+}
+
+bool germanNounFamily(std::u32string_view rendered)
+{
+    const auto spelling = unicode::toUtf8(rendered);
+    const auto listed = [&](const auto& nouns, std::string_view suffix) {
+        return spelling.ends_with(suffix)
+            && std::binary_search(nouns.begin(), nouns.end(),
+                                  std::string_view(spelling).substr(0, spelling.size() - suffix.size()));
+    };
+    // Each table verifies the base, genitive in -s and all accepted
+    // plural forms independently. Never transfer an ending across tables.
+    return listed(kGermanNounsN, "") || listed(kGermanNounsN, "s") || listed(kGermanNounsN, "n")
+        || listed(kGermanNounsEn, "") || listed(kGermanNounsEn, "s")
+        || listed(kGermanNounsEn, "e") || listed(kGermanNounsEn, "en");
 }
 
 bool germanAdjectiveFamily(std::u32string_view rendered)
@@ -997,10 +1013,14 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
         score = germanInflection(de);
     // The full family establishes spelling, not frequency. Require
     // established German context even when a connector is present.
-    if (score < 300 && derived && context_ == AutoLanguage::German
-        && std::all_of(word.begin(), word.end(), [](char32_t c) { return c >= U'a' && c <= U'z'; })
-        && !germanParts(word) && resolveAdjective(de))
-        score = 300;
+    if (score < 300 && derived && context_ == AutoLanguage::German && !germanParts(word)) {
+        if (functionCue_ == FunctionCue::GermanNounContext && unicode::isAsciiUpper(word.front())
+            && germanNounFamily(de))
+            score = 300;
+        else if (std::all_of(word.begin(), word.end(), [](char32_t c) { return c >= U'a' && c <= U'z'; })
+                 && resolveAdjective(de))
+            score = 300;
+    }
     // Only reach the conversion floor for an otherwise unknown compound
     // with an unopposed split. An ambiguous ss can give a partial edit.
     if (!score && derived && de.size() >= 9 && lower(word).find(U"ss") == std::u32string::npos
@@ -1253,6 +1273,13 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         return frenchFunctionCue(candidate);
     if (candidate.language == AutoLanguage::Spanish || candidate.language == frenchOrSpanish)
         return spanishFunctionCue(candidate);
+    // Two capitalized words can be a personal name. Only let a common
+    // lowercase word or an article introduce a rare noun family.
+    if (candidate.language == AutoLanguage::German && !word.empty()
+        && ((word.front() >= U'a' && word.front() <= U'z' && candidate.score >= 350)
+            || word == U"Der" || word == U"Die" || word == U"Das" || word == U"Den"
+            || word == U"Dem" || word == U"Des" || word == U"Ein" || word == U"Eine"))
+        return FunctionCue::GermanNounContext;
     return FunctionCue::None;
 }
 

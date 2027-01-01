@@ -9,6 +9,7 @@ from pathlib import Path
 GENERATOR = Path(__file__).resolve().parents[1] / "tools" / "generate-german-spelling.py"
 generator = runpy.run_path(str(GENERATOR))
 noun_indices = generator["noun_indices"]
+noun_stems = generator["noun_stems"]
 adjective_stems = generator["adjective_stems"]
 
 
@@ -36,6 +37,21 @@ class GermanAdjectiveTests(unittest.TestCase):
 
 
 class GermanNounTests(unittest.TestCase):
+    def test_require_complete_noun_family(self):
+        bases = {"Anlegemanöver", "Anlegemanövers", "Anlegemanövern"}
+        other = {"Waldstück", "Waldstücks", "Waldstücke", "Waldstücken"}
+        self.assertEqual(noun_stems(bases | other), (["Anlegemanöver"], ["Waldstück"]))
+        for forms in (bases, other):
+            for form in forms:
+                self.assertEqual(noun_stems(forms - {form}), ([], []))
+                self.assertEqual(noun_stems(forms - {form} | {form.lower()}), ([], []))
+
+    def test_noun_ambiguity_in_any_case_or_number(self):
+        forms = {"Müllbehälter", "Müllbehälters", "Müllbehältern"}
+        self.assertEqual(noun_stems(forms), (["Müllbehälter"], []))
+        for conflict in ("Muellbehälter", "müllbehaelters", "MUELLBEHAELTERN"):
+            self.assertEqual(noun_stems(forms | {conflict}), ([], []))
+
     def test_require_two_capitalized_forms_without_plain_competitors(self):
         words = ["beispielstraße", "beispielstraßen"]
         forms = {"Beispielstraße", "Beispielstraßen"}

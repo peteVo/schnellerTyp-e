@@ -491,6 +491,18 @@ void testGermanEnglish()
     check("German mixed case stays literal", U"Die FruehlingsRolle. ", U"Die FruehlingsRolle. ", *engine);
     check("German compound needs both parts", U"Die Fruehlingsxyz. Die Xyzsraeume. ",
           U"Die Fruehlingsxyz. Die Xyzsraeume. ", *engine);
+    check("German family with dative plural", U"Das Anlegemanoever. Mit den Anlegemanoevern. ",
+          U"Das Anlegemanöver. Mit den Anlegemanövern. ", *engine);
+    check("German family needs capitalization and context", U"Open Anlegemanoever. Das anlegemanoever. ",
+          U"Open Anlegemanoever. Das anlegemanoever. ", *engine);
+    check("German family requires an attested ending", U"Das Anlegemanoeveren. ",
+          U"Das Anlegemanoeveren. ", *engine);
+    check("German names can preserve ASCII digraphs", U"Frau Irmgard Schwaetzer. ",
+          U"Frau Irmgard Schwaetzer. ", *engine);
+    check("German noun family needs one separator", U"Das  Anlegemanoever. ",
+          U"Das  Anlegemanoever. ", *engine);
+    engine->applyOptions({{"literalWords", "Anlegemanoever"}});
+    check("German noun family literal", U"Das Anlegemanoever. ", U"Das Anlegemanoever. ", *engine);
     engine->applyOptions({{"literalWords", "Fruehlingsrolle"}});
     check("German compound literal preference", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     engine->applyOptions({{"literalWords", "pensionaere"}});
@@ -511,6 +523,7 @@ void testGermanEnglish()
     check("German supplement respects options", U"Die Pensionaere. ", U"Die Pensionaere. ", *engine);
     check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     check("German whole noun umlaut disabled", U"Die Lueftungstechnik. ", U"Die Lueftungstechnik. ", *engine);
+    check("German family umlaut disabled", U"Das Anlegemanoever. ", U"Das Anlegemanoever. ", *engine);
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
     check("German adjective umlaut disabled", U"Die fuenfstellige ", U"Die fuenfstellige ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
@@ -648,6 +661,10 @@ void testCombinedProfiles()
           U"Die feinfühlige Person. Die feinfühligen Kinder. ", *western);
     check("European German noun with a rare component", U"Die Luftwaermepumpen. ",
           U"Die Luftwärmepumpen. ", *western);
+    check("European German family with two umlauts", U"Das Abhoergeraet. Die Abhoergeraete. ",
+          U"Das Abhörgerät. Die Abhörgeräte. ", *western);
+    check("European German family avoids filenames and mixed case", U"Die Abhoergeraete.csv Das AbhoerGeraet. ",
+          U"Die Abhoergeraete.csv Das AbhoerGeraet. ", *western);
     check("European rare stem outside German", U"Read Waermepumpentechnik. Les Luftwaermepumpen. ",
           U"Read Waermepumpentechnik. Les Luftwaermepumpen. ", *western);
     check("European German component evidence", U"Der Duenenpark. Die Gartenabfaelle. ",

@@ -1,6 +1,7 @@
 # German spelling data
 
-`GermanSharpS.inc` and `GermanAdjectives.inc` are generated from the `words` file in
+`GermanSharpS.inc`, `GermanAdjectives.inc` and `GermanNouns.inc`
+are generated from the `words` file in
 [enz/german-wordlist](https://github.com/enz/german-wordlist), commit
 `1071d87d9535b57b80ec076c699f2578a28ee9dc`.
 
@@ -29,6 +30,13 @@ We exclude ß, ss, non-German letters and any family where another
 spelling yields the same ASCII key after lowercasing and replacing
 umlauts with ae, oe and ue. The endings provide evidence of inflection.
 This filter also accepts participles and comparative forms.
+
+`GermanNouns.inc` contains 2,602 capitalized stems with both `-s`
+and `-n` forms and 1,284 with `-s`, `-e` and `-en` forms. Each stem
+has at least eight letters. The same umlaut and collision checks
+apply to all forms as for adjectives. These are spelling patterns.
+A stem can itself be a plural, and some forms overlap between
+the two groups. Together they cover 11,320 distinct spellings.
 
 The source is a Scrabble-oriented wordlist. Its README
 says it is incomplete and contains mistakes. The same pinned source

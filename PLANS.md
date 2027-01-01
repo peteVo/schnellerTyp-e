@@ -114,11 +114,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Locate the desktop failure at f89c001 after Qt Wayland resume and require editor clear evidence on both transitions.
 - [x] Compare causal tag sequences against the earlier grammar experiment on development data and language switches. Freeze the three variants before public test replay.
 - [x] Replay the locked sequence comparison on public test data. Keep it offline given the Spanish regression even with both safeguards.
-- [ ] Inspect the new Qt clear and dispatch traces.
+- [x] Inspect the new Qt clear and dispatch traces. All 112 intervals at 5534d5a and f26f88c had both callbacks in order. Intermittent exit remains unexplained.
 - [x] Measure competing French plural forms and short Spanish reflexive past forms on training and development data. Keep the annotated Spanish typo as a scored loss.
 - [x] Verify round fifty-three on all frozen files, public test data and both Windows kits. Four more exact positives, no losses. Both kits passed 29/29.
 - [x] Separate Fcitx reset during a settings reload from deactivation. Check old and new ordering with simulated callbacks.
-- [ ] Confirm reload and sensitive transitions in native Fcitx CI. Evaluate German compound words and European selection.
+- [x] Confirm reload and sensitive transitions in both Ubuntu native suites at fe50a24.
+- [x] Evaluate German noun families and European selection. Guard against the surname regression found on training.
+- [ ] Replay round fifty-four on frozen data, public test and both Windows kits. Check remaining Linux jobs and installed GTK results.
 
 ## December 22 follow-up
 

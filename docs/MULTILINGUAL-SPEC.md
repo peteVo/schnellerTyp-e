@@ -120,6 +120,13 @@ literal German dictionary entry and the key formed by folding `ae`,
 `oe` and `ue` to umlauts. A strong match can prevent an unwanted
 accent on a following German word. It cannot emit German text.
 
+When German is enabled, a common lowercase German word or an article
+can support a following capitalized noun after exactly one space.
+For rare umlauts the spelling list must attest the base and the
+complete set of endings in its group. Reject competing English,
+plain German and German compound spellings. A capitalized name
+alone does not supply this evidence.
+
 French distinguishes attested present and participle forms after a limited
 set of subjects and auxiliaries. A plain verb and its participle can also
 be distinguished when the corresponding regular infinitive is attested.
@@ -130,14 +137,19 @@ After a form of être, the additional regular participle check requires
 a matching infinitive, feminine and plural. Any accent on the stem must
 match across all three forms. An established French phrase followed by
 a lowercase auxiliary also allows the future `sera`. In that context,
-a plain form up to 0.55 Zipf more frequent can lose only if both
+a plain form up to 0.55 Zipf more frequent can lose if both
 agreement forms lead their alternatives by at least 0.20 each.
+If the plural competes with the second person present, also allow
+a regular stem with independent `-ant` and `-ées` forms and no
+English or German collision. Keep the feminine singular lead.
 After Spanish `se`, an attested third-person
 past in `-ó` can win over a first-person present in `-o` or a competing
 noun when supported by the matching `-ar` infinitive and `-aron` plural.
 A frequent infinitive and `-ado` participle can also support a less
 common past tense if it already outranks the plain spelling and other
 accented forms. Both checks are limited to lowercase words in context.
+For four letters require adjacent `se`, all three supporting forms
+and no competing accent, English or German spelling.
 
 For a following short word, use only adjacent cues separated by one
 space. In established French, a finite form of être and a matching

@@ -56,7 +56,7 @@ private:
     enum class FunctionCue {
         None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
         FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchTout, FrenchAdverb,
-        FrenchExpression, FrenchHave,
+        FrenchExpression, FrenchHave, GermanNounContext,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject, SpanishNounSubject,
         SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
