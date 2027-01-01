@@ -199,6 +199,13 @@
 - [GTK immediate refocus](../VERIFICATION.md#gtk-focus-returning-to-the-same-entry) in the private patch and probe. Local callback simulation showed one stale Tab before and zero after. Fixed the new test's missing return argument. Python discovery 52/52, Bash syntax and zero-fuzz patch dry run passed. No system deployment.
 - Next verify the real return order on Arch and Ubuntu, continue German and European work and update draft #9. Installed GTK and strict language quality still block release. Owner checks deferred. No live hooks, merge or publication.
 
+### 2027-01-01 — R11 round fifty-one
+
+- Parent `9c807299d9940277e53c03b03cb1d241270b2490` verified on origin. Updated draft #9. Arch push failed the installed GTK step, Arch PR passed that step. Private return and Ubuntu tests still running. No change to #7, #8 or #10.
+- [German and European adjective families](../VERIFICATION.md#round-fifty-one-development). Reproduced three failures. One remained for two digraphs until the second pair could stay literal. Replaced an unavailable isAsciiLower helper with a lowercase ASCII range. Generator check reproduced both tables byte for byte, including the unchanged sharp-S data.
+- Release Werror MinGW 733/733 engine checks, CTest 16/16 and Python discovery 55/55. Three benchmark pairs per mode against R00. Highest median candidate p99 5.7 µs, nine matching checksums. French/English and European remain different.
+- Next check locked evaluations, both kits and real asynchronous client traces. Installed GTK and strict language quality remain unresolved. No live hooks, physical checks, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

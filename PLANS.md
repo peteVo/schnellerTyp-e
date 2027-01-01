@@ -104,7 +104,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay round fifty on all frozen reports and public test. At 971faca both Windows kits passed. Strict 17/58 unchanged, one additional French restoration in each public test mode.
 - [x] Reproduce stale Tab on immediate refocus with the private GTK callbacks and keep the cancelled request until its reply.
 - [ ] Inspect both Ubuntu runs at 971faca and check the new immediate return comparison in all four Linux jobs. Keep the installed frontend gate separate.
-- [ ] Evaluate German adjective families on development material and verify European language switches.
+- [x] Evaluate German adjective families and European language switches. Each applicable mode gained 105 training and four development restorations, with unchanged switch controls.
+- [ ] Replay round fifty-one on the frozen evaluations and public test. Verify builds and check both CI runs.
 
 ## December 22 follow-up
 

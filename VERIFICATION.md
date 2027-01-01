@@ -774,6 +774,29 @@ Strict exit 1, 17/58 files passed. French/English and European each
 gained one restoration in the public test, reaching 666 and 653
 of 1,016. No other counts changed.
 
+### Round fifty-one development
+
+The [pinned word list](src/core/auto/data/NOTICE-german-spelling.md)
+supports 7,393 German stems with complete adjective endings. In
+established German context, check the rendered lowercase spelling
+against these families. When two digraphs converted, allow one to
+stay literal if the resulting spelling is unique, as in `bäuerlich`.
+Keep known English and German inputs, plausible plain compounds,
+capitalization, explicit umlauts and personal exceptions out of
+this new rule. No estimated word frequencies were added.
+
+Against 971faca the German training replay improved from 14,024
+to 14,129 of 15,877 in German/English and 13,991 to 14,096 in
+European. No previously correct word was lost. On each replay of
+5,668 synthetic controls (family forms ending in ig or lich after
+no word, Open, Les or El) the same 4,156 stayed literal. Existing
+conversions include valid common German words. These controls
+measure changes only.
+
+The separate development split improved from 702 to 706 of 804
+and 701 to 705 respectively. Plain edits stayed at eight and
+nine of 8,142. Other development counts were unchanged.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

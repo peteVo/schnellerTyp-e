@@ -438,6 +438,15 @@ void testGermanEnglish()
           U"Die Gefaesswaende. ", *engine);
     check("German genitive compound", U"Des Geschaeftsfuehrers. ", U"Des Geschäftsführers. ", *engine);
     check("German inflected adjective", U"Die unverschaemte Frage. ", U"Die unverschämte Frage. ", *engine);
+    check("German attested adjective stem", U"Das ist undurchfuehrbar. ", U"Das ist undurchführbar. ", *engine);
+    check("German attested adjective endings", U"Die fuenfstellige Zahl. Ein baeuerliches Fest. ",
+          U"Die fünfstellige Zahl. Ein bäuerliches Fest. ", *engine);
+    check("German adjective needs context", U"fuenfstellige. Open undurchfuehrbar. ",
+          U"fuenfstellige. Open undurchfuehrbar. ", *engine);
+    check("German adjective protects capitals", U"Die Fuenfstellige. Die fuenfStellige. ",
+          U"Die Fuenfstellige. Die fuenfStellige. ", *engine);
+    check("German adjective protects identifiers", U"Die fuenfstellige.txt Die fuenfstellige_2 ",
+          U"Die fuenfstellige.txt Die fuenfstellige_2 ", *engine);
     check("German adjective with a rare stem", U"Eine fuehlbare Verbesserung. ",
           U"Eine fühlbare Verbesserung. ", *engine);
     check("German adjective with a rare inflection", U"Die abfaelligen Worte. ",
@@ -488,6 +497,8 @@ void testGermanEnglish()
     check("German supplement respects personal literals", U"Die Pensionaere ", U"Die Pensionaere ", *engine);
     engine->applyOptions({{"literalWords", "Fussballmannschaft"}});
     check("German rare sharp s literal", U"Die Fussballmannschaft. ", U"Die Fussballmannschaft. ", *engine);
+    engine->applyOptions({{"literalWords", "fuenfstellige"}});
+    check("German adjective literal", U"Die fuenfstellige ", U"Die fuenfstellige ", *engine);
     engine->applyOptions({{"literalWords", "Bundesstrasse"}});
     check("German mixed pairs respect personal literals", U"Die Bundesstrasse. ", U"Die Bundesstrasse. ", *engine);
     engine->applyOptions({{"sharpS", "false"}, {"literalWords", ""}});
@@ -501,6 +512,7 @@ void testGermanEnglish()
     check("German derived umlaut disabled", U"Die Fruehlingsrolle. ", U"Die Fruehlingsrolle. ", *engine);
     check("German whole noun umlaut disabled", U"Die Lueftungstechnik. ", U"Die Lueftungstechnik. ", *engine);
     check("German disabled umlaut", U"Die Schuesse. ", U"Die Schuesse. ", *engine);
+    check("German adjective umlaut disabled", U"Die fuenfstellige ", U"Die fuenfstellige ", *engine);
     engine->applyOptions({{"umlauts", "true"}});
     engine->applyOptions({{"literalWords", "Strasse"}, {"method", "vni"}});
     check("auto-de-en/personal literals", U"Die Strasse. fuer ",
@@ -536,6 +548,12 @@ void testGermanEnglish()
                                                     : st::KeyEvent::character_(letter));
     checkTrue("Escape restores rare German noun",
               composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"Fussballmannschaft");
+    composition.reset();
+    for (const auto letter : std::u32string_view(U"Die fuenfstellige"))
+        (void)composition.processKey(letter == U' ' ? st::KeyEvent::of(st::KeyKind::Space)
+                                                    : st::KeyEvent::character_(letter));
+    checkTrue("Escape restores German adjective",
+              composition.processKey(st::KeyEvent::of(st::KeyKind::Escape)).text == U"fuenfstellige");
     composition.reset();
     for (const auto letter : std::u32string_view(U"fuer"))
         (void)composition.processKey(st::KeyEvent::character_(letter));
@@ -660,6 +678,9 @@ void testCombinedProfiles()
     typeKeys(*western, U"Des ");
     western->reset();
     checkTrue("European plural context ends on reset", typeKeys(*western, U"decisions ") == U"decisions ");
+    check("European German adjective", U"Die hintergruendige Frage. ", U"Die hintergründige Frage. ", *western);
+    check("European German adjective after a switch", U"Les hintergruendige. El fuenfstellige. ",
+          U"Les hintergruendige. El fuenfstellige. ", *western);
     check("European German connector does not force sharp S", U"Es war in gross numbers. ",
           U"Es war in gross numbers. ", *western);
     check("European German context supplement", U"Die Pensionaere. Das ist unpersoenlich. ",

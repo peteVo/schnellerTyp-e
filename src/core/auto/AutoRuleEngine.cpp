@@ -25,6 +25,7 @@ struct LexiconEntry {
 #include "core/auto/FrequencyData.inc"
 #include "core/auto/data/GermanContext.inc"
 #include "core/auto/data/GermanSharpS.inc"
+#include "core/auto/data/GermanAdjectives.inc"
 
 char32_t lowerLatin(char32_t c)
 {
@@ -160,6 +161,42 @@ bool longUmlaut(std::u32string_view word, std::u32string_view rendered)
 {
     return word.size() >= 7 && rendered != word && rendered.find_first_of(U"äöüÄÖÜ") != std::u32string::npos
         && std::none_of(word.begin() + 1, word.end(), unicode::isAsciiUpper);
+}
+
+bool germanAdjectiveFamily(std::u32string_view rendered)
+{
+    const auto spelling = unicode::toUtf8(rendered);
+    const auto listed = [](std::string_view stem) {
+        return std::binary_search(kGermanAdjectiveStems.begin(), kGermanAdjectiveStems.end(), stem);
+    };
+    if (listed(spelling))
+        return true;
+    for (const std::string_view ending : {"e", "em", "en", "er", "es"}) {
+        if (spelling.ends_with(ending))
+            return listed(std::string_view(spelling).substr(0, spelling.size() - ending.size()));
+    }
+    return false;
+}
+
+bool resolveAdjective(std::u32string& rendered)
+{
+    if (germanAdjectiveFamily(rendered))
+        return true;
+    // Two pairs can have different roles (bäuerlich). Restore one
+    // literal digraph only if the resulting full form is attested.
+    const auto first = rendered.find_first_of(U"äöü");
+    const auto last = rendered.find_last_of(U"äöü");
+    if (first == last || rendered.find_first_of(U"äöü", first + 1) != last)
+        return false;
+    for (const auto i : {first, last}) {
+        auto variant = rendered;
+        variant.replace(i, 1, rendered[i] == U'ä' ? U"ae" : rendered[i] == U'ö' ? U"oe" : U"ue");
+        if (germanAdjectiveFamily(variant)) {
+            rendered = std::move(variant);
+            return true;
+        }
+    }
+    return false;
 }
 
 bool listedSharpS(std::u32string_view word)
@@ -945,6 +982,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::germanCandidate(std::u32string_view wo
         score = 300;
     if (!score && derived)
         score = germanInflection(de);
+    // The full family establishes spelling, not frequency. Require
+    // established German context even when a connector is present.
+    if (score < 300 && derived && context_ == AutoLanguage::German
+        && std::all_of(word.begin(), word.end(), [](char32_t c) { return c >= U'a' && c <= U'z'; })
+        && !germanParts(word) && resolveAdjective(de))
+        score = 300;
     // Only reach the conversion floor for an otherwise unknown compound
     // with an unopposed split. An ambiguous ss can give a partial edit.
     if (!score && derived && de.size() >= 9 && lower(word).find(U"ss") == std::u32string::npos

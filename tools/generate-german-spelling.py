@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the pinned German sharp-S lookup table."""
+"""Generate pinned German sharp-S and umlaut spelling tables."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SHA256 = "20095928ca70974fb5d86e44f10181cee16e2831b0d4b1a4ddd12c261aebc5e9"
 DEFAULT_SOURCE = ROOT / "build" / "german-spelling-source" / "words"
 OUTPUT = ROOT / "src" / "core" / "auto" / "data" / "GermanSharpS.inc"
+ADJECTIVES = OUTPUT.with_name("GermanAdjectives.inc")
 REQUIRED = {"straße", "straßen", "grüße", "großstadt", "fuß", "weiß"}
 EXCLUDED = {"borußia", "großman"}
 
@@ -28,6 +29,30 @@ def noun_indices(words, spellings):
             and (noun := word.title()) in nouns
             and any(noun + end in nouns or (noun.endswith(end) and noun[:-len(end)] in nouns)
                     for end in endings)]
+
+
+def adjective_stems(spellings):
+    """Keep complete lowercase adjective families with unique ASCII keys."""
+    endings = ("", "e", "em", "en", "er", "es")
+
+    def key(word):
+        return word.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+
+    stems = {word for word in spellings
+             if len(word) >= 6 and word.islower() and word.isalpha()
+             and not word.isascii() and "ss" not in word and key(word).isascii()
+             and all(word + end in spellings for end in endings)}
+    forms = {word + end for word in stems for end in endings}
+    # Check every capitalization, including alternatives which keep only
+    # some of the umlauts. Two distinct family forms can also collide.
+    by_key = {key(form): form for form in forms}
+    conflicts = set()
+    for spelling in spellings:
+        lower = spelling.lower()
+        plain = key(lower)
+        if plain in by_key and lower != by_key[plain]:
+            conflicts.add(plain)
+    return sorted(word for word in stems if all(key(word + end) not in conflicts for end in endings))
 
 
 def main() -> None:
@@ -89,14 +114,27 @@ def main() -> None:
         "}};",
         "",
     ]
-    expected = "\n".join(lines).encode("utf-8")
-    if args.check:
-        if OUTPUT.read_bytes() != expected:
-            raise SystemExit(f"Regenerate {OUTPUT.relative_to(ROOT)}")
-    else:
-        OUTPUT.write_bytes(expected)
+    stems = adjective_stems(spellings)
+    adjectives = [
+        *lines[:3],
+        "// Lowercase umlaut stems with all five inflections and no competing spelling.",
+        "// See data/NOTICE-german-spelling.md and data/LICENSE-CC0-1.0.txt.",
+        "",
+        f"constexpr std::array<std::string_view, {len(stems)}> kGermanAdjectiveStems{{{{",
+        *(f"    {json.dumps(word, ensure_ascii=False)}," for word in stems),
+        "}};",
+        "",
+    ]
+    for output, content in ((OUTPUT, lines), (ADJECTIVES, adjectives)):
+        expected = "\n".join(content).encode("utf-8")
+        if args.check:
+            if output.read_bytes() != expected:
+                raise SystemExit(f"Regenerate {output.relative_to(ROOT)}")
+        else:
+            output.write_bytes(expected)
     print(f"{OUTPUT.relative_to(ROOT)}: {len(words)} words, {len(conflicts)} case conflicts, "
           f"{len(families)} noun conflicts, {len(indices)} supported noun forms")
+    print(f"{ADJECTIVES.relative_to(ROOT)}: {len(stems)} adjective stems")
 
 
 if __name__ == "__main__":

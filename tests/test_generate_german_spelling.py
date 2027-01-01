@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Case and collision checks for the sharp-S lookup."""
+"""Case and collision checks for German spelling tables."""
 
 import runpy
 import unittest
@@ -7,7 +7,32 @@ from pathlib import Path
 
 
 GENERATOR = Path(__file__).resolve().parents[1] / "tools" / "generate-german-spelling.py"
-noun_indices = runpy.run_path(str(GENERATOR))["noun_indices"]
+generator = runpy.run_path(str(GENERATOR))
+noun_indices = generator["noun_indices"]
+adjective_stems = generator["adjective_stems"]
+
+
+class GermanAdjectiveTests(unittest.TestCase):
+    @staticmethod
+    def family(stem):
+        return {stem + end for end in ("", "e", "em", "en", "er", "es")}
+
+    def test_require_every_form(self):
+        forms = self.family("fünfstellig")
+        self.assertEqual(adjective_stems(forms), ["fünfstellig"])
+        for form in forms:
+            self.assertEqual(adjective_stems(forms - {form}), [])
+
+    def test_competing_digraph_in_any_case_or_inflection(self):
+        forms = self.family("grünbläulich")
+        self.assertEqual(adjective_stems(forms), ["grünbläulich"])
+        for rival in ("gruenblaeulich", "Gruenblaeuliche", "grünblaeulichem", "GRUENBLÄULICHES"):
+            self.assertEqual(adjective_stems(forms | {rival}), [])
+        self.assertEqual(adjective_stems(forms | self.family("gruenbläulich")), [])
+
+    def test_only_lowercase_umlauts_without_sharp_s(self):
+        for stem in ("farbig", "grün", "Süßlich", "süßlich", "süsslich", "röt-lich", "rötłich"):
+            self.assertEqual(adjective_stems(self.family(stem)), [])
 
 
 class GermanNounTests(unittest.TestCase):

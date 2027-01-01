@@ -1,6 +1,6 @@
-# German sharp-S word data
+# German spelling data
 
-`GermanSharpS.inc` is generated from the `words` file in
+`GermanSharpS.inc` and `GermanAdjectives.inc` are generated from the `words` file in
 [enz/german-wordlist](https://github.com/enz/german-wordlist), commit
 `1071d87d9535b57b80ec076c699f2578a28ee9dc`.
 
@@ -21,6 +21,14 @@ has at least ten letters and another capitalized form differing by
 an ending (`e`, `en`, `n`, `s` or `er`). Neither has a listed
 capitalized ss counterpart. Replacing ß with ss must give an ASCII
 word. This is a spelling check, with no frequency estimate.
+
+`GermanAdjectives.inc` contains 7,393 lowercase stems with at least
+six letters and an umlaut. The stem and each of its five forms in
+`-e`, `-em`, `-en`, `-er` and `-es` must occur independently.
+We exclude ß, ss, non-German letters and any family where another
+spelling yields the same ASCII key after lowercasing and replacing
+umlauts with ae, oe and ue. The endings provide evidence of inflection.
+This filter also accepts participles and comparative forms.
 
 The source is a Scrabble-oriented wordlist. Its README
 says it is incomplete and contains mistakes. The same pinned source

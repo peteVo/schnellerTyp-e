@@ -341,6 +341,15 @@ support a spelling already produced with the current German options.
 It cannot establish context by itself. The ordinary winning margin,
 literal overrides and protection of technical tokens still apply.
 
+Established German context also allows a lowercase ASCII word to
+reach the conversion threshold through a complete [adjective
+family](../src/core/auto/data/NOTICE-german-spelling.md). Require
+at least seven typed letters and no English or German plain entry
+or matching plain compound. Check the stem or one listed ending.
+When the configured engine converted two umlauts, one can revert
+to a literal pair if the resulting spelling is uniquely supported.
+An isolated shared connector cannot enable this rule.
+
 Below 2.50 Zipf a separate whole-noun lookup requires initial
 capitalization, at least ten typed letters and German context beyond
 a shared connector. Exclude possible plain compound splits. The
