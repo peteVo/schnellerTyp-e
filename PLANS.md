@@ -120,7 +120,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Separate Fcitx reset during a settings reload from deactivation. Check old and new ordering with simulated callbacks.
 - [x] Confirm reload and sensitive transitions in both Ubuntu native suites at fe50a24.
 - [x] Evaluate German noun families and European selection. Guard against the surname regression found on training.
-- [ ] Replay round fifty-four on frozen data, public test and both Windows kits. Check remaining Linux jobs and installed GTK results.
+- [x] Replay round fifty-four on frozen data, public test and both Windows kits. One more German restoration per applicable mode. Frozen scores unchanged.
+- [x] Extend the GTK comparison to repeated synthetic sensitive-field transitions with trace redaction checks. Replay the checks on archived private runs.
+- [ ] Inspect installed GTK and both private routes on the new dummy-field test. Check remaining Linux jobs.
 
 ## December 22 follow-up
 

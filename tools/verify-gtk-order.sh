@@ -68,6 +68,7 @@ compare_bursts() {
     compare focus --gtk-delivery-repeats 6 --gtk-delivery-backlog --gtk-focus --key-delay-ms 5 || status=1
     compare commit-focus --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --key-delay-ms 5 || status=1
     if [[ $variant != upstream ]]; then
+        compare password --password-repeats 15 --key-delay-ms 5 || status=1
         compare commit-tab --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --gtk-focus --key-delay-ms 5 || status=1
         compare return-tab --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-commit-focus --gtk-focus --gtk-commit-return --key-delay-ms 5 || status=1
         compare early-return --gtk-delivery-repeats 3 --gtk-delivery-backlog --gtk-early-return --key-delay-ms 5 || status=1

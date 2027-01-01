@@ -76,6 +76,21 @@ def enter_empty_password(state, key):
     require_empty_password(state())
 
 
+def require_gtk_password_trace(trace, length):
+    """Require redacted presses and releases for the synthetic ASCII input."""
+    counts = {"press": 0, "release": 0}
+    for line in trace.splitlines():
+        if not line.startswith("scratch-key "):
+            continue
+        match = re.fullmatch(r"scratch-key \d+ redacted (press|release) keyval=0 code=0 state=0 send_event=[01]", line)
+        if not match:
+            raise RuntimeError("Expected only redacted GTK events in the dummy field")
+        counts[match[1]] += 1
+    # The installed module can requeue events. Check exact text separately.
+    if min(counts.values()) < length:
+        raise RuntimeError("Incomplete redacted GTK dummy-field trace")
+
+
 def held_key_text(snapshot):
     text = snapshot["normal"]
     if (snapshot.get("focus") != "normal" or snapshot.get("normalPreedit")
@@ -186,14 +201,21 @@ def require_early_return(trace, comparison):
         raise RuntimeError(f"Expected single local insertion and cancelled Tab, observed {events}")
 
 
-def require_gtk_reply_route(trace, comparison, tabs):
+def require_gtk_word_route(trace, comparison):
     """Verify actual signal delivery even when the daemon can decline batching."""
-    route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
-    callbacks = re.findall(r"GTK3 async (preedit|commit|forwarded Tab|returned Tab) via (\w+)$", trace, re.M)
-    if {phase for _, phase in callbacks} != {route} or not {"preedit", "commit"} <= {k for k, _ in callbacks}:
+    route = {"serialized": "signal", "batched": "reply"}[comparison]
+    callbacks = re.findall(r"GTK3 async (preedit|commit) via (\w+)$", trace, re.M)
+    if set(callbacks) != {("preedit", route), ("commit", route)}:
         raise RuntimeError(f"Expected GTK preedit and commit via {route}, observed {sorted(set(callbacks))}")
-    observed = [kind for kind, _ in callbacks if kind.endswith(" Tab")]
-    if observed != [action] * tabs:
+
+
+def require_gtk_reply_route(trace, comparison, tabs):
+    require_gtk_word_route(trace, comparison)
+    route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
+    observed = re.findall(r"GTK3 async (forwarded Tab|returned Tab) via (\w+)$", trace, re.M)
+    if any(phase != route for _, phase in observed):
+        raise RuntimeError(f"Tab must use the same path as preedit and commit via {route}, observed {observed}")
+    if [kind for kind, _ in observed] != [action] * tabs:
         raise RuntimeError(f"Expected {tabs} {action} callbacks via {route}, observed {observed}")
 
 
@@ -824,7 +846,9 @@ Layout=
                     set_mode("Automatic")
                 for attempt in range(1, qt_pause_repeats + 1):
                     held_key_pause(attempt)
-            elif password_repeats and name == "qt-wayland":
+            elif password_repeats and name in ("qt-wayland", "gtk-wayland"):
+                toolkit = "GTK" if name == "gtk-wayland" else "Qt"
+                gtk_log = output / "gtk-wayland.log" if trace_input and toolkit == "GTK" else None
                 if engine == "addon":
                     set_mode("Automatic (Vietnamese + English)")
                 for attempt in range(1, password_repeats + 1):
@@ -835,17 +859,27 @@ Layout=
                     key("Tab")
                     wait_for(state, lambda value: value["focus"] == "second")
                     type_text("nuawx ")
-                    check(f"Qt source before clear {attempt}", "second", "nữa ", "nuawx ")
+                    check(f"{toolkit} source before clear {attempt}", "second", "nữa ", "nuawx ")
                     send({"key": "a", "ctrl": True})
                     key("BackSpace")
                     enter_empty_password(state, key)
-                    type_text("heens nuawx")
-                    check(f"Qt password transition {attempt}", "password", "heens nuawx")
-                    check(f"Qt source stays clear {attempt}", "second", "")
+                    offset = gtk_log.stat().st_size if gtk_log else None
+                    synthetic = "heens nuawx"
+                    type_text(synthetic)
+                    check(f"{toolkit} password transition {attempt}", "password", synthetic)
+                    check(f"{toolkit} source stays clear {attempt}", "second", "")
+                    if gtk_log:
+                        with gtk_log.open("rb") as log:
+                            log.seek(offset)
+                            require_gtk_password_trace(log.read().decode(errors="replace"), len(synthetic))
                     clear("password")
                     for field in ("second", "normal"):
                         send({"key": "Tab", "shift": True})
                         wait_for(state, lambda value: value["focus"] == field)
+                # Navigation uses Tab without a pending commit. Only the
+                # source word should exercise the composition callbacks.
+                if gtk_log and comparison in ("serialized", "batched"):
+                    require_gtk_word_route(gtk_log.read_text(errors="replace"), comparison)
             elif password_repeats:
                 if not browser:
                     raise RuntimeError("Password comparison requires a Chromium client")
@@ -1138,7 +1172,7 @@ Layout=
                 "gtk_comparison": comparison or "installed",
                 "gtk_disable_snooper": env.get("FCITX_DISABLE_SNOOPER", "unset"),
                 "standalone": standalone, "automatic_profiles": automatic_profiles,
-                "qt_pause_repeats": qt_pause_repeats,
+                "qt_pause_repeats": qt_pause_repeats, "password_repeats": password_repeats,
                 "gtk_delivery_repeats": gtk_delivery_repeats,
                 "gtk_spanish_clear": gtk_spanish_clear,
                 "gtk_focus": gtk_focus,

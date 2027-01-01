@@ -119,6 +119,10 @@ class ReplyRouteTest(unittest.TestCase):
             preedit = f"** Message: GTK3 async preedit via {route}\n"
             commit = f"** Message: GTK3 async commit via {route}\n"
             tab = f"** Message: GTK3 async {action} Tab via {route}\n"
+            navigation = tab.replace(route, "uncommitted")
+            desktop["require_gtk_word_route"](preedit + commit + navigation, variant)
+            with self.assertRaisesRegex(RuntimeError, "preedit and commit"):
+                desktop["require_gtk_word_route"](commit + navigation, variant)
             verify(preedit + commit, variant, 0)
             verify((preedit + commit + tab) * 2, variant, 2)
             other = "signal" if route == "reply" else "reply"
@@ -233,6 +237,19 @@ class EditorLifetimeTest(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, f"{name} exited with status {status}"):
                         desktop["require_desktop"](sway, fcitx)
             process.poll.return_value = None
+
+    def test_gtk_password_trace_must_be_present_and_redacted(self):
+        verify = desktop["require_gtk_password_trace"]
+        press = "scratch-key 12 redacted press keyval=0 code=0 state=0 send_event=0\n"
+        release = press.replace("press", "release")
+        verify(press + release + press + release, 2)
+        for invalid in ("", press * 2, release * 2, press + release.replace("code=0", "code=42"),
+                        press.replace("redacted", "second") + release,
+                        press + release.replace("state=0", "state=1"),
+                        press.replace("keyval=0", "keyval=999") + release):
+            with self.assertRaisesRegex(RuntimeError, "redacted") as error:
+                verify(press + release + invalid, 2)
+            self.assertNotIn("999", str(error.exception))
 
     def test_password_transition_requires_confirmed_clear_and_focus(self):
         cleared = {"focus": "password", "second": "", "password": ""}

@@ -927,6 +927,22 @@ spellings after the German article, all to the listed form. No other
 changes. This dictionary coverage check measures neither accuracy
 on independent text nor how often the words occur.
 
+### Round fifty-four results
+
+At `1b9d0b6` the 58 frozen reports matched 2f79a53 exactly on all
+three builds. Strict exit 1, 17/58. On the separate public test
+German/English and European each gained one restoration, reaching
+981 and 977 of 1,118 with all other counts unchanged.
+
+The local Windows candidates each passed 29/29 suites, 25 synthetic
+queue repeats and 427 isolated checks on stage and again on extraction.
+Capture stayed stopped. All 204 screenshot pairs matched.
+
+| Kit | x64 PE files | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MinGW | 78 | 45,624,051 | `1837c6e143f0ddfdff72591bda398f43f604f71e0714cd4deb20231cba753880` |
+| MSVC | 82 | 50,852,726 | `a154b25a483ea6c5e74d93602d5e69db4ac9f92228251009948740b16706a63e` |
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -2434,6 +2450,27 @@ Arch PR and Ubuntu branch. These observations cannot establish which
 call inserted the first copy. Suppressing every preedit commit on reset
 would risk losing legitimate compositions and would leave the earlier
 append case unresolved.
+
+### Repeated GTK dummy fields
+
+Run on the private Sway compositor with the same staged build as the
+desktop matrix. Do not direct the test at a running editor.
+
+```sh
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland --password-repeats 15 --key-delay-ms 5 --trace-input
+python3 tools/verify-linux-desktop.py --build-dir build --clients gtk-wayland --password-repeats 15 --key-delay-ms 5 --trace-input --engine keyboard
+```
+
+Use the same transition as Qt. Verify the source word, clear the
+source, require the correct focused empty field on both sides of
+Tab, then verify the exact synthetic literal and the still empty
+source. Require redacted press and release records while typing
+the dummy string. Key values, hardware codes and modifier masks
+must all be zero. GTK can replay events, so the trace checks minimum
+counts while the editor checks exact text. In the private module
+comparison also require the actual preedit and commit delivery route.
+Navigation here follows a clear. The separate queued Tab assertions
+still require a pending word and its corresponding delivery route.
 
 ### Private GTK 3 frontend comparison
 

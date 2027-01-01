@@ -259,6 +259,12 @@
 - [German noun families](../VERIFICATION.md#round-fifty-four-development). Reproduced two missing noun conversions and then two unwanted edits after a name and a repeated space. Require a single adjacent article or common lowercase word in German context. Checked all generated forms. Existing sharp-S and adjective data unchanged.
 - Pinned generator check, MinGW Release Werror 763/763 engine, 16/16 core, Python 61/61. Highest median candidate p99 5.9 µs in three paired passes per profile, 139,360 keys per pass. Nine of eleven checksums matched R00. Next replay independent data and package both Windows kits. Strict, installed GTK, intermittent Qt and physical gates open. No hook, merge or publication.
 
+### 2027-01-01 — R01 GTK dummy fields and R11 results
+
+- Parent `1b9d0b600942bff6eb50d3a27261b64ee257892c` verified on origin. Draft #9 current. [Round fifty-four](../VERIFICATION.md#round-fifty-four-results) core 16/16 and both kits 29/29 with 204 identical PNGs. Strict 17/58, exit 1 on all three runners. The public German count improved in both applicable modes.
+- [GTK transition](../VERIFICATION.md#repeated-gtk-dummy-fields) adds 15 repetitions per installed engine and per private route. Replayed 160 synthetic redaction intervals and 144 queued route checks plus eight profile runs at 5534d5a and f26f88c. Python 62/62, Bash syntax and workflow YAML parse passed. Preserved the failed-path diagnostic for a Tab returned without committing the pending word.
+- Next check hosted GTK results, including the installed queued clear. The intermittent Qt exit, typing thresholds and physical gates remain open. No real passwords, live hook, system change, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
