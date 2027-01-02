@@ -32,6 +32,11 @@ bool bypass(const fcitx::CapabilityFlags &flags)
         || flags.test(fcitx::CapabilityFlag::Disable);
 }
 
+bool bypass(fcitx::InputContext *ic, const ContextState &context)
+{
+    return context.pendingBypass || bypass(ic->capabilityFlags());
+}
+
 KeyEvent toCoreKey(const fcitx::KeyEvent &event)
 {
     const auto &key = event.key();
@@ -155,16 +160,24 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::CapabilityAboutToChangeEvent &>(baseEvent);
-            if (bypass(event.newFlags()))
+            if (bypass(event.newFlags())) {
+                // Fcitx still exposes the old flags during this event.
+                // Clearing preedit may synchronously deliver another key.
+                if (auto *context = state(event.inputContext()))
+                    ++context->pendingBypass;
                 discard(event.inputContext());
+            }
         });
     capabilityChangedHandler_ = instance_->watchEvent(
         fcitx::EventType::InputContextCapabilityChanged,
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::CapabilityChangedEvent &>(baseEvent);
-            if (bypass(event.newFlags()))
+            if (bypass(event.newFlags())) {
+                if (auto *context = state(event.inputContext()); context && context->pendingBypass)
+                    --context->pendingBypass;
                 discard(event.inputContext());
+            }
             statusAction_->update(event.inputContext());
             event.inputContext()->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
         });
@@ -180,8 +193,9 @@ const fcitx::Configuration *Engine::getSubConfig(const std::string& path) const
 {
     if (path != "application")
         return nullptr;
-    const auto* context = instance_->mostRecentInputContext();
-    applicationInfo_.program.setValue(context && !bypass(context->capabilityFlags()) ? context->program() : "");
+    auto* context = instance_->mostRecentInputContext();
+    const auto* current = state(context);
+    applicationInfo_.program.setValue(current && !bypass(context, *current) ? context->program() : "");
     return &applicationInfo_;
 }
 
@@ -257,7 +271,7 @@ std::string Engine::statusText(fcitx::InputContext *ic) const
     auto *context = state(ic);
     if (!context || !context->session)
         return "Inactive";
-    if (bypass(ic->capabilityFlags()))
+    if (bypass(ic, *context))
         return "Sensitive or disabled field — literal input";
     if (context->mode == "off") return "Paused";
     if (context->mode == "literal") return "Literal for this application";
@@ -278,7 +292,7 @@ std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::Inpu
 {
     auto *context = state(&ic);
     if (!context || context->mode == "off") return "OFF";
-    if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
+    if (bypass(&ic, *context) || context->mode == "literal") return "RAW";
     if (context->mode == "unsupported") return "!";
     if (const auto* profile = automaticProfile(context->mode)) {
         if (profile->includes(AutoLanguage::Vietnamese) && context->session && context->session->vietnameseOverride())
@@ -292,7 +306,7 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 {
     auto *context = state(ic);
     if (!context || !context->hasPreedit || !context->session || !automaticProfile(context->mode)
-        || bypass(ic->capabilityFlags()))
+        || bypass(ic, *context))
         return false;
     const auto raw = context->session->literalWord();
     if (raw.empty()) return false;
@@ -309,7 +323,7 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
 {
     auto* context = state(ic);
-    if (!context || !context->session || bypass(ic->capabilityFlags()))
+    if (!context || !context->session || bypass(ic, *context))
         return false;
     const auto* profile = automaticProfile(context->mode);
     const bool supported = command == KeyKind::ForceVietnamese
@@ -368,7 +382,7 @@ void Engine::commit(fcitx::InputContext *ic, ContextState &context, std::u32stri
         if (!owner.get() || context.revision != revision || (focused && !ic->hasFocus()))
             return;
     }
-    if (!text.empty() && !bypass(ic->capabilityFlags()))
+    if (!text.empty() && !bypass(ic, context))
         ic->commitString(unicode::toUtf8(text));
     if (!clientCommits && owner.get() && context.revision == revision)
         clearPreedit(ic, context);
@@ -395,7 +409,7 @@ void Engine::endSession(fcitx::InputContext *ic, bool reload) noexcept
         ++contextState->revision;
         contextState->reloadPending = reload;
         auto session = std::move(contextState->session);
-        if (!session || bypass(ic->capabilityFlags()))
+        if (!session || bypass(ic, *contextState))
             clearPreedit(ic, *contextState);
         else
             commit(ic, *contextState, session->finish().text);
@@ -472,7 +486,7 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         auto *contextState = state(ic);
         if (!contextState || !contextState->session)
             return;
-        if (bypass(ic->capabilityFlags()) || contextState->mode == "off"
+        if (bypass(ic, *contextState) || contextState->mode == "off"
             || contextState->mode == "literal" || contextState->mode == "unsupported") {
             discard(ic);
             return;

@@ -22,6 +22,8 @@ public:
     std::unique_ptr<CompositionSession> session;
     // A client callback can synchronously reset, deactivate or type again.
     std::uint64_t revision = 0;
+    // Capability changes can nest while the client is clearing preedit.
+    unsigned pendingBypass = 0;
     // Reset cancels an edit, while a focus change also cancels a restart.
     bool reloadPending = false;
     bool hasPreedit = false;

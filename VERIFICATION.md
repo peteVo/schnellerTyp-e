@@ -1005,6 +1005,12 @@ no additional plain edits. Spanish conditional tests improved, with
 no change on Spanish training or development. Neither English nor
 German training output changed in any of the three profiles.
 
+### Round fifty-six results
+
+At `3adfc46` the public test counts and all 58 frozen scores matched
+66be734. One already incorrect output changed and stayed incorrect.
+Strict exit 1, 17/58, 499 missed passages.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

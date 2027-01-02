@@ -131,8 +131,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Review visible labels and keyboard focus for the Preferences selectors at minimum size. Check the focus chain and actual Tab scrolling with large text.
 - [ ] Inspect final Ubuntu and Arch results at 66be734 and the Preferences revision. Verify both updated Windows packages.
 - [x] Check French and Spanish spelling coverage against training material. Verify number and verb families for French prepositions and Spanish conditionals.
-- [ ] Check the locked round fifty-six results and candidate builds.
-- [ ] Prevent input during a pending sensitive capability transition. Verify nested callbacks and ordinary typing after returning.
+- [x] Check the locked round fifty-six language results. No public count or exact passage changes.
+- [x] Guard pending sensitive capability transitions in the addon. Simulate nested callbacks and ordinary typing after returning.
+- [ ] Check the native capability tests on Ubuntu and round fifty-six on both Windows kits.
+- [ ] Trace the missing second-field clear before Tab on the 607317a Arch push. Preserve the immediate focus and empty-field assertions.
 
 ## December 22 follow-up
 

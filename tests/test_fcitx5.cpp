@@ -303,7 +303,16 @@ int main(int argc, char **argv)
     for (const auto flag : {fcitx::CapabilityFlag::Password, fcitx::CapabilityFlag::Sensitive, fcitx::CapabilityFlag::Disable}) {
         reset(client);
         type(client, "hoom");
+        bool bypassedOnClear = false;
+        client.onClear = [&] {
+            const bool accepted = key(client, fcitx::Key(FcitxKey_a));
+            const bool preview = !client.preedit.empty();
+            const bool committed = key(client, fcitx::Key(FcitxKey_space));
+            bypassedOnClear = !accepted && !preview && !committed && client.committed.empty()
+                && engine.subModeLabel(entry, client) == "RAW";
+        };
         client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit) | flag);
+        check("keys pass through inside the sensitive preedit clear", bypassedOnClear);
         check("sensitive transition discards composition", client.preedit.empty() && client.committed.empty());
         check("sensitive keys pass through", !key(client, fcitx::Key(FcitxKey_a))
               && client.preedit.empty() && client.committed.empty());
