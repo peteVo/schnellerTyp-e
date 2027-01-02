@@ -961,6 +961,24 @@ losses against the original text. Neither pairwise mode changed
 the other language. None of these modes changed any of the 189,810
 German or 149,271 English words. Development counts stayed the same.
 
+### Round fifty-five results
+
+At `66be734`, 14 additional passages matched exactly and none
+regressed relative to 1b9d0b6. All three builds agreed on the
+8,448 passages. Strict exit 1, 17/58 files, including 14 of 54
+independent files. The 499 misses include 464 positives, 27 ambiguous
+and eight disabled-language cases. All literal and recovery rows passed.
+Public test counts matched round fifty-four in every mode.
+
+Both Windows kits passed 29/29 suites, 25 synthetic queue repeats,
+and 427 checks each on stage and extraction with capture stopped.
+All 204 screenshot pairs matched.
+
+| Kit | x64 PE files | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MinGW | 78 | 45,626,914 | `be7b7bc417d717a21579788c39798846ba8dd88d3c1f43cb9039aadffa70e46a` |
+| MSVC | 82 | 50,854,523 | `e9f668883660cb1a66e756f815f907416119b352ec22be0c174cddc28b296c6f` |
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

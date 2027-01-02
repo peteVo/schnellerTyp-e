@@ -127,8 +127,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 ## January 2 follow-up
 
 - [x] Extend French support verbs and Spanish singular subject agreement. Compare negative forms and check that copula evidence cannot change existing comparative decisions.
-- [ ] Replay round fifty-five on the frozen reports and public test. Check both kits and CI.
-- [ ] Review visible labels and keyboard focus for the Preferences selectors at minimum size.
+- [x] Replay round fifty-five on the frozen reports and public test. Fourteen gains, zero losses, public counts unchanged. Both Windows kits passed. Both Arch jobs reported installed GTK failures.
+- [x] Review visible labels and keyboard focus for the Preferences selectors at minimum size. Check the focus chain and actual Tab scrolling with large text.
+- [ ] Inspect final Ubuntu and Arch results at 66be734 and the Preferences revision. Verify both updated Windows packages.
+- [ ] Check French and Spanish spelling coverage against training material, including ambiguity with common plain words in other languages.
 
 ## December 22 follow-up
 
@@ -187,7 +189,7 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
 | R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private module passed 312/312 serialized and 177/177 batched checks on Ubuntu and Arch at 27642cc. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 17/58 strict files passed at 1b9d0b6, including 14/54 independent files. All literal and recovery rows passed |
+| R11 | Language correctness and technical literals | R01,R05 | 17/58 strict files passed at 66be734, including 14/54 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

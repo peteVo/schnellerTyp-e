@@ -1080,7 +1080,27 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
             }
             if (pages[shot % pages.size()] == QStringLiteral("preferences")) {
                 auto* preferences = window->findChild<QQuickItem*>(QStringLiteral("preferencesPage"));
-                const auto* picker = window->findChild<QQuickItem*>(QStringLiteral("preferencesSection"));
+                auto* picker = window->findChild<QQuickItem*>(QStringLiteral("preferencesSection"));
+                auto* language = window->findChild<QQuickItem*>(QStringLiteral("preferencesLanguage"));
+                auto* method = window->findChild<QQuickItem*>(QStringLiteral("preferencesMethod"));
+                const auto captionFits = [preferences](QQuickItem* combo, QStringView text) {
+                    if (!preferences || !combo || !combo->parentItem() || !combo->isVisible())
+                        return false;
+                    const auto* caption = visualChild(*combo->parentItem(), u"preferenceCaption");
+                    return caption && caption->isVisible() && caption->property("text").toString() == text
+                        && caption->property("contentWidth").toReal() <= caption->width() + 1
+                        && caption->x() + caption->width() + 6 <= combo->x()
+                        && caption->mapToItem(preferences, QPointF()).x() >= 0
+                        && combo->mapToItem(preferences, QPointF(combo->width(), 0)).x()
+                            <= preferences->property("availableWidth").toReal();
+                };
+                check("preferences labels and selectors fit side by side",
+                      captionFits(picker, u"Section") && captionFits(language, u"Language")
+                      && captionFits(method, u"Input method"));
+                check("Tab follows the visible preference rows in both directions",
+                      picker && language && method && picker->nextItemInFocusChain() == language
+                      && language->nextItemInFocusChain() == method && method->nextItemInFocusChain(false) == language
+                      && language->nextItemInFocusChain(false) == picker);
                 const auto* indicator = picker ? picker->property("indicator").value<QQuickItem*>() : nullptr;
                 const auto* label = picker ? picker->property("contentItem").value<QQuickItem*>() : nullptr;
                 check("preferences selector keeps its label clear of the indicator",
@@ -1195,6 +1215,11 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                 preferences->setProperty("section", QStringLiteral("languages"));
                 preferences->setProperty("language", QStringLiteral("vi"));
                 controller.setVnSpellCheck(false);
+                if (auto* section = window->findChild<QQuickItem*>(QStringLiteral("preferencesSection"))) {
+                    section->forceActiveFocus(Qt::TabFocusReason);
+                    press(*window, Qt::Key_Tab);
+                    press(*window, Qt::Key_Tab);
+                }
             }
         } else if (run->frame <= frames + 11) {
             const bool vietnamese = run->frame <= frames + 9;
@@ -1203,6 +1228,11 @@ void schedule(AppController& controller, QQmlApplicationEngine& engine, const QS
                                                                       : QStringLiteral("capitalSharpS"));
             auto* view = preferences ? preferences->property("contentItem").value<QQuickItem*>() : nullptr;
             check("dependent preference and viewport exist", option && view);
+            if (run->frame == frames + 8) {
+                auto* method = window->findChild<QQuickItem*>(QStringLiteral("preferencesMethod"));
+                check("Tab reveals the input method at minimum size", method && method->hasActiveFocus() && view
+                      && view->boundingRect().contains(method->mapRectToItem(view, method->boundingRect())));
+            }
             if (option && view && (run->frame == frames + 8 || run->frame == frames + 10)) {
                 const auto bottom = view->property("contentHeight").toReal() - view->height();
                 view->setProperty("contentY", std::max(qreal(0), bottom));

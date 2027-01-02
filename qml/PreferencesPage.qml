@@ -28,6 +28,19 @@ RetroScrollView {
         shortcutPicker.forceActiveFocus(Qt.TabFocusReason)
     }
 
+    component PreferenceRow: RowLayout {
+        required property string caption
+        id: row
+        spacing: 12
+
+        RetroLabel {
+            objectName: "preferenceCaption"
+            Layout.preferredWidth: Theme.fontSizeControl * 8
+            text: row.caption
+            wrapMode: Text.WordWrap
+        }
+    }
+
     ColumnLayout {
         width: Math.min(640, preferencesScroll.availableWidth - 24)
         x: (preferencesScroll.availableWidth - width) / 2
@@ -40,24 +53,33 @@ RetroScrollView {
             font.pixelSize: Theme.fontSizeHeading
             font.weight: Font.DemiBold
         }
-        RetroCombo {
-            id: sectionPicker
-            objectName: "preferencesSection"
-            readonly property var sections: ["languages", "literal", "shortcuts", "appearance"]
-            model: [qsTr("Language settings"), qsTr("Literal words"), qsTr("Shortcuts"), qsTr("Appearance")]
-            currentIndex: sections.indexOf(preferencesScroll.section)
-            Accessible.name: qsTr("Preferences section")
-            onActivated: index => preferencesScroll.section = sections[index]
+        PreferenceRow {
+            caption: qsTr("Section")
+            RetroCombo {
+                id: sectionPicker
+                Layout.preferredWidth: Math.max(220, Theme.fontSizeControl * 12)
+                objectName: "preferencesSection"
+                readonly property var sections: ["languages", "literal", "shortcuts", "appearance"]
+                model: [qsTr("Language settings"), qsTr("Literal words"), qsTr("Shortcuts"), qsTr("Appearance")]
+                currentIndex: sections.indexOf(preferencesScroll.section)
+                Accessible.name: qsTr("Preferences section")
+                onActivated: index => preferencesScroll.section = sections[index]
+            }
         }
 
-        RetroCombo {
-            id: languagePicker
-            readonly property var ids: ["vi", "de", "fr", "es"]
+        PreferenceRow {
+            caption: qsTr("Language")
             visible: preferencesScroll.section === "languages"
-            model: [qsTr("Vietnamese"), qsTr("German"), qsTr("French"), qsTr("Spanish")]
-            currentIndex: ids.indexOf(preferencesScroll.language)
-            Accessible.name: qsTr("Language preferences")
-            onActivated: index => preferencesScroll.language = ids[index]
+            RetroCombo {
+                id: languagePicker
+                objectName: "preferencesLanguage"
+                Layout.preferredWidth: Math.max(220, Theme.fontSizeControl * 12)
+                readonly property var ids: ["vi", "de", "fr", "es"]
+                model: [qsTr("Vietnamese"), qsTr("German"), qsTr("French"), qsTr("Spanish")]
+                currentIndex: ids.indexOf(preferencesScroll.language)
+                Accessible.name: qsTr("Language preferences")
+                onActivated: index => preferencesScroll.language = ids[index]
+            }
         }
 
         ColumnLayout {
@@ -105,10 +127,8 @@ RetroScrollView {
                 Accessible.description: qsTr("Restore accents in recognized words. Explicit compose works either way.")
                 onToggled: accentOptions.save(checked, accentOptions.values.prefix)
             }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12
-                RetroLabel { text: qsTr("Compose prefix") }
+            PreferenceRow {
+                caption: qsTr("Compose prefix")
                 RetroCombo {
                     objectName: "standaloneComposePrefix"
                     Layout.preferredWidth: 180
@@ -132,7 +152,7 @@ RetroScrollView {
             spacing: 12
 
             RetroLabel {
-                text: qsTr("Vietnamese")
+                text: qsTr("Vietnamese typing")
                 color: Theme.accent
                 font.pixelSize: Theme.fontSizeBody
                 font.weight: Font.DemiBold
@@ -144,13 +164,17 @@ RetroScrollView {
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
-            RetroCombo {
-                id: vnMethodPicker
-                Layout.preferredWidth: 220
-                model: [qsTr("Telex"), qsTr("VNI")]
-                currentIndex: App.vnMethod === "vni" ? 1 : 0
-                Accessible.name: qsTr("Vietnamese input method")
-                onActivated: (index) => App.vnMethod = index === 1 ? "vni" : "telex"
+            PreferenceRow {
+                caption: qsTr("Input method")
+                RetroCombo {
+                    id: vnMethodPicker
+                    objectName: "preferencesMethod"
+                    Layout.preferredWidth: Math.max(220, Theme.fontSizeControl * 12)
+                    model: [qsTr("Telex"), qsTr("VNI")]
+                    currentIndex: App.vnMethod === "vni" ? 1 : 0
+                    Accessible.name: qsTr("Vietnamese input method")
+                    onActivated: (index) => App.vnMethod = index === 1 ? "vni" : "telex"
+                }
             }
             RetroSwitch {
                 Layout.fillWidth: true
@@ -265,18 +289,21 @@ RetroScrollView {
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.WordWrap
             }
-            RetroCombo {
-                id: shortcutPicker
-                Layout.preferredWidth: Math.min(280, preferencesScroll.availableWidth - 8)
-                model: App.cycleChordOptions
-                textRole: "label"
-                currentIndex: {
-                    for (let i = 0; i < App.cycleChordOptions.length; ++i)
-                        if (App.cycleChordOptions[i].value === App.cycleChord) return i
-                    return 0
+            PreferenceRow {
+                caption: qsTr("Cycle modes")
+                RetroCombo {
+                    id: shortcutPicker
+                    Layout.preferredWidth: Math.min(280, preferencesScroll.availableWidth - 8)
+                    model: App.cycleChordOptions
+                    textRole: "label"
+                    currentIndex: {
+                        for (let i = 0; i < App.cycleChordOptions.length; ++i)
+                            if (App.cycleChordOptions[i].value === App.cycleChord) return i
+                        return 0
+                    }
+                    Accessible.name: qsTr("Mode cycling shortcut")
+                    onActivated: (index) => App.cycleChord = App.cycleChordOptions[index].value
                 }
-                Accessible.name: qsTr("Mode cycling shortcut")
-                onActivated: (index) => App.cycleChord = App.cycleChordOptions[index].value
             }
             RetroLabel {
                 Layout.fillWidth: true
@@ -315,19 +342,22 @@ RetroScrollView {
                 font.pixelSize: Theme.textSize(15)
                 font.weight: Font.DemiBold
             }
-            RetroCombo {
-                id: appearancePicker
-                objectName: "appearancePicker"
-                readonly property var choices: ["system", "retro-light", "retro-dark", "system-colors"]
-                Layout.preferredWidth: 240
-                model: [qsTr("System"), qsTr("Retro Light"), qsTr("Retro Dark"), qsTr("System colors")]
-                currentIndex: choices.indexOf(App.appearance)
-                Accessible.name: qsTr("Application appearance")
-                Accessible.description: qsTr("Choose System colors to use your accessibility palette.")
-                onActivated: index => {
-                    appearanceOptions.saveFailed = !App.saveAppearance(choices[index])
-                    if (appearanceOptions.saveFailed)
-                        currentIndex = Qt.binding(() => choices.indexOf(App.appearance))
+            PreferenceRow {
+                caption: qsTr("Theme")
+                RetroCombo {
+                    id: appearancePicker
+                    objectName: "appearancePicker"
+                    readonly property var choices: ["system", "retro-light", "retro-dark", "system-colors"]
+                    Layout.preferredWidth: 240
+                    model: [qsTr("System"), qsTr("Retro Light"), qsTr("Retro Dark"), qsTr("System colors")]
+                    currentIndex: choices.indexOf(App.appearance)
+                    Accessible.name: qsTr("Application appearance")
+                    Accessible.description: qsTr("Choose System colors to use your accessibility palette.")
+                    onActivated: index => {
+                        appearanceOptions.saveFailed = !App.saveAppearance(choices[index])
+                        if (appearanceOptions.saveFailed)
+                            currentIndex = Qt.binding(() => choices.indexOf(App.appearance))
+                    }
                 }
             }
             RetroLabel { visible: appearanceOptions.saveFailed; color: Theme.danger; text: qsTr("Could not save appearance.") }

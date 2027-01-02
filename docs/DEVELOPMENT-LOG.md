@@ -271,6 +271,12 @@
 - [Round fifty-five development](../VERIFICATION.md#round-fifty-five-development). Reproduced missing French locations and Spanish verbs. Fixed the new control's expected participle in `Le lieu a changé`. The first masculine subject rule broke the existing nonverbal ending test. Separated consonant subject evidence from comparative evidence. All existing tests retained.
 - MinGW Release Werror 775/775 engine, 16/16 core, Python 62/62. Three paired passes per profile at 139,360 keys, highest median candidate p99 6.2 µs and nine checksums matching R00. Next verify frozen data, public test, both kits and CI. Review visible Preferences labels. Strict, installed GTK, intermittent Qt and physical gates remain open. No live hook, merge or publication.
 
+### 2027-01-02 — R06 and R13 Preferences selectors
+
+- Parent `66be734f61743e53738523da550cf804d07c1189` verified on origin and draft #9. [Round fifty-five results](../VERIFICATION.md#round-fifty-five-results) include both package hashes. Frozen gains 14, losses zero, strict exit 1. Six jobs passed in each run so far. Both Arch jobs reported installed GTK comparison failures. Ubuntu still running.
+- Reviewed the live, isolated Preferences screenshots. Added visible captions for section, language, method, cycling and theme, and aligned the existing compose prefix. Kept saved values, actions and accessible names. Tested the visible caption bounds and both focus directions at four sizes. Two Tab presses reveal the input method at 640 × 560 including large text. Release MinGW Werror passed 29/29 with capture stopped. Inspected dark, light and large text images.
+- Next inspect final Linux comparisons, repackage both kits and check spelling coverage. Installed GTK, intermittent Qt, strict quality targets and owner testing remain open. No live hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
