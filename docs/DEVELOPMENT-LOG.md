@@ -289,6 +289,12 @@
 - Fcitx 5.1.25 sends CapabilityAboutToChange before replacing the flags. A callback inside preedit removal could still process keys. Track pending bypass per field until the matching change, including nested notifications. A local C++20 simulation with the addon handlers, key guard and core session accepted five dummy keys and committed five bytes before the change. Now zero and zero, including nested change and return to normal input. Python 62/62 and core 16/16 passed. Added native Password, Sensitive and Disable regression checks. Verify on hosted Linux.
 - [Arch push at 607317a](https://github.com/peteVo/schnellerTyp-e/actions/runs/53298308522/job/165058136654) failed the serialized dummy transition before Tab on attempt eight. No clear keys in the GTK trace after the source word despite compositor acknowledgements. Inspect timings and improve the scratch probe. Keep installed GTK, intermittent Qt, language quality and owner gates open. No live hook or publication.
 
+### 2027-01-02 — R01 GTK source clearing
+
+- Parent `5609158184a3214bf8c661df8b186a23490dfd96` verified on origin and draft #9. Both hosted Ubuntu CTest steps passed, including the native sensitive callbacks. The push desktop matrix reported a failure. Inspect logs when the job finishes. Both Windows kits reproduced the [round fifty-six reports](../VERIFICATION.md#round-fifty-six-results).
+- At 66be734 both workflows passed six jobs. Installed GTK failed on Ubuntu and Arch. Verified 424 desktop checks per Ubuntu job and all 180 GTK dummy transitions. Across four jobs each private comparison passed 312 serialized and 177 batched checks. At 607317a the Arch push stopped before Tab, while the Arch PR passed.
+- [GTK source clearing](../VERIFICATION.md#gtk-source-clear-before-tab). Tested settled replacement and coalescing with the extracted C++ callback and fake event loop. Python 63/63. Next inspect native traces, expand the DPI matrix and check language coverage. No live hook or publication. Installed GTK, intermittent Qt, strict language targets and physical gates remain open.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

@@ -1011,6 +1011,16 @@ At `3adfc46` the public test counts and all 58 frozen scores matched
 66be734. One already incorrect output changed and stayed incorrect.
 Strict exit 1, 17/58, 499 missed passages.
 
+The Windows builds at `5609158` reproduced the round fifty-six
+reports byte for byte. Both passed 29/29 suites, 25 synthetic queue
+repeats and 436 isolated checks at staging and extraction with capture
+stopped. All 204 screenshot pairs matched.
+
+| Kit | x64 PE files | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MinGW | 78 | 45,637,601 | `a00b7b04d1c6d726a661fff120996cca92f0461e009a8165907617f96a2b6f56` |
+| MSVC | 82 | 50,860,140 | `781ae987c204839ea1c091a60296b7fd2af3d4c6f85fd9b8bccba7d858918de3` |
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -2518,6 +2528,24 @@ Arch PR and Ubuntu branch. These observations cannot establish which
 call inserted the first copy. Suppressing every preedit commit on reset
 would risk losing legitimate compositions and would leave the earlier
 append case unresolved.
+
+### GTK source clear before Tab
+
+The [607317a Arch push](https://github.com/peteVo/schnellerTyp-e/actions/runs/53298308522/job/165058136654)
+stopped before Tab on the eighth serialized transition. The second
+entry still appeared populated. Its last logged key release was at
+285088907 µs. The observer matched the word at 285294333 µs. The
+compositor acknowledged selection at 285299756 and deletion at
+285304945 µs. Neither shortcut appeared in the GTK event handler log.
+There was no evidence of a slow snapshot. This trace cannot tell us
+whether the commands would eventually have reached GTK.
+
+Publish a settled clear from either visible entry on the next idle
+callback. Require full selection, deletion and snapshot publication
+in order for the second entry. The existing focus and empty-state
+checks still run at the original times. On failure alone, mark the
+deadline and keep the editor alive for another 250 ms to record late
+delivery. Do not retry or continue typing. The test still fails.
 
 ### Repeated GTK dummy fields
 

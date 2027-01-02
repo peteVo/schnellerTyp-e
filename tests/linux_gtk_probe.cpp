@@ -69,6 +69,13 @@ int main(int argc, char **argv)
                              gtk_widget_has_focus(s.normal) ? "normal" : "none");
             }
         }, &state, nullptr);
+        g_signal_connect(state.second, "notify::selection-bound", G_CALLBACK(+[](GtkEntry* entry, GParamSpec*, gpointer) {
+            int start = 0;
+            int end = 0;
+            if (gtk_editable_get_selection_bounds(GTK_EDITABLE(entry), &start, &end)
+                && start == 0 && end == gtk_entry_get_text_length(entry))
+                std::fprintf(stderr, "scratch-second %lld selected\n", static_cast<long long>(g_get_monotonic_time()));
+        }), nullptr);
         g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer) {
             std::fprintf(stderr, "scratch-edit %lld normal length=%u cursor=%d\n",
                          static_cast<long long>(g_get_monotonic_time()),
@@ -130,9 +137,13 @@ int main(int argc, char **argv)
     // Sample after GTK finishes the edit. Replacing a selection may both
     // clear and insert in one callback, so never publish the intermediate
     // empty value from inside the changed signal.
-    g_signal_connect(state.normal, "changed", G_CALLBACK(+[](GtkEntry* entry, gpointer data) {
+    const auto publishClear = +[](GtkEntry* entry, gpointer data) {
         auto& current = *static_cast<State*>(data);
-        if (gtk_entry_get_text_length(entry) || current.clearPending)
+        if (gtk_entry_get_text_length(entry))
+            return;
+        if (current.traceInput && GTK_WIDGET(entry) == current.second)
+            std::fprintf(stderr, "scratch-second %lld cleared\n", static_cast<long long>(g_get_monotonic_time()));
+        if (current.clearPending)
             return;
         current.clearPending = true;
         g_idle_add(+[](gpointer context) -> gboolean {
@@ -141,7 +152,9 @@ int main(int argc, char **argv)
             editor.publish();
             return G_SOURCE_REMOVE;
         }, data);
-    }), &state);
+    };
+    for (auto *field : {state.normal, state.second})
+        g_signal_connect(field, "changed", G_CALLBACK(publishClear), &state);
     gtk_widget_show_all(window);
     gtk_widget_grab_focus(state.normal);
     gtk_main();
@@ -172,6 +185,8 @@ void State::publish()
     const auto snapshot = QJsonDocument(json).toJson(QJsonDocument::Compact);
     const bool reportClear = traceInput && snapshot != lastSnapshot && gtk_widget_has_focus(normal)
         && !gtk_entry_get_text_length(GTK_ENTRY(normal)) && normalPreedit.isEmpty();
+    const bool reportSecond = traceInput && snapshot != lastSnapshot && gtk_widget_has_focus(second)
+        && !gtk_entry_get_text_length(GTK_ENTRY(second));
     if (!scratch::publish(path, snapshot, lastSnapshot, traceInput)) {
         std::fprintf(stderr, "Scratch snapshot publication failed\n");
         failed = true;
@@ -179,5 +194,7 @@ void State::publish()
     } else if (reportClear) {
         std::fprintf(stderr, "scratch-snapshot %lld normal empty\n",
                      static_cast<long long>(g_get_monotonic_time()));
+    } else if (reportSecond) {
+        std::fprintf(stderr, "scratch-second %lld published\n", static_cast<long long>(g_get_monotonic_time()));
     }
 }

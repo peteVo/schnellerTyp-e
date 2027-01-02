@@ -238,6 +238,18 @@ class EditorLifetimeTest(unittest.TestCase):
                         desktop["require_desktop"](sway, fcitx)
             process.poll.return_value = None
 
+    def test_gtk_source_clear_requires_one_ordered_publication(self):
+        verify = desktop["require_gtk_source_clear"]
+        selected = "scratch-second 11 selected\n"
+        cleared = "scratch-second 12 cleared\n"
+        published = "scratch-second 13 published\n"
+        verify(selected + "other event\n" + cleared + published)
+        for stale in ("", selected, cleared + published, selected + cleared,
+                      selected + published + cleared, selected + cleared * 2 + published,
+                      selected + cleared + published.replace("second", "normal")):
+            with self.assertRaises(RuntimeError):
+                verify(stale)
+
     def test_gtk_password_trace_must_be_present_and_redacted(self):
         verify = desktop["require_gtk_password_trace"]
         press = "scratch-key 12 redacted press keyval=0 code=0 state=0 send_event=0\n"

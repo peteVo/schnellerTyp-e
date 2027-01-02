@@ -133,8 +133,10 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check French and Spanish spelling coverage against training material. Verify number and verb families for French prepositions and Spanish conditionals.
 - [x] Check the locked round fifty-six language results. No public count or exact passage changes.
 - [x] Guard pending sensitive capability transitions in the addon. Simulate nested callbacks and ordinary typing after returning.
-- [ ] Check the native capability tests on Ubuntu and round fifty-six on both Windows kits.
-- [ ] Trace the missing second-field clear before Tab on the 607317a Arch push. Preserve the immediate focus and empty-field assertions.
+- [x] Check the native capability tests on both Ubuntu runs and round fifty-six on both Windows kits at 5609158.
+- [x] Trace the missing second-field clear before Tab on the 607317a Arch push. Preserve the immediate focus and empty-field assertions.
+- [ ] Inspect the 5609158 Ubuntu push desktop failure and verify the new GTK source trace on both distributions.
+- [ ] Run all three Windows palettes at 100%, 125%, 150% and 200% in isolated desktop tests.
 
 ## December 22 follow-up
 

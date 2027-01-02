@@ -76,6 +76,13 @@ def enter_empty_password(state, key):
     require_empty_password(state())
 
 
+def require_gtk_source_clear(trace):
+    """The source must publish a settled deletion before leaving the field."""
+    events = re.findall(r"^scratch-second \d+ (selected|cleared|published)$", trace, re.M)
+    if events != ["selected", "cleared", "published"]:
+        raise RuntimeError(f"Expected GTK selection, clear and publication, observed {events}")
+
+
 def require_gtk_password_trace(trace, length):
     """Require redacted presses and releases for the synthetic ASCII input."""
     counts = {"press": 0, "release": 0}
@@ -860,10 +867,23 @@ Layout=
                     wait_for(state, lambda value: value["focus"] == "second")
                     type_text("nuawx ")
                     check(f"{toolkit} source before clear {attempt}", "second", "nữa ", "nuawx ")
+                    source_offset = gtk_log.stat().st_size if gtk_log else None
                     send({"key": "a", "ctrl": True})
                     key("BackSpace")
-                    enter_empty_password(state, key)
+                    try:
+                        enter_empty_password(state, key)
+                    except RuntimeError:
+                        if gtk_log:
+                            # The trial has already failed. Record late GTK events
+                            # without sending another key or retrying the check.
+                            trace("gtk_transition_failed", attempt=attempt)
+                            time.sleep(0.25)
+                        raise
                     offset = gtk_log.stat().st_size if gtk_log else None
+                    if gtk_log:
+                        with gtk_log.open("rb") as log:
+                            log.seek(source_offset)
+                            require_gtk_source_clear(log.read(offset - source_offset).decode(errors="replace"))
                     synthetic = "heens nuawx"
                     type_text(synthetic)
                     check(f"{toolkit} password transition {attempt}", "password", synthetic)
