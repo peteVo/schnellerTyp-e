@@ -979,6 +979,32 @@ All 204 screenshot pairs matched.
 | MinGW | 78 | 45,626,914 | `be7b7bc417d717a21579788c39798846ba8dd88d3c1f43cb9039aadffa70e46a` |
 | MSVC | 82 | 50,854,523 | `e9f668883660cb1a66e756f815f907416119b352ec22be0c174cddc28b296c6f` |
 
+### Preferences selectors
+
+At `607317a` both Windows packages passed 29/29 suites, 25 synthetic queue
+repeats and 436 checks on stage and extraction with capture stopped. All
+204 screenshot pairs matched. The frozen reports matched 66be734 exactly.
+
+| Kit | x64 PE files | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MinGW | 78 | 45,636,413 | `865c0044b898f87365dfe616025858f4bcefb393a287d8cfe2261908c8e284b5` |
+| MSVC | 82 | 50,857,959 | `ed117e75863da078d1c25e6d2c401586b52cf4a49a9fa5235e9ba6f367a2cf4e` |
+
+### Round fifty-six development
+
+For French third-person verbs ending in -vient, -tient and -it,
+verify the infinitive and the corresponding plural before considering
+a following preposition. For a Spanish conditional after a pronoun
+or negated subject, check the infinitive and the plural conditional.
+Keep the plain adjective in "una novela seria".
+
+Against 66be734 with three preceding words, French/English gained
+44 restorations and European gained 43 on the 236,679 training words,
+without losses. Development gains were six and four respectively with
+no additional plain edits. Spanish conditional tests improved, with
+no change on Spanish training or development. Neither English nor
+German training output changed in any of the three profiles.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed

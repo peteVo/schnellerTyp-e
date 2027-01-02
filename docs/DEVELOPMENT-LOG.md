@@ -277,6 +277,12 @@
 - Reviewed the live, isolated Preferences screenshots. Added visible captions for section, language, method, cycling and theme, and aligned the existing compose prefix. Kept saved values, actions and accessible names. Tested the visible caption bounds and both focus directions at four sizes. Two Tab presses reveal the input method at 640 × 560 including large text. Release MinGW Werror passed 29/29 with capture stopped. Inspected dark, light and large text images.
 - Next inspect final Linux comparisons, repackage both kits and check spelling coverage. Installed GTK, intermittent Qt, strict quality targets and owner testing remain open. No live hook, merge or publication.
 
+### 2027-01-02 — R11 round fifty-six
+
+- Parent `607317a8ab7ba6e81941c7eaf7178efddf9a0cbf` on origin and draft #9. [Preferences packages](../VERIFICATION.md#preferences-selectors) passed on both kits. Inspected both 66be734 Arch jobs. The installed frontend kept the selection marker and GTK started composition before selection. All 489 private checks passed per job.
+- [Round fifty-six development](../VERIFICATION.md#round-fifty-six-development). Five new checks failed on the parent. MinGW Release Werror now passed 785/785 engine, 16/16 core and Python 62/62. Three paired 139,360-key benchmark runs per profile, nine R00 checksums matched, highest median candidate p99 10.2 µs in experimental mode during packaging.
+- Next replay locked results and guard pending Fcitx capability changes. A local callback simulation accepted five synthetic keys during preedit removal before sensitivity took effect. Native confirmation pending. Installed GTK, intermittent Qt, strict targets and owner gates remain open. No live hook or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

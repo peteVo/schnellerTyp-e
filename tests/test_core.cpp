@@ -887,6 +887,14 @@ void testCombinedProfiles()
           U"Ils sont ne. Il est nes. ", *western);
     check("Spanish copula after a subject", U"Ella esta bien. Usted esta aqui. ",
           U"Ella está bien. Usted está aquí. ", *spanish);
+    check("Spanish conditional after a pronoun", U"Ella seria feliz. Usted no seria capaz. ",
+          U"Ella sería feliz. Usted no sería capaz. ", *spanish);
+    check("European conditional and comparison", U"Ella seria mas feliz. Él no seria mas rico. ",
+          U"Ella sería más feliz. Él no sería más rico. ", *western);
+    check("Spanish plain adjective and technical tokens", U"Ella es seria. Una novela seria. Ella seria.js ",
+          U"Ella es seria. Una novela seria. Ella seria.js ", *western);
+    check("Conditional needs an adjacent subject", U"Ella  seria. Ella. seria. Ella Seria. ",
+          U"Ella  seria. Ella. seria. Ella Seria. ", *spanish);
     check("Spanish location after estar", U"Estoy aqui. Estamos ahi. Están alli. Está alla. ",
           U"Estoy aquí. Estamos ahí. Están allí. Está allá. ", *western);
     check("Spanish location after punctuation", U"Estoy. aqui. Estamos aqui.org ",
@@ -959,6 +967,16 @@ void testCombinedProfiles()
           U"Elle commence à lire. ", *western);
     check("French negation after a finite verb", U"Elle arrive pas a temps. Il est pas a Paris. ",
           U"Elle arrive pas à temps. Il est pas à Paris. ", *french);
+    check("French third person stem changes", U"Elle revient a pied. Il tient a lire. Il parvient a finir. ",
+          U"Elle revient à pied. Il tient à lire. Il parvient à finir. ", *french);
+    check("European French second group verbs", U"Le chemin aboutit a la mer. Il finit a midi. ",
+          U"Le chemin aboutit à la mer. Il finit à midi. ", *western);
+    check("French stem changes across negation", U"Elle ne revient pas a pied. Il ne tient pas a lire. ",
+          U"Elle ne revient pas à pied. Il ne tient pas à lire. ", *western);
+    check("French noun, boundary and file guards", U"Le produit a disparu. Elle revient  a. Il tient a.txt ",
+          U"Le produit a disparu. Elle revient  a. Il tient a.txt ", *french);
+    check("Disabled verb families", U"Ella seria feliz. ", U"Ella seria feliz. ", *french);
+    check("Disabled French prepositions", U"Il tient a lire. ", U"Il tient a lire. ", *spanish);
     check("French negation with a subject", U"Elle ne pense pas a lui. Il n'arrive pas a lire. ",
           U"Elle ne pense pas à lui. Il n'arrive pas à lire. ", *french);
     check("European contracted negation and a reflexive verb", U"Il n’est pas a Paris. Elle se trouve a Nice. ",

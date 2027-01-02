@@ -130,7 +130,9 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Replay round fifty-five on the frozen reports and public test. Fourteen gains, zero losses, public counts unchanged. Both Windows kits passed. Both Arch jobs reported installed GTK failures.
 - [x] Review visible labels and keyboard focus for the Preferences selectors at minimum size. Check the focus chain and actual Tab scrolling with large text.
 - [ ] Inspect final Ubuntu and Arch results at 66be734 and the Preferences revision. Verify both updated Windows packages.
-- [ ] Check French and Spanish spelling coverage against training material, including ambiguity with common plain words in other languages.
+- [x] Check French and Spanish spelling coverage against training material. Verify number and verb families for French prepositions and Spanish conditionals.
+- [ ] Check the locked round fifty-six results and candidate builds.
+- [ ] Prevent input during a pending sensitive capability transition. Verify nested callbacks and ordinary typing after returning.
 
 ## December 22 follow-up
 

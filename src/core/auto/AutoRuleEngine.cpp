@@ -393,6 +393,32 @@ int exactFormScore(accent::Language language, std::u32string_view form)
     return accent::spellingScore(language, form);
 }
 
+bool frenchThirdPerson(std::u32string_view word)
+{
+    // Verify both the infinitive and the third-person plural. A final
+    // -it alone would also match nouns such as produit and récit.
+    const bool alternating = word.ends_with(U"vient") || word.ends_with(U"tient");
+    if (!alternating && !word.ends_with(U"it"))
+        return false;
+    const std::u32string stem(word.substr(0, word.size() - (alternating ? 4 : 2)));
+    constexpr auto french = accent::Language::French;
+    return exactFormScore(french, stem + (alternating ? U"enir" : U"ir")) >= 350
+        && exactFormScore(french, stem + (alternating ? U"iennent" : U"issent")) >= 300;
+}
+
+bool spanishConditional(std::u32string_view word, const accent::Candidates& forms)
+{
+    // The regular conditional retains the infinitive, including its r.
+    if (word.size() < 5 || !word.ends_with(U"ria") || forms.runnerUp
+        || forms.accentScore < 350 || !forms.accented.ends_with("ría"))
+        return false;
+    const std::u32string verb(word.substr(0, word.size() - 2));
+    constexpr auto spanish = accent::Language::Spanish;
+    return (verb.ends_with(U"ar") || verb.ends_with(U"er") || verb.ends_with(U"ir"))
+        && accent::lookup(spanish, verb).rawScore >= 350
+        && accent::spellingScore(spanish, verb + U"ían") >= 300;
+}
+
 bool derivedAdverb(accent::Language language, std::u32string_view word)
 {
     // Require the same stem and accents in both numbers of the
@@ -1338,6 +1364,12 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
         const bool subject = functionCue_ == FunctionCue::FrenchSubject;
         if (subject && (word == U"ne" || word == U"se"))
             return FunctionCue::FrenchClitic;
+        if (context_ == AutoLanguage::French && word == normalized && candidate.score >= 350
+            && cue_ != Cue::FrenchDeterminer && cue_ != Cue::FrenchArticle && cue_ != Cue::SharedArticle
+            && functionCue_ != FunctionCue::FrenchArticleLink && frenchThirdPerson(word)
+            && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
+            && !foldedScore(accent::Language::Spanish, raw_))
+            return FunctionCue::FrenchFinite;
         if ((subject || functionCue_ == FunctionCue::FrenchClitic) && word == raw_) {
             std::u32string_view verb(word);
             if (subject && (word.starts_with(U"n'") || word.starts_with(U"n’")
@@ -1569,7 +1601,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
             || normalized == U"hay"
             || (context_ == AutoLanguage::Spanish && (word == U"o" || word == U"y" || word == U"de")))
             return FunctionCue::SpanishDegree;
-        if (normalized == U"fue" || normalized == U"eran" || normalized == U"somos"
+        if (normalized == U"fue" || normalized == U"eran" || normalized == U"somos" || normalized == U"sería"
             || (context_ == AutoLanguage::Spanish && (word == U"es" || word == U"son" || word == U"era")))
             return FunctionCue::SpanishCopula;
     }
@@ -1773,6 +1805,12 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                     && (spanishSubject()
                         || functionCue_ == FunctionCue::SpanishNegatedSubject
                         || functionCue_ == FunctionCue::SpanishRelativeClitic))
+                    entry.verifiedVerb = true;
+                // A plain adjective can follow a noun ("una novela seria").
+                // Require a pronoun or a negated subject before a conditional.
+                if (dialect == accent::Language::Spanish && word == spelling
+                    && (functionCue_ == FunctionCue::SpanishSubject || functionCue_ == FunctionCue::SpanishNegatedSubject)
+                    && spanishConditional(word, accents))
                     entry.verifiedVerb = true;
             }
             if (languageContext && !prefix && word.size() >= 5 && word == spelling) {
