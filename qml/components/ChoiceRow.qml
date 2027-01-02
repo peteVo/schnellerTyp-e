@@ -97,7 +97,7 @@ ColumnLayout {
                         anchors.centerIn: parent
                         text: tile.badge
                         color: tile.isCurrent ? Theme.accentText : Theme.textSecondary
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.textSize(11)
                         font.bold: true
                     }
                 }

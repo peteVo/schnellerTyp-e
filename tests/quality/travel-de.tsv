@@ -1,0 +1,26 @@
+positive	Die Bruecke ist nachts gesperrt.	Die Brücke ist nachts gesperrt.
+positive	Ein Kuenstler malt die Landschaft.	Ein Künstler malt die Landschaft.
+positive	Die Baeren leben im Wald.	Die Bären leben im Wald.
+positive	Wir muessen den Bus nehmen.	Wir müssen den Bus nehmen.
+positive	Der Kuehlschrank ist leer.	Der Kühlschrank ist leer.
+positive	Das Gebaeude steht unter Schutz.	Das Gebäude steht unter Schutz.
+positive	Im Garten bluehen die Rosen.	Im Garten blühen die Rosen.
+positive	Die Gaeste warten im Hof.	Die Gäste warten im Hof.
+positive	Der Zug faehrt heute spaeter.	Der Zug fährt heute später.
+positive	Der Kaese liegt auf dem Tisch.	Der Käse liegt auf dem Tisch.
+positive	Die Baeckerei hat am Montag zu.	Die Bäckerei hat am Montag zu.
+positive	Wir brauchen einen Schluessel. Bring yours.	Wir brauchen einen Schlüssel. Bring yours.
+literal	The guest list is still empty.	The guest list is still empty.
+literal	Das Bild liegt in bruecke_03.jpg	Das Bild liegt in bruecke_03.jpg
+literal	Use the file /tmp/gaeste.txt	Use the file /tmp/gaeste.txt
+literal	Die Fähre fährt nach Süden.	Die Fähre fährt nach Süden.
+ambiguous	Wir sehen die Mauer vom Hof aus.	Wir sehen die Mauer vom Hof aus.
+ambiguous	Die Leute sitzen im Garten.	Die Leute sitzen im Garten.
+ambiguous	Das Feuer ist seit Stunden aus.	Das Feuer ist seit Stunden aus.
+ambiguous	Die neue Serie beginnt im Mai.	Die neue Serie beginnt im Mai.
+disabled	La gare est ouverte ce matin.	La gare est ouverte ce matin.
+disabled	El nino espera el tren.	El nino espera el tren.
+disabled	Une lumiere traverse la vitre.	Une lumiere traverse la vitre.
+disabled	Tooi ddang hocj tieengs Anh.	Tooi ddang hocj tieengs Anh.
+recovery	gaeste	gaeste
+recovery	bruecke	bruecke

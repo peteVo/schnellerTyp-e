@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "app/Diagnostics.hpp"
+#include "app/Settings.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -29,6 +30,7 @@
 #  include <dbghelp.h>
 #  include <crtdbg.h>
 #  include <new.h>
+#  include <share.h>
 #endif
 
 namespace st::diagnostics {
@@ -81,15 +83,10 @@ void crashLog(const char* format, ...)
     }
 }
 
-void handler(QtMsgType type, const QMessageLogContext& context, const QString& message)
+void writeLine(QtMsgType type, const QString& message)
 {
     const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("hh:mm:ss.zzz"));
-    QString       line  = QStringLiteral("%1 %2 %3").arg(stamp, QString::fromLatin1(levelName(type)), message);
-
-    // Qt only fills in file/line for debug builds; include it when present
-    // because it is exactly what pins down a warning's origin.
-    if (context.file != nullptr && type != QtInfoMsg)
-        line += QStringLiteral("   [%1:%2]").arg(QString::fromUtf8(context.file)).arg(context.line);
+    const QString line = QStringLiteral("%1 %2 %3").arg(stamp, QString::fromLatin1(levelName(type)), message);
 
     {
         QMutexLocker locker(&gLogMutex);
@@ -102,12 +99,17 @@ void handler(QtMsgType type, const QMessageLogContext& context, const QString& m
         }
     }
 
-    // Deliberately not chaining to the previous handler: it would print every
-    // line a second time. Qt aborts on QtFatalMsg by itself once this returns,
-    // so nothing is lost by ending the chain here.
     std::fputs(line.toUtf8().constData(), stderr);
     std::fputc('\n', stderr);
     std::fflush(stderr);
+}
+
+// Qt messages can interpolate file paths, user-defined labels and input.
+// Keep severity and ordering. Isolated smoke runs use Qt's own stderr handler.
+void handler(QtMsgType type, const QMessageLogContext&, const QString&)
+{
+    if (type != QtInfoMsg && type != QtDebugMsg)
+        writeLine(type, QStringLiteral("Qt message"));
 }
 
 /// Last words for an uncaught C++ exception. Without this the process simply
@@ -118,7 +120,7 @@ void onTerminate()
         try {
             std::rethrow_exception(current);
         } catch (const std::exception& e) {
-            crashLog("TERMINATE: uncaught %s: %s", typeid(e).name(), e.what());
+            crashLog("TERMINATE: uncaught %s", typeid(e).name());
         } catch (...) {
             crashLog("TERMINATE: uncaught non-standard exception");
         }
@@ -146,7 +148,7 @@ void onAbortSignal(int)
 
 #if defined(_WIN32)
 
-/// Resolve one return address to "module+rva  symbol  file:line".
+/// Resolve one return address to "module+rva  symbol".
 ///
 /// The module and RVA come from GetModuleHandleEx, which touches no heap and
 /// always works; on its own that is enough to symbolise the frame afterwards
@@ -184,19 +186,7 @@ void describeFrame(unsigned index, void* address)
         SymFromAddr(GetCurrentProcess(), reinterpret_cast<DWORD64>(address), &displacement, symbol)
         != FALSE;
 
-    IMAGEHLP_LINE64 line{};
-    line.SizeOfStruct  = sizeof(IMAGEHLP_LINE64);
-    DWORD lineOffset   = 0;
-    const bool located = SymGetLineFromAddr64(GetCurrentProcess(),
-                                              reinterpret_cast<DWORD64>(address), &lineOffset,
-                                              &line)
-                         != FALSE;
-
-    if (named && located) {
-        crashLog("  #%02u  %s+0x%llX  %s+0x%llX  (%s:%lu)", index, moduleName,
-                 static_cast<unsigned long long>(rva), symbol->Name,
-                 static_cast<unsigned long long>(displacement), line.FileName, line.LineNumber);
-    } else if (named) {
+    if (named) {
         crashLog("  #%02u  %s+0x%llX  %s+0x%llX", index, moduleName,
                  static_cast<unsigned long long>(rva), symbol->Name,
                  static_cast<unsigned long long>(displacement));
@@ -256,12 +246,9 @@ LONG WINAPI onStructuredException(EXCEPTION_POINTERS* info)
 /// argument — and in a release CRT its default is to fail fast, which bypasses
 /// the unhandled-exception filter entirely. That is one of the ways a process
 /// dies leaving an empty log.
-void onInvalidParameter(const wchar_t* expression, const wchar_t* function, const wchar_t* file,
-                        unsigned int line, uintptr_t)
+void onInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
 {
-    crashLog("CRASH: CRT invalid parameter in %ls (%ls:%u): %ls",
-             function != nullptr ? function : L"?", file != nullptr ? file : L"?", line,
-             expression != nullptr ? expression : L"?");
+    crashLog("CRASH: CRT invalid parameter");
     writeBacktrace();
     std::_Exit(4);
 }
@@ -287,28 +274,23 @@ void install()
     if (gLogFile != nullptr)
         return;
 
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    if (dir.isEmpty())
-        dir = QDir::tempPath();
-    QDir().mkpath(dir);
-
-    const QString path = QDir(dir).filePath(QStringLiteral("schnellerTyp-e.log"));
-
-    auto* file = new QFile(path);
-    if (file->open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
-        gLogFile = file;
-    } else {
-        delete file;
-    }
-
-    // Opened after the truncate above so it appends to the same file rather
-    // than racing it for the first byte.
-#if defined(_MSC_VER)
-    if (fopen_s(&gCrashFile, path.toLocal8Bit().constData(), "a") != 0)
-        gCrashFile = nullptr;
+    const QString dir = Settings::configDirectory();
+    if (!dir.isEmpty()) {
+        const QString path = QDir(dir).filePath(QStringLiteral("schnellerTyp-e.log"));
+        auto* file = new QFile(path);
+        if (file->open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+            gLogFile = file;
+            // Open the same Unicode path for allocation-free crash reporting.
+#if defined(_WIN32)
+            // MSVC's _wfopen_s denies the existing Qt writer sharing access.
+            gCrashFile = _wfsopen(path.toStdWString().c_str(), L"a", _SH_DENYNO);
 #else
-    gCrashFile = std::fopen(path.toLocal8Bit().constData(), "a");
+            gCrashFile = std::fopen(QFile::encodeName(path).constData(), "a");
 #endif
+        } else {
+            delete file;
+        }
+    }
 
     qInstallMessageHandler(handler);
     std::set_terminate(onTerminate);
@@ -326,7 +308,7 @@ void install()
 
     // Resolve symbols from the .pdb next to the .exe. Deferred loading keeps
     // startup cheap; the frames are only named when something actually breaks.
-    SymSetOptions(SYMOPT_DEFERRED_LOADS | SYMOPT_UNDNAME | SYMOPT_LOAD_LINES);
+    SymSetOptions(SYMOPT_DEFERRED_LOADS | SYMOPT_UNDNAME);
     SymInitialize(GetCurrentProcess(), nullptr, TRUE);
 
     SetUnhandledExceptionFilter(onStructuredException);
@@ -345,9 +327,7 @@ void install()
 #  endif
 #endif
 
-    qInfo("schnellerTyp-e %s starting", SCHNELLERTYPE_VERSION);
-    if (gLogFile != nullptr)
-        qInfo("log: %s", qUtf8Printable(gLogFile->fileName()));
+    milestone(QStringLiteral("schnellerTyp-e " SCHNELLERTYPE_VERSION " starting"));
 }
 
 QString logFilePath()
@@ -358,7 +338,7 @@ QString logFilePath()
 
 void milestone(const QString& what)
 {
-    qInfo("-- %s", qUtf8Printable(what));
+    writeLine(QtInfoMsg, QStringLiteral("-- ") + what);
 }
 
 } // namespace st::diagnostics

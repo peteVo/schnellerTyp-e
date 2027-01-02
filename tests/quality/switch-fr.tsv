@@ -1,0 +1,40 @@
+positive	Nous franchissons la frontiere au matin.	Nous franchissons la frontière au matin.
+positive	Le fabricant livre un modele robuste.	Le fabricant livre un modèle robuste.
+positive	Ce numero reste libre.	Ce numéro reste libre.
+positive	Une image de qualite.	Une image de qualité.
+positive	La sonnerie annonce la recreation.	La sonnerie annonce la récréation.
+positive	Les debats reprennent lundi.	Les débats reprennent lundi.
+positive	Je consulte les archives de la bibliotheque.	Je consulte les archives de la bibliothèque.
+positive	Le client examine un echantillon.	Le client examine un échantillon.
+positive	Mon bureau a une entree vitrée.	Mon bureau a une entrée vitrée.
+positive	Cette photo montre un batiment ancien.	Cette photo montre un bâtiment ancien.
+positive	Il apprend le metier.	Il apprend le métier.
+positive	Le deuxieme voyage est plus long.	Le deuxième voyage est plus long.
+literal	The sample has a solid base.	The sample has a solid base.
+literal	Our route crosses the border at dawn.	Our route crosses the border at dawn.
+literal	Upload /data/entree.csv today.	Upload /data/entree.csv today.
+literal	The diagram shows a simple relation.	The diagram shows a simple relation.
+literal	Please send info@atelier.example now.	Please send info@atelier.example now.
+literal	Keep the key modele_v2 for later.	Keep the key modele_v2 for later.
+ambiguous	Il garde la porte ouverte.	Il garde la porte ouverte.
+ambiguous	Le livre reste sur la table.	Le livre reste sur la table.
+ambiguous	Cette note date de mardi.	Cette note date de mardi.
+ambiguous	La marche continue sous la pluie.	La marche continue sous la pluie.
+ambiguous	Un plan de secours existe.	Un plan de secours existe.
+ambiguous	Elle montre son dessin.	Elle montre son dessin.
+disabled	El medico regresa pronto.	El medico regresa pronto.
+disabled	Esta pagina contiene dos figuras.	Esta pagina contiene dos figuras.
+disabled	La red funciona en toda la region.	La red funciona en toda la region.
+disabled	Su opinion importa mucho.	Su opinion importa mucho.
+disabled	El cafe abre temprano.	El cafe abre temprano.
+disabled	Los telefonos quedan fuera.	Los telefonos quedan fuera.
+disabled	Hay una solucion sencilla.	Hay una solucion sencilla.
+disabled	Otra seccion describe los materiales.	Otra seccion describe los materiales.
+disabled	El ultimo partido fue corto.	El ultimo partido fue corto.
+disabled	El capitan habla con calma.	El capitan habla con calma.
+disabled	Una coleccion de monedas.	Una coleccion de monedas.
+disabled	Su experiencia fue positiva.	Su experiencia fue positiva.
+recovery	bibliotheque	bibliotheque
+recovery	electromenager	electromenager
+recovery	qualite	qualite
+recovery	deuxieme	deuxieme

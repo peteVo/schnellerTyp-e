@@ -1,0 +1,23 @@
+positive	Le toit du batiment est rouge.	Le toit du bâtiment est rouge.
+positive	Je rentre du marche avec mon sac.	Je rentre du marché avec mon sac.
+positive	Les portes du theatre sont ouvertes.	Les portes du théâtre sont ouvertes.
+positive	La classe va au musee jeudi.	La classe va au musée jeudi.
+positive	La couleur du ble change.	La couleur du blé change.
+positive	Je travaille au siege de la banque.	Je travaille au siège de la banque.
+positive	Le nom du proprietaire figure ici.	Le nom du propriétaire figure ici.
+positive	Le parfum du cafe est fort.	Le parfum du café est fort.
+positive	Je marche au bord du fosse.	Je marche au bord du fossé.
+positive	Le pain sort du four à midi. Le diner est chaud.	Le pain sort du four à midi. Le dîner est chaud.
+literal	The client uses a small browser window.	The client uses a small browser window.
+literal	See the output of du -h here.	See the output of du -h here.
+literal	La valeur du code est cafe_1 ici.	La valeur du code est cafe_1 ici.
+ambiguous	Le bureau du maire est petit.	Le bureau du maire est petit.
+ambiguous	La table du salon est vide.	La table du salon est vide.
+ambiguous	Le coureur arrive au tour suivant.	Le coureur arrive au tour suivant.
+ambiguous	Le poste du matin commence maintenant.	Le poste du matin commence maintenant.
+disabled	Was machst du heute Abend?	Was machst du heute Abend?
+disabled	Bist du sicher?	Bist du sicher?
+disabled	El grupo sale del hotel.	El grupo sale del hotel.
+disabled	La puerta del museo se abre.	La puerta del museo se abre.
+recovery	mecanisme	mecanisme
+recovery	dejeunerai	dejeunerai

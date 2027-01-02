@@ -10,7 +10,18 @@ French and Spanish. C++20, Qt 6 and QML.
 | Windows x64 | [Windows 0.4.0](https://github.com/peteVo/schnellerTyp-e/releases/tag/windows-v0.4.0) |
 | Linux / Omarchy / Arch x86_64 | [Linux 0.6.1](https://github.com/peteVo/schnellerTyp-e/releases/tag/linux-v0.6.1) |
 
-Omarchy/Hyprland is the primary development environment.
+The 0.7.0 campaign develops the Windows workbench and preserves native
+Fcitx support for Omarchy/Hyprland. The downloads above are the published
+versions. See the [local candidate instructions](RELEASE.md#local-windows-070-candidate)
+and [verification status](VERIFICATION.md).
+
+**0.7.0 remains blocked for release.** In GTK 3 on Wayland, typing immediately
+after Ctrl+A or clearing a selection can lose or duplicate text when input
+queues up. Wait for the selection or deletion to appear and check the result.
+The new Automatic language pairs also miss the independent accuracy targets.
+See the [GTK comparison](VERIFICATION.md#private-gtk-3-frontend-comparison),
+[per-process workaround](PLATFORMS.md#gtk-3-queued-input) and
+[language results](VERIFICATION.md#december-19-language-evaluation).
 
 ## Automatic typing
 
@@ -47,7 +58,7 @@ spellings in those cases.
   override ends with the word and never changes saved preferences.
 - **Ctrl+Alt+Z** undoes the last current-word keystroke, conversion or temporary
   override. Its history ends when the word is committed or focus changes.
-- Add names or technical terms under **Preferences → Keep these words literal**.
+- Add names or technical terms in the personal literal words editor in **Preferences**.
 - Addresses, paths, identifiers and contractions are kept literal once their
   identifying punctuation is typed.
 - German and Vietnamese manual modes and custom JSON profiles remain available.
@@ -59,13 +70,13 @@ Enter or Tab finish composition. Application shortcuts retain their normal
 role; the two composition shortcuts above are handled only while applicable.
 Right Alt/AltGr does not trigger those shortcuts.
 
-Everything needed for typing runs locally. No account, network service or
-typing-history collection is required. Optional debug tracing can include
-keystrokes; leave SCHNELLERTYPE_DEBUG unset for normal use.
+Typing and practice run locally without an account or network service.
+The app keeps the unfinished word in memory for composition and discards
+practice at quit. It records no typing history.
 
 ## Standalone French and Spanish
 
-Select **French** or **Spanish** in the Qt Typing page, tray menu, or Fcitx
+Select **French** or **Spanish** in the Windows Languages page, tray menu, or Fcitx
 configuration. Each mode restores common accents using its own offline
 word frequencies. The default backtick compose key lets you enter accents
 explicitly, including French ligatures and Spanish inverted punctuation.
@@ -74,27 +85,47 @@ restoration disabled. See the [key maps and examples](docs/TYPING.md).
 
 ## Desktop interface
 
-The compact terminal-inspired Qt/QML settings interface follows the system appearance.
-**Typing** contains the mode selector and a live practice field using the real
-configured engine. **Preferences** contains Telex/VNI, German rules, French
-and Spanish compose settings, personal literal words and shortcuts.
-**Setup** contains availability, permissions and
-custom-rule recovery. The interface follows the system light/dark appearance
-and supports keyboard navigation.
+The Qt workbench uses the system appearance, Retro Light, Retro Dark or
+System Colors. **Typing** replays raw keys with the real engine and can use
+a preview profile independent of the active capture mode. **Languages**
+finds and selects profiles. **Preferences** holds language settings, personal
+literal words, shortcuts and appearance. If an immediate change such as
+pausing assistance cannot be saved, it still applies to the current session.
+Use **Retry save** before quitting to keep those changes.
 
-The app stays in the tray when its settings window closes. Left-click the tray
-to pause/resume, double-click for settings, and right-click for its menu.
+**Applications** sets optional pass-through and language rules for exact
+Windows executable basenames. **Diagnostics** shows capture status and rule
+files and can save a local redacted report. **About** shows the version,
+source revision and license links.
+
+Personal words and application rules stay in a draft while you switch
+pages. Apply saves the list and asks before removing saved entries.
+If the saved list has changed elsewhere, Apply keeps your draft open.
+Use **Discard changes** to load the updated list before editing again.
+
+On the first launch with an empty profile, the workbench opens in
+**Typing**. **Quick start** explains how to try a mode, change the
+default and reach the shortcuts and capture settings. You can hide
+or reopen the guide without changing a preference.
+
+On later launches the app starts in the tray when available.
+When the tray is available, closing Settings leaves the app running.
+Click the icon to reopen Settings, middle-click to cycle profiles, or
+right-click for the language, pause, resume and quit actions. Without a tray,
+closing the window quits the app.
 Ctrl+Shift cycles the available built-in and custom profiles, then Off.
-Preferences can change or disable that shortcut. Select Automatic to mix all
-three languages within one mode.
+Preferences can change or disable that shortcut. For shortcuts with Alt,
+use left Alt. Right Alt is reserved for AltGr. Select Automatic to mix
+Vietnamese, English and German within one mode.
 
 ## Windows
 
-Use the portable Windows x64 zip: unzip the whole folder, then run
-schnellerTyp-e.exe. A local build is unsigned. Higher-privilege windows and
-applications that reject simulated input require separate compatibility testing.
-The settings/practice window intentionally accepts literal keys; the global
-hook does not transform its own process.
+Extract the whole portable Windows x64 ZIP and run `schnellerTyp-e.exe` as a
+standard user. The workbench can open with `--no-hook --no-tray` for offline
+practice. The capture adapter excludes its own process, higher-integrity
+targets and known native password-style controls. A custom browser or
+toolkit field can lack such metadata. Pause assistance for sensitive typing
+in those apps. See [platform coverage](PLATFORMS.md).
 
 [BUILD.md](BUILD.md) describes the full build prerequisites. For a matching
 MinGW Qt/toolchain build, tools/package-windows-mingw.ps1 assembles a portable
@@ -109,6 +140,11 @@ between English (US) and the native input source, choose a typing mode and
 try it in the practice editor. **Preferences** holds language options and
 literal words. **Applications** lets you set rules for individual apps.
 **Setup** checks the session and exports privacy-preserving diagnostics.
+**Repair setup files** previews the Fcitx toolkit and Chromium changes.
+It backs up existing files beside the originals and verifies the saved
+content. **Undo repair** restores the last repair while the window is
+open, provided the files and backups are unchanged. Neither action
+restarts Fcitx.
 In Automatic mode, **Ctrl+Alt+L** keeps the current word literal and remembers
 its raw spelling. App preferences can choose a mode or literal input for an
 exact client ID. Unsupported saved JSON profiles pass through literally;
@@ -130,8 +166,9 @@ The engine tests require only a C++20 compiler and CMake:
 
 The full desktop app additionally requires Qt 6.4+ and libuiohook. Tests simulate
 the final visible text, including mixed languages, editing, reset boundaries,
-literal words and native composition. The optional Windows scratch-window probe
-checks the real hook/injection path without editing user documents.
+literal words and native composition. The optional Windows scratch-window
+probe checks the real hook and delivery path in an approved scratch environment
+with synthetic text.
 
     src/core/       platform-independent rules, Automatic and composition session
     src/hook/       keyboard capture and legacy native injectors

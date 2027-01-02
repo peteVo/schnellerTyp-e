@@ -1,0 +1,24 @@
+positive	Sie faehrt morgen mit dem Rad.	Sie fährt morgen mit dem Rad.
+positive	Das Kind traegt einen Hut.	Das Kind trägt einen Hut.
+positive	Wir koennen uns setzen.	Wir können uns setzen.
+positive	Sie erzaehlt eine Geschichte.	Sie erzählt eine Geschichte.
+positive	Die Frau laeuft zum Zug.	Die Frau läuft zum Zug.
+positive	Wir muessen jetzt los.	Wir müssen jetzt los.
+positive	Er schlaeft noch eine Stunde.	Er schläft noch eine Stunde.
+positive	Sie schliesst das Fenster.	Sie schließt das Fenster.
+positive	Der Mann gruesst die Kinder.	Der Mann grüßt die Kinder.
+positive	Die Uhr schlaegt zehn.	Die Uhr schlägt zehn.
+literal	The guest meets the host.	The guest meets the host.
+literal	Write the result in laeuft.md now.	Write the result in laeuft.md now.
+literal	Use the URL https://example.net/fahrt here.	Use the URL https://example.net/fahrt here.
+ambiguous	Das Wasser floss ins Tal.	Das Wasser floss ins Tal.
+ambiguous	Der Spieler schoss knapp vorbei.	Der Spieler schoss knapp vorbei.
+ambiguous	Der Hund biss nicht zu.	Der Hund biss nicht zu.
+ambiguous	Die Kinder essen ihr Brot.	Die Kinder essen ihr Brot.
+ambiguous	Ich reise oft mit dem Zug.	Ich reise oft mit dem Zug.
+disabled	Le train est parti sans nous.	Le train est parti sans nous.
+disabled	Ella se queda en casa.	Ella se queda en casa.
+disabled	Le repas se termine tard.	Le repas se termine tard.
+recovery	muede	muede
+recovery	fuehlen	fuehlen
+recovery	erzaehlen	erzaehlen

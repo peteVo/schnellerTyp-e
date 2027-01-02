@@ -1,0 +1,66 @@
+positive	El ensayo empieza el miercoles.	El ensayo empieza el miércoles.
+positive	Los musicos preparan una sorpresa.	Los músicos preparan una sorpresa.
+positive	Quedan dieciseis entradas.	Quedan dieciséis entradas.
+positive	La funcion empieza a las ocho.	La función empieza a las ocho.
+positive	La taquilla cerrara pronto.	La taquilla cerrará pronto.
+positive	El sabado hay un concierto benefico.	El sábado hay un concierto benéfico.
+positive	Buscamos voluntarios para la campana.	Buscamos voluntarios para la campaña.
+positive	El almacen recibe ropa de invierno.	El almacén recibe ropa de invierno.
+positive	Los ninos traen sus juguetes.	Los niños traen sus juguetes.
+positive	La caja contiene lapices.	La caja contiene lápices.
+positive	El equipo cambio los horarios.	El equipo cambió los horarios.
+positive	La tesorera reviso las cuentas.	La tesorera revisó las cuentas.
+positive	El plazo termina manana.	El plazo termina mañana.
+positive	Cada socio recibira una tarjeta.	Cada socio recibirá una tarjeta.
+positive	Aqui tienes el presupuesto.	Aquí tienes el presupuesto.
+positive	El edificio permanecera cerrado.	El edificio permanecerá cerrado.
+positive	La biblioteca ofrece prestamos gratuitos.	La biblioteca ofrece préstamos gratuitos.
+positive	Hay un taller de fotografia.	Hay un taller de fotografía.
+positive	Perdimos la llave del salon.	Perdimos la llave del salón.
+positive	La calefaccion vuelve a funcionar.	La calefacción vuelve a funcionar.
+positive	Necesito el numero de la sala.	Necesito el número de la sala.
+positive	El pastel lleva limon.	El pastel lleva limón.
+positive	Las bebidas estan frias.	Las bebidas están frías.
+positive	Apaga la lampara al salir.	Apaga la lámpara al salir.
+literal	The stage is set for opening night.	The stage is set for opening night.
+literal	Keep a seat by the aisle.	Keep a seat by the aisle.
+literal	We need extra chairs for the choir.	We need extra chairs for the choir.
+literal	The glass case is locked.	The glass case is locked.
+literal	Please send the final agenda.	Please send the final agenda.
+literal	Our annual meeting starts early.	Our annual meeting starts early.
+literal	No cash is kept in this office.	No cash is kept in this office.
+literal	Enter the gross amount before tax.	Enter the gross amount before tax.
+literal	The blue crate goes upstairs.	The blue crate goes upstairs.
+literal	We will meet outside the west entrance.	We will meet outside the west entrance.
+literal	Gate B opens at 18:45.	Gate B opens at 18:45.
+literal	Call the venue after lunch.	Call the venue after lunch.
+literal	See https://example.org/scene/entree?dia=5	See https://example.org/scene/entree?dia=5
+literal	Email buero+scene@example.org	Email buero+scene@example.org
+literal	Open ./theatre/resume_espana.txt	Open ./theatre/resume_espana.txt
+literal	Set stage_fuer_alle = true	Set stage_fuer_alle = true
+literal	Use --numero-de-sala=12	Use --numero-de-sala=12
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Save C:\tickets\maerz\entree.csv	Save C:\tickets\maerz\entree.csv
+ambiguous	Esta sala es grande.	Esta sala es grande.
+ambiguous	El coro canta hoy.	El coro canta hoy.
+ambiguous	Mi entrada es verde.	Mi entrada es verde.
+ambiguous	Si quieres puedes venir.	Si quieres puedes venir.
+ambiguous	La lista dice tres.	La lista dice tres.
+ambiguous	El cambio llega pronto.	El cambio llega pronto.
+ambiguous	Tu asiento queda libre.	Tu asiento queda libre.
+ambiguous	Solo quedan dos sillas.	Solo quedan dos sillas.
+ambiguous	La cola llega a la calle.	La cola llega a la calle.
+ambiguous	Te espero en el patio.	Te espero en el patio.
+disabled	Die Probe beginnt um zwoelf.	Die Probe beginnt um zwoelf.
+disabled	Die Schueler proben ein neues Stueck.	Die Schueler proben ein neues Stueck.
+disabled	Bitte waehlen Sie zwei Plaetze.	Bitte waehlen Sie zwei Plaetze.
+disabled	Der Eintritt ist fuer Kinder frei.	Der Eintritt ist fuer Kinder frei.
+disabled	Der Vorverkauf laeuft bis Freitag.	Der Vorverkauf laeuft bis Freitag.
+disabled	Die Buehne ist schon aufgebaut.	Die Buehne ist schon aufgebaut.
+recovery	Badge miercoles	Badge miercoles
+recovery	Program musica	Program musica
+recovery	Code funcion	Code funcion
+recovery	Ticket sabado	Ticket sabado
+recovery	Tag direccion	Tag direccion
+recovery	Label pequeno	Label pequeno

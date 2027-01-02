@@ -37,10 +37,10 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure     # runs the engine tests
 ```
 
-`ctest` exercises the German and Vietnamese engines with about a hundred
-keystroke sequences. It needs no display server and no keyboard hook, because
-the rule engines are deliberately free of Qt and of OS calls — which makes them
-the part of the program you can actually test.
+The core suites replay deterministic synthetic typing and need no display
+server or hook. A desktop build also enables native settings tests and
+isolated Qt smoke. Set `SCHNELLERTYPE_BUILD_APP=OFF` for the Qt-independent
+core build.
 
 Useful options:
 
@@ -54,6 +54,12 @@ Useful options:
 
 ## Windows
 
+Use matching x64 Qt, compiler and libuiohook ABIs in separate directories.
+See the [MinGW](RELEASE.md#local-windows-070-candidate) and
+[MSVC](RELEASE.md#separate-msvc-candidate) candidate procedures for a local
+build, isolated package verification and rollback. The instructions below
+cover MSVC development builds.
+
 ### 1. Prerequisites
 
 Install **Visual Studio 2022 or newer** with the "Desktop development with C++"
@@ -66,14 +72,17 @@ source once. It needs nothing but the compiler on Windows (it links only
 `Advapi32`):
 
 ```powershell
-git clone https://github.com/kwhat/libuiohook.git C:\src\libuiohook
-cmake -S C:\src\libuiohook -B C:\src\libuiohook\build-x64 -A x64 ^
+git clone --branch 1.2.2 https://github.com/kwhat/libuiohook.git C:\src\libuiohook
+git -C C:\src\libuiohook rev-parse HEAD
+cmake -S C:\src\libuiohook -B C:\src\libuiohook\build-x64 -A x64 `
       -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=C:\libs\uiohook
 cmake --build C:\src\libuiohook\build-x64 --config Release
 cmake --install C:\src\libuiohook\build-x64 --config Release
 ```
 
-That leaves `C:\libs\uiohook\include\uiohook.h`, `lib\uiohook.lib` and
+The campaign checks for source commit
+`23acecfe207f8a8b5161bec97a8a6fd6ad0aea88`. That leaves
+`C:\libs\uiohook\include\uiohook.h`, `lib\uiohook.lib` and
 `bin\uiohook.dll`.
 
 **Pass `-A x64` explicitly.** Otherwise the architecture depends on which
@@ -87,11 +96,12 @@ need to redo it.
 ### 2. Configure and build
 
 ```powershell
-cmake -B build -G Ninja ^
-      -DCMAKE_BUILD_TYPE=Release ^
-      -DCMAKE_PREFIX_PATH=C:/Qt/6.8.2/msvc2022_64 ^
+cmake -S . -B build-msvc -G Ninja `
+      -DCMAKE_BUILD_TYPE=Release `
+      -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64 `
       -DUIOHOOK_ROOT=C:/libs/uiohook
-cmake --build build --parallel
+cmake --build build-msvc --parallel
+ctest --test-dir build-msvc --output-on-failure
 ```
 
 Run this from a **Developer PowerShell for VS** so the MSVC toolchain is on the
@@ -103,30 +113,29 @@ The build copies `uiohook.dll` next to the executable automatically.
 ### 3. Make it runnable outside the build tree
 
 ```powershell
-C:\Qt\6.8.2\msvc2022_64\bin\windeployqt.exe --qmldir qml build\schnellerTyp-e.exe
+& 'C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe' --release --qmldir qml build-msvc\schnellerTyp-e.exe
 ```
 
-`build\schnellerTyp-e.exe` is now self-contained.
+Keep the executable and deployed DLLs, Qt plugins and QML modules together.
+Test the extracted folder with no developer Qt on PATH before sharing it.
 
 ### 4. Permissions and platform notes
 
 - **No permission prompt.** The low-level keyboard hook (`SetWindowsHookEx`
   with `WH_KEYBOARD_LL`) and `SendInput` both work for a normal user account.
-- **Elevated windows are off limits.** User Interface Privilege Isolation stops
-  a normal-integrity process from sending input to an elevated one. If you want
-  schnellerTyp-e to work inside an elevated Command Prompt or an installer,
-  run schnellerTyp-e elevated too. The status pane says so as well.
-- **Games and remote desktop clients** that read raw input (`WM_INPUT`,
-  DirectInput) ignore synthesised keystrokes by design. Nothing can be done
-  about that from user space.
-- **Toolset mixing is fine.** MSVC v140 through v145 (VS 2015 → VS 2026) are
-  binary compatible, so a Qt built for `msvc2022_64` links happily against a
-  VS 2026 build — the linker just has to be the newer of the two, which it is.
-- **Antivirus.** A program that installs a global keyboard hook looks exactly
-  like a keylogger to heuristic scanners. Expect to whitelist the binary, and
-  sign it if you distribute it.
-- **Start with Windows:** put a shortcut in
-  `shell:startup` (`Win+R` → `shell:startup`).
+- **Elevated windows and ambiguous targets.** The app checks foreground and
+  focused control identity and delivers only at standard user integrity or
+  lower. UIPI and the Windows secure desktop also restrict delivery.
+- **Sensitive fields.** The hook bypasses native Edit and RichEdit controls
+  marked with the password style. Custom browser and toolkit password fields can
+  share the same native window as ordinary fields. Pause assistance before
+  entering sensitive text in those apps.
+- **Raw input and remote clients.** These clients can handle simulated input
+  differently. Use dedicated scratch fields to verify any supported path.
+- **Portable startup.** The ZIP is unsigned. Verify its checksum from your
+  trusted copy and leave Windows protection enabled. Launch with
+  `--no-hook --no-tray` to open the settings and practice without capture.
+  Packaging does not add a startup entry.
 
 ---
 
@@ -326,39 +335,45 @@ adapter can process input twice; use only one backend for a typing session.
 
 ### The X11 limitation worth knowing about
 
-On Windows and macOS the hook **suppresses** the keystroke: the application
-never sees the `e` of `ue`, it only ever receives `ü`.
+The legacy X11 path uses `XRecord` to observe keystrokes the editor has
+already received. A replacement needs an extra Backspace and can race the
+next keystroke. Earlier X11 tests observed dropped characters at around
+50 ms per keystroke. That measurement does not establish a safe input rate.
 
-X11 cannot do that. `XRecord` is an observer; by the time schnellerTyp-e is told
-about a key, the focused window already has it. So on X11 the app lets the key
-through and then erases it: every edit sends one extra backspace. The visible
-result is identical, but the edit is now *racing* the next keystroke.
-
-Measured on this codebase, the X11 path is reliable up to about one keystroke
-every 60 ms — roughly 200 words per minute, well above sustained human typing —
-and starts dropping characters at around 50 ms. Windows and macOS have no such
-ceiling because nothing is racing. If you type Vietnamese at 240 WPM, use one of
-those two, or an X11 session with a native IME.
+The Windows hook can suppress a handled key and queue the replacement.
+Focus changes, modifiers, editor behavior and delivery errors still matter.
+The native Linux adapter has a separate [GTK ordering issue](VERIFICATION.md#queued-gtk-shortcut-reproduction).
+Core processing benchmarks exclude keyboard delivery on every platform.
 
 ---
 
 ## Using it
 
-**The tray icon** shows the active profile: `DE`, `VN`, `FR`… or `OFF`.
-Select **French** or **Spanish** in **Typing** and try the displayed sample.
-Use **Preferences** in that mode to change its compose prefix or disable
-lexical restoration. The [typing guide](docs/TYPING.md) lists the keys.
+**The tray icon** shows the default profile badge or `OFF` when paused
+or capture is stopped. A per-application override can differ from the badge.
+Use **Typing** to preview French or Spanish. To change the default,
+select the mode in **Languages** and choose **Use for typing**.
+Use **Preferences** to change its compose prefix or disable lexical
+restoration. The [typing guide](docs/TYPING.md) lists the keys.
 
 | Action | Result |
 |---|---|
-| Left click | Pause / resume |
+| Left click | Open settings |
 | Middle click | Next language |
 | Ctrl + Shift | Next language, or Off (see below) |
 | Double click | Open settings |
-| Right click | Menu: settings, enable, language, reload rules, config folder, quit |
+| Right click | Menu: capture status, settings, pause/resume, grouped modes, reload rules, config folder, quit |
 
-Closing the settings window does not quit the app; use the tray menu or the
-Quit button.
+Closing settings hides the window if the tray is available. The tray menu
+and the Quit button exit the app. Without the tray, closing settings exits.
+
+On Windows, **Applications** accepts exact executable names such as
+`editor.exe`. Matching ignores case. A rule chooses a mode or passes input
+through for that executable. An identified application without a rule uses
+the default profile. With rules configured, capture leaves input unchanged
+when the focused executable cannot be identified. Names are entered manually
+and stored locally. Rules use basenames, so executables with the same basename
+share a rule. Linux settings use Fcitx application IDs.
 
 ### The keyboard shortcut
 
@@ -378,20 +393,21 @@ profile.
 It fires on **release**, and any other key pressed while the modifiers are down
 cancels it. That is what lets it coexist with the shortcuts you already use:
 Ctrl+Shift+T reopens your browser tab exactly as before, because the `T`
-stands the chord down on its way through. Left and right modifiers are
-interchangeable.
+stands the chord down on its way through. On Windows, use left Alt for
+shortcuts. The hook reserves right Alt for AltGr.
 
-Settings → Language offers **Ctrl + Shift**, **Ctrl + Alt**, **Alt + Shift** or
+Preferences → Shortcuts offers **Ctrl + Shift**, **Ctrl + Alt**, **Alt + Shift** or
 **No shortcut**. On macOS these read Control, Option and Shift. Pick a different
 one if something else on your system already claims a bare modifier tap — some
 Windows installations use Ctrl+Shift to switch keyboard layouts, under
 *Settings → Time & language → Typing → Advanced keyboard settings → Input
 language hot keys*.
 
-If the chord seems dead, the log says whether it fired at all: look for
-`shortcut: cycled to …` in `schnellerTyp-e.log` (the settings window shows the
-folder). A line there with nothing happening on screen is a different problem
-from no line at all.
+If the chord seems inactive, check capture status in Diagnostics and observe
+the selected mode in the workbench. The local `schnellerTyp-e.log` records
+startup stages, Qt warning levels and crash locations. It omits shortcut
+activity, custom profile names and Qt message bodies. The diagnostic export
+is a separate, redacted report. Keep local crash logs private.
 
 ### German
 
@@ -456,7 +472,8 @@ Both methods support:
 
 ## Extending it without a compiler
 
-Settings → Custom rules → **Open config folder**. You get:
+Choose **Open config folder** under **Custom rules** in **Diagnostics**.
+The folder contains the following items.
 
 ```
 rules/       *.json  — extra languages and text expansions
@@ -505,9 +522,10 @@ they all work from the engine descriptor and its string id.
 
 ## Troubleshooting
 
-**"Keyboard hook failed to start" on Windows.** Another program already owns a
-low-level keyboard hook and refuses to chain. Common culprits: other IMEs,
-macro tools, some gaming overlays.
+**Keyboard hook failed to start on Windows.** Check capture status in
+Diagnostics. Quit duplicate instances, confirm the complete package is
+extracted and retry as a standard user. A startup failure alone does not
+identify a conflicting program. Keep Windows protections enabled.
 
 **Nothing happens on macOS even though Accessibility is on.** Either you
 rebuilt the app after granting it (see the rebuild trap above) or the focused
@@ -525,6 +543,8 @@ physical keyboard: add a layout override, as above.
 `german-exceptions.txt` under `ss:`, or turn the rule off. The list ships with
 the common cases but no list is complete.
 
-**It ate a keystroke.** Set `SCHNELLERTYPE_DEBUG=1` and run from a terminal:
-every keystroke, and every edit the engine emits, is traced to stderr. That is
-the tool that found the two hardest bugs in this codebase.
+**It missed or repeated a keystroke.** Use the Typing laboratory to check the
+mode with synthetic text. Windows delivery testing uses the dedicated hook
+probe on a private scratch window. On Linux, use the private desktop
+verification harness with `--trace-input`. The app does not trace your keys
+or replacement text.

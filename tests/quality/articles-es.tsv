@@ -1,0 +1,23 @@
+positive	Vamos al jardin antes de comer.	Vamos al jardín antes de comer.
+positive	La luz del salon se apaga.	La luz del salón se apaga.
+positive	Voy al medico con mi hermana.	Voy al médico con mi hermana.
+positive	La puerta del almacen se abre.	La puerta del almacén se abre.
+positive	El agua del rio corre deprisa.	El agua del río corre deprisa.
+positive	Tiene miedo al oceano.	Tiene miedo al océano.
+positive	La mesa del comedor es de marmol.	La mesa del comedor es de mármol.
+positive	El precio del petroleo aumenta.	El precio del petróleo aumenta.
+positive	Las calles del pais son largas.	Las calles del país son largas.
+positive	Estamos al final del capitulo.	Estamos al final del capítulo.
+literal	The artist signed the album cover.	The artist signed the album cover.
+literal	El contenido del fichero es nino.txt hoy.	El contenido del fichero es nino.txt hoy.
+literal	Ask Al to print the label.	Ask Al to print the label.
+ambiguous	El nombre del autor aparece al final.	El nombre del autor aparece al final.
+ambiguous	El resultado del partido fue justo.	El resultado del partido fue justo.
+ambiguous	El vuelo sale al amanecer.	El vuelo sale al amanecer.
+ambiguous	Mira al otro lado de la calle.	Mira al otro lado de la calle.
+disabled	Le menu du jour est ici.	Le menu du jour est ici.
+disabled	Je vais au centre demain.	Je vais au centre demain.
+disabled	Wir warten am Bahnhof.	Wir warten am Bahnhof.
+disabled	La gare est au bout du chemin.	La gare est au bout du chemin.
+recovery	maquinas	maquinas
+recovery	oceanos	oceanos

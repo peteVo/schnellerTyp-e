@@ -32,6 +32,11 @@ bool bypass(const fcitx::CapabilityFlags &flags)
         || flags.test(fcitx::CapabilityFlag::Disable);
 }
 
+bool bypass(fcitx::InputContext *ic, const ContextState &context)
+{
+    return context.pendingBypass || bypass(ic->capabilityFlags());
+}
+
 KeyEvent toCoreKey(const fcitx::KeyEvent &event)
 {
     const auto &key = event.key();
@@ -145,7 +150,9 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::FocusOutEvent &>(baseEvent);
-            // Fcitx has already committed client preedit before this event.
+            // The client or Fcitx already owns the focus-out commit.
+            if (auto* context = state(event.inputContext()))
+                context->reloadPending = false;
             discard(event.inputContext());
         });
     capabilityHandler_ = instance_->watchEvent(
@@ -153,16 +160,24 @@ Engine::Engine(fcitx::Instance *instance) : instance_(instance)
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::CapabilityAboutToChangeEvent &>(baseEvent);
-            if (bypass(event.newFlags()))
+            if (bypass(event.newFlags())) {
+                // Fcitx still exposes the old flags during this event.
+                // Clearing preedit may synchronously deliver another key.
+                if (auto *context = state(event.inputContext()))
+                    ++context->pendingBypass;
                 discard(event.inputContext());
+            }
         });
     capabilityChangedHandler_ = instance_->watchEvent(
         fcitx::EventType::InputContextCapabilityChanged,
         fcitx::EventWatcherPhase::PreInputMethod,
         [this](fcitx::Event &baseEvent) {
             auto &event = static_cast<fcitx::CapabilityChangedEvent &>(baseEvent);
-            if (bypass(event.newFlags()))
+            if (bypass(event.newFlags())) {
+                if (auto *context = state(event.inputContext()); context && context->pendingBypass)
+                    --context->pendingBypass;
                 discard(event.inputContext());
+            }
             statusAction_->update(event.inputContext());
             event.inputContext()->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
         });
@@ -178,8 +193,9 @@ const fcitx::Configuration *Engine::getSubConfig(const std::string& path) const
 {
     if (path != "application")
         return nullptr;
-    const auto* context = instance_->mostRecentInputContext();
-    applicationInfo_.program.setValue(context && !bypass(context->capabilityFlags()) ? context->program() : "");
+    auto* context = instance_->mostRecentInputContext();
+    const auto* current = state(context);
+    applicationInfo_.program.setValue(current && !bypass(context, *current) ? context->program() : "");
     return &applicationInfo_;
 }
 
@@ -187,8 +203,12 @@ void Engine::setConfig(const fcitx::RawConfig &config)
 {
     // Configuration::load resets invalid options to defaults. Reject malformed
     // app maps before loading so a typo cannot silently erase saved preferences.
-    if (const auto apps = config.get("ApplicationModes"); apps && !parseApplicationModes(apps->value()))
-        return;
+    std::optional<EngineOptions> updatedApplications;
+    if (const auto apps = config.get("ApplicationModes")) {
+        updatedApplications = parseApplicationModes(apps->value());
+        if (!updatedApplications || !Settings::serializeApplicationModes(Settings{}.applicationModes()))
+            return;
+    }
     Mode mode;
     if (const auto value = config.get("Mode"); value && !unmarshallOption(mode, *value, false))
         return;
@@ -198,21 +218,14 @@ void Engine::setConfig(const fcitx::RawConfig &config)
             return;
     config_.readSettings();
     config_.load(config, true);
-    config_.writeSettings();
+    config_.writeSettings(updatedApplications);
     refreshContexts();
 }
 
 void Engine::refreshContexts()
 {
     instance_->inputContextManager().foreach([this](fcitx::InputContext *ic) {
-        auto *contextState = state(ic);
-        if (contextState && contextState->session) {
-            if (bypass(ic->capabilityFlags()))
-                discard(ic);
-            else
-                finish(ic);
-            configureContext(ic, *contextState);
-        }
+        endSession(ic, true);
         return true;
     });
 }
@@ -229,6 +242,8 @@ Engine::~Engine()
 
 void Engine::configureContext(fcitx::InputContext *ic, ContextState& contextState)
 {
+    contextState.reloadPending = false;
+    ++contextState.revision;
     Settings settings;
     contextState.mode = settings.enabled() ? settings.nativeLanguageId(ic->program()).toStdString() : "off";
     if (!Settings::isNativeMode(contextState.mode)
@@ -256,7 +271,7 @@ std::string Engine::statusText(fcitx::InputContext *ic) const
     auto *context = state(ic);
     if (!context || !context->session)
         return "Inactive";
-    if (bypass(ic->capabilityFlags()))
+    if (bypass(ic, *context))
         return "Sensitive or disabled field — literal input";
     if (context->mode == "off") return "Paused";
     if (context->mode == "literal") return "Literal for this application";
@@ -277,7 +292,7 @@ std::string Engine::subModeLabelImpl(const fcitx::InputMethodEntry&, fcitx::Inpu
 {
     auto *context = state(&ic);
     if (!context || context->mode == "off") return "OFF";
-    if (bypass(ic.capabilityFlags()) || context->mode == "literal") return "RAW";
+    if (bypass(&ic, *context) || context->mode == "literal") return "RAW";
     if (context->mode == "unsupported") return "!";
     if (const auto* profile = automaticProfile(context->mode)) {
         if (profile->includes(AutoLanguage::Vietnamese) && context->session && context->session->vietnameseOverride())
@@ -291,16 +306,16 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 {
     auto *context = state(ic);
     if (!context || !context->hasPreedit || !context->session || !automaticProfile(context->mode)
-        || bypass(ic->capabilityFlags()))
+        || bypass(ic, *context))
         return false;
     const auto raw = context->session->literalWord();
     if (raw.empty()) return false;
     Settings settings;
     if (!settings.addLiteralWord(QString::fromStdString(unicode::toUtf8(raw))))
         return false;
+    ++context->revision;
     context->session->reset();
-    ic->commitString(unicode::toUtf8(raw));
-    clearPreedit(ic, *context);
+    commit(ic, *context, raw);
     refreshContexts();
     return true;
 }
@@ -308,7 +323,7 @@ bool Engine::learnCurrentWord(fcitx::InputContext *ic)
 bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
 {
     auto* context = state(ic);
-    if (!context || !context->session || bypass(ic->capabilityFlags()))
+    if (!context || !context->session || bypass(ic, *context))
         return false;
     const auto* profile = automaticProfile(context->mode);
     const bool supported = command == KeyKind::ForceVietnamese
@@ -317,9 +332,10 @@ bool Engine::wordCommand(fcitx::InputContext *ic, KeyKind command)
     if (!supported)
         return false;
     const auto result = context->session->processKey(KeyEvent::of(command));
-    applyResult(ic, *context, result);
-    statusAction_->update(ic);
-    ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
+    if (applyResult(ic, *context, result)) {
+        statusAction_->update(ic);
+        ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
+    }
     return result.handled;
 }
 
@@ -331,23 +347,45 @@ ContextState *Engine::state(fcitx::InputContext *ic) const
 void Engine::showPreedit(fcitx::InputContext *ic, ContextState &contextState,
                          const std::u32string &text, std::size_t cursor)
 {
-    contextState.hasPreedit = true;
     fcitx::Text preedit(unicode::toUtf8(text));
     preedit.setCursor(static_cast<int>(unicode::toUtf8(std::u32string_view(text).substr(0, cursor)).size()));
     ic->inputPanel().setClientPreedit(preedit);
-    ic->updatePreedit();
     contextState.hasPreedit = !text.empty();
+    ic->updatePreedit();
 }
 
-void Engine::applyResult(fcitx::InputContext *ic, ContextState& context, const CompositionSession::Result& result)
+bool Engine::applyResult(fcitx::InputContext *ic, ContextState& context, const CompositionSession::Result& result)
 {
+    if (!result.commit && !result.handled)
+        return true;
+    auto owner = ic->watch();
+    const auto revision = ++context.revision;
     if (result.commit) {
-        // Keep commit and preedit clearing in this order for fast Wayland input.
-        if (!result.text.empty()) ic->commitString(unicode::toUtf8(result.text));
-        clearPreedit(ic, context);
-    } else if (result.handled) {
+        commit(ic, context, result.text);
+    } else {
         showPreedit(ic, context, result.text, result.cursor);
     }
+    return owner.get() && context.revision == revision;
+}
+
+void Engine::commit(fcitx::InputContext *ic, ContextState &context, std::u32string_view text)
+{
+    // Insertion can synchronously move focus. Clients which commit their
+    // own preedit on focus loss must retire it before the insertion.
+    // Preserve commit-before-clear delivery for server-owned preedit.
+    auto owner = ic->watch();
+    const auto revision = context.revision;
+    const bool clientCommits = ic->capabilityFlags().test(fcitx::CapabilityFlag::ClientUnfocusCommit);
+    if (clientCommits) {
+        const bool focused = ic->hasFocus();
+        clearPreedit(ic, context);
+        if (!owner.get() || context.revision != revision || (focused && !ic->hasFocus()))
+            return;
+    }
+    if (!text.empty() && !bypass(ic, context))
+        ic->commitString(unicode::toUtf8(text));
+    if (!clientCommits && owner.get() && context.revision == revision)
+        clearPreedit(ic, context);
 }
 
 void Engine::clearPreedit(fcitx::InputContext *ic, ContextState &contextState)
@@ -359,19 +397,30 @@ void Engine::clearPreedit(fcitx::InputContext *ic, ContextState &contextState)
     ic->updatePreedit();
 }
 
-void Engine::finish(fcitx::InputContext *ic) noexcept
+void Engine::endSession(fcitx::InputContext *ic, bool reload) noexcept
 {
+    auto owner = ic->watch();
     try {
         auto *contextState = state(ic);
-        if (!contextState || !contextState->session)
+        if (!contextState || (reload && !contextState->session))
             return;
-
-        auto result = contextState->session->finish();
-        if (result.commit && !result.text.empty())
-            ic->commitString(unicode::toUtf8(result.text));
-        clearPreedit(ic, *contextState);
+        // A callback must not type into the retiring session or destroy
+        // a replacement session when the old commit returns.
+        ++contextState->revision;
+        contextState->reloadPending = reload;
+        auto session = std::move(contextState->session);
+        if (!session || bypass(ic, *contextState))
+            clearPreedit(ic, *contextState);
+        else
+            commit(ic, *contextState, session->finish().text);
+        // A reset during clear invalidates the insertion but the same
+        // field still needs the new settings. Activation, deactivation
+        // and focus loss each supersede this request.
+        if (reload && owner.get() && contextState->reloadPending)
+            configureContext(ic, *contextState);
     } catch (...) {
-        discard(ic);
+        if (owner.get())
+            discard(ic);
     }
 }
 
@@ -385,6 +434,7 @@ void Engine::discard(fcitx::InputContext *ic) noexcept
     }
     if (!contextState)
         return;
+    ++contextState->revision;
     if (contextState->session) {
         try {
             contextState->session->reset();
@@ -418,14 +468,7 @@ void Engine::activate(const fcitx::InputMethodEntry &, fcitx::InputContextEvent 
 
 void Engine::deactivate(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event)
 {
-    auto *ic = event.inputContext();
-    finish(ic);
-    try {
-        if (auto *contextState = state(ic))
-            contextState->session.reset();
-    } catch (...) {
-        discard(ic);
-    }
+    endSession(event.inputContext(), false);
 }
 
 void Engine::reset(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event)
@@ -443,7 +486,7 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         auto *contextState = state(ic);
         if (!contextState || !contextState->session)
             return;
-        if (bypass(ic->capabilityFlags()) || contextState->mode == "off"
+        if (bypass(ic, *contextState) || contextState->mode == "off"
             || contextState->mode == "literal" || contextState->mode == "unsupported") {
             discard(ic);
             return;
@@ -457,8 +500,15 @@ void Engine::keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event)
         }
         const bool wasForced = contextState->session->vietnameseOverride();
         auto result = contextState->session->processKey(key);
-        applyResult(ic, *contextState, result);
-        if (wasForced != contextState->session->vietnameseOverride()) {
+        // A frontend can replay a forwarded key after later input. Deliver
+        // resolved AltGr text in the same commit as any pending word.
+        if (result.commit && !result.handled
+            && key.kind == KeyKind::Character && key.altGr && !key.isChord()) {
+            result.text.push_back(key.character);
+            result.handled = true;
+        }
+        const bool changed = wasForced != contextState->session->vietnameseOverride();
+        if (applyResult(ic, *contextState, result) && changed) {
             statusAction_->update(ic);
             ic->updateUserInterface(fcitx::UserInterfaceComponent::StatusArea);
         }

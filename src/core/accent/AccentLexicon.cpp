@@ -101,7 +101,7 @@ bool Candidates::confident() const noexcept
     return accentScore >= 325 && accentScore - std::max(rawScore, runnerUp) >= 85;
 }
 
-Candidates lookup(Language language, std::u32string_view ascii) noexcept
+Candidates lookup(Language language, std::u32string_view ascii, bool includeContext) noexcept
 {
     if (ascii.empty() || ascii.size() > MaxWordLength)
         return {};
@@ -112,12 +112,15 @@ Candidates lookup(Language language, std::u32string_view ascii) noexcept
         buffer[index] = static_cast<char>(unicode::toLowerAscii(ascii[index]));
     }
     const std::string_view key(buffer.data(), ascii.size());
-    const auto words = dictionary(language);
-    auto entry = std::lower_bound(words.begin(), words.end(), key,
-                                  [](const AccentEntry& word, std::string_view value) {
-                                      return word.key < value;
-                                  });
+    auto words = dictionary(language);
+    auto entry = std::ranges::lower_bound(words, key, {}, &AccentEntry::key);
     Candidates result;
+    if (includeContext && (entry == words.end() || entry->key != key)) {
+        words = language == Language::French ? std::span<const AccentEntry>(kFrenchContextWords)
+                                             : std::span<const AccentEntry>(kSpanishContextWords);
+        entry = std::ranges::lower_bound(words, key, {}, &AccentEntry::key);
+        result.contextOnly = entry != words.end() && entry->key == key;
+    }
     if (entry == words.end() || entry->key != key)
         return result;
     if (entry->spelling.empty()) {
@@ -139,6 +142,29 @@ Candidates lookup(Language language, std::u32string_view ascii) noexcept
 std::size_t foldedWidth(char32_t character) noexcept
 {
     return character == U'œ' || character == U'Œ' || character == U'æ' || character == U'Æ' ? 2 : 1;
+}
+
+int spellingScore(Language language, std::u32string_view lowercase)
+{
+    if (lowercase.empty() || lowercase.size() > MaxWordLength)
+        return 0;
+    std::u32string folded;
+    for (const auto c : lowercase) {
+        if (unicode::isAsciiAlpha(c)) {
+            folded.push_back(c);
+        } else if (const auto* mark = byAccent(c)) {
+            folded.push_back(mark->base);
+            if (foldedWidth(c) == 2)
+                folded.push_back(U'e');
+        } else {
+            return 0;
+        }
+    }
+    const auto forms = lookup(language, folded);
+    const auto spelling = unicode::toUtf8(lowercase);
+    if (forms.accented == spelling)
+        return forms.accentScore;
+    return forms.runnerUpSpelling == spelling ? forms.runnerUp : 0;
 }
 
 bool isAccentLetter(char32_t character) noexcept

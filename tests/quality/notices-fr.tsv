@@ -1,0 +1,66 @@
+positive	La repetition commence a midi.	La répétition commence à midi.
+positive	Les eleves preparent une exposition.	Les élèves préparent une exposition.
+positive	Veuillez reserver deux sieges.	Veuillez réserver deux sièges.
+positive	L'entree est gratuite dimanche.	L'entrée est gratuite dimanche.
+positive	Le guichet ferme apres le spectacle.	Le guichet ferme après le spectacle.
+positive	Le cheque est deja signe.	Le chèque est déjà signé.
+positive	Nous cherchons des benevoles.	Nous cherchons des bénévoles.
+positive	Les dons sont repartis entre les ecoles.	Les dons sont répartis entre les écoles.
+positive	Deposez les jouets pres du sapin.	Déposez les jouets près du sapin.
+positive	Cette boite contient du the.	Cette boîte contient du thé.
+positive	L'equipe a change le programme.	L'équipe a changé le programme.
+positive	Le tresorier verifie les factures.	Le trésorier vérifie les factures.
+positive	Le delai de reponse est tres court.	Le délai de réponse est très court.
+positive	Chaque adherent recoit un badge.	Chaque adhérent reçoit un badge.
+positive	Voici le detail des depenses.	Voici le détail des dépenses.
+positive	Le batiment reste ferme demain.	Le bâtiment reste fermé demain.
+positive	La bibliotheque prete des outils.	La bibliothèque prête des outils.
+positive	Un atelier de couture est prevu.	Un atelier de couture est prévu.
+positive	La cle du placard a disparu.	La clé du placard a disparu.
+positive	La chaudiere fonctionne a nouveau.	La chaudière fonctionne à nouveau.
+positive	Quel est le numero de la salle ?	Quel est le numéro de la salle ?
+positive	Le gateau contient des amandes.	Le gâteau contient des amandes.
+positive	Les crepes sont pretes.	Les crêpes sont prêtes.
+positive	Pensez a eteindre les lumieres.	Pensez à éteindre les lumières.
+literal	The stage is set for opening night.	The stage is set for opening night.
+literal	Keep a seat by the aisle.	Keep a seat by the aisle.
+literal	We need extra chairs for the choir.	We need extra chairs for the choir.
+literal	The glass case is locked.	The glass case is locked.
+literal	Please send the final agenda.	Please send the final agenda.
+literal	Our annual meeting starts early.	Our annual meeting starts early.
+literal	No cash is kept in this office.	No cash is kept in this office.
+literal	Enter the gross amount before tax.	Enter the gross amount before tax.
+literal	The blue crate goes upstairs.	The blue crate goes upstairs.
+literal	We will meet outside the west entrance.	We will meet outside the west entrance.
+literal	Gate B opens at 18:45.	Gate B opens at 18:45.
+literal	Call the venue after lunch.	Call the venue after lunch.
+literal	See https://example.org/scene/entree?dia=5	See https://example.org/scene/entree?dia=5
+literal	Email buero+scene@example.org	Email buero+scene@example.org
+literal	Open ./theatre/resume_espana.txt	Open ./theatre/resume_espana.txt
+literal	Set stage_fuer_alle = true	Set stage_fuer_alle = true
+literal	Use --numero-de-sala=12	Use --numero-de-sala=12
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Save C:\tickets\maerz\entree.csv	Save C:\tickets\maerz\entree.csv
+ambiguous	Le chef a son billet.	Le chef a son billet.
+ambiguous	Elle compte les places.	Elle compte les places.
+ambiguous	La marche reste libre.	La marche reste libre.
+ambiguous	Le chant commence ici.	Le chant commence ici.
+ambiguous	Le groupe change de salle.	Le groupe change de salle.
+ambiguous	Il livre les affiches.	Il livre les affiches.
+ambiguous	Cette place est pour vous.	Cette place est pour vous.
+ambiguous	La pause dure dix minutes.	La pause dure dix minutes.
+ambiguous	Il ferme la porte.	Il ferme la porte.
+ambiguous	Le guide reste en bas.	Le guide reste en bas.
+disabled	El ensayo empieza el miercoles.	El ensayo empieza el miercoles.
+disabled	Los musicos preparan una sorpresa.	Los musicos preparan una sorpresa.
+disabled	Quedan dieciseis entradas.	Quedan dieciseis entradas.
+disabled	La funcion empieza a las ocho.	La funcion empieza a las ocho.
+disabled	La taquilla cerrara pronto.	La taquilla cerrara pronto.
+disabled	El sabado hay un concierto benefico.	El sabado hay un concierto benefico.
+recovery	Badge ecole	Badge ecole
+recovery	Program fete	Program fete
+recovery	Code theatre	Code theatre
+recovery	Ticket entree	Ticket entree
+recovery	Tag lumiere	Tag lumiere
+recovery	Label eleve	Label eleve

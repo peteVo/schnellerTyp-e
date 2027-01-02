@@ -16,6 +16,4 @@ struct SetupReport {
     QJsonObject toJson() const;
 };
 SetupReport collectSetupReport();
-// Only the caller-supplied config directory is changed; existing files are backed up.
-bool repairSetupFiles(const QString& configDirectory, QString& message);
 } // namespace st::fcitx5

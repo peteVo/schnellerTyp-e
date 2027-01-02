@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "platform/fcitx5/SetupChecks.hpp"
+#include "platform/fcitx5/SetupRepair.hpp"
 #include "app/Settings.hpp"
 #include <QCoreApplication>
 #include <QDir>
@@ -54,7 +55,8 @@ int main(int argc, char** argv)
     const QByteArray oldFlags = "# existing flags\n--force-device-scale-factor=1.2\n--ozone-platform=wayland\n--gtk-version=3\n--enable-wayland-ime\n";
     check("fixture files created", write(env, oldEnv) && write(flags, oldFlags));
     QString message;
-    check("setup repair succeeds", st::fcitx5::repairSetupFiles(root, message));
+    st::fcitx5::SetupRepair repair;
+    check("setup repair succeeds", repair.apply(root, message));
     check("environment preserves unrelated content", read(env) == "# user settings\nOTHER=keep-me\nGTK_IM_MODULE=fcitx\nQT_IM_MODULE=fcitx\n");
     check("flags preserve unrelated content", read(flags) == "# existing flags\n--force-device-scale-factor=1.2\n--ozone-platform=x11\n--gtk-version=4\n");
     const auto envBackups = QDir(root + QStringLiteral("/environment.d")).entryList({QStringLiteral("*.bak.*")}, QDir::Files);
@@ -63,19 +65,19 @@ int main(int argc, char** argv)
           && read(QDir(root + QStringLiteral("/environment.d")).filePath(envBackups.first())) == oldEnv
           && read(QDir(root).filePath(flagBackups.first())) == oldFlags);
     const auto repaired = read(flags);
-    check("repeat repair preserves content", st::fcitx5::repairSetupFiles(root, message) && read(flags) == repaired);
+    check("repeat repair preserves content", repair.apply(root, message) && read(flags) == repaired);
     QFile::remove(flags);
     const auto target = root + QStringLiteral("/managed-flags");
     check("symlink fixture created", write(target, oldFlags) && QFile::link(target, flags));
     const auto before = read(env);
-    check("managed symlink refused without overwriting either file", !st::fcitx5::repairSetupFiles(root, message)
+    check("managed symlink refused without overwriting either file", !repair.apply(root, message)
           && read(target) == oldFlags && read(env) == before);
     QFile::remove(flags);
     check("large fixture created", write(flags, QByteArray(1024 * 1024 + 1, 'x')));
-    check("oversized file refused before editing", !st::fcitx5::repairSetupFiles(root, message) && read(env) == before);
+    check("oversized file refused before editing", !repair.apply(root, message) && read(env) == before);
     QFile::remove(flags);
     QDir().mkpath(flags);
-    check("non-file path refused before editing", !st::fcitx5::repairSetupFiles(root, message) && read(env) == before);
+    check("non-file path refused before editing", !repair.apply(root, message) && read(env) == before);
     std::printf("%d setup and privacy checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

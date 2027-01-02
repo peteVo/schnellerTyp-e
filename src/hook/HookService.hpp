@@ -2,8 +2,8 @@
 //
 // The background half of the application.
 //
-// Threading model — three threads, no locks on the hot path except one short
-// engine mutex:
+// Threading model — three threads with short locks for layout lookup, engine
+// state and the delivery queue:
 //
 //   GUI thread       Qt event loop. Owns AppController. Never blocks on the
 //                    hook: every call below is either atomic or takes a mutex
@@ -33,6 +33,9 @@
 #include "hook/KeyMapper.hpp"
 #include "hook/PlatformSupport.hpp"
 #include "hook/TextInjector.hpp"
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+#include "hook/platform/WindowsFocus.hpp"
+#endif
 
 #include <atomic>
 #include <cstdint>
@@ -41,7 +44,9 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <vector>
 #include <string_view>
 #include <thread>
 
@@ -77,11 +82,30 @@ public:
         AltShift,
     };
 
+    /// Hook-thread state, replayable without registering a keyboard hook.
+    class ShortcutTracker {
+    public:
+        void press(Chord chord, std::uint16_t keycode, std::uint16_t mask);
+        [[nodiscard]] bool release(Chord chord, std::uint16_t keycode);
+        void cancel() noexcept { held_ = 0; }
+
+    private:
+        unsigned held_ = 0;
+    };
+
     /// Called from the hook thread when the chord fires. Marshal it onto the
     /// GUI thread, exactly like StatusCallback.
     using ShortcutCallback = std::function<void()>;
 
     HookService();
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    /// Constrain a scratch session before starting either worker thread.
+    explicit HookService(windows::FocusTarget onlyTarget) : HookService() { onlyTarget_ = onlyTarget; }
+    [[nodiscard]] bool acceptsWindowsTarget(windows::FocusTarget target) const noexcept
+    {
+        return target && (!onlyTarget_ || target == *onlyTarget_);
+    }
+#endif
     ~HookService();
 
     HookService(const HookService&)            = delete;
@@ -104,10 +128,15 @@ public:
     /// Swap the active rule engine. Safe to call at any time; the previous
     /// engine's word state is dropped.
     void setEngine(EnginePtr engine);
-
-    /// The engine's word state is only valid while the caret stays put. Called
-    /// internally on mouse clicks, and by the Qt layer on focus changes.
-    void resetEngineState();
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    struct WindowsRule {
+        std::wstring image;
+        EnginePtr engine;
+    };
+    void setWindowsEngines(EnginePtr defaultEngine, std::vector<WindowsRule> rules);
+    static LanguageRuleEngine* engineForWindowsImage(const std::vector<WindowsRule>& rules,
+                                                      std::wstring_view image, LanguageRuleEngine* fallback);
+#endif
 
     void setStatusCallback(StatusCallback callback);
 
@@ -126,8 +155,7 @@ public:
     /// API in spirit — it is public only so the C shim can reach it.
     static void dispatchTrampoline(void* uiohookEvent);
 
-    /// Internal Windows hook bridge: acknowledge one tagged replacement press.
-    void acknowledgeSyntheticPress();
+    /// Internal Windows hook bridge. True suppresses the physical event.
     bool dispatchWindowsKey(std::uintptr_t message, std::uintptr_t data);
 
     /// Access to the key mapper for layout overrides.
@@ -135,28 +163,41 @@ public:
     const KeyMapper& keyMapper() const noexcept { return mapper_; }
 
 private:
+#if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
+    friend struct WindowsDeliveryReplay;
+    static void translateWindowsText(KeyEvent& key, const wchar_t* text, int count) noexcept;
+    bool selectWindowsTarget(windows::FocusTarget target, bool processAllowed, bool controlAllowed);
+    bool processWindowsKey(const KeyEvent& key, std::uint64_t generation, std::wstring_view image,
+                           std::uint16_t scanCode, bool extended);
+#endif
+
     struct Edit {
         int            backspaces = 0;
         std::u32string text;
         std::uint16_t virtualKey = 0;
         std::uint64_t  generation = 0;
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-        std::uintptr_t foreground = 0;
-        std::uintptr_t focus = 0;
+        windows::FocusTarget target{};
         bool waitForModifiers = false;
+        std::uint16_t scanCode = 0;
+        bool extended = false;
+        bool shift = false;
 #endif
     };
 
     void handleEvent(void* event);
     void handleKeyPressed(void* event);
+    // Drop queued edits and their word state together. An injector cancel
+    // must not erase a newer composition started by the hook thread.
+    void resetEngineState(std::optional<std::uint64_t> expectedGeneration = std::nullopt);
+    void resetEnginesLocked();
 
-    /// Chord tracking. Both are touched only from the hook thread.
-    void trackChordPress(std::uint16_t keycode, std::uint16_t mask);
-    void trackChordRelease(std::uint16_t keycode, std::uint16_t mask);
-    void cancelChord() noexcept { chordArmed_ = false; }
+    /// Chord tracking is owned by the hook thread while it runs.
+    void trackChordRelease(std::uint16_t keycode);
+    void cancelChord() noexcept { shortcut_.cancel(); }
 
-    void enqueue(Edit edit, std::uint64_t generation);
-    void discardQueuedEdits();
+    bool enqueue(Edit edit, std::uint64_t generation);
+    bool discardQueuedEdits(std::optional<std::uint64_t> expectedGeneration = std::nullopt);
     void injectorLoop();
     void hookLoop();
     void publish(State state, std::string message);
@@ -164,6 +205,8 @@ private:
     KeyMapper                     mapper_;
     std::unique_ptr<TextInjector> injector_;
 
+    // Configuration transitions invalidate the queue under the engine lock.
+    // When both are needed, always take engineMutex_ before queueMutex_.
     mutable std::mutex engineMutex_;
     EnginePtr          engine_;
 
@@ -174,9 +217,7 @@ private:
     // --- modifier-only shortcut ---------------------------------------------
     std::atomic<Chord> chord_{Chord::None};
     ShortcutCallback   shortcutCallback_;
-    /// True once every modifier the chord wants has been seen down with nothing
-    /// else pressed since. Hook thread only.
-    bool               chordArmed_ = false;
+    ShortcutTracker    shortcut_;
 
     // --- "is this event one of mine?" ---------------------------------------
     //
@@ -198,8 +239,15 @@ private:
     std::atomic_int syntheticPending_{0};
     std::atomic_uint64_t editGeneration_{0};
 #if defined(SCHNELLERTYPE_PLATFORM_WINDOWS)
-    std::uintptr_t foregroundWindow_ = 0;
-    std::uintptr_t focusWindow_ = 0;
+    std::optional<windows::FocusTarget> onlyTarget_;
+    windows::FocusTarget captureTarget_;
+    windows::FocusTarget imageTarget_;
+    std::wstring targetImage_;
+    std::vector<WindowsRule> windowsRules_;  // guarded by engineMutex_
+    std::atomic_bool usesWindowsRules_{false};
+    bool mayCaptureProcess_ = false;
+    bool previousControlAllowed_ = false;
+    std::atomic_uint32_t hookThreadId_{0};
 #endif
 
     std::thread      hookThread_;

@@ -2,17 +2,44 @@
 # SPDX-License-Identifier: MIT
 """Opt-in scratch tests on an isolated headless Wayland/XWayland desktop."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
+
+
+SPANISH_TECHNICAL = "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo"
+
+
+def require_desktop(sway, fcitx):
+    for service, name in ((sway, "sway"), (fcitx, "fcitx5")):
+        status = service.poll()
+        if status is not None:
+            raise RuntimeError(f"Private {name} exited with status {status}. See {name}.log")
+
+
+def require_editor(process, client):
+    status = process.poll()
+    if status is not None:
+        raise RuntimeError(f"{client} scratch editor exited with status {status}. See {client}.log")
+
+
+def editor_snapshot(process, client, path):
+    # A probe may leave a perfectly valid final snapshot after a crash.
+    require_editor(process, client)
+    snapshot = json.loads(path.read_text())
+    require_editor(process, client)
+    return snapshot
 
 
 def wait_for(read, predicate=bool, timeout=15):
@@ -27,6 +54,205 @@ def wait_for(read, predicate=bool, timeout=15):
             pass
         time.sleep(0.05)
     raise RuntimeError(f"Timed out waiting for expected state; last observation: {last!r}")
+
+
+def require_empty_password(snapshot, *, before_tab=False):
+    focus = snapshot.get("focus")
+    if focus not in ("normal", "second", "password", "none"):
+        focus = "unknown"
+    second_empty = snapshot.get("second") == ""
+    password_empty = snapshot.get("password") == ""
+    expected = "second" if before_tab else "password"
+    if focus != expected or not second_empty or not password_empty:
+        phase = "before Tab" if before_tab else "after Tab"
+        raise RuntimeError(f"Scratch password transition failed {phase}: focus={focus} "
+                           f"second_empty={second_empty} password_empty={password_empty}")
+
+
+def enter_empty_password(state, key):
+    """A compositor acknowledgement cannot establish focus or an editor clear."""
+    require_empty_password(state(), before_tab=True)
+    key("Tab")
+    require_empty_password(state())
+
+
+def require_gtk_source_clear(trace):
+    """The source must publish a settled deletion before leaving the field."""
+    events = re.findall(r"^scratch-second \d+ (selected|cleared|published)$", trace, re.M)
+    if events != ["selected", "cleared", "published"]:
+        raise RuntimeError(f"Expected GTK selection, clear and publication, observed {events}")
+
+
+def require_gtk_password_trace(trace, length):
+    """Require redacted presses and releases for the synthetic ASCII input."""
+    counts = {"press": 0, "release": 0}
+    for line in trace.splitlines():
+        if not line.startswith("scratch-key "):
+            continue
+        match = re.fullmatch(r"scratch-key \d+ redacted (press|release) keyval=0 code=0 state=0 send_event=[01]", line)
+        if not match:
+            raise RuntimeError("Expected only redacted GTK events in the dummy field")
+        counts[match[1]] += 1
+    # The installed module can requeue events. Check exact text separately.
+    if min(counts.values()) < length:
+        raise RuntimeError("Incomplete redacted GTK dummy-field trace")
+
+
+def held_key_text(snapshot):
+    text = snapshot["normal"]
+    if (snapshot.get("focus") != "normal" or snapshot.get("normalPreedit")
+            or not re.fullmatch(r"x{3,} ", text)):
+        raise RuntimeError("Expected held-key repeats and one space in the focused normal field")
+    return text
+
+
+def require_qt_clear(trace, phase):
+    events = re.findall(r"^scratch-normal \d+ (selected|cleared)$", trace, re.M)
+    if events != ["selected", "cleared"]:
+        raise RuntimeError(f"Expected one Qt selection then clear after {phase}, observed {events}")
+
+
+def require_clear_before_preedit(trace, *, expected_length=1):
+    """Check editor callbacks for a single queued replacement, in delivery order."""
+    cleared = False
+    composing = 0
+    for kind, length in re.findall(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", trace, re.M):
+        size = int(length)
+        # A late reset can erase the preedit even after the selection was
+        # cleared in time. Don't let a subsequent token satisfy this check.
+        if composing and (kind == "edit" or not size):
+            break
+        if kind == "edit":
+            if size:
+                raise RuntimeError("GTK inserted text before the replacement preedit")
+            cleared = True
+        elif size:
+            if not cleared:
+                raise RuntimeError("GTK started replacement preedit before clearing the selection")
+            composing = size
+            if composing >= expected_length:
+                return
+    if composing:
+        raise RuntimeError(f"GTK replacement preedit ended at {composing} of {expected_length} characters")
+    raise RuntimeError("Missing GTK replacement preedit in the scratch trace")
+
+
+def require_gtk_preedit_retired(trace, expected_length):
+    """The focus callback can run before a late clear reaches the widget."""
+    size = 0
+    retired = inserted = False
+    for kind, length in re.findall(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", trace, re.M):
+        length = int(length)
+        if kind == "edit":
+            if length:
+                if not retired:
+                    raise RuntimeError("GTK inserted text before retiring the complete preedit")
+                inserted = True
+            continue
+        if length:
+            if retired:
+                raise RuntimeError("GTK restarted preedit during focus transfer")
+            size = length
+        elif size:
+            if size != expected_length:
+                raise RuntimeError(f"GTK retired preedit at {size} of {expected_length} characters")
+            retired = True
+    if not inserted:
+        raise RuntimeError("Missing GTK insertion after preedit")
+
+
+def require_gtk_commit_focus(trace, expected_length):
+    """A focus change during insertion must not commit the old preedit again."""
+    events = []
+    for line in trace.splitlines():
+        edit = re.match(r"^scratch-edit \d+ normal length=(\d+)\b", line)
+        move = re.match(r"^scratch-commit-focus \d+ (\w+)$", line)
+        if edit and (events or int(edit[1])):
+            events.append(int(edit[1]))
+        elif move:
+            events.append(move[1])
+    if events != [expected_length, "second"]:
+        raise RuntimeError(f"Expected one insertion followed by nested focus transfer, observed {events}")
+
+
+def require_cancelled_tab(trace, comparison, *, returned=False):
+    """A Tab that commits into an auto-advancing field must not advance twice."""
+    route = {"serialized": "signal", "batched": "reply"}[comparison]
+    events = re.findall(r"^scratch-commit-(focus|return) \d+ (\w+)$|GTK3 async (\w+) Tab via (\w+)$", trace, re.M)
+    expected = [("focus", "second", "", "")]
+    if returned:
+        expected.append(("return", "normal", "", ""))
+    expected.append(("", "", "cancelled", route))
+    if events != expected:
+        raise RuntimeError(f"Expected nested focus before one cancelled Tab via {route}, observed {events}")
+
+
+def require_early_return(trace, comparison):
+    """GTK commits on focus loss before the asynchronous Tab completes."""
+    events = []
+    for line in trace.splitlines():
+        edit = re.match(r"^scratch-edit \d+ normal length=(\d+)\b", line)
+        move = re.match(r"^scratch-early-(?:focus|return) \d+ (\w+)$", line)
+        callback = re.search(r"GTK3 async (skipped stale commit|retired Tab before finish|\w+ Tab via \w+)$", line)
+        if edit:
+            events.append(int(edit[1]))
+        elif move:
+            events.append(move[1])
+        elif callback:
+            events.append(callback[1])
+    expected = [3, "second", "normal"]
+    if comparison == "serialized":
+        expected.extend(["skipped stale commit", "cancelled Tab via signal"])
+    expected.append("retired Tab before finish")
+    if events != expected:
+        raise RuntimeError(f"Expected single local insertion and cancelled Tab, observed {events}")
+
+
+def require_gtk_word_route(trace, comparison):
+    """Verify actual signal delivery even when the daemon can decline batching."""
+    route = {"serialized": "signal", "batched": "reply"}[comparison]
+    callbacks = re.findall(r"GTK3 async (preedit|commit) via (\w+)$", trace, re.M)
+    if set(callbacks) != {("preedit", route), ("commit", route)}:
+        raise RuntimeError(f"Expected GTK preedit and commit via {route}, observed {sorted(set(callbacks))}")
+
+
+def require_gtk_reply_route(trace, comparison, tabs):
+    require_gtk_word_route(trace, comparison)
+    route, action = {"serialized": ("signal", "forwarded Tab"), "batched": ("reply", "returned Tab")}[comparison]
+    observed = re.findall(r"GTK3 async (forwarded Tab|returned Tab) via (\w+)$", trace, re.M)
+    if any(phase != route for _, phase in observed):
+        raise RuntimeError(f"Tab must use the same path as preedit and commit via {route}, observed {observed}")
+    if [kind for kind, _ in observed] != [action] * tabs:
+        raise RuntimeError(f"Expected {tabs} {action} callbacks via {route}, observed {observed}")
+
+
+def require_selected_replacement(trace, expected_length):
+    """Check a queued Ctrl+A and one word, without a Backspace in the burst."""
+    selection = composing = False
+    edits = []
+    for line in trace.splitlines():
+        if re.match(r"^scratch-selection \d+ normal start=0\b", line):
+            # The endpoints may still be changing during notify::selection-bound.
+            # This checks the notification order. The exact text check verifies
+            # that the whole marker disappeared.
+            selection = True
+            continue
+        event = re.match(r"^scratch-(edit|preedit) \d+ normal length=(\d+)\b", line)
+        if not event:
+            continue
+        size = int(event[2])
+        if event[1] == "preedit" and size:
+            if not selection:
+                raise RuntimeError("GTK began composition before the selection notification")
+            if edits and edits[-1]:
+                raise RuntimeError("GTK restarted composition after the selected replacement")
+            composing = True
+        elif event[1] == "edit":
+            if size and not composing:
+                raise RuntimeError("GTK inserted text before composing the selected replacement")
+            edits.append(size)
+    if edits not in ([expected_length], [0, expected_length]):
+        raise RuntimeError(f"Expected a single GTK replacement of length {expected_length}, got edits {edits}")
 
 
 def wait_for_browser_debugger(process, profile, log):
@@ -53,10 +279,10 @@ def wait_for_browser_debugger(process, profile, log):
 
 
 def session(build, output, native_protocol=False, clients=None, installed=False, key_delay_ms=20,
-            engine="addon", password_repeats=0, browser_command="chromium", standalone=False,
-            automatic_profiles=False):
-    import websocket  # Development-only dependency, never part of the addon.
-
+            engine="addon", password_repeats=0, browser_command="chromium", standalone=False, qt_pause_repeats=0,
+            automatic_profiles=False, trace_input=False, verify_settings=False, gtk_sync=False,
+            gtk_delivery_repeats=0, gtk_delivery_backlog=False, gtk_spanish_clear=False, gtk_focus=False,
+            gtk_commit_focus=False, gtk_commit_return=False, gtk_early_return=False):
     processes = []
     logs = []
     results = []
@@ -72,9 +298,22 @@ def session(build, output, native_protocol=False, clients=None, installed=False,
         addon_dirs = str(build / "stage" / module.parent.relative_to("/")) + ":" + addon_dirs
         data_dirs = str(build / "stage" / descriptor.parents[2].relative_to("/")) + ":" + data_dirs
     env = os.environ.copy()
+    comparison = env.pop("SCHNELLERTYPE_GTK_COMPARISON", "")
+    gtk_build = env.pop("SCHNELLERTYPE_GTK_BUILD", "")
+    if comparison or gtk_build:
+        if (comparison not in ("upstream", "serialized", "batched") or clients != ["gtk-wayland"]
+                or gtk_sync or native_protocol or installed or not gtk_build):
+            raise ValueError("Invalid private GTK comparison")
+        private_dir = Path(gtk_build).resolve(strict=True)
+        if private_dir.parent != build or not private_dir.name.startswith("gtk-order."):
+            raise ValueError("Expected a scratch GTK build inside the probe directory")
+        private_module = (private_dir / "out/gtk3/im-fcitx5.so").resolve(strict=True)
     for name in ("DISPLAY", "WAYLAND_DISPLAY", "SWAYSOCK", "HYPRLAND_INSTANCE_SIGNATURE",
-                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME"):
+                 "FCITX_CONFIG_HOME", "FCITX_CONFIG_DIRS", "FCITX_DATA_HOME",
+                 "FCITX_ENABLE_SYNC_MODE", "SCHNELLERTYPE_GTK_BATCH", "SCHNELLERTYPE_GTK_COMMIT_FOCUS"):
         env.pop(name, None)
+    if gtk_sync:
+        env["FCITX_ENABLE_SYNC_MODE"] = "1"
     env.update(XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=str(output / "config"),
                XDG_CACHE_HOME=str(output / "cache"), XDG_DATA_HOME=str(output / "data"),
                XDG_DATA_DIRS=data_dirs,
@@ -126,13 +365,25 @@ Layout=
             "fcitx://config/addon/schnellerTyp-e-fcitx5", f"<{{'Mode': <'{mode}'>, 'Method': <'{method}'>}}>")
 
     keyboard = None
+    traces = []
+    client = None
+
+    def trace(event, **details):
+        if trace_input:
+            traces.append({"at_us": time.monotonic_ns() // 1000, "client": client,
+                           "event": event, **details})
 
     def send(command):
+        require_desktop(sway, fcitx)
+        require_editor(application, client)
+        action = next(iter(command))
+        trace("send", action=action, length=len(command["text"]) if action == "text" else None)
         command["delayMs"] = key_delay_ms
         keyboard.stdin.write(json.dumps(command) + "\n")
         keyboard.stdin.flush()
         if not select.select([keyboard.stdout], [], [], 20)[0] or keyboard.stdout.readline().strip() != "ok":
             raise RuntimeError("Private keyboard failed to acknowledge input")
+        trace("compositor_ack", action=action)
 
     def key(name):
         send({"key": name})
@@ -142,9 +393,19 @@ Layout=
         send({"text": text})
         time.sleep(0.2)
 
-    def clear():
+    def clear(expected_focus=None):
+        focused = None
+        if client in ("gtk-wayland", "qt-wayland", "qt-xwayland"):
+            focused = wait_for(state, lambda value: value.get("focus") in ("normal", "second", "password"))["focus"]
+        if expected_focus and focused != expected_focus:
+            raise RuntimeError("Lost scratch focus before clearing")
+        trace("clear_start", focus=focused)
         send({"key": "a", "ctrl": True})
         key("BackSpace")
+        if focused:
+            wait_for(state, lambda value: value.get("focus") == focused and value.get(focused) == ""
+                     and (focused != "normal" or value.get("normalPreedit") == ""), timeout=3)
+        trace("clear_end", focus=focused)
 
     try:
         sway = start(["sway", "-c", str(config)], "sway")
@@ -184,10 +445,13 @@ Layout=
         ]:
             if clients and name not in clients:
                 continue
+            client = name
             state_file = output / f"{name}.json"
             browser = name.startswith("chromium")
             connection = None
             if browser:
+                import websocket  # Development-only Chromium probe dependency.
+
                 profile = output / name
                 command = [browser_command, f"--user-data-dir={profile}", "--no-first-run",
                            "--no-default-browser-check", "--disable-background-networking",
@@ -199,6 +463,19 @@ Layout=
                              else ["--gtk-version=4"]), page.as_uri()]
             else:
                 command.append(str(state_file))
+                if comparison:
+                    command.insert(1, f"GTK_IM_MODULE_FILE={private_dir / 'immodules.cache'}")
+                    if comparison == "batched":
+                        command.insert(1, "SCHNELLERTYPE_GTK_BATCH=1")
+                if trace_input and name == "gtk-wayland":
+                    command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_KEYS=1")
+                    if gtk_early_return:
+                        command.insert(1, "SCHNELLERTYPE_GTK_COMMIT_FOCUS=early")
+                    elif gtk_commit_focus:
+                        focus_mode = "return" if gtk_commit_return else "1"
+                        command.insert(1, f"SCHNELLERTYPE_GTK_COMMIT_FOCUS={focus_mode}")
+                if trace_input and name == "qt-wayland":
+                    command.insert(1, "SCHNELLERTYPE_TRACE_SCRATCH_FOCUS=1")
             application = start(command, name)
             if browser:
                 endpoint = wait_for_browser_debugger(application, profile, output / f"{name}.log")
@@ -219,23 +496,65 @@ Layout=
                 def evaluate(expression):
                     return cdp("Runtime.evaluate", {"expression": expression, "returnByValue": True})["result"].get("value")
 
-                def state():
+                def read_state():
                     return evaluate("Object.fromEntries(['normal','second','password'].map(id=>[id,document.getElementById(id).value]).concat([['focus',document.activeElement.id],['cursor',document.getElementById('normal').selectionStart]]))")
                 evaluate("document.getElementById('normal').focus()")
             else:
-                def state():
-                    return json.loads(state_file.read_text())
+                def read_state():
+                    return editor_snapshot(application, name, state_file)
+
+            def state():
+                require_desktop(sway, fcitx)
+                snapshot = read_state()
+                require_desktop(sway, fcitx)
+                return snapshot
+
             wait_for(state, lambda s: s and s.get("focus") == "normal")
+            if comparison:
+                # Check the scratch child only. Do not retain process maps or host paths.
+                def module_loaded():
+                    with Path(f"/proc/{application.pid}/maps").open() as mappings:
+                        return any(line.rstrip().endswith(" " + str(private_module)) for line in mappings)
+                wait_for(module_loaded)
+                print(f"Verified private GTK module ({comparison}) in the scratch editor", flush=True)
             run("fcitx5-remote", "-o")
             selected = "schnellerTyp-e" if engine == "addon" else "keyboard-us"
             run("fcitx5-remote", "-s", selected)
             wait_for(lambda: run("fcitx5-remote", "-n").strip(), lambda value: value == selected)
             wait_for(lambda: run("fcitx5-remote").strip(), lambda value: value == "2")
 
+            if verify_settings and name == "gtk-wayland":
+                probe_env = {**env, "QT_QPA_PLATFORM": "offscreen", "QT_IM_MODULE": ""}
+                for check_name, arguments, overrides in (
+                    ("real addon settings UI", [], {}),
+                    ("unavailable Fcitx settings UI", ["--unavailable"],
+                     {"DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime / 'unavailable-settings-bus'}"}),
+                ):
+                    probe = subprocess.run(
+                        [str(build / "schnellertype_settings_probe"), *arguments],
+                        env={**probe_env, **overrides}, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT, text=True, timeout=30)
+                    with (output / "settings-widgets.log").open("a", encoding="utf-8") as log:
+                        log.write(probe.stdout)
+                    print(probe.stdout, end="", flush=True)
+                    results.append({"client": "settings-widgets", "check": check_name,
+                                    "passed": probe.returncode == 0})
+                    if probe.returncode:
+                        raise RuntimeError(f"{check_name} failed with status {probe.returncode}")
+                break
+
             def check(label, field, expected, literal=None):
                 if engine == "keyboard" and literal is not None:
                     expected = literal
-                actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                trace("check", label=label, field=field, expected_length=len(expected))
+                try:
+                    actual = wait_for(state, lambda s: s.get(field) == expected, timeout=3)
+                except RuntimeError as error:
+                    results.append({"client": name, "check": label, "field": field,
+                                    "expected": expected, "passed": False, "error": str(error)})
+                    raise
+                trace("matched", focus=actual.get("focus"), normal_length=len(actual.get("normal", "")),
+                      preedit_length=len(actual.get("normalPreedit", "")), cursor=actual.get("cursor"))
                 results.append({"client": name, "engine": engine, "delay_ms": key_delay_ms, "transport": "native-protocol" if native_protocol else "toolkit-module", "check": label, "field": field, "expected": expected,
                                 "actual": actual[field], "passed": True})
                 print(f"PASS {name}: {label}", flush=True)
@@ -250,6 +569,16 @@ Layout=
                 for field in ("second", "normal"):
                     send({"key": "Tab", "shift": True})
                     wait_for(state, lambda value: value["focus"] == field)
+
+            def check_compose_undo(mode, live_field):
+                clear()
+                type_text("`'ex")
+                key("BackSpace")
+                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
+                send({"key": "z", "ctrl": True, "alt": True})
+                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
+                type_text(" ")
+                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
 
             def check_standalone(mode, phrase, inventory, word, incomplete, technical):
                 set_mode(mode)
@@ -272,14 +601,7 @@ Layout=
                 type_text(" ")
                 check(f"{mode} standalone Escape restores original keys", "normal", raw + " ")
 
-                clear()
-                type_text("`'ex")
-                key("BackSpace")
-                check(f"{mode} standalone Backspace preserves composed accent", live_field, "é")
-                send({"key": "z", "ctrl": True, "alt": True})
-                check(f"{mode} standalone undo restores compose keys", live_field, "`'e")
-                type_text(" ")
-                check(f"{mode} standalone undo stays literal after commit", "normal", "`'e ")
+                check_compose_undo(mode, live_field)
 
                 clear()
                 type_text(technical + " `` `+ ")
@@ -332,7 +654,253 @@ Layout=
                 wait_for(state, lambda value: value["focus"] == "second")
                 check_password_from_second(f"{mode} profile synthetic password stays literal", f"as {raw} 123")
 
-            if password_repeats:
+            if gtk_delivery_repeats:
+                trace_path = output / "gtk-wayland.log"
+
+                def replacement_offset():
+                    # Exclude setup and earlier trials. Observe callbacks only
+                    # for traced bursts with the addon in the private editor.
+                    if gtk_delivery_backlog and trace_input and engine == "addon":
+                        return trace_path.stat().st_size
+                    return None
+
+                def replacement_trace(offset):
+                    with trace_path.open("rb") as log:
+                        log.seek(offset)
+                        return log.read().decode(errors="replace")
+
+                @contextmanager
+                def delivery_window():
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_delivery_backlog:
+                        # The compositor acknowledges these synthetic events
+                        # while only the private GTK editor is suspended.
+                        application.send_signal(signal.SIGSTOP)
+                    try:
+                        yield
+                    finally:
+                        if gtk_delivery_backlog:
+                            application.send_signal(signal.SIGCONT)
+
+                def deliver(*commands):
+                    with delivery_window():
+                        for command in commands:
+                            send(command)
+                    time.sleep(0.2)
+
+                # Exercise the reported sequences without the selection wait
+                # used to isolate unrelated assertions in the main matrix.
+                for attempt in range(1, gtk_delivery_repeats + 1):
+                    wait_for(state, lambda value: value.get("focus") == "normal")
+                    if gtk_early_return:
+                        set_mode("auto")
+                        clear("normal")
+                        type_text("hoom")
+                        check(f"Preedit before Tab {attempt}", "normalPreedit", "hôm")
+                        if state()["focus"] != "normal":
+                            raise RuntimeError("Lost scratch focus before Tab")
+                        offset = replacement_offset()
+                        deliver({"key": "Tab"})
+                        early_trace = wait_for(lambda: replacement_trace(offset),
+                                               lambda log: "GTK3 async retired Tab before finish" in log, timeout=3)
+                        require_early_return(early_trace, comparison)
+                        check(f"Local commit once {attempt}", "normal", "hôm")
+                        check(f"Early return clears preedit {attempt}", "normalPreedit", "")
+                        check(f"Early return destination empty {attempt}", "second", "")
+                        if state()["focus"] != "normal":
+                            raise RuntimeError("Lost scratch focus after early return")
+                        clear("normal")
+                        type_text("tooi ")
+                        check(f"Independent word after early return {attempt}", "normal", "tôi ")
+                        continue
+                    if gtk_focus or gtk_commit_focus:
+                        set_mode("auto")
+                        clear("normal")
+                        # End at the commit. Never queue typing across the focus boundary.
+                        expected = "hôm" if gtk_focus else "hôm "
+                        label = "Commit focus" if gtk_commit_focus else "Queued Tab"
+                        offset = replacement_offset()
+                        if gtk_focus:
+                            deliver({"text": "hoom"}, {"key": "Tab"})
+                        else:
+                            deliver({"text": "hoom "})
+                        destination = "normal" if gtk_commit_return else "second"
+                        wait_for(state, lambda value: value["focus"] == destination, timeout=3)
+                        check(f"{label} commits once {attempt}", "normal", expected)
+                        check(f"{label} leaves destination empty {attempt}", "second", "")
+                        if gtk_commit_focus:
+                            commit_trace = replacement_trace(offset)
+                            if gtk_focus:
+                                # The commit can publish focus before the separate
+                                # ForwardKey signal arrives. Do not type until it
+                                # has been accounted for.
+                                commit_trace = wait_for(lambda: replacement_trace(offset),
+                                                        lambda log: "GTK3 async cancelled Tab via" in log,
+                                                        timeout=3)
+                                require_cancelled_tab(commit_trace, comparison, returned=gtk_commit_return)
+                            require_gtk_commit_focus(commit_trace, len(expected))
+                            require_gtk_preedit_retired(commit_trace, len(expected.rstrip()))
+                            check(f"Commit focus clears preedit {attempt}", "normalPreedit", "")
+                        if state()["focus"] != destination:
+                            raise RuntimeError("Lost scratch destination before independent input")
+                        if gtk_commit_return:
+                            clear("normal")
+                            check(f"Refocused entry accepts clear {attempt}", "normal", "")
+                            check(f"Refocused entry keeps focus {attempt}", "focus", "normal")
+                            continue
+                        type_text("tooi ")
+                        check(f"Independent destination after backlog {attempt}", "second", "tôi ")
+                        clear("second")
+                        send({"key": "Tab", "shift": True})
+                        wait_for(state, lambda value: value["focus"] == "normal", timeout=3)
+                        check(f"Source unchanged after returning {attempt}", "normal", expected)
+                        continue
+                    if gtk_spanish_clear:
+                        if engine == "addon":
+                            set_mode("Spanish")
+                            check_compose_undo("Spanish", "normalPreedit")
+                        else:
+                            # Plain Fcitx has no compose undo. Start from the same committed field.
+                            clear()
+                            type_text("`'e ")
+                            check("Spanish literal marker", "normal", "`'e ")
+                        raw = SPANISH_TECHNICAL + " `` `+ "
+                        split = raw.index("@") if gtk_delivery_backlog else 0
+                        offset = replacement_offset()
+                        # Replay 5a82ea1's clear without the later empty-field barrier.
+                        # For backlog comparisons only, queue through the first word.
+                        with delivery_window():
+                            send({"key": "a", "ctrl": True})
+                            key("BackSpace")
+                            if split:
+                                send({"text": raw[:split]})
+                        type_text(raw[split:])
+                        try:
+                            check(f"Spanish technical tokens after clear {attempt}", "normal",
+                                  SPANISH_TECHNICAL + " ` `+ ", raw)
+                        finally:
+                            # Diagnose ordering on a failed exact check too.
+                            if offset is not None:
+                                require_clear_before_preedit(replacement_trace(offset),
+                                                             expected_length=len(raw.partition(" ")[0]))
+                                print(f"GTK selection cleared before replacement preedit {attempt}", flush=True)
+                        continue
+                    if engine == "addon":
+                        set_mode("es")
+                    send({"layout": "de"})
+                    clear()
+                    address = "manana@manana "
+                    deliver({"text": address})
+                    check(f"AltGr address {attempt}", "normal", address)
+                    clear()
+                    spaced_symbol = "für € "
+                    deliver({"text": spaced_symbol})
+                    check(f"AltGr symbol between spaces {attempt}", "normal", spaced_symbol)
+                    send({"layout": "us"})
+
+                    if engine == "addon":
+                        set_mode("auto")
+                    clear()
+                    marker = "replace 12345 "
+                    type_text(marker)
+                    check(f"Selection marker {attempt}", "normal", marker)
+                    offset = replacement_offset()
+                    deliver({"key": "a", "ctrl": True}, {"text": "hoom "})
+                    try:
+                        check(f"Immediate selection replacement {attempt}", "normal", "hôm ", "hoom ")
+                    finally:
+                        if offset is not None:
+                            require_selected_replacement(replacement_trace(offset), len("hôm "))
+                            print(f"GTK selection preceded single replacement {attempt}", flush=True)
+                if comparison in ("serialized", "batched"):
+                    require_gtk_reply_route(trace_path.read_text(errors="replace"), comparison,
+                                            gtk_delivery_repeats if gtk_focus and not gtk_commit_focus else 0)
+                    print(f"Verified GTK callback route ({comparison})", flush=True)
+                break
+
+            def held_key_pause(attempt=None):
+                suffix = f" {attempt}" if attempt else ""
+                observe_clear = trace_input and name == "qt-wayland"
+                expected_focus = "normal" if observe_clear else None
+
+                def transition(phase, option):
+                    if observe_clear:
+                        log_path = output / "qt-wayland.log"
+                        offset = log_path.stat().st_size
+                    trace(f"{phase}_start")
+                    run("fcitx5-remote", option)
+                    clear(expected_focus)
+                    if observe_clear:
+                        with log_path.open("rb") as log:
+                            log.seek(offset)
+                            require_qt_clear(log.read().decode("utf-8", errors="replace"), phase)
+                        trace(f"{phase}_clear_verified", attempt=attempt)
+
+                clear(expected_focus)
+                send({"key": "x", "holdMs": 600})
+                type_text(" ")
+                held = wait_for(state, lambda value: len(value["normal"]) >= 4 and value["normal"].endswith(" "))
+                check("held key repeat" + suffix, "normal", held_key_text(held))
+                transition("pause", "-c")
+                type_text("hoom ")
+                check("Fcitx pause" + suffix, "normal", "hoom ")
+                transition("resume", "-o")
+                type_text("hoom ")
+                check("Fcitx resume" + suffix, "normal", "hôm ", "hoom ")
+
+            if qt_pause_repeats:
+                if engine == "addon":
+                    set_mode("Automatic")
+                for attempt in range(1, qt_pause_repeats + 1):
+                    held_key_pause(attempt)
+            elif password_repeats and name in ("qt-wayland", "gtk-wayland"):
+                toolkit = "GTK" if name == "gtk-wayland" else "Qt"
+                gtk_log = output / "gtk-wayland.log" if trace_input and toolkit == "GTK" else None
+                if engine == "addon":
+                    set_mode("Automatic (Vietnamese + English)")
+                for attempt in range(1, password_repeats + 1):
+                    # Mirror the failing VI + EN transition in a fresh private session.
+                    # Keep the original delays after Backspace and Tab. Check the
+                    # destination before typing, even if the compositor acknowledged Tab.
+                    wait_for(state, lambda value: value["focus"] == "normal")
+                    key("Tab")
+                    wait_for(state, lambda value: value["focus"] == "second")
+                    type_text("nuawx ")
+                    check(f"{toolkit} source before clear {attempt}", "second", "nữa ", "nuawx ")
+                    source_offset = gtk_log.stat().st_size if gtk_log else None
+                    send({"key": "a", "ctrl": True})
+                    key("BackSpace")
+                    try:
+                        enter_empty_password(state, key)
+                    except RuntimeError:
+                        if gtk_log:
+                            # The trial has already failed. Record late GTK events
+                            # without sending another key or retrying the check.
+                            trace("gtk_transition_failed", attempt=attempt)
+                            time.sleep(0.25)
+                        raise
+                    offset = gtk_log.stat().st_size if gtk_log else None
+                    if gtk_log:
+                        with gtk_log.open("rb") as log:
+                            log.seek(source_offset)
+                            require_gtk_source_clear(log.read(offset - source_offset).decode(errors="replace"))
+                    synthetic = "heens nuawx"
+                    type_text(synthetic)
+                    check(f"{toolkit} password transition {attempt}", "password", synthetic)
+                    check(f"{toolkit} source stays clear {attempt}", "second", "")
+                    if gtk_log:
+                        with gtk_log.open("rb") as log:
+                            log.seek(offset)
+                            require_gtk_password_trace(log.read().decode(errors="replace"), len(synthetic))
+                    clear("password")
+                    for field in ("second", "normal"):
+                        send({"key": "Tab", "shift": True})
+                        wait_for(state, lambda value: value["focus"] == field)
+                # Navigation uses Tab without a pending commit. Only the
+                # source word should exercise the composition callbacks.
+                if gtk_log and comparison in ("serialized", "batched"):
+                    require_gtk_word_route(gtk_log.read_text(errors="replace"), comparison)
+            elif password_repeats:
                 if not browser:
                     raise RuntimeError("Password comparison requires a Chromium client")
                 for attempt in range(password_repeats):
@@ -370,7 +938,7 @@ Layout=
                              "Buenos días. ¿Mañana también hablas español? Corazón y pingüino."),
                             ("`'a`'e`'i`'o`'u`:u`~n`?`! `'A`'E`'I`'O`'U`:U`~N", "áéíóúüñ¿¡ ÁÉÍÓÚÜÑ"),
                             ("manana", "mañana"), "`'",
-                            "manana@example.org https://manana.test /tmp/espanol.md pinguino_2 manana42 si el tu te mas solo",
+                            SPANISH_TECHNICAL,
                         )
                     if automatic_profiles:
                         check_automatic_profile(
@@ -433,6 +1001,7 @@ Layout=
                     check("VI + EN next field composes independently", "second", "nữa ")
                     clear()
                     key("Tab")
+                    require_empty_password(state())
                     type_text("heens nuawx")
                     check("VI + EN synthetic password stays literal", "password", "heens nuawx")
                     clear()
@@ -511,6 +1080,7 @@ Layout=
                 type_text("tooi ")
                 check("second field is independent", "second", "tôi ", "tooi ")
                 key("Tab")
+                wait_for(state, lambda value: value["focus"] == "password")
                 type_text("hoom nuawx")
                 check("password bypass", "password", "hoom nuawx")
                 for field in ("second", "normal"):
@@ -521,8 +1091,13 @@ Layout=
                 type_text("hoom ")
                 check("return from password field", "normal", "hôm ", "hoom ")
                 clear()
-                type_text("replace this ")
+                placeholder = "replace 12345 "
+                type_text(placeholder)
+                check("selection fixture text is committed", "normal", placeholder)
                 send({"key": "a", "ctrl": True})
+                if name == "gtk-wayland":
+                    wait_for(state, lambda value: value.get("focus") == "normal"
+                             and value.get("normalSelection") == len(placeholder), timeout=3)
                 type_text("hoom ")
                 check("selection replacement", "normal", "hôm ", "hoom ")
                 if name != "gtk-wayland":  # GTK 3 Entry provides no built-in undo stack.
@@ -577,21 +1152,7 @@ Layout=
                     send({"key": "x", "caps": True})
                 type_text(" ")
                 check("Caps Lock preserves case", "normal", "XXX ")
-                clear()
-                send({"key": "x", "holdMs": 600})
-                type_text(" ")
-                held = wait_for(state, lambda value: len(value["normal"]) >= 4 and value["normal"].endswith(" "))["normal"]
-                if held.strip("x ") or not held.endswith(" "):
-                    raise RuntimeError(f"Held key corrupted text: {held!r}")
-                check("held key repeat", "normal", held)
-                run("fcitx5-remote", "-c")
-                clear()
-                type_text("hoom ")
-                check("Fcitx pause", "normal", "hoom ")
-                run("fcitx5-remote", "-o")
-                clear()
-                type_text("hoom ")
-                check("Fcitx resume", "normal", "hôm ", "hoom ")
+                held_key_pause()
                 clear()
                 type_text("tooi ddeens Berlin und moechte coffee " * 20)
                 check("20-sentence typing", "normal", "tôi đến Berlin und möchte coffee " * 20, "tooi ddeens Berlin und moechte coffee " * 20)
@@ -608,6 +1169,7 @@ Layout=
                     (output / "diagnostics.json").write_text(json.dumps(report, indent=2))
                     results.append({"client": name, "engine": engine, "check": "diagnostic export excludes learned word", "passed": True})
                     print(f"PASS {name}: diagnostic export excludes learned word", flush=True)
+            require_editor(application, client)
             if connection:
                 connection.close()
             run("swaymsg", "kill")
@@ -617,8 +1179,7 @@ Layout=
                 application.terminate()
                 application.wait(timeout=5)
             time.sleep(0.3)
-        if sway.poll() is not None:
-            raise RuntimeError("Test compositor exited unexpectedly")
+        require_desktop(sway, fcitx)
     except Exception as error:
         results.append({"passed": False, "error": str(error)})
         raise
@@ -628,8 +1189,20 @@ Layout=
             (output / "context.json").write_text(json.dumps({"engine": engine, "delay_ms": key_delay_ms,
                 "addon_loaded": loaded, "native_protocol": native_protocol,
                 "gtk_sync": env.get("FCITX_ENABLE_SYNC_MODE", "unset"), "browser": browser_command,
-                "standalone": standalone, "automatic_profiles": automatic_profiles}, indent=2))
+                "gtk_comparison": comparison or "installed",
+                "gtk_disable_snooper": env.get("FCITX_DISABLE_SNOOPER", "unset"),
+                "standalone": standalone, "automatic_profiles": automatic_profiles,
+                "qt_pause_repeats": qt_pause_repeats, "password_repeats": password_repeats,
+                "gtk_delivery_repeats": gtk_delivery_repeats,
+                "gtk_spanish_clear": gtk_spanish_clear,
+                "gtk_focus": gtk_focus,
+                "gtk_commit_focus": gtk_commit_focus,
+                "gtk_commit_return": gtk_commit_return,
+                "gtk_early_return": gtk_early_return,
+                "gtk_delivery_backlog": gtk_delivery_backlog}, indent=2))
         (output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+        if trace_input:
+            (output / "input-trace.json").write_text(json.dumps(traces, indent=2))
         if env.get("SWAYSOCK"):
             subprocess.run(["swaymsg", "exit"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for process in reversed(processes):
@@ -658,9 +1231,31 @@ def main():
     parser.add_argument("--key-delay-ms", type=int, choices=range(0, 1001), default=20, metavar="0..1000")
     parser.add_argument("--engine", choices=["addon", "keyboard"], default="addon")
     parser.add_argument("--password-repeats", type=int, default=0)
+    parser.add_argument("--qt-pause-repeats", type=int, default=0, choices=range(31), metavar="0..30",
+                        help="Repeat held key, Fcitx pause, selection clear and resume on traced Qt Wayland")
     parser.add_argument("--standalone", action="store_true", help="Include the standalone French and Spanish mode checks")
     parser.add_argument("--automatic-profiles", action="store_true",
                         help="Include checks for the stable European and pairwise Automatic profiles")
+    parser.add_argument("--trace-input", action="store_true",
+                        help="Record command timing and GTK delivery on the private scratch desktop")
+    parser.add_argument("--verify-settings", action="store_true",
+                        help="Exercise native settings widgets against the private Fcitx addon")
+    parser.add_argument("--gtk-sync", action="store_true",
+                        help="Compare the GTK toolkit module under synchronous key processing in a private session")
+    parser.add_argument("--gtk-delivery-repeats", type=int, default=0, choices=range(31), metavar="0..30",
+                        help="Repeat the GTK AltGr and immediate Ctrl+A replacement scenarios")
+    parser.add_argument("--gtk-delivery-backlog", action="store_true",
+                        help="Queue the scenario input while the private GTK editor is suspended")
+    parser.add_argument("--gtk-spanish-clear", action="store_true",
+                        help="Replay the Linux 0.6.1 Spanish clear and technical text sequence")
+    parser.add_argument("--gtk-focus", action="store_true",
+                        help="Queue a word ending in Tab, then verify both scratch fields")
+    parser.add_argument("--gtk-commit-focus", action="store_true",
+                        help="Move focus inside GTK insertion and check for a second commit")
+    parser.add_argument("--gtk-commit-return", action="store_true",
+                        help="Return to the same entry during a private nested Tab commit")
+    parser.add_argument("--gtk-early-return", action="store_true",
+                        help="Return to the original entry before the Tab reply")
     parser.add_argument("--installed", action="store_true", help="Test the pacman-installed addon instead of staging the build")
     parser.add_argument("--clients", nargs="+", choices=["gtk-wayland", "qt-wayland", "qt-xwayland", "chromium-wayland", "chromium-xwayland"])
     parser.add_argument("--native-wayland-protocol", action="store_true",
@@ -669,8 +1264,39 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.password_repeats <= 100:
         parser.error("password repetitions must be between 0 and 100")
+    if args.qt_pause_repeats and (args.clients != ["qt-wayland"] or not args.trace_input
+                                  or args.native_wayland_protocol or args.password_repeats
+                                  or args.standalone or args.automatic_profiles):
+        parser.error("Qt pause replay requires only the traced Qt Wayland toolkit client")
     if (args.standalone or args.automatic_profiles) and (args.engine != "addon" or args.password_repeats):
         parser.error("mode checks require the addon matrix without password repetitions")
+    if args.verify_settings and (args.engine != "addon" or args.password_repeats or args.standalone
+                                 or args.automatic_profiles or args.clients != ["gtk-wayland"]):
+        parser.error("settings verification requires only the GTK Wayland addon client and no typing scenarios")
+    if args.gtk_sync and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol):
+        parser.error("GTK sync comparison requires only the GTK Wayland client with its toolkit module")
+    if args.gtk_delivery_repeats and (args.clients != ["gtk-wayland"] or args.native_wayland_protocol
+                                      or args.standalone or args.automatic_profiles or args.password_repeats
+                                      or args.verify_settings):
+        parser.error("GTK delivery comparison requires only the GTK Wayland toolkit client")
+    if args.gtk_delivery_backlog and not args.gtk_delivery_repeats:
+        parser.error("GTK delivery backlog requires the focused delivery comparison")
+    if args.gtk_spanish_clear and not args.gtk_delivery_repeats:
+        parser.error("Spanish clear replay requires the focused GTK delivery comparison")
+    if args.gtk_commit_return and not (args.gtk_commit_focus and args.gtk_focus):
+        parser.error("Return requires the combined Tab and insertion focus test")
+    if args.gtk_early_return and (not args.trace_input or args.gtk_focus or args.gtk_commit_focus
+                                  or args.gtk_sync or os.environ.get("SCHNELLERTYPE_GTK_COMPARISON")
+                                  not in ("serialized", "batched")):
+        parser.error("Early return requires a dedicated private asynchronous GTK trace")
+    if args.gtk_commit_focus and not args.trace_input:
+        parser.error("Commit focus requires a traced GTK comparison")
+    if (args.gtk_commit_focus and args.gtk_focus
+            and os.environ.get("SCHNELLERTYPE_GTK_COMPARISON") not in ("serialized", "batched")):
+        parser.error("Nested Tab requires the private asynchronous GTK module")
+    if (args.gtk_focus or args.gtk_commit_focus or args.gtk_early_return) and (
+            not args.gtk_delivery_backlog or args.gtk_spanish_clear or args.engine != "addon"):
+        parser.error("Queued focus requires a separate GTK backlog comparison with the addon")
     build = args.build_dir.resolve()
     if args.session:
         if (os.environ.get("SCHNELLERTYPE_TEST_OUTPUT") != str(args.session.resolve())
@@ -678,14 +1304,25 @@ def main():
             parser.error("Internal session mode requires the harness's private D-Bus session")
         session(build, args.session.resolve(), args.native_wayland_protocol, args.clients,
                 args.installed, args.key_delay_ms, args.engine, args.password_repeats, args.browser,
-                standalone=args.standalone, automatic_profiles=args.automatic_profiles)
+                standalone=args.standalone, automatic_profiles=args.automatic_profiles,
+                qt_pause_repeats=args.qt_pause_repeats,
+                trace_input=args.trace_input, verify_settings=args.verify_settings, gtk_sync=args.gtk_sync,
+                gtk_delivery_repeats=args.gtk_delivery_repeats, gtk_delivery_backlog=args.gtk_delivery_backlog,
+                gtk_spanish_clear=args.gtk_spanish_clear, gtk_focus=args.gtk_focus,
+                gtk_commit_focus=args.gtk_commit_focus, gtk_commit_return=args.gtk_commit_return,
+                gtk_early_return=args.gtk_early_return)
         return
-    for command in ("sway", "swaymsg", "fcitx5", "fcitx5-remote", args.browser, "dbus-run-session", "pkg-config", "wl-copy"):
+    commands = ["sway", "swaymsg", "fcitx5", "fcitx5-remote", "dbus-run-session", "pkg-config", "wl-copy"]
+    if not args.clients or any(client.startswith("chromium") for client in args.clients):
+        commands.append(args.browser)
+    for command in commands:
         if not shutil.which(command):
             parser.error(f"Missing development tool: {command}")
     for probe in ("schnellertype_qt_probe", "schnellertype_gtk_probe", "schnellertype_wayland_keyboard"):
         if not (build / probe).is_file():
             parser.error("Build with SCHNELLERTYPE_BUILD_LINUX_DESKTOP_PROBES=ON first")
+    if args.verify_settings and not (build / "schnellertype_settings_probe").is_file():
+        parser.error("Build the native settings probe with tests and Linux desktop probes enabled")
     if not args.installed:
         subprocess.run(["cmake", "--install", str(build)], check=True,
                        env={**os.environ, "DESTDIR": str(build / "stage")})
@@ -698,7 +1335,18 @@ def main():
                              *(["--installed"] if args.installed else []),
                              *(["--standalone"] if args.standalone else []),
                              *(["--automatic-profiles"] if args.automatic_profiles else []),
+                             *(["--trace-input"] if args.trace_input else []),
+                             *(["--verify-settings"] if args.verify_settings else []),
+                             *(["--gtk-sync"] if args.gtk_sync else []),
+                             "--gtk-delivery-repeats", str(args.gtk_delivery_repeats),
+                             *(["--gtk-delivery-backlog"] if args.gtk_delivery_backlog else []),
+                             *(["--gtk-spanish-clear"] if args.gtk_spanish_clear else []),
+                             *(["--gtk-focus"] if args.gtk_focus else []),
+                             *(["--gtk-commit-focus"] if args.gtk_commit_focus else []),
+                             *(["--gtk-commit-return"] if args.gtk_commit_return else []),
+                             *(["--gtk-early-return"] if args.gtk_early_return else []),
                              "--key-delay-ms", str(args.key_delay_ms), "--engine", args.engine,
+                             "--qt-pause-repeats", str(args.qt_pause_repeats),
                              "--password-repeats", str(args.password_repeats), "--browser", args.browser],
                             env={**os.environ, "SCHNELLERTYPE_TEST_OUTPUT": str(output),
                                  "SCHNELLERTYPE_ORIGINAL_BUS": os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")})

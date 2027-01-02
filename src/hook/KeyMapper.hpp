@@ -20,6 +20,7 @@
 #include "core/Types.hpp"
 
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <optional>
 #include <unordered_map>
@@ -39,11 +40,12 @@ public:
     /// `mask` is uiohook's modifier mask.
     [[nodiscard]] KeyEvent fromPressed(std::uint16_t keycode, std::uint16_t mask) const;
 
-    /// Replace the character produced by one virtual key code.
-    void setOverride(std::uint16_t keycode, KeyChars chars);
-    void clearOverrides();
+    using Overrides = std::unordered_map<std::uint16_t, KeyChars>;
+    /// Publish a complete layout without changing Caps Lock.
+    void replaceOverrides(Overrides overrides);
     [[nodiscard]] std::optional<KeyChars> overrideFor(std::uint16_t keycode) const
     {
+        std::scoped_lock lock(overridesMutex_);
         const auto it = overrides_.find(keycode);
         return it == overrides_.end() ? std::nullopt : std::optional<KeyChars>(it->second);
     }
@@ -55,14 +57,26 @@ public:
 
     /// Caps Lock is reported by uiohook only as a lock modifier on some
     /// platforms; the mapper tracks it itself for the rest.
-    void setCapsLock(bool on) noexcept { capsLock_ = on; }
+    void setCapsLock(bool on, bool held = false) noexcept
+    {
+        capsLock_ = on;
+        capsHeld_ = held;
+    }
+    void updateCapsLock(bool pressed) noexcept
+    {
+        if (pressed && !capsHeld_)
+            capsLock_ = !capsLock_;
+        capsHeld_ = pressed;
+    }
     [[nodiscard]] bool capsLock() const noexcept { return capsLock_; }
 
 private:
     [[nodiscard]] KeyChars charsFor(std::uint16_t keycode) const;
 
-    std::unordered_map<std::uint16_t, KeyChars> overrides_;
-    bool                                        capsLock_ = false;
+    mutable std::mutex overridesMutex_;
+    Overrides overrides_;
+    bool capsLock_ = false;
+    bool capsHeld_ = false;
 };
 
 } // namespace st

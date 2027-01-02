@@ -1,0 +1,412 @@
+# Original daily writing exercises frozen after round 32
+# category	typed text	expected text before final Space
+positive	Die Kuechenuhr geht vor.	Die Küchenuhr geht vor.
+positive	Der Schluessel steckt noch innen.	Der Schlüssel steckt noch innen.
+positive	Oeffne bitte das Fenster.	Öffne bitte das Fenster.
+positive	Der Kuehlschrank brummt nachts.	Der Kühlschrank brummt nachts.
+positive	Die Waesche haengt im Hof.	Die Wäsche hängt im Hof.
+positive	Heute raeume ich den Keller auf.	Heute räume ich den Keller auf.
+positive	Das Buecherregal steht schief.	Das Bücherregal steht schief.
+positive	Der Tisch ist zu gross.	Der Tisch ist zu groß.
+positive	Mein Bruder fruehstueckt am Fenster.	Mein Bruder frühstückt am Fenster.
+positive	Jule fuettert die Katze.	Jule füttert die Katze.
+positive	Der Hund schlaeft im Flur.	Der Hund schläft im Flur.
+positive	Die Tuer faellt ins Schloss.	Die Tür fällt ins Schloss.
+positive	Auf dem Sofa liegen zwei Kissenbezuege.	Auf dem Sofa liegen zwei Kissenbezüge.
+positive	Das Handtuch fuehlt sich weich an.	Das Handtuch fühlt sich weich an.
+positive	Hast du die Heizung hoeher gestellt?	Hast du die Heizung höher gestellt?
+positive	Der Baecker verkauft frische Broetchen.	Der Bäcker verkauft frische Brötchen.
+positive	Wir brauchen Mehl und Oel.	Wir brauchen Mehl und Öl.
+positive	Ein Loeffel Zucker reicht.	Ein Löffel Zucker reicht.
+positive	Die Kartoffeln muessen noch kochen.	Die Kartoffeln müssen noch kochen.
+positive	Der Kaese kommt aus dem Allgaeu.	Der Käse kommt aus dem Allgäu.
+positive	Schneide die Moehren in Scheiben.	Schneide die Möhren in Scheiben.
+positive	Das Gemuese schmeckt koestlich.	Das Gemüse schmeckt köstlich.
+positive	Ich haette gern ein Stueck Kuchen.	Ich hätte gern ein Stück Kuchen.
+positive	Der Kaffee ist noch heiss.	Der Kaffee ist noch heiß.
+positive	Die Milch laeuft ueber.	Die Milch läuft über.
+positive	Der Fisch wird langsam gebraeunt.	Der Fisch wird langsam gebräunt.
+positive	Die Gaeste warten im Garten.	Die Gäste warten im Garten.
+positive	Zum Nachtisch gibt es suesse Birnen.	Zum Nachtisch gibt es süße Birnen.
+positive	Der Saft schmeckt saeuerlich.	Der Saft schmeckt säuerlich.
+positive	Die Glaeser stehen ganz oben.	Die Gläser stehen ganz oben.
+positive	Die Faehre legt gleich ab.	Die Fähre legt gleich ab.
+positive	Wir ueberqueren die Strasse.	Wir überqueren die Straße.
+positive	Der Zug faehrt nach Koeln.	Der Zug fährt nach Köln.
+positive	Die naechste Haltestelle ist am Markt.	Die nächste Haltestelle ist am Markt.
+positive	Der Fahrplan haengt neben der Uhr.	Der Fahrplan hängt neben der Uhr.
+positive	Die Bruecke ist gesperrt.	Die Brücke ist gesperrt.
+positive	Der Bus haelt am Rathaus.	Der Bus hält am Rathaus.
+positive	Ist dieser Platz noch frei fuer mich?	Ist dieser Platz noch frei für mich?
+positive	Der Rueckweg dauert eine Stunde.	Der Rückweg dauert eine Stunde.
+positive	Der Flughafen liegt ausserhalb der Stadt.	Der Flughafen liegt außerhalb der Stadt.
+positive	In Muenchen steigen wir um.	In München steigen wir um.
+positive	Der Koffer passt nicht ins Gepaeckfach.	Der Koffer passt nicht ins Gepäckfach.
+positive	Die Reise fuehrt durch Oesterreich.	Die Reise führt durch Österreich.
+positive	Der Fussweg beginnt am Bahnhof.	Der Fußweg beginnt am Bahnhof.
+positive	Der Verkehr fliesst wieder.	Der Verkehr fließt wieder.
+positive	Quick note. Der Zug hat Verspaetung.	Quick note. Der Zug hat Verspätung.
+positive	Check the map. Die Raeder stehen am Tor.	Check the map. Die Räder stehen am Tor.
+positive	One more stop. Der Anschluss faellt aus.	One more stop. Der Anschluss fällt aus.
+positive	Send the receipt. Das Ticket ist gueltig.	Send the receipt. Das Ticket ist gültig.
+positive	Take a seat. Wir begruessen die Reisegruppe.	Take a seat. Wir begrüßen die Reisegruppe.
+positive	Die Kueste ist vom Turm aus sichtbar.	Die Küste ist vom Turm aus sichtbar.
+positive	Im Tal bluehen die Obstbaeume.	Im Tal blühen die Obstbäume.
+positive	Der See ist voellig zugefroren.	Der See ist völlig zugefroren.
+positive	Der Wind blaest aus Westen.	Der Wind bläst aus Westen.
+positive	Am Abend kommt ein Gewitter auf uns zu, fuerchte ich.	Am Abend kommt ein Gewitter auf uns zu, fürchte ich.
+positive	Das Wasser steigt ueber die Ufer.	Das Wasser steigt über die Ufer.
+positive	Die Voegel kehren im April zurueck.	Die Vögel kehren im April zurück.
+positive	Zwei Fuechse laufen am Waldrand.	Zwei Füchse laufen am Waldrand.
+positive	Das Eichhoernchen versteckt eine Nuss.	Das Eichhörnchen versteckt eine Nuss.
+positive	Die Bienen fliegen zur Wiese hinueber.	Die Bienen fliegen zur Wiese hinüber.
+positive	Der Jaeger entdeckt frische Spuren.	Der Jäger entdeckt frische Spuren.
+positive	Wir pfluecken die Aepfel im Herbst.	Wir pflücken die Äpfel im Herbst.
+positive	Der Rasenmaeher springt nicht an.	Der Rasenmäher springt nicht an.
+positive	Das Beet braucht Duenger.	Das Beet braucht Dünger.
+positive	Die Blaetter faerben sich rot.	Die Blätter färben sich rot.
+positive	Das Gemuese waechst schneller als erwartet.	Das Gemüse wächst schneller als erwartet.
+positive	Die Huette liegt am Hang.	Die Hütte liegt am Hang.
+positive	Der Weg fuehrt durch eine Schlucht.	Der Weg führt durch eine Schlucht.
+positive	Die Aussicht ist ueberwaeltigend.	Die Aussicht ist überwältigend.
+positive	Der Gipfel ist nur zu Fuss erreichbar.	Der Gipfel ist nur zu Fuß erreichbar.
+positive	Der Schnee schmilzt in der Fruehlingssonne.	Der Schnee schmilzt in der Frühlingssonne.
+positive	Die Wolken ziehen ueber den Berg.	Die Wolken ziehen über den Berg.
+positive	Der Nebel loest sich langsam auf.	Der Nebel löst sich langsam auf.
+positive	Wir hoeren das Rauschen der Wellen.	Wir hören das Rauschen der Wellen.
+positive	Die Nacht war ungewoehnlich kalt.	Die Nacht war ungewöhnlich kalt.
+positive	Der Ausschuss hat den Vorschlag begruesst.	Der Ausschuss hat den Vorschlag begrüßt.
+positive	Die Sitzung beginnt puenktlich.	Die Sitzung beginnt pünktlich.
+positive	Das Buero bleibt am Montag geschlossen.	Das Büro bleibt am Montag geschlossen.
+positive	Der Antrag ist vollstaendig.	Der Antrag ist vollständig.
+positive	Die Gebuehr wird morgen abgebucht.	Die Gebühr wird morgen abgebucht.
+positive	Bitte bestaetigen Sie den Termin.	Bitte bestätigen Sie den Termin.
+positive	Die Frist endet am naechsten Freitag.	Die Frist endet am nächsten Freitag.
+positive	Die Pruefer haben keine Fragen.	Die Prüfer haben keine Fragen.
+positive	Der Brief enthaelt eine Kopie.	Der Brief enthält eine Kopie.
+positive	Das Formular muss ausgefuellt werden.	Das Formular muss ausgefüllt werden.
+positive	Der Betrag wird zurueckerstattet.	Der Betrag wird zurückerstattet.
+positive	Die Rechnung ist laengst bezahlt.	Die Rechnung ist längst bezahlt.
+positive	Die Gemeinde veroeffentlicht den Bericht.	Die Gemeinde veröffentlicht den Bericht.
+positive	Der Verein zaehlt hundert Mitglieder.	Der Verein zählt hundert Mitglieder.
+positive	Die Abstimmung ist fuer heute geplant.	Die Abstimmung ist für heute geplant.
+positive	Die Lehrerin erklaert die Aufgabe.	Die Lehrerin erklärt die Aufgabe.
+positive	Die Schueler lesen eine Geschichte.	Die Schüler lesen eine Geschichte.
+positive	Der Unterricht faellt heute aus.	Der Unterricht fällt heute aus.
+positive	Die Pruefung findet im Juni statt.	Die Prüfung findet im Juni statt.
+positive	Das Woerterbuch liegt im Schrank.	Das Wörterbuch liegt im Schrank.
+positive	Der Aufsatz ist zu ausfuehrlich.	Der Aufsatz ist zu ausführlich.
+positive	Die Uebungen beginnen auf Seite acht.	Die Übungen beginnen auf Seite acht.
+positive	Der Stundenplan hat sich geaendert.	Der Stundenplan hat sich geändert.
+positive	Das Heft gehoert meiner Schwester.	Das Heft gehört meiner Schwester.
+positive	Wir loesen das Raetsel gemeinsam.	Wir lösen das Rätsel gemeinsam.
+positive	Die Buehne ist noch leer.	Die Bühne ist noch leer.
+positive	Das Publikum wuenscht eine Zugabe.	Das Publikum wünscht eine Zugabe.
+positive	Der Saenger kommt aus Hamburg.	Der Sänger kommt aus Hamburg.
+positive	Unser Chor uebt am Dienstag.	Unser Chor übt am Dienstag.
+positive	Das Stueck dauert zwei Stunden.	Das Stück dauert zwei Stunden.
+positive	Die Kuenstlerin malt ein Portraet.	Die Künstlerin malt ein Porträt.
+positive	Die Ausstellung oeffnet um zehn Uhr.	Die Ausstellung öffnet um zehn Uhr.
+positive	Die Buecherei sucht Helfer.	Die Bücherei sucht Helfer.
+positive	Der Verlag kuerzt das letzte Kapitel.	Der Verlag kürzt das letzte Kapitel.
+positive	Die Uebersetzung ist gelungen.	Die Übersetzung ist gelungen.
+positive	Die Werkstatt benoetigt Ersatzteile.	Die Werkstatt benötigt Ersatzteile.
+positive	Das Geraet ist ausgeschaltet.	Das Gerät ist ausgeschaltet.
+positive	Die Batterie ist fast voellig leer.	Die Batterie ist fast völlig leer.
+positive	Der Motor laeuft ruhig.	Der Motor läuft ruhig.
+positive	Die Schraube laesst sich nicht loesen.	Die Schraube lässt sich nicht lösen.
+positive	Das Werkzeug liegt im Schliessfach.	Das Werkzeug liegt im Schließfach.
+positive	Der Griff ist beschaedigt.	Der Griff ist beschädigt.
+positive	Die Pumpe erzeugt genuegend Druck.	Die Pumpe erzeugt genügend Druck.
+positive	Das Ventil schliesst automatisch.	Das Ventil schließt automatisch.
+positive	Die Maschine laeuft rueckwaerts.	Die Maschine läuft rückwärts.
+positive	Der Mechaniker ueberprueft die Bremsen.	Der Mechaniker überprüft die Bremsen.
+positive	Die Leitung fuehrt in den Keller.	Die Leitung führt in den Keller.
+positive	Das Dach muss erneuert werden, sobald es waermer ist.	Das Dach muss erneuert werden, sobald es wärmer ist.
+positive	Die Wand wird gruen gestrichen.	Die Wand wird grün gestrichen.
+positive	Das Geruest ist zu hoch.	Das Gerüst ist zu hoch.
+positive	Der Aufzug bleibt im fuenften Stock stehen.	Der Aufzug bleibt im fünften Stock stehen.
+positive	Die Anlage spart jaehrlich Strom.	Die Anlage spart jährlich Strom.
+positive	Der Haendler liefert die Ware frei Haus.	Der Händler liefert die Ware frei Haus.
+positive	Die Kuehlung ist ausgefallen.	Die Kühlung ist ausgefallen.
+positive	Die Heizkoerper bleiben kalt.	Die Heizkörper bleiben kalt.
+positive	Die Datei laesst sich oeffnen.	Die Datei lässt sich öffnen.
+positive	Das Fenster zeigt die Groesse an.	Das Fenster zeigt die Größe an.
+positive	Der Knopf ist grau hinterlegt und laesst sich nicht druecken.	Der Knopf ist grau hinterlegt und lässt sich nicht drücken.
+positive	Die Aenderung ist gespeichert.	Die Änderung ist gespeichert.
+positive	Das Netzwerk ist voruebergehend nicht erreichbar.	Das Netzwerk ist vorübergehend nicht erreichbar.
+positive	Die Nachricht wurde geloescht.	Die Nachricht wurde gelöscht.
+positive	Die Verbindung bricht staendig ab.	Die Verbindung bricht ständig ab.
+positive	Die Suche liefert fuenf Treffer.	Die Suche liefert fünf Treffer.
+positive	Die Tastatur reagiert verzoegert.	Die Tastatur reagiert verzögert.
+positive	Die Anzeige laesst sich vergroessern.	Die Anzeige lässt sich vergrößern.
+positive	OEFFNUNGSZEITEN IM WINTER	ÖFFNUNGSZEITEN IM WINTER
+positive	NUR FUER MITGLIEDER	NUR FÜR MITGLIEDER
+positive	TUER BITTE SCHLIESSEN	TÜR BITTE SCHLIESSEN
+positive	Das Schild sagt „Eingang Sued“.	Das Schild sagt „Eingang Süd“.
+positive	Er fragt: „Koennen wir los?“	Er fragt: „Können wir los?“
+positive	Gruesse aus Nuernberg!	Grüße aus Nürnberg!
+positive	Die Kinder freuen sich auf den Ausflug ins Gruene.	Die Kinder freuen sich auf den Ausflug ins Grüne.
+positive	Wir feiern Omas achtzigsten Geburtstag im Maerz.	Wir feiern Omas achtzigsten Geburtstag im März.
+positive	Bis spaeter und schoene Ferien!	Bis später und schöne Ferien!
+positive	Wann sehen wir uns wieder in Duesseldorf?	Wann sehen wir uns wieder in Düsseldorf?
+literal	We left the spare chair by the lift.	We left the spare chair by the lift.
+literal	Is the blue folder on your desk?	Is the blue folder on your desk?
+literal	Please close the gate behind you.	Please close the gate behind you.
+literal	Take a short break after lunch.	Take a short break after lunch.
+literal	I need a quiet room for the call.	I need a quiet room for the call.
+literal	Someone rang the bell twice.	Someone rang the bell twice.
+literal	The paper curled at the edges.	The paper curled at the edges.
+literal	Bring the long cable and two clips.	Bring the long cable and two clips.
+literal	There is a queue at the front door.	There is a queue at the front door.
+literal	Her new jacket has deep pockets.	Her new jacket has deep pockets.
+literal	Both sides agreed on the schedule.	Both sides agreed on the schedule.
+literal	A quick glance will be enough.	A quick glance will be enough.
+literal	Is the coffee machine working?	Is the coffee machine working?
+literal	That looks like a useful clue.	That looks like a useful clue.
+literal	The map shows two possible routes.	The map shows two possible routes.
+literal	Could you review the last page?	Could you review the last page?
+literal	They moved the sofa into the hall.	They moved the sofa into the hall.
+literal	The last train left an hour ago.	The last train left an hour ago.
+literal	I will bring soup and bread.	I will bring soup and bread.
+literal	The books are in alphabetical order.	The books are in alphabetical order.
+literal	Put the tools back in the shed.	Put the tools back in the shed.
+literal	The window opens onto a small yard.	The window opens onto a small yard.
+literal	Please leave this line empty.	Please leave this line empty.
+literal	A second opinion might help.	A second opinion might help.
+literal	All orders go through the desk.	All orders go through the desk.
+literal	No reply has arrived yet.	No reply has arrived yet.
+literal	Click the link below the photo.	Click the link below the photo.
+literal	Are we meeting on Thursday?	Are we meeting on Thursday?
+literal	My bicycle needs a new chain.	My bicycle needs a new chain.
+literal	The lights stay on until midnight.	The lights stay on until midnight.
+literal	There was a sudden change of plan.	There was a sudden change of plan.
+literal	Every sample has a unique label.	Every sample has a unique label.
+literal	Nobody asked for an extra copy.	Nobody asked for an extra copy.
+literal	Take the first road on the right.	Take the first road on the right.
+literal	The hotel is close to the beach.	The hotel is close to the beach.
+literal	Open the case very slowly.	Open the case very slowly.
+literal	She sent an image of the damage.	She sent an image of the damage.
+literal	The survey covers three districts.	The survey covers three districts.
+literal	The yellow key is for the shed.	The yellow key is for the shed.
+literal	The ferry leaves at noon.	The ferry leaves at noon.
+literal	What time does the concert finish?	What time does the concert finish?
+literal	The guest list is on the fridge.	The guest list is on the fridge.
+literal	We missed the morning show.	We missed the morning show.
+literal	Alice sent a brief description.	Alice sent a brief description.
+literal	Call me before you turn the corner.	Call me before you turn the corner.
+literal	The garden gate needs a coat of paint.	The garden gate needs a coat of paint.
+literal	Check whether the package is empty.	Check whether the package is empty.
+literal	I can hear the birds outside.	I can hear the birds outside.
+literal	A light breeze kept the room cool.	A light breeze kept the room cool.
+literal	Make sure the volume stays low.	Make sure the volume stays low.
+literal	Cut along the dotted curve.	Cut along the dotted curve.
+literal	The main issue is the price.	The main issue is the price.
+literal	Do you have enough space to move?	Do you have enough space to move?
+literal	The office will reopen next week.	The office will reopen next week.
+literal	This box contains spare batteries.	This box contains spare batteries.
+literal	A few loose threads remain.	A few loose threads remain.
+literal	Remember to pack your boots.	Remember to pack your boots.
+literal	Our bus stops outside the library.	Our bus stops outside the library.
+literal	Try a different shade of blue.	Try a different shade of blue.
+literal	There is no need to hurry.	There is no need to hurry.
+literal	https://example.org/edit?mode=fr&mot=marche	https://example.org/edit?mode=fr&mot=marche
+literal	https://ejemplo.test/v2/manana/guia	https://ejemplo.test/v2/manana/guia
+literal	https://www.example.net/strasse/karte#plaene	https://www.example.net/strasse/karte#plaene
+literal	http://localhost:8042/de/pruefen	http://localhost:8042/de/pruefen
+literal	ftp://archive.example.com/ete/v1	ftp://archive.example.com/ete/v1
+literal	docs+ecole@example.org	docs+ecole@example.org
+literal	taller.nino@example.net	taller.nino@example.net
+literal	fuer-dich@example.test	fuer-dich@example.test
+literal	build_07@ci.example.org	build_07@ci.example.org
+literal	mailto:resume@work.example	mailto:resume@work.example
+literal	/tmp/atelier/facade.txt	/tmp/atelier/facade.txt
+literal	/var/lib/profiles/cafe.json	/var/lib/profiles/cafe.json
+literal	/home/demo/ausgabe/gruesse.md	/home/demo/ausgabe/gruesse.md
+literal	./data/fr/foret.csv	./data/fr/foret.csv
+literal	../docs/es/accion.rst	../docs/es/accion.rst
+literal	./out/taetig.log	./out/taetig.log
+literal	C:\Temp\Daten\buecher.ini	C:\Temp\Daten\buecher.ini
+literal	D:\Public\envio\ano.txt	D:\Public\envio\ano.txt
+literal	C:\Build\Test\idee.qml	C:\Build\Test\idee.qml
+literal	E:\Sandbox\apps\moeglich.exe	E:\Sandbox\apps\moeglich.exe
+literal	cache.ete.length	cache.ete.length
+literal	user.settings.espanol	user.settings.espanol
+literal	tools.groesse.calculate()	tools.groesse.calculate()
+literal	save_as_version_2	save_as_version_2
+literal	draft_resume_id	draft_resume_id
+literal	montana_azul	montana_azul
+literal	groesse_in_mm	groesse_in_mm
+literal	getMuenchenName()	getMuenchenName()
+literal	setAnneeActive(false)	setAnneeActive(false)
+literal	escribirManana()	escribirManana()
+literal	a[3] = 12	a[3] = 12
+literal	item->size()	item->size()
+literal	SELECT id FROM cafe_log	SELECT id FROM cafe_log
+literal	INSERT INTO etude_2026	INSERT INTO etude_2026
+literal	echo "name_42"	echo "name_42"
+literal	git switch topic/haeuser	git switch topic/haeuser
+literal	git show HEAD:notes/ete.md	git show HEAD:notes/ete.md
+literal	cmake --build out/release	cmake --build out/release
+literal	ctest --test-dir build/temp	ctest --test-dir build/temp
+literal	python -m json.tool profiles_fr.json	python -m json.tool profiles_fr.json
+literal	--locale=fr_FR	--locale=fr_FR
+literal	--name=manana	--name=manana
+literal	--output-dir=./neue_plaene	--output-dir=./neue_plaene
+literal	--file cafe.txt	--file cafe.txt
+literal	-DUSE_PREVIEW=OFF	-DUSE_PREVIEW=OFF
+literal	VAR_NAME=pruefung_24	VAR_NAME=pruefung_24
+literal	ES_TZ=UTC+1	ES_TZ=UTC+1
+literal	fr-CA, es-ES, de-AT	fr-CA, es-ES, de-AT
+literal	es_ES.UTF-8	es_ES.UTF-8
+literal	pt_BR.UTF-8	pt_BR.UTF-8
+literal	issue#712	issue#712
+literal	v0.7.0-rc.3	v0.7.0-rc.3
+literal	2027-01-04T08:03:05Z	2027-01-04T08:03:05Z
+literal	12:05:30 +0100	12:05:30 +0100
+literal	17.50 EUR	17.50 EUR
+literal	49.0 % of 256 MiB	49.0 % of 256 MiB
+literal	192.0.2.47:443	192.0.2.47:443
+literal	ff02::1	ff02::1
+literal	rgb(64, 82, 59)	rgb(64, 82, 59)
+literal	#A0B0C0	#A0B0C0
+literal	Plan-A_2027	Plan-A_2027
+literal	R2D4-LAB	R2D4-LAB
+literal	USB-C 3.2	USB-C 3.2
+literal	Qt6Core.dll	Qt6Core.dll
+literal	C++20 and UTF-8	C++20 and UTF-8
+literal	GNU/Linux x86_64	GNU/Linux x86_64
+literal	QList<QString>	QList<QString>
+literal	CONFIG_DEBUG_MODE	CONFIG_DEBUG_MODE
+literal	wordCount += 1	wordCount += 1
+literal	note[0].id	note[0].id
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+literal	École de musique	École de musique
+literal	L’été à Paris	L’été à Paris
+literal	Forêt et rivière	Forêt et rivière
+literal	Déjà reçu	Déjà reçu
+literal	Où est Zoé ?	Où est Zoé ?
+literal	Mañana en León	Mañana en León
+literal	Canción de cuna	Canción de cuna
+literal	El pingüino azul	El pingüino azul
+literal	Über den Dächern	Über den Dächern
+literal	Kühe auf der Wiese	Kühe auf der Wiese
+ambiguous	Der Fluss trennt die beiden Orte.	Der Fluss trennt die beiden Orte.
+ambiguous	Die Masse ist klebrig.	Die Masse ist klebrig.
+ambiguous	Die Busse warten am Tor.	Die Busse warten am Tor.
+ambiguous	Das Schloss steht am See.	Das Schloss steht am See.
+ambiguous	Der Schuss fiel im Wald.	Der Schuss fiel im Wald.
+ambiguous	Die Klasse macht eine Pause.	Die Klasse macht eine Pause.
+ambiguous	Er musste sofort gehen.	Er musste sofort gehen.
+ambiguous	Ich muss ein Paket abholen.	Ich muss ein Paket abholen.
+ambiguous	Wir lassen den Wagen stehen.	Wir lassen den Wagen stehen.
+ambiguous	Sie wissen noch nichts davon.	Sie wissen noch nichts davon.
+ambiguous	Das Kind isst einen Apfel.	Das Kind isst einen Apfel.
+ambiguous	Der Pass liegt im Rucksack.	Der Pass liegt im Rucksack.
+ambiguous	Das Wasser floss bergab.	Das Wasser floss bergab.
+ambiguous	Der Ball schoss am Tor vorbei.	Der Ball schoss am Tor vorbei.
+ambiguous	Das Glas zersprang beim Aufprall.	Das Glas zersprang beim Aufprall.
+ambiguous	Die Kasse ist besetzt.	Die Kasse ist besetzt.
+ambiguous	Die Rasse ist selten.	Die Rasse ist selten.
+ambiguous	Der Professor stellt eine Frage.	Der Professor stellt eine Frage.
+ambiguous	Der Prozess beginnt am Donnerstag.	Der Prozess beginnt am Donnerstag.
+ambiguous	Sie hoffen auf besseres Wetter.	Sie hoffen auf besseres Wetter.
+ambiguous	Die Adresse stimmt genau.	Die Adresse stimmt genau.
+ambiguous	Der Kompass zeigt nach Norden.	Der Kompass zeigt nach Norden.
+ambiguous	Die Nuss fiel vom Baum.	Die Nuss fiel vom Baum.
+ambiguous	Das Fass ist leer.	Das Fass ist leer.
+ambiguous	Der Hass verschwand langsam.	Der Hass verschwand langsam.
+ambiguous	Wir messen die Zeit.	Wir messen die Zeit.
+ambiguous	Ich freue mich auf morgen.	Ich freue mich auf morgen.
+ambiguous	Die neue Lampe ist hell.	Die neue Lampe ist hell.
+ambiguous	Die treue Freundin ruft an.	Die treue Freundin ruft an.
+ambiguous	Die blaue Jacke passt.	Die blaue Jacke passt.
+ambiguous	Ich baue ein Regal.	Ich baue ein Regal.
+ambiguous	Die Mauer ist alt.	Die Mauer ist alt.
+ambiguous	Das Feuer brennt noch.	Das Feuer brennt noch.
+ambiguous	Eine Steuer auf Zucker kommt.	Eine Steuer auf Zucker kommt.
+ambiguous	Die Frau liest ein Gedicht von Goethe.	Die Frau liest ein Gedicht von Goethe.
+ambiguous	Anna Meier besucht das Museum.	Anna Meier besucht das Museum.
+ambiguous	Der Name lautet Mueller.	Der Name lautet Mueller.
+ambiguous	Herr Schroeder nimmt den Anruf an.	Herr Schroeder nimmt den Anruf an.
+ambiguous	Frau Schaefer spielt Klavier.	Frau Schaefer spielt Klavier.
+ambiguous	Das Paket geht an Klaus Koenig.	Das Paket geht an Klaus Koenig.
+ambiguous	The price includes gross income.	The price includes gross income.
+ambiguous	An expert will assess the damage.	An expert will assess the damage.
+ambiguous	Please pass the salt again.	Please pass the salt again.
+ambiguous	She wore a blue coat.	She wore a blue coat.
+ambiguous	The issue is on the agenda.	The issue is on the agenda.
+ambiguous	The guest found the nearest exit.	The guest found the nearest exit.
+ambiguous	The poem has a clear structure.	The poem has a clear structure.
+ambiguous	Sue ordered a new dress.	Sue ordered a new dress.
+ambiguous	The street name is Weiss Avenue.	The street name is Weiss Avenue.
+ambiguous	A brass bell hangs by the door.	A brass bell hangs by the door.
+disabled	Lea rentre a pied.	Lea rentre a pied.
+disabled	J'ai oublie le panier rouge.	J'ai oublie le panier rouge.
+disabled	Le marche ouvre tot.	Le marche ouvre tot.
+disabled	La route est barree.	La route est barree.
+disabled	Les passagers attendent a quai.	Les passagers attendent a quai.
+disabled	On a rate la correspondance.	On a rate la correspondance.
+disabled	Des abeilles tournent autour du pecher.	Des abeilles tournent autour du pecher.
+disabled	Des hirondelles nichent sous le toit renove.	Des hirondelles nichent sous le toit renove.
+disabled	L'aide est versee chaque mois.	L'aide est versee chaque mois.
+disabled	Qui connait la bonne reponse ?	Qui connait la bonne reponse ?
+disabled	L'auteur dedicace son dernier livre.	L'auteur dedicace son dernier livre.
+disabled	Debranche le chargeur avant de partir.	Debranche le chargeur avant de partir.
+disabled	Nous remplacons les ampoules.	Nous remplacons les ampoules.
+disabled	Veuillez preciser votre prenom.	Veuillez preciser votre prenom.
+disabled	Il repond : « Ca depend. »	Il repond : « Ca depend. »
+disabled	La vecina adopto dos gatos.	La vecina adopto dos gatos.
+disabled	Hemos perdido la llave del buzon.	Hemos perdido la llave del buzon.
+disabled	Queda un poco de jamon.	Queda un poco de jamon.
+disabled	El avion aterrizo sin problemas.	El avion aterrizo sin problemas.
+disabled	Los domingos hay menos trafico.	Los domingos hay menos trafico.
+disabled	Se oyen pajaros en el bosque.	Se oyen pajaros en el bosque.
+disabled	Alguien dejo abierta la verja.	Alguien dejo abierta la verja.
+disabled	Volveremos antes del anochecer, quizas.	Volveremos antes del anochecer, quizas.
+disabled	Necesito el numero de referencia.	Necesito el numero de referencia.
+disabled	La pagina central esta en blanco.	La pagina central esta en blanco.
+disabled	La pelicula empieza con una escena de invierno.	La pelicula empieza con una escena de invierno.
+disabled	El cristal se rompio al caer.	El cristal se rompio al caer.
+disabled	El ascensor sube al decimo piso.	El ascensor sube al decimo piso.
+disabled	El sistema mostro un aviso.	El sistema mostro un aviso.
+disabled	Ella contesto: «Si, claro».	Ella contesto: «Si, claro».
+recovery	Key: Kuechenuhr	Key: Kuechenuhr
+recovery	Keep: Schluessel	Keep: Schluessel
+recovery	Label: Oeffne	Label: Oeffne
+recovery	Note: Kuehlschrank	Note: Kuehlschrank
+recovery	Entry: Waesche	Entry: Waesche
+recovery	Name: raeume	Name: raeume
+recovery	Key: Buecherregal	Key: Buecherregal
+recovery	Keep: fruehstueckt	Keep: fruehstueckt
+recovery	Label: fuettert	Label: fuettert
+recovery	Note: schlaeft	Note: schlaeft
+recovery	Entry: Tuer	Entry: Tuer
+recovery	Name: fuehlt	Name: fuehlt
+recovery	Key: hoeher	Key: hoeher
+recovery	Keep: Baecker	Keep: Baecker
+recovery	Label: Loeffel	Label: Loeffel
+recovery	Note: muessen	Note: muessen
+recovery	Entry: Kaese	Entry: Kaese
+recovery	Name: Moehren	Name: Moehren
+recovery	Key: Gemuese	Key: Gemuese
+recovery	Keep: haette	Keep: haette
+recovery	Label: laeuft	Label: laeuft
+recovery	Note: Gaeste	Note: Gaeste
+recovery	Entry: suesse	Entry: suesse
+recovery	Name: Glaeser	Name: Glaeser
+recovery	Key: Faehre	Key: Faehre
+recovery	Keep: ueberqueren	Keep: ueberqueren
+recovery	Label: faehrt	Label: faehrt
+recovery	Note: naechste	Note: naechste
+recovery	Entry: haengt	Entry: haengt
+recovery	Name: Bruecke	Name: Bruecke

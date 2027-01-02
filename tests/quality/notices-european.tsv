@@ -1,0 +1,66 @@
+positive	Doors open early. La piece commence a huit heures.	Doors open early. La pièce commence à huit heures.
+positive	L'affiche est prete. The printer is offline.	L'affiche est prête. The printer is offline.
+positive	Los tecnicos llegaron. Sound check next.	Los técnicos llegaron. Sound check next.
+positive	Wir zaehlen die Gaeste. Please wait.	Wir zählen die Gäste. Please wait.
+positive	La fete continue. La musica sigue.	La fête continue. La música sigue.
+positive	Der Chor uebt. Les enfants ecoutent.	Der Chor übt. Les enfants écoutent.
+positive	El publico espera. Die Buehne ist leer.	El público espera. Die Bühne ist leer.
+positive	Bring a coat. Il fait deja froid.	Bring a coat. Il fait déjà froid.
+positive	La collecte a commence. Ayudanos hoy.	La collecte a commencé. Ayúdanos hoy.
+positive	Die Helfer raeumen auf. Gracias por el cafe.	Die Helfer räumen auf. Gracias por el café.
+positive	We need tape. La boite est vide.	We need tape. La boîte est vide.
+positive	Voici le recu. Bitte pruefen Sie die Summe.	Voici le reçu. Bitte prüfen Sie die Summe.
+positive	La factura llego. Send a copy.	La factura llegó. Send a copy.
+positive	Alle Beitraege sind bezahlt. Tout est regle.	Alle Beiträge sind bezahlt. Tout est réglé.
+positive	Save this date. La proxima cita es el viernes.	Save this date. La próxima cita es el viernes.
+positive	El comite se reune. Die Sitzung faellt heute kuerzer aus.	El comité se reúne. Die Sitzung fällt heute kürzer aus.
+positive	La salle est reservee. No more bookings.	La salle est réservée. No more bookings.
+positive	Hay te caliente. Das Wasser ist kuehl.	Hay té caliente. Das Wasser ist kühl.
+positive	Die Kueche ist klein. Le diner est servi.	Die Küche ist klein. Le dîner est servi.
+positive	Let us know. Faut-il prevoir un repas ?	Let us know. Faut-il prévoir un repas ?
+positive	El menu incluye sopa. Dessert is extra.	El menú incluye sopa. Dessert is extra.
+positive	Pide otra racion. Il reste du pate.	Pide otra ración. Il reste du pâté.
+positive	Der Ausgang ist geoeffnet. Use the side door.	Der Ausgang ist geöffnet. Use the side door.
+positive	Bonne soiree. Hasta manana.	Bonne soirée. Hasta mañana.
+literal	The stage is set for opening night.	The stage is set for opening night.
+literal	Keep a seat by the aisle.	Keep a seat by the aisle.
+literal	We need extra chairs for the choir.	We need extra chairs for the choir.
+literal	The glass case is locked.	The glass case is locked.
+literal	Please send the final agenda.	Please send the final agenda.
+literal	Our annual meeting starts early.	Our annual meeting starts early.
+literal	No cash is kept in this office.	No cash is kept in this office.
+literal	Enter the gross amount before tax.	Enter the gross amount before tax.
+literal	The blue crate goes upstairs.	The blue crate goes upstairs.
+literal	We will meet outside the west entrance.	We will meet outside the west entrance.
+literal	Gate B opens at 18:45.	Gate B opens at 18:45.
+literal	Call the venue after lunch.	Call the venue after lunch.
+literal	See https://example.org/scene/entree?dia=5	See https://example.org/scene/entree?dia=5
+literal	Email buero+scene@example.org	Email buero+scene@example.org
+literal	Open ./theatre/resume_espana.txt	Open ./theatre/resume_espana.txt
+literal	Set stage_fuer_alle = true	Set stage_fuer_alle = true
+literal	Use --numero-de-sala=12	Use --numero-de-sala=12
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Badge print № 8 • Café Central	Badge print № 8 • Café Central
+literal	Save C:\tickets\maerz\entree.csv	Save C:\tickets\maerz\entree.csv
+ambiguous	La radio invite le public.	La radio invite le public.
+ambiguous	Un concert en direct.	Un concert en direct.
+ambiguous	La mesa queda libre.	La mesa queda libre.
+ambiguous	El director canta solo.	El director canta solo.
+ambiguous	Die Presse wartet.	Die Presse wartet.
+ambiguous	Neue Musik im Park.	Neue Musik im Park.
+ambiguous	The general plan is ready.	The general plan is ready.
+ambiguous	The choir will resume soon.	The choir will resume soon.
+ambiguous	Read the final version.	Read the final version.
+ambiguous	Use the old address book.	Use the old address book.
+disabled	Banj vaanx nghe nhacj	Banj vaanx nghe nhacj
+disabled	Xin mowif ddoij	Xin mowif ddoij
+disabled	Tooi mua ves	Tooi mua ves
+disabled	Gawpj nhau ddeem nay	Gawpj nhau ddeem nay
+disabled	Hooij truwowngf mowr	Hooij truwowngf mowr
+disabled	Hoom nay coos gawngs	Hoom nay coos gawngs
+recovery	Badge repetition	Badge repetition
+recovery	Program soiree	Program soiree
+recovery	Code fotografo	Code fotografo
+recovery	Ticket miercoles	Ticket miercoles
+recovery	Tag gebaeude	Tag gebaeude
+recovery	Label baelle	Label baelle

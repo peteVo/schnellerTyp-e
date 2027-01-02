@@ -62,6 +62,11 @@ The protocol and scratch test programs are not installed by the Fcitx package.
 | libuiohook | LGPL-3.0 | dynamically |
 | libX11, libXtst (Linux only) | MIT | dynamically |
 
+The MinGW Windows archive also carries the GCC runtime and winpthreads DLLs
+from the selected kit. Their notices and source links are included with the
+DLLs. [GCC runtime license](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/libstdc%2B%2B/manual/manual/license.html)
+[MinGW-w64 source](https://www.mingw-w64.org/source/)
+
 Both Qt and libuiohook are LGPL. Link them dynamically — which is what the
 CMake configuration does — and ship the means to relink, or hold a commercial
 Qt licence. A statically linked build has obligations you should read up on

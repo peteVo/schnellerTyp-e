@@ -91,12 +91,11 @@ constexpr Entry kTable[] = {
 
 KeyMapper::KeyMapper() = default;
 
-void KeyMapper::setOverride(std::uint16_t keycode, KeyChars chars)
+void KeyMapper::replaceOverrides(Overrides overrides)
 {
-    overrides_[keycode] = chars;
+    std::scoped_lock lock(overridesMutex_);
+    overrides_.swap(overrides);
 }
-
-void KeyMapper::clearOverrides() { overrides_.clear(); }
 
 std::uint16_t KeyMapper::keycodeFromName(const std::string& name)
 {
@@ -108,8 +107,8 @@ std::uint16_t KeyMapper::keycodeFromName(const std::string& name)
 
 KeyMapper::KeyChars KeyMapper::charsFor(std::uint16_t keycode) const
 {
-    if (const auto it = overrides_.find(keycode); it != overrides_.end())
-        return it->second;
+    if (const auto chars = overrideFor(keycode))
+        return *chars;
     for (const Entry& e : kTable)
         if (e.keycode == keycode)
             return e.chars;

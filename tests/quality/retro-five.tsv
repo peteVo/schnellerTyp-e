@@ -1,0 +1,55 @@
+# Synthetic opt-in mixed-language evaluation, including starts and mid-line transitions.
+positive	tooi gawpj banj owr ddaay.	tôi gặp bạn ở đây.
+positive	Hoof nuowcs ddang canj.	Hồ nước đang cạn.
+positive	tooi ddang ddocj thuw.	tôi đang đọc thư.
+positive	Chuwowng trinhf keets thucs.	Chương trình kết thúc.
+positive	ddaay laf quyeern sachs.	đây là quyển sách.
+positive	nuawx ly.	nữa ly.
+positive	Coffee, rooif ddi!	Coffee, rồi đi!
+positive	Ich moechte Tee. tooi muoons traf.	Ich möchte Tee. tôi muốn trà.
+positive	Bring your coat. Manana tambien llueve.	Bring your coat. Mañana también llueve.
+positive	Je suis etudiant. Ich moechte lernen.	Je suis étudiant. Ich möchte lernen.
+positive	Bonjour, ca va? Danke, schoen.	Bonjour, ça va? Danke, schön.
+positive	Die Strasse war leer. Buenos dias!	Die Straße war leer. Buenos días!
+positive	Un etudiant parle espanol.	Un étudiant parle español.
+positive	heens, etudiant, manana, moechte.	hến, étudiant, mañana, möchte.
+positive	Wir brauchen neue Broetchen. C'est tres bon!	Wir brauchen neue Brötchen. C'est très bon!
+positive	Prepara el cafe. La fenetre est ouverte.	Prepara el café. La fenêtre est ouverte.
+positive	Bonjour! tooi ddeens Berlin.	Bonjour! tôi đến Berlin.
+positive	Hoom nay, just tea.	Hôm nay, just tea.
+positive	Je suis etudiante, ich lerne Deutsch.	Je suis étudiante, ich lerne Deutsch.
+positive	Tooi timf dduowngf.	Tôi tìm đường.
+literal	The queen approved the revised plan.	The queen approved the revised plan.
+literal	A teen asked for another copy.	A teen asked for another copy.
+literal	This is all we need.	This is all we need.
+literal	Switch it off as soon as possible.	Switch it off as soon as possible.
+literal	They are waiting for us by the stairs.	They are waiting for us by the stairs.
+literal	Our editor prefers a literal transcription.	Our editor prefers a literal transcription.
+literal	Meet the lead author in the lobby.	Meet the lead author in the lobby.
+literal	Please send the draft after lunch.	Please send the draft after lunch.
+literal	Je suis ici, we can start.	Je suis ici, we can start.
+literal	Tu es solo, I will wait.	Tu es solo, I will wait.
+literal	They keep ca as the field name.	They keep ca as the field name.
+literal	grep -n manana notes.txt	grep -n manana notes.txt
+literal	Open https://example.test/queen/hoom.	Open https://example.test/queen/hoom.
+literal	Use ca@example.test or teen@example.test.	Use ca@example.test or teen@example.test.
+literal	C:\scratch\etudiant\manana.txt	C:\scratch\etudiant\manana.txt
+literal	Read [hoom, etudiant, manana].	Read [hoom, etudiant, manana].
+literal	The file ca_config.json is present.	The file ca_config.json is present.
+literal	[foo bar] {queen teen} `heens`	[foo bar] {queen teen} `heens`
+ambiguous	resume solo cafe gross	resume solo cafe gross
+ambiguous	ca menu meme	ca menu meme
+ambiguous	das Wasser und der Kuss	das Wasser und der Kuss
+ambiguous	si el tu mas te	si el tu mas te
+ambiguous	ou a du sur	ou a du sur
+ambiguous	reunion	reunion
+disabled	Ελλάδα 日本語 한국어	Ελλάδα 日本語 한국어
+disabled	Warszawa Kraków Gdańsk	Warszawa Kraków Gdańsk
+disabled	Łódź București Timișoara	Łódź București Timișoara
+disabled	Москва Київ София	Москва Київ София
+recovery	ddaay	ddaay
+recovery	etudiante	etudiante
+recovery	Broetchen	Broetchen
+recovery	espanol	espanol
+recovery	hieeur	hieeur
+recovery	quyeern	quyeern

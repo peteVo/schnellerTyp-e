@@ -1,0 +1,36 @@
+positive	Pidieron un cafe con canela.	Pidieron un café con canela.
+positive	La niña quiere mas agua.	La niña quiere más agua.
+positive	Recibimos una invitacion formal.	Recibimos una invitación formal.
+positive	Su trabajo exige paciencia y precision.	Su trabajo exige paciencia y precisión.
+positive	Vimos un pajaro de colores.	Vimos un pájaro de colores.
+positive	Todavía quedan tres paginas.	Todavía quedan tres páginas.
+positive	Mi habitacion tiene dos ventanas.	Mi habitación tiene dos ventanas.
+positive	Hemos comprado un sofa verde.	Hemos comprado un sofá verde.
+positive	Una señal de trafico nueva.	Una señal de tráfico nueva.
+positive	Voy a usar el lapiz azul.	Voy a usar el lápiz azul.
+positive	Tenemos un dia libre.	Tenemos un día libre.
+positive	El medico ha llegado.	El médico ha llegado.
+literal	Read the last item aloud.	Read the last item aloud.
+literal	The focus is on the main event.	The focus is on the main event.
+literal	Save the note as senal.md here.	Save the note as senal.md here.
+literal	Run /usr/local/bin/medico-test first.	Run /usr/local/bin/medico-test first.
+ambiguous	Yo camino hasta la plaza.	Yo camino hasta la plaza.
+ambiguous	Mi padre toma el tren.	Mi padre toma el tren.
+ambiguous	La visita dura una hora.	La visita dura una hora.
+ambiguous	La fruta pesa poco.	La fruta pesa poco.
+disabled	Die Reise endet bald.	Die Reise endet bald.
+disabled	Wir arbeiten daran weiter.	Wir arbeiten daran weiter.
+disabled	Daran denken wir oft.	Daran denken wir oft.
+disabled	Die Leute warten am See.	Die Leute warten am See.
+disabled	Wir gehen alle zusammen.	Wir gehen alle zusammen.
+disabled	Ein Bild mit Rahmen.	Ein Bild mit Rahmen.
+disabled	Sie wohnt in der Stadt.	Sie wohnt in der Stadt.
+disabled	Paris ist sehr weit weg.	Paris ist sehr weit weg.
+disabled	Le conseil ouvre la session.	Le conseil ouvre la session.
+disabled	Il reste un seul billet.	Il reste un seul billet.
+disabled	On avance vers la sortie.	On avance vers la sortie.
+disabled	Le jardin sera ouvert demain.	Le jardin sera ouvert demain.
+recovery	despues	despues
+recovery	matematicas	matematicas
+recovery	autentica	autentica
+recovery	asociacion	asociacion

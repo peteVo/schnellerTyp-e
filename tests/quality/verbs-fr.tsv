@@ -1,0 +1,24 @@
+positive	Le repas est servi desormais.	Le repas est servi désormais.
+positive	Le contrat est signe ce matin.	Le contrat est signé ce matin.
+positive	Le client est arrive en avance.	Le client est arrivé en avance.
+positive	Son message a ete transmis.	Son message a été transmis.
+positive	Le cadre est fixe au mur.	Le cadre est fixé au mur.
+positive	Le paquet est livre par la poste.	Le paquet est livré par la poste.
+positive	Le document a été imprime hier.	Le document a été imprimé hier.
+positive	Ce tableau fut achete en janvier.	Ce tableau fut acheté en janvier.
+positive	Le match est reporte au printemps.	Le match est reporté au printemps.
+positive	Ce lieu est protege par la loi.	Ce lieu est protégé par la loi.
+literal	The estimated time is on the form.	The estimated time is on the form.
+literal	Le chemin est /tmp/valide ici.	Le chemin est /tmp/valide ici.
+literal	Le nom est livre.csv dans le dossier.	Le nom est livre.csv dans le dossier.
+ambiguous	Il signe les papiers devant nous.	Il signe les papiers devant nous.
+ambiguous	Le facteur livre un colis.	Le facteur livre un colis.
+ambiguous	Le prix est fixe pour tous.	Le prix est fixe pour tous.
+ambiguous	Elle passe chez lui chaque soir.	Elle passe chez lui chaque soir.
+ambiguous	Le pilote arrive en retard.	Le pilote arrive en retard.
+disabled	La puerta se abre sola.	La puerta se abre sola.
+disabled	Die Sonne geht auf.	Die Sonne geht auf.
+disabled	Se puede pagar con tarjeta.	Se puede pagar con tarjeta.
+recovery	decale	decale
+recovery	imprimee	imprimee
+recovery	proteges	proteges

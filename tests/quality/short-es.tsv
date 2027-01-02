@@ -1,0 +1,26 @@
+positive	Hay mas fruta en la cocina.	Hay más fruta en la cocina.
+positive	Un vaso mas, por favor.	Un vaso más, por favor.
+positive	Es mucho mas fácil con luz.	Es mucho más fácil con luz.
+positive	El precio mas bajo incluye la cena.	El precio más bajo incluye la cena.
+positive	Quiero ver mas fotos. Show me.	Quiero ver más fotos. Show me.
+positive	Los mas pequeños van primero.	Los más pequeños van primero.
+positive	Me queda una hora o mas.	Me queda una hora o más.
+positive	Dime que prefieres.	Dime qué prefieres.
+positive	El libro esta sobre la mesa.	El libro está sobre la mesa.
+positive	Cruzamos el rio en barco.	Cruzamos el río en barco.
+literal	Make a copy of mas.txt today.	Make a copy of mas.txt today.
+literal	Use https://mas.example/si for testing.	Use https://mas.example/si for testing.
+literal	Una tarde más en la plaza.	Una tarde más en la plaza.
+literal	Check the old radio set.	Check the old radio set.
+ambiguous	Lo intenté, mas no pude.	Lo intenté, mas no pude.
+ambiguous	Fui al cine, mas ella se quedó.	Fui al cine, mas ella se quedó.
+ambiguous	Esta mochila es de mi hermana.	Esta mochila es de mi hermana.
+ambiguous	El lunes te llamo si puedo.	El lunes te llamo si puedo.
+ambiguous	Dijo que todo iba bien.	Dijo que todo iba bien.
+ambiguous	Solo tengo un hermano.	Solo tengo un hermano.
+disabled	Le colis est arrive hier.	Le colis est arrive hier.
+disabled	Il va a la gare.	Il va a la gare.
+disabled	Sie kommt aus Koeln.	Sie kommt aus Koeln.
+disabled	Les fleurs sont pour toi.	Les fleurs sont pour toi.
+recovery	Otra lampara	Otra lampara
+recovery	Un semaforo	Un semaforo

@@ -67,17 +67,20 @@ bool isAccentMode(Mode mode)
 
 std::optional<EngineOptions> parseApplicationModes(const std::string& text)
 {
-    if (text.size() > 65536)
+    if (text.size() > Settings::MaxApplicationModeBytes)
+        return std::nullopt;
+    const auto decoded = QString::fromStdString(text);
+    if (decoded.toStdString() != text)
         return std::nullopt;
     EngineOptions result;
-    for (const auto& line : QString::fromStdString(text).split(QRegularExpression(QStringLiteral("[;\n]")), Qt::SkipEmptyParts)) {
+    for (const auto& line : decoded.split(QRegularExpression(QStringLiteral("[;\n]")), Qt::SkipEmptyParts)) {
         if (line.trimmed().isEmpty())
             continue;
         const auto parts = line.split(QLatin1Char('='));
         if (parts.size() != 2 || !result.emplace(parts[0].trimmed().toStdString(), parts[1].trimmed().toStdString()).second)
             return std::nullopt;
     }
-    if (!Settings::validateApplicationModes(result))
+    if (!Settings::serializeApplicationModes(result))
         return std::nullopt;
     return result;
 }
@@ -87,10 +90,7 @@ void Config::readSettings()
     Settings settings;
     enabled.setValue(settings.enabled());
     mode.setValue(modeFromId(settings.languageId().toStdString()));
-    QStringList apps;
-    for (const auto& [program, modeId] : settings.applicationModes())
-        apps.append(QString::fromStdString(program + "=" + modeId));
-    applicationModes.setValue(apps.join(QStringLiteral("; ")).toStdString());
+    applicationModes.setValue(Settings::serializeApplicationModes(settings.applicationModes()).value_or(""));
     const auto vi = settings.engineOptions(QStringLiteral("vi"));
     const auto de = settings.engineOptions(QStringLiteral("de"));
     const auto automatic = settings.engineOptions(QStringLiteral("auto"));
@@ -114,7 +114,7 @@ void Config::readSettings()
     literalWords.setValue(literals == automatic.end() ? "" : literals->second);
 }
 
-void Config::writeSettings() const
+void Config::writeSettings(const std::optional<EngineOptions>& updatedApplications) const
 {
     Settings settings;
     settings.setEnabled(*enabled);
@@ -124,8 +124,10 @@ void Config::writeSettings() const
         const auto id = modes[static_cast<std::size_t>(*mode)].id;
         settings.setLanguageId(QString::fromLatin1(id.data(), static_cast<qsizetype>(id.size())));
     }
-    if (const auto parsed = parseApplicationModes(*applicationModes))
-        settings.setApplicationModes(*parsed);
+    // An unrepresentable saved map cannot be reconstructed from the
+    // chooser's empty value. Never rewrite it as part of a preference edit.
+    if (updatedApplications)
+        settings.setApplicationModes(*updatedApplications);
     settings.setEngineOptions(QStringLiteral("vi"), {
         {"method", *method == Method::VNI ? "vni" : "telex"},
         {"modernTone", boolean(*modernTone)}, {"spellCheck", boolean(*spellCheck)},

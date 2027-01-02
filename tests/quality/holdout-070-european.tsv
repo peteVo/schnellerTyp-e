@@ -1,0 +1,442 @@
+# Original synthetic 0.7.0 held-out cases frozen before evaluation
+# category	typed text	expected text before final Space
+positive	Der Hausmeister prüft die Schlaeuche im Keller. Write down the reply. Le programme prevoit une excursion dans la vallée.	Der Hausmeister prüft die Schläuche im Keller. Write down the reply. Le programme prévoit une excursion dans la vallée.
+positive	Die Woelfe leben hinter dem nördlichen Zaun. Use this message. Il choisit une reponse plus précise à la question.	Die Wölfe leben hinter dem nördlichen Zaun. Use this message. Il choisit une réponse plus précise à la question.
+positive	Die Spuelmaschine läuft erst später. File the new note. Le capitaine demande une verification avant le départ.	Die Spülmaschine läuft erst später. File the new note. Le capitaine demande une vérification avant le départ.
+positive	Die Köchin schält zwei Knoblauchzehen in der Kueche. Read the note aloud. La cuisinière utilise sa cafetiere après le repas.	Die Köchin schält zwei Knoblauchzehen in der Küche. Read the note aloud. La cuisinière utilise sa cafetière après le repas.
+positive	Der Oeffner liegt auf der linken Seite. Keep the original wording. Le jardin offre une ombre agreable aux visiteurs.	Der Öffner liegt auf der linken Seite. Keep the original wording. Le jardin offre une ombre agréable aux visiteurs.
+positive	Der Koch stellt die Toepfe auf den Herd. Give them a short update. Elle prépare son reveil avant de se coucher.	Der Koch stellt die Töpfe auf den Herd. Give them a short update. Elle prépare son réveil avant de se coucher.
+positive	Der Loewe geht langsam durch sein Gehege. Include this sentence. Le conseil vote une nouvelle resolution ce matin.	Der Löwe geht langsam durch sein Gehege. Include this sentence. Le conseil vote une nouvelle résolution ce matin.
+positive	Die Gruppe geht uebermorgen auf den Markt. Repeat the answer. Le grenier conserve une valise decoree.	Die Gruppe geht übermorgen auf den Markt. Repeat the answer. Le grenier conserve une valise décorée.
+positive	Der Kuehlschrank steht jetzt links vom Fenster. Save the first line. Les élèves observent la planete avec ce petit instrument.	Der Kühlschrank steht jetzt links vom Fenster. Save the first line. Les élèves observent la planète avec ce petit instrument.
+positive	Die Seevögel ziehen suedwaerts im Herbst. Check the spelling here. Le chien se couche près du poele en hiver.	Die Seevögel ziehen südwärts im Herbst. Check the spelling here. Le chien se couche près du poêle en hiver.
+positive	Der Loeffel liegt neben der Schale. This was the last reply. On baisse le rideau à la fin de la representation.	Der Löffel liegt neben der Schale. This was the last reply. On baisse le rideau à la fin de la représentation.
+positive	Wir raeumen erst nach der Besprechung auf. Pass along the update. La boutique présente un metier à tisser en bois.	Wir räumen erst nach der Besprechung auf. Pass along the update. La boutique présente un métier à tisser en bois.
+positive	Ich habe beim Bäcker frueher angefangen. Say it again. La voisine change la lumiere près de la porte.	Ich habe beim Bäcker früher angefangen. Say it again. La voisine change la lumière près de la porte.
+positive	Im Keller stehen die Flaschen in zwei Kaesten. Send the draft first. On pose une echelle contre la façade nord.	Im Keller stehen die Flaschen in zwei Kästen. Send the draft first. On pose une échelle contre la façade nord.
+positive	Der Träger stuetzt die alte Mauer ab. Write down the reply. Elle lit l'enigme à voix basse dans le couloir.	Der Träger stützt die alte Mauer ab. Write down the reply. Elle lit l'énigme à voix basse dans le couloir.
+positive	Der Mueller bringt Mehl zur Bäckerei. Use this message. Le pilote annonce le decollage à tous les passagers.	Der Müller bringt Mehl zur Bäckerei. Use this message. Le pilote annonce le décollage à tous les passagers.
+positive	Man sieht einen Saeugling im Kinderwagen. File the new note. On pose un acces provisoire à côté du mur.	Man sieht einen Säugling im Kinderwagen. File the new note. On pose un accès provisoire à côté du mur.
+positive	Ein Kueken bleibt in der Nähe des Hauses. Read the note aloud. La mère relit le reglement de la garderie.	Ein Küken bleibt in der Nähe des Hauses. Read the note aloud. La mère relit le règlement de la garderie.
+positive	Der Sueden der Insel ist trocken. Keep the original wording. La couturière essaie un autre modele sur la table.	Der Süden der Insel ist trocken. Keep the original wording. La couturière essaie un autre modèle sur la table.
+positive	Er laesst das Trikot nach dem Spiel trocknen. Give them a short update. La famille cherche un hotel près de la gare.	Er lässt das Trikot nach dem Spiel trocknen. Give them a short update. La famille cherche un hôtel près de la gare.
+positive	Wir schliessen das Fenster vor dem Regen. Include this sentence. Le medecin consigne le diagnostic après la visite.	Wir schließen das Fenster vor dem Regen. Include this sentence. Le médecin consigne le diagnostic après la visite.
+positive	Die Hoehle war nach dem Sturm verschlossen. Repeat the answer. La bénévole prépare la repartition des tâches.	Die Höhle war nach dem Sturm verschlossen. Repeat the answer. La bénévole prépare la répartition des tâches.
+positive	Aus dem Kamin steigt Rauch über die Daecher. Save the first line. Elle installe les chaises sous le preau.	Aus dem Kamin steigt Rauch über die Dächer. Save the first line. Elle installe les chaises sous le préau.
+positive	Er packt die Naegel in den Werkzeugkasten. Check the spelling here. Le café propose une degustation le samedi.	Er packt die Nägel in den Werkzeugkasten. Check the spelling here. Le café propose une dégustation le samedi.
+positive	Wir haben die Rueckfahrt am Sonntag gebucht. This was the last reply. Le train entre dans un long tunnel sous la vallee.	Wir haben die Rückfahrt am Sonntag gebucht. This was the last reply. Le train entre dans un long tunnel sous la vallée.
+positive	Die Schuelerin entwirft einen Plan für den Garten. Pass along the update. Le village organise sa fete sur la place.	Die Schülerin entwirft einen Plan für den Garten. Pass along the update. Le village organise sa fête sur la place.
+positive	In der Naehe des Spielplatzes ist ein Büdchen. Say it again. Ce banc a été repeint après les degats.	In der Nähe des Spielplatzes ist ein Büdchen. Say it again. Ce banc a été repeint après les dégâts.
+positive	Wir duerfen die Kamera erst am Ende einschalten. Send the draft first. Le médecin écoute la respiration de la patiente agee.	Wir dürfen die Kamera erst am Ende einschalten. Send the draft first. Le médecin écoute la respiration de la patiente âgée.
+positive	Der Vermittler sucht einen Loesungsvorschlag für beide Seiten. Write down the reply. Le chauffeur couvre le chargement avec une bache.	Der Vermittler sucht einen Lösungsvorschlag für beide Seiten. Write down the reply. Le chauffeur couvre le chargement avec une bâche.
+positive	Der Raeuber tritt in der nächsten Szene auf. Use this message. On place une boite sur la table basse.	Der Räuber tritt in der nächsten Szene auf. Use this message. On place une boîte sur la table basse.
+positive	Die Doerfer liegen entlang des kleinen Bachs. File the new note. Le loueur vérifie le pedalier avant de prêter le vélo.	Die Dörfer liegen entlang des kleinen Bachs. File the new note. Le loueur vérifie le pédalier avant de prêter le vélo.
+positive	Wir naehren die junge Pflanze mit Kompost. Read the note aloud. Le club ajoute le benevolat aux activités proposées.	Wir nähren die junge Pflanze mit Kompost. Read the note aloud. Le club ajoute le bénévolat aux activités proposées.
+positive	In der Sprechstunde gab es eine Rueckfrage. Keep the original wording. On note les tarifs dans le depliant de la visite.	In der Sprechstunde gab es eine Rückfrage. Keep the original wording. On note les tarifs dans le dépliant de la visite.
+positive	Wir reparieren die Koerbe aus Weidenruten. Give them a short update. Nous reconnaissons une mouette blessee au bord du quai.	Wir reparieren die Körbe aus Weidenruten. Give them a short update. Nous reconnaissons une mouette blessée au bord du quai.
+positive	Ich beschreibe den Vorgaenger meines Chefs. Include this sentence. Le gardien referme cette barriere après la cloche.	Ich beschreibe den Vorgänger meines Chefs. Include this sentence. Le gardien referme cette barrière après la cloche.
+positive	Morgen faehrt der erste Bus erst um acht Uhr. Repeat the answer. On retire les epluchures pour préparer le repas.	Morgen fährt der erste Bus erst um acht Uhr. Repeat the answer. On retire les épluchures pour préparer le repas.
+positive	Les maraichers installent une serre au fond du jardin. Use this message. Me gusta el sabor acido de esta fruta.	Les maraîchers installent une serre au fond du jardin. Use this message. Me gusta el sabor ácido de esta fruta.
+positive	Nous plaçons le rateau contre le vieux mur. File the new note. Terminaron el apendice antes de imprimir el informe.	Nous plaçons le râteau contre le vieux mur. File the new note. Terminaron el apéndice antes de imprimir el informe.
+positive	Le fleuriste coupe une tige fanee pour le bouquet. Read the note aloud. El prologo cita una carta de su abuelo.	Le fleuriste coupe une tige fanée pour le bouquet. Read the note aloud. El prólogo cita una carta de su abuelo.
+positive	Le visiteur emprunte un detour vers le musée. Keep the original wording. El estimulo se repite antes de cada medición.	Le visiteur emprunte un détour vers le musée. Keep the original wording. El estímulo se repite antes de cada medición.
+positive	La couturière prépare une etoffe pour la doublure. Give them a short update. El corredor acusa el esfuerzo fisico de la subida.	La couturière prépare une étoffe pour la doublure. Give them a short update. El corredor acusa el esfuerzo físico de la subida.
+positive	Le caviste présente un aperitif du village. Include this sentence. La taquilla vendió la septima entrada del día.	Le caviste présente un apéritif du village. Include this sentence. La taquilla vendió la séptima entrada del día.
+positive	Le rucher traverse un long ete sec. Repeat the answer. El taller entrega un vehiculo para la carrera.	Le rucher traverse un long été sec. Repeat the answer. El taller entrega un vehículo para la carrera.
+positive	Cette personne décrit le seisme avec précision. Save the first line. Anota el consejo en un parrafo separado.	Cette personne décrit le séisme avec précision. Save the first line. Anota el consejo en un párrafo separado.
+positive	Le glacier montre la texture de son dessert glace. Check the spelling here. Coloca una lamina de corcho bajo el vidrio.	Le glacier montre la texture de son dessert glacé. Check the spelling here. Coloca una lámina de corcho bajo el vidrio.
+positive	On dépose la depouille de la momie dans le musée municipal. This was the last reply. Pintamos la pared con una capa acrilica.	On dépose la dépouille de la momie dans le musée municipal. This was the last reply. Pintamos la pared con una capa acrílica.
+positive	La cave reçoit un nouveau fut en bois. Pass along the update. El oxigeno llega por un tubo fino.	La cave reçoit un nouveau fût en bois. Pass along the update. El oxígeno llega por un tubo fino.
+positive	La cliente achète des peches au marché. Say it again. Encuentro la receta en la seccion de cocina.	La cliente achète des pêches au marché. Say it again. Encuentro la receta en la sección de cocina.
+positive	L'enfant remarque une facade décorée. Send the draft first. Las tijeras quedaron encima de la comoda.	L'enfant remarque une façade décorée. Send the draft first. Las tijeras quedaron encima de la cómoda.
+positive	Nous dessinons le trace du chemin à la craie. Write down the reply. La leyenda tiene un origen mitico.	Nous dessinons le tracé du chemin à la craie. Write down the reply. La leyenda tiene un origen mítico.
+positive	La classe décrit un animal prehistorique au tableau. Use this message. Se acerca el campeon con una medalla nueva.	La classe décrit un animal préhistorique au tableau. Use this message. Se acerca el campeón con una medalla nueva.
+positive	Le passager confie son bagage au prepose. File the new note. El sotano se inundó durante la tormenta.	Le passager confie son bagage au préposé. File the new note. El sótano se inundó durante la tormenta.
+positive	Le menuisier balaie les debris de bois. Read the note aloud. Esa decada marcó un cambio en el barrio.	Le menuisier balaie les débris de bois. Read the note aloud. Esa década marcó un cambio en el barrio.
+positive	La jeune fille place le livre dans sa bibliotheque. Keep the original wording. La entrada al recinto cuesta un dolar.	La jeune fille place le livre dans sa bibliothèque. Keep the original wording. La entrada al recinto cuesta un dólar.
+positive	Le laboratoire vérifie un reactif avant la mesure. Give them a short update. Recoja el menu al entrar en el comedor.	Le laboratoire vérifie un réactif avant la mesure. Give them a short update. Recoja el menú al entrar en el comedor.
+positive	Le voisin emprunte une equerre dans l'atelier. Include this sentence. La niña quiere una rueda de limon en el vaso.	Le voisin emprunte une équerre dans l'atelier. Include this sentence. La niña quiere una rueda de limón en el vaso.
+positive	La cantine sert un dejeuner aux jeunes bénévoles. Repeat the answer. El vecindario organiza la celebracion anual.	La cantine sert un déjeuner aux jeunes bénévoles. Repeat the answer. El vecindario organiza la celebración anual.
+positive	Le visiteur étudie la geographie des environs. Save the first line. El termometro marca quince grados.	Le visiteur étudie la géographie des environs. Save the first line. El termómetro marca quince grados.
+positive	L'élève relit sa dictee avant de rendre la copie. Check the spelling here. El rincon del pasillo sirve para guardar cajas.	L'élève relit sa dictée avant de rendre la copie. Check the spelling here. El rincón del pasillo sirve para guardar cajas.
+positive	Il protege la plaie après le soin. This was the last reply. La guía del museo cita un periodo de treinta años.	Il protège la plaie après le soin. This was the last reply. La guía del museo cita un período de treinta años.
+positive	Le maçon consolide la voute sous l'escalier. Pass along the update. La empresa presenta una proyeccion de ventas.	Le maçon consolide la voûte sous l'escalier. Pass along the update. La empresa presenta una proyección de ventas.
+positive	La collection comprend un siecle de photographies. Say it again. Un vecino llama para pedir informacion adicional.	La collection comprend un siècle de photographies. Say it again. Un vecino llama para pedir información adicional.
+positive	La juriste explique la legalite du projet. Send the draft first. Al inicio se escucha una breve introduccion.	La juriste explique la légalité du projet. Send the draft first. Al inicio se escucha una breve introducción.
+positive	Le cycliste porte son velo sur le quai. Write down the reply. La niña guarda una foto como recuerdo de la excursion.	Le cycliste porte son vélo sur le quai. Write down the reply. La niña guarda una foto como recuerdo de la excursión.
+positive	Nous examinons le mecanisme qui produit ce bruit. Use this message. El nuevo modulo cabe debajo del escritorio.	Nous examinons le mécanisme qui produit ce bruit. Use this message. El nuevo módulo cabe debajo del escritorio.
+positive	La cliente retrouve son portefeuille sous une echarpe. File the new note. La comitiva llega el próximo miercoles.	La cliente retrouve son portefeuille sous une écharpe. File the new note. La comitiva llega el próximo miércoles.
+positive	Le repas comprend du pate et une salade. Read the note aloud. En la fábrica faltaba una valvula de repuesto.	Le repas comprend du pâté et une salade. Read the note aloud. En la fábrica faltaba una válvula de repuesto.
+positive	Le traiteur ajoute des oignons caramelises au plat. Keep the original wording. El mecánico ordena las herramientas en una estanteria.	Le traiteur ajoute des oignons caramélisés au plat. Keep the original wording. El mecánico ordena las herramientas en una estantería.
+positive	Elle suit un itineraire différent à pied. Give them a short update. Un jilguero canta desde el arbol viejo.	Elle suit un itinéraire différent à pied. Give them a short update. Un jilguero canta desde el árbol viejo.
+positive	Dans la cour, le collegue attend l'équipe. Include this sentence. Las lagrimas dejaron una mancha en el papel.	Dans la cour, le collègue attend l'équipe. Include this sentence. Las lágrimas dejaron una mancha en el papel.
+positive	Cette publicite s'affiche près du bureau. Repeat the answer. La estacion de tren abre a las seis.	Cette publicité s'affiche près du bureau. Repeat the answer. La estación de tren abre a las seis.
+positive	On espère une amelioration après les travaux. Save the first line. La editora cambia el titulo del cuento.	On espère une amélioration après les travaux. Save the first line. La editora cambia el título del cuento.
+positive	El volcan se ve desde la plaza del pueblo. File the new note. Der Buergersteig vor dem Haus wurde abgesenkt.	El volcán se ve desde la plaza del pueblo. File the new note. Der Bürgersteig vor dem Haus wurde abgesenkt.
+positive	La familia se queda en la última habitacion. Read the note aloud. Die Zaehne des Sägeblatts sind stumpf.	La familia se queda en la última habitación. Read the note aloud. Die Zähne des Sägeblatts sind stumpf.
+positive	Buscamos la cascara que quedó junto al plato. Keep the original wording. Die Baelle rollen aus der Kiste auf den Weg.	Buscamos la cáscara que quedó junto al plato. Keep the original wording. Die Bälle rollen aus der Kiste auf den Weg.
+positive	La maquina se detuvo durante la prueba. Give them a short update. Sie saeubert das Glas mit einem Tuch.	La máquina se detuvo durante la prueba. Give them a short update. Sie säubert das Glas mit einem Tuch.
+positive	El atleta se pone el chandal en el vestuario. Include this sentence. Das Gefluegel kam vom Nachbarhof.	El atleta se pone el chándal en el vestuario. Include this sentence. Das Geflügel kam vom Nachbarhof.
+positive	El avión llega después de la medianoche del sabado. Repeat the answer. Die Vorhaenge werden beim Umzug gewaschen.	El avión llega después de la medianoche del sábado. Repeat the answer. Die Vorhänge werden beim Umzug gewaschen.
+positive	La senora pide una silla cerca de la ventana. Save the first line. Die Buerger treffen sich in der alten Schule.	La señora pide una silla cerca de la ventana. Save the first line. Die Bürger treffen sich in der alten Schule.
+positive	La prensa publica la notificacion esta tarde. Check the spelling here. Unser Nachbar hält zwei Haehne im Hof.	La prensa publica la notificación esta tarde. Check the spelling here. Unser Nachbar hält zwei Hähne im Hof.
+positive	La pequeña orquesta ensaya una cancion del siglo pasado. This was the last reply. Die Paesse liegen auf dem Tisch am Eingang.	La pequeña orquesta ensaya una canción del siglo pasado. This was the last reply. Die Pässe liegen auf dem Tisch am Eingang.
+positive	La tia acompaña a su sobrino a la feria. Pass along the update. Der Bus bleibt vor dem Fussgaengerueberweg stehen.	La tía acompaña a su sobrino a la feria. Pass along the update. Der Bus bleibt vor dem Fußgängerüberweg stehen.
+positive	Se acerca la epoca de las lluvias. Say it again. Die Kundin verzichtet auf eine Tuete aus Papier.	Se acerca la época de las lluvias. Say it again. Die Kundin verzichtet auf eine Tüte aus Papier.
+positive	La copia queda en un sobre marron. Send the draft first. Die Zuege fahren am Feiertag nach einem anderen Plan.	La copia queda en un sobre marrón. Send the draft first. Die Züge fahren am Feiertag nach einem anderen Plan.
+positive	La radio transmite un mensaje de prevencion. Write down the reply. Die Saetze auf dem Schild waren gut lesbar.	La radio transmite un mensaje de prevención. Write down the reply. Die Sätze auf dem Schild waren gut lesbar.
+positive	El principe toma asiento en la primera fila. Use this message. Heute sind alle Plaetze im Zug belegt.	El príncipe toma asiento en la primera fila. Use this message. Heute sind alle Plätze im Zug belegt.
+positive	El tejado necesita una reparacion antes del invierno. File the new note. Ein roetlicher Himmel kündigt den Wind an.	El tejado necesita una reparación antes del invierno. File the new note. Ein rötlicher Himmel kündigt den Wind an.
+positive	En la película aparece un dragon pequeño. Read the note aloud. Die Pflueckerin setzt sich auf eine Bank.	En la película aparece un dragón pequeño. Read the note aloud. Die Pflückerin setzt sich auf eine Bank.
+positive	El taller tiene un botiquin cerca de la salida. Keep the original wording. Die Mischtrommel bleibt waehrend der Pause leer.	El taller tiene un botiquín cerca de la salida. Keep the original wording. Die Mischtrommel bleibt während der Pause leer.
+positive	El policia devuelve la cartera a su dueña. Give them a short update. Das Team bringt die Behaelter zur Rampe.	El policía devuelve la cartera a su dueña. Give them a short update. Das Team bringt die Behälter zur Rampe.
+positive	La comision presenta el acta de la sesión. Include this sentence. Das Kaenguru springt über einen niedrigen Zaun.	La comisión presenta el acta de la sesión. Include this sentence. Das Känguru springt über einen niedrigen Zaun.
+positive	La clínica lleva un registro de cada vacunacion. Repeat the answer. Sie giesst Wasser in eine große Schüssel.	La clínica lleva un registro de cada vacunación. Repeat the answer. Sie gießt Wasser in eine große Schüssel.
+positive	El barco cambió de direccion al anochecer. Save the first line. Die Faehre erreicht den kleinen Hafen.	El barco cambió de dirección al anochecer. Save the first line. Die Fähre erreicht den kleinen Hafen.
+positive	La escalera se apoya contra un portico de piedra. Check the spelling here. Der Friseur nutzt einen kleinen Foehn.	La escalera se apoya contra un pórtico de piedra. Check the spelling here. Der Friseur nutzt einen kleinen Föhn.
+positive	El guardia anota el codigo al abrir el portón. This was the last reply. Das Gewaechshaus wird im Winter geheizt.	El guardia anota el código al abrir el portón. This was the last reply. Das Gewächshaus wird im Winter geheizt.
+positive	Cerca del sendero florece un rosal junto a una hortensia palida. Pass along the update. Der Zaehler zeigt eine ungewöhnliche Zahl.	Cerca del sendero florece un rosal junto a una hortensia pálida. Pass along the update. Der Zähler zeigt eine ungewöhnliche Zahl.
+positive	El torax se protege con un chaleco especial. Say it again. Wir sehen einen Bueffel hinter dem Weidezaun.	El tórax se protege con un chaleco especial. Say it again. Wir sehen einen Büffel hinter dem Weidezaun.
+positive	El cliente paga con un billete de la maxima denominación. Send the draft first. Vom Berg aus sieht man den kleinen Fluss neben der Strasse.	El cliente paga con un billete de la máxima denominación. Send the draft first. Vom Berg aus sieht man den kleinen Fluss neben der Straße.
+positive	La maestra dibuja un triangulo en la pizarra. Write down the reply. Das Schiff ist mit zehn Faessern beladen.	La maestra dibuja un triángulo en la pizarra. Write down the reply. Das Schiff ist mit zehn Fässern beladen.
+positive	La actriz saluda después del monologo. Use this message. Der Fruehling kommt dieses Jahr spät.	La actriz saluda después del monólogo. Use this message. Der Frühling kommt dieses Jahr spät.
+positive	En la huerta ya ha salido el esparrago. File the new note. Die Suessigkeiten liegen in der oberen Schublade.	En la huerta ya ha salido el espárrago. File the new note. Die Süßigkeiten liegen in der oberen Schublade.
+positive	El perito entrega un dictamen después de la evaluacion. Read the note aloud. Die Saecke stehen trocken unter dem Dach.	El perito entrega un dictamen después de la evaluación. Read the note aloud. Die Säcke stehen trocken unter dem Dach.
+positive	El aviso indica la duracion de la visita. Keep the original wording. Beim Umzug brauchen wir einen groesseren Wagen.	El aviso indica la duración de la visita. Keep the original wording. Beim Umzug brauchen wir einen größeren Wagen.
+positive	El tren sube por una pendiente pronunciada con un angulo constante. Give them a short update. Der Busfahrer bremst am Fussweg.	El tren sube por una pendiente pronunciada con un ángulo constante. Give them a short update. Der Busfahrer bremst am Fußweg.
+positive	La propuesta se vota en la asamblea democratica. Include this sentence. Der Wuerfel bleibt unter dem Tisch liegen.	La propuesta se vota en la asamblea democrática. Include this sentence. Der Würfel bleibt unter dem Tisch liegen.
+positive	Vimos una luciernaga cerca del arroyo. Repeat the answer. Wir prüfen die Hoehe der Regale.	Vimos una luciérnaga cerca del arroyo. Repeat the answer. Wir prüfen die Höhe der Regale.
+positive	El festival se celebra en un anfiteatro de la epoca romana. Save the first line. Die Verkäuferin zaehlt das Wechselgeld.	El festival se celebra en un anfiteatro de la época romana. Save the first line. Die Verkäuferin zählt das Wechselgeld.
+positive	La placa muestra el nombre de una republica antigua. Check the spelling here. Die Helfer bringen die Gaeste ins Foyer.	La placa muestra el nombre de una república antigua. Check the spelling here. Die Helfer bringen die Gäste ins Foyer.
+literal	Please roll the spare chair below the shelf.	Please roll the spare chair below the shelf.
+literal	Inspect the junction once the rain clears.	Inspect the junction once the rain clears.
+literal	The driver closed the gate before lunch.	The driver closed the gate before lunch.
+literal	The new ruler fits inside this box.	The new ruler fits inside this box.
+literal	A line of stones marks the edge of the path.	A line of stones marks the edge of the path.
+literal	We can pour the paint into a smaller jar.	We can pour the paint into a smaller jar.
+literal	The kettle belongs in the upper drawer.	The kettle belongs in the upper drawer.
+literal	You may borrow the bicycle until Friday.	You may borrow the bicycle until Friday.
+literal	Our train stops at a station by the river.	Our train stops at a station by the river.
+literal	A short delay suits the crew today.	A short delay suits the crew today.
+literal	We will resume regular service in May.	We will resume regular service in May.
+literal	Keep the gross and net totals in separate cells.	Keep the gross and net totals in separate cells.
+literal	The cafe opens when the street lights go off.	The cafe opens when the street lights go off.
+literal	Please reserve a cart for the medical supplies.	Please reserve a cart for the medical supplies.
+literal	The depot keeps a record of each delivery.	The depot keeps a record of each delivery.
+literal	Return the folded menu to its holder.	Return the folded menu to its holder.
+literal	There was a brief protest outside the library.	There was a brief protest outside the library.
+literal	The contest ends at sunset.	The contest ends at sunset.
+literal	We are planning a solo trip near the coast.	We are planning a solo trip near the coast.
+literal	This memo lists the six routine steps.	This memo lists the six routine steps.
+literal	The editor marked the point with blue ink.	The editor marked the point with blue ink.
+literal	They took the plain route beside the old track.	They took the plain route beside the old track.
+literal	A red sign warns visitors about thin ice.	A red sign warns visitors about thin ice.
+literal	The baker turned the oven down at noon.	The baker turned the oven down at noon.
+literal	The field test ended after the third lap.	The field test ended after the third lap.
+literal	Please locate the source of the noise.	Please locate the source of the noise.
+literal	There is a surplus of spare cables.	There is a surplus of spare cables.
+literal	The file contains a summary of the charges.	The file contains a summary of the charges.
+literal	Next week the two clubs will share a room.	Next week the two clubs will share a room.
+literal	The market assigns a stall near the entrance.	The market assigns a stall near the entrance.
+literal	They fitted the tube with a brass cap.	They fitted the tube with a brass cap.
+literal	Please note the distance to the nearest turn.	Please note the distance to the nearest turn.
+literal	Our host brought a stable ladder from the barn.	Our host brought a stable ladder from the barn.
+literal	The lantern casts a shadow on the brickwork.	The lantern casts a shadow on the brickwork.
+literal	We found a narrow strip of land near the creek.	We found a narrow strip of land near the creek.
+literal	The valve makes a faint click when it opens.	The valve makes a faint click when it opens.
+literal	A small plant grows by the back door.	A small plant grows by the back door.
+literal	Put the loose pages in the black binder.	Put the loose pages in the black binder.
+literal	The portrait hangs over the original frame.	The portrait hangs over the original frame.
+literal	Look for a crack under the left hinge.	Look for a crack under the left hinge.
+literal	The meeting minutes are ready for review.	The meeting minutes are ready for review.
+literal	She is working on a motion for the committee.	She is working on a motion for the committee.
+literal	They agreed to set the budget at a flat rate.	They agreed to set the budget at a flat rate.
+literal	The roof is bare after the last repair.	The roof is bare after the last repair.
+literal	We ordered a glass of water before dinner.	We ordered a glass of water before dinner.
+literal	Take a pause if the drift gets too strong.	Take a pause if the drift gets too strong.
+literal	Each shelf holds only a small stack.	Each shelf holds only a small stack.
+literal	The dealer offers a refund with a receipt.	The dealer offers a refund with a receipt.
+literal	Do not stack the crates next to the heater.	Do not stack the crates next to the heater.
+literal	We should test the results before the vote.	We should test the results before the vote.
+literal	The lift stopped between the second and third levels.	The lift stopped between the second and third levels.
+literal	Hints appear beside the exercise as you type.	Hints appear beside the exercise as you type.
+literal	The lamps drew owls toward the lower field.	The lamps drew owls toward the lower field.
+literal	Use a pencil to draw the outline.	Use a pencil to draw the outline.
+literal	The class walked past the new statue.	The class walked past the new statue.
+literal	She kept the long wire coiled in a tray.	She kept the long wire coiled in a tray.
+literal	The concert takes place in the stone chapel.	The concert takes place in the stone chapel.
+literal	The press release gives the dates for the tour.	The press release gives the dates for the tour.
+literal	The match was delayed by a sudden storm.	The match was delayed by a sudden storm.
+literal	The audience waited for the final signal.	The audience waited for the final signal.
+literal	This guide covers the basic operation of the press.	This guide covers the basic operation of the press.
+literal	The poster uses a pale gray stripe.	The poster uses a pale gray stripe.
+literal	Raise the bench with a short block of wood.	Raise the bench with a short block of wood.
+literal	The kennel is just beyond the white fence.	The kennel is just beyond the white fence.
+literal	The drummer counted the beat under his breath.	The drummer counted the beat under his breath.
+literal	The pension fund publishes the figures every year.	The pension fund publishes the figures every year.
+literal	Drag the marker to the correct page.	Drag the marker to the correct page.
+literal	The book describes a custom from the old port.	The book describes a custom from the old port.
+literal	His final speech was brief and clear.	His final speech was brief and clear.
+literal	I keep a copy of the receipt at home.	I keep a copy of the receipt at home.
+literal	Several water tanks supply the factory.	Several water tanks supply the factory.
+literal	The door springs back when you let it go.	The door springs back when you let it go.
+literal	The rear tire on the cart needs air.	The rear tire on the cart needs air.
+literal	The ranger leaves the path open until sunset.	The ranger leaves the path open until sunset.
+literal	Jess placed the parcel on the front step.	Jess placed the parcel on the front step.
+literal	Use range A3:F9 for the weekly total.	Use range A3:F9 for the weekly total.
+literal	Search https://cafe.example.test/releases?rev=deja.	Search https://cafe.example.test/releases?rev=deja.
+literal	Save a copy to https://docs.example.test/ete/sequence#v2.	Save a copy to https://docs.example.test/ete/sequence#v2.
+literal	Reply to archives+saison@example.test.	Reply to archives+saison@example.test.
+literal	Keep notes at pablo.nunez@example.test.	Keep notes at pablo.nunez@example.test.
+literal	Use HTTPS://RESUME.EXAMPLE.TEST/RELEASES/V2.	Use HTTPS://RESUME.EXAMPLE.TEST/RELEASES/V2.
+literal	Print the token [alpha, cote, beta] from the form.	Print the token [alpha, cote, beta] from the form.
+literal	Call API(method_name, payload).	Call API(method_name, payload).
+literal	The key is max_repetitions=18 in the configuration.	The key is max_repetitions=18 in the configuration.
+literal	Set preserve_case=true for the scratch profile.	Set preserve_case=true for the scratch profile.
+literal	Move ./tmp/fuer-neu.txt to ./archive/fuer-old.txt.	Move ./tmp/fuer-neu.txt to ./archive/fuer-old.txt.
+literal	The URL is http://resumen.example.test:8080/a.	The URL is http://resumen.example.test:8080/a.
+literal	Check D:\work\etude\raw-data.tsv.	Check D:\work\etude\raw-data.tsv.
+literal	Open C:\Report\2026\pinguino.txt in the scratch editor.	Open C:\Report\2026\pinguino.txt in the scratch editor.
+literal	Copy \tmp\photos\exposition.png into the new folder.	Copy \tmp\photos\exposition.png into the new folder.
+literal	Read ../build/reunion/test-results.json.	Read ../build/reunion/test-results.json.
+literal	The module name is cote_flotte_v3.	The module name is cote_flotte_v3.
+literal	Call settings.get('language-mode') with a string.	Call settings.get('language-mode') with a string.
+literal	Change option '--pause-at=0.15' before use.	Change option '--pause-at=0.15' before use.
+literal	Terminal text reads grep -n cafe log.txt.	Terminal text reads grep -n cafe log.txt.
+literal	Use sample '--mode=manual' for this run.	Use sample '--mode=manual' for this run.
+literal	This file is 2026-03-19-summary.txt.	This file is 2026-03-19-summary.txt.
+literal	The tag is Q3_release-rc2.	The tag is Q3_release-rc2.
+literal	Try value 8.702e-6 in cell B4.	Try value 8.702e-6 in cell B4.
+literal	Use the literal value -42.75 in the numeric field.	Use the literal value -42.75 in the numeric field.
+literal	The identifier is pinguino42.	The identifier is pinguino42.
+literal	Label it swift-07-26 on the sample shelf.	Label it swift-07-26 on the sample shelf.
+literal	Look up CI_JOB_ID for the scratch build.	Look up CI_JOB_ID for the scratch build.
+literal	Check local-only://station/path.	Check local-only://station/path.
+literal	The fixed expression is x>=y and y<z.	The fixed expression is x>=y and y<z.
+literal	The filter is a+b*c.	The filter is a+b*c.
+literal	Print total[3] before the next iteration.	Print total[3] before the next iteration.
+literal	Store the key in {draft_version: 12}.	Store the key in {draft_version: 12}.
+literal	Run the sample plan with --preview path.txt.	Run the sample plan with --preview path.txt.
+literal	Keep the route sample -n etude in the exercise.	Keep the route sample -n etude in the exercise.
+literal	Paste the address info@fuehrung.example.test.	Paste the address info@fuehrung.example.test.
+literal	Try the label cafe-rose for the tea rack.	Try the label cafe-rose for the tea rack.
+literal	The output token is YAML_NODE_4.	The output token is YAML_NODE_4.
+literal	The option is --speaker=Jose.	The option is --speaker=Jose.
+literal	Set the product code to SOR-391-A.	Set the product code to SOR-391-A.
+literal	The table references #box_18.	The table references #box_18.
+literal	Enter %user_profile% in the fixture.	Enter %user_profile% in the fixture.
+literal	The literal text is line_a\line_b.	The literal text is line_a\line_b.
+literal	The scratch id is A/B-C/D.	The scratch id is A/B-C/D.
+literal	Read /opt/pruefung/bin fast.	Read /opt/pruefung/bin fast.
+literal	The error code was E_NAME_02.	The error code was E_NAME_02.
+literal	The timestamp is 2026-04-08T19:31:02Z.	The timestamp is 2026-04-08T19:31:02Z.
+literal	Release work for V2.04 is scheduled next.	Release work for V2.04 is scheduled next.
+literal	Enter key1:value2 into the fixture.	Enter key1:value2 into the fixture.
+literal	Right click target_A.1 for the context menu.	Right click target_A.1 for the context menu.
+literal	Collect the exact mark [10:01].	Collect the exact mark [10:01].
+literal	Find https://apfel.example.test/about.	Find https://apfel.example.test/about.
+literal	Print display(garcon) in the scratch window.	Print display(garcon) in the scratch window.
+literal	The filename is analyse-deja.log.	The filename is analyse-deja.log.
+literal	Use str_class=eleves for the demo.	Use str_class=eleves for the demo.
+literal	Fill in demo@pinguino.example.test.	Fill in demo@pinguino.example.test.
+literal	Use tool --match quiza fixtures.txt.	Use tool --match quiza fixtures.txt.
+literal	Raw output is oeuvres_42.	Raw output is oeuvres_42.
+literal	Store backtick code `l'etude` in the note.	Store backtick code `l'etude` in the note.
+literal	Samples are `manana` and `ete` in the manual.	Samples are `manana` and `ete` in the manual.
+literal	Use [mailto:office@example.test] to open the form.	Use [mailto:office@example.test] to open the form.
+literal	Visit local path /tmp/noel-plan.json.	Visit local path /tmp/noel-plan.json.
+literal	Copy P:\release\aout\plan.csv to the log folder.	Copy P:\release\aout\plan.csv to the log folder.
+literal	The port is 127.0.0.1:8081 on the scratch server.	The port is 127.0.0.1:8081 on the scratch server.
+literal	Keep `echo $fixture_id` as the example quote.	Keep `echo $fixture_id` as the example quote.
+literal	Write [foo.bar() x_y] in the log.	Write [foo.bar() x_y] in the log.
+literal	Open vue://test-route/siege.	Open vue://test-route/siege.
+literal	La fenêtre donne sur le lac.	La fenêtre donne sur le lac.
+literal	La secrétaire réserve une salle.	La secrétaire réserve une salle.
+literal	Un réveil sonne près du canapé.	Un réveil sonne près du canapé.
+literal	Le pêcheur attache le bateau au quai.	Le pêcheur attache le bateau au quai.
+literal	L'ouvrier remplace la pièce abîmée.	L'ouvrier remplace la pièce abîmée.
+literal	El árbitro suspende el encuentro.	El árbitro suspende el encuentro.
+literal	La intérprete explica la decisión.	La intérprete explica la decisión.
+literal	El público espera hasta el miércoles.	El público espera hasta el miércoles.
+literal	Vimos un camión detrás del almacén.	Vimos un camión detrás del almacén.
+literal	El músico prepara una canción.	El músico prepara una canción.
+literal	Schöne Grüße vom Büro.	Schöne Grüße vom Büro.
+literal	Die Tür fällt leise ins Schloss.	Die Tür fällt leise ins Schloss.
+literal	Die Köchin bringt frische Äpfel.	Die Köchin bringt frische Äpfel.
+literal	Die Bücherei schließt morgen früher.	Die Bücherei schließt morgen früher.
+literal	Mañana, café et crème.	Mañana, café et crème.
+literal	Sofía guarda un póster en el cajón.	Sofía guarda un póster en el cajón.
+literal	Müller bestellt süßen Tee.	Müller bestellt süßen Tee.
+literal	The menu lists pâté and piñata decorations.	The menu lists pâté and piñata decorations.
+literal	The sign reads déjà vu in blue.	The sign reads déjà vu in blue.
+literal	The sheet lists Schüler, cigüeña and Québec.	The sheet lists Schüler, cigüeña and Québec.
+literal	Use the exact stamp œ ñ ẞ.	Use the exact stamp œ ñ ẞ.
+literal	Preserve the visible shape of č š ž.	Preserve the visible shape of č š ž.
+literal	La fenêtre donne sur le lac.	La fenêtre donne sur le lac.
+literal	La secrétaire réserve une salle.	La secrétaire réserve une salle.
+literal	Un réveil sonne près du canapé.	Un réveil sonne près du canapé.
+literal	Le pêcheur attache le bateau au quai.	Le pêcheur attache le bateau au quai.
+literal	L'ouvrier remplace la pièce abîmée.	L'ouvrier remplace la pièce abîmée.
+literal	El árbitro suspende el encuentro.	El árbitro suspende el encuentro.
+literal	La intérprete explica la decisión.	La intérprete explica la decisión.
+literal	El público espera hasta el miércoles.	El público espera hasta el miércoles.
+literal	Vimos un camión detrás del almacén.	Vimos un camión detrás del almacén.
+literal	El músico prepara una canción.	El músico prepara una canción.
+literal	Schöne Grüße vom Büro.	Schöne Grüße vom Büro.
+literal	Die Tür fällt leise ins Schloss.	Die Tür fällt leise ins Schloss.
+ambiguous	I'll resume the repair after the break.	I'll resume the repair after the break.
+ambiguous	The cafe on the corner sells hot rolls.	The cafe on the corner sells hot rolls.
+ambiguous	The gross area includes the hall.	The gross area includes the hall.
+ambiguous	This tire is in good condition.	This tire is in good condition.
+ambiguous	The solo part starts in the second bar.	The solo part starts in the second bar.
+ambiguous	Set the default reserve to the small tank.	Set the default reserve to the small tank.
+ambiguous	Don't make a fuss about the missing chairs.	Don't make a fuss about the missing chairs.
+ambiguous	Please finish the audit by noon.	Please finish the audit by noon.
+ambiguous	You can take either route home.	You can take either route home.
+ambiguous	The seller accepted my offer for the car.	The seller accepted my offer for the car.
+ambiguous	That meme appeared in the weekly newsletter.	That meme appeared in the weekly newsletter.
+ambiguous	The plan will guide our final decision.	The plan will guide our final decision.
+ambiguous	She changed the date on the report.	She changed the date on the report.
+ambiguous	The printer displayed a generic error.	The printer displayed a generic error.
+ambiguous	At lunch he became very quiet.	At lunch he became very quiet.
+ambiguous	The print has a different finish.	The print has a different finish.
+ambiguous	The choir uses the same tempo for both verses.	The choir uses the same tempo for both verses.
+ambiguous	Please add a note beside that line.	Please add a note beside that line.
+ambiguous	The menu is available at the door.	The menu is available at the door.
+ambiguous	The invoice includes a separate handling fee.	The invoice includes a separate handling fee.
+ambiguous	Do not move this lever while the motor runs.	Do not move this lever while the motor runs.
+ambiguous	She is preparing to depart on the first bus.	She is preparing to depart on the first bus.
+ambiguous	The principal reason is the condition of the road.	The principal reason is the condition of the road.
+ambiguous	They plan to live near the coast.	They plan to live near the coast.
+ambiguous	Set the mode to static in this example.	Set the mode to static in this example.
+ambiguous	The bureau sent a notice about the meeting.	The bureau sent a notice about the meeting.
+ambiguous	The archive contains a photo of the port.	The archive contains a photo of the port.
+ambiguous	The office refers the matter to a review panel.	The office refers the matter to a review panel.
+ambiguous	The ship lay at anchor for the night.	The ship lay at anchor for the night.
+ambiguous	We have to clear the stage after the first act.	We have to clear the stage after the first act.
+ambiguous	She will charge the battery before class.	She will charge the battery before class.
+ambiguous	A rose grows beside the stone pavement.	A rose grows beside the stone pavement.
+ambiguous	The tenant objects to the recent increase.	The tenant objects to the recent increase.
+ambiguous	The resident signed the final form.	The resident signed the final form.
+ambiguous	He gave a precise description of the mark.	He gave a precise description of the mark.
+ambiguous	The auction takes place at the museum.	The auction takes place at the museum.
+ambiguous	The panel voted on the new measure.	The panel voted on the new measure.
+ambiguous	Die Masse an Papier passt nicht in den Schrank.	Die Masse an Papier passt nicht in den Schrank.
+ambiguous	Reiche der Klasse das Blatt am Fenster.	Reiche der Klasse das Blatt am Fenster.
+ambiguous	Der Schuss ging links neben das Tor.	Der Schuss ging links neben das Tor.
+ambiguous	Er schoss mit dem Bogen auf eine Zielscheibe.	Er schoss mit dem Bogen auf eine Zielscheibe.
+ambiguous	Im Sommer reisen wir mit dem Fahrrad.	Im Sommer reisen wir mit dem Fahrrad.
+ambiguous	Die Busse fahren nach dem Konzert in die Altstadt.	Die Busse fahren nach dem Konzert in die Altstadt.
+ambiguous	Die Rechnung umfasst beide Bestellungen.	Die Rechnung umfasst beide Bestellungen.
+ambiguous	Das Schloss hat einen neuen Besitzer.	Das Schloss hat einen neuen Besitzer.
+ambiguous	Der Kuss dauerte nur einen Augenblick.	Der Kuss dauerte nur einen Augenblick.
+ambiguous	Sie riss das alte Plakat von der Wand.	Sie riss das alte Plakat von der Wand.
+ambiguous	Der Saal steht allen Mitgliedern offen.	Der Saal steht allen Mitgliedern offen.
+ambiguous	Er misst die Breite mit einem alten Lineal.	Er misst die Breite mit einem alten Lineal.
+ambiguous	Ich muss erst das kleine Paket holen.	Ich muss erst das kleine Paket holen.
+ambiguous	Das Wasser steht unten im Keller.	Das Wasser steht unten im Keller.
+ambiguous	Die Arbeiter verlassen die Halle nach der Schicht.	Die Arbeiter verlassen die Halle nach der Schicht.
+ambiguous	Der Biss hinterlässt eine Spur im Wachs.	Der Biss hinterlässt eine Spur im Wachs.
+ambiguous	Ein grosses Schiff, so steht es im Schweizer Text.	Ein grosses Schiff, so steht es im Schweizer Text.
+ambiguous	Gib mir bitte die Leine für das Modell.	Gib mir bitte die Leine für das Modell.
+ambiguous	Viens ce soir ou demain avant le repas.	Viens ce soir ou demain avant le repas.
+ambiguous	Il a rangé les cartes sur le meuble.	Il a rangé les cartes sur le meuble.
+ambiguous	Donnez-moi du papier pour le dessin.	Donnez-moi du papier pour le dessin.
+ambiguous	Pose la carte sur le siège libre.	Pose la carte sur le siège libre.
+ambiguous	Le jeune voisin vient chercher son vélo.	Le jeune voisin vient chercher son vélo.
+ambiguous	Le mur de gauche est encore humide.	Le mur de gauche est encore humide.
+ambiguous	Le plat cru reste dans le réfrigérateur.	Le plat cru reste dans le réfrigérateur.
+ambiguous	La tache d'encre s'étend sur la feuille.	La tache d'encre s'étend sur la feuille.
+ambiguous	Le manteau sale pend derrière la porte.	Le manteau sale pend derrière la porte.
+ambiguous	La marche du haut craque sous mes pas.	La marche du haut craque sous mes pas.
+ambiguous	Le foret entre lentement dans le bois.	Le foret entre lentement dans le bois.
+ambiguous	Le dé mérite une boîte, de préférence en bois.	Le dé mérite une boîte, de préférence en bois.
+ambiguous	Nous vérifions la cote du tableau avant la vente.	Nous vérifions la cote du tableau avant la vente.
+ambiguous	Le poivre relève ce plat un peu fade.	Le poivre relève ce plat un peu fade.
+ambiguous	La peinture mate convient au mur nord.	La peinture mate convient au mur nord.
+ambiguous	Le capitaine salue la foule du balcon.	Le capitaine salue la foule du balcon.
+ambiguous	On trace un plan sur ce papier.	On trace un plan sur ce papier.
+ambiguous	Son récit reste simple et direct.	Son récit reste simple et direct.
+ambiguous	Si llueve, esperamos en la entrada.	Si llueve, esperamos en la entrada.
+ambiguous	El cartel cerca del banco indica el horario.	El cartel cerca del banco indica el horario.
+ambiguous	Olvidaste tu libreta encima del mostrador.	Olvidaste tu libreta encima del mostrador.
+ambiguous	Cuando te llamen, entra por el patio.	Cuando te llamen, entra por el patio.
+ambiguous	Pidieron ayuda, mas nadie vino.	Pidieron ayuda, mas nadie vino.
+ambiguous	El guitarrista toca solo durante el ensayo.	El guitarrista toca solo durante el ensayo.
+ambiguous	Publico dos anuncios nuevos cada lunes.	Publico dos anuncios nuevos cada lunes.
+ambiguous	Practico con el equipo después del colegio.	Practico con el equipo después del colegio.
+ambiguous	Calculo el coste antes de confirmar el pedido.	Calculo el coste antes de confirmar el pedido.
+ambiguous	Deposito los sobres al final de la jornada.	Deposito los sobres al final de la jornada.
+ambiguous	Termino el informe y salgo de la oficina.	Termino el informe y salgo de la oficina.
+ambiguous	Animo al equipo desde la primera fila.	Animo al equipo desde la primera fila.
+ambiguous	Espero que el ruido no limite la grabación.	Espero que el ruido no limite la grabación.
+ambiguous	Catalogo los libros en la sala de lectura.	Catalogo los libros en la sala de lectura.
+ambiguous	Habito en un pueblo cerca del río.	Habito en un pueblo cerca del río.
+ambiguous	Numero las páginas al final del trabajo.	Numero las páginas al final del trabajo.
+ambiguous	Valido la tarjeta al entrar en el autobús.	Valido la tarjeta al entrar en el autobús.
+ambiguous	Canto con mis amigos todos los fines de semana.	Canto con mis amigos todos los fines de semana.
+disabled	tooi ddang veef nhaf	tooi ddang veef nhaf
+disabled	chungs tooi ddeens muoonj	chungs tooi ddeens muoonj
+disabled	banj ddi hocj khoong	banj ddi hocj khoong
+disabled	truwowngf mowr cuwar lucs bayr	truwowngf mowr cuwar lucs bayr
+disabled	camr own banj thaatj nhieeuf	camr own banj thaatj nhieeuf
+disabled	mootj chieecs xe ddapj	mootj chieecs xe ddapj
+disabled	quees treen ddiax ddor	quees treen ddiax ddor
+disabled	chowj mowr vaof buooir sangs	chowj mowr vaof buooir sangs
+disabled	ddoor mootj coocs nuwowcs	ddoor mootj coocs nuwowcs
+disabled	nhows mang theo oo	nhows mang theo oo
+disabled	trowif hoom nay mats	trowif hoom nay mats
+disabled	baos truwowcs mootj ngayf	baos truwowcs mootj ngayf
+disabled	gia ddinhf awn toois	gia ddinhf awn toois
+disabled	truwowcs khi veef thif goij	truwowcs khi veef thif goij
+disabled	nhieeuf choox conf troongs	nhieeuf choox conf troongs
+disabled	anh aays ddang soongs owr huees	anh aays ddang soongs owr huees
+disabled	vuwownf sau nhaf cos hoa	vuwownf sau nhaf cos hoa
+disabled	ddocj xong cuoons sachs	ddocj xong cuoons sachs
+disabled	chir conf mootj quar ddaof	chir conf mootj quar ddaof
+disabled	cuoois tuaanf minhf ddi chowi	cuoois tuaanf minhf ddi chowi
+disabled	buoocj daay nhej thooi	buoocj daay nhej thooi
+disabled	quatj ddieenj thaatj mats	quatj ddieenj thaatj mats
+disabled	luoocj qua truwowcs khi bocs	luoocj qua truwowcs khi bocs
+disabled	caanf ghees thaaps hown	caanf ghees thaaps hown
+disabled	phongf hopj ngay taangf ba	phongf hopj ngay taangf ba
+disabled	ddeer laij mootj lowif nhawns	ddeer laij mootj lowif nhawns
+disabled	hoa nowr vaof muaf hef	hoa nowr vaof muaf hef
+disabled	guwngf ddaauf muaf ddax cos	guwngf ddaauf muaf ddax cos
+disabled	thuwowngr thuwcs buwax truwa	thuwowngr thuwcs buwax truwa
+disabled	guwir chus aays mootj gois	guwir chus aays mootj gois
+disabled	mootj hoopj cao su	mootj hoopj cao su
+disabled	chonj choox conf troongs	chonj choox conf troongs
+recovery	Woelfe	Woelfe
+recovery	Jaeger	Jaeger
+recovery	Fussgaengerbruecke	Fussgaengerbruecke
+recovery	Buecher	Buecher
+recovery	Loeffel	Loeffel
+recovery	Schlaeuche	Schlaeuche
+recovery	Schueler	Schueler
+recovery	Kaeufer	Kaeufer
+recovery	laesst	laesst
+recovery	Kaenguru	Kaenguru
+recovery	praezise	praezise
+recovery	reservoir	reservoir
+recovery	detour	detour
+recovery	recit	recit
+recovery	depliant	depliant
+recovery	fut	fut
+recovery	ebauche	ebauche
+recovery	fete	fete
+recovery	batiment	batiment
+recovery	equerre	equerre
+recovery	modele	modele
+recovery	gerant	gerant
+recovery	sandia	sandia
+recovery	capitan	capitan
+recovery	Moebelwagen	Moebelwagen
+recovery	Oeffner	Oeffner
+recovery	Kaestchen	Kaestchen
+recovery	Hoehe	Hoehe
+recovery	reparacion	reparacion
+recovery	cojin	cojin
+recovery	celebracion	celebracion
+recovery	grua	grua
+recovery	palida	palida

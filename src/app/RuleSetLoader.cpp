@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "app/RuleSetLoader.hpp"
 
-#include "app/Diagnostics.hpp"
 #include "core/RuleEngineRegistry.hpp"
 #include "core/Unicode.hpp"
 
@@ -12,6 +11,8 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QTextStream>
+
+#include <utility>
 
 namespace st {
 namespace {
@@ -174,7 +175,6 @@ void RuleSetLoader::loadRuleSets(const QString& configDir, LoadReport& report)
 
     const QStringList files = dir.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
     for (const QString& name : files) {
-        diagnostics::milestone(QStringLiteral("    rules: ") + name);
         QFile file(dir.filePath(name));
         if (!file.open(QIODevice::ReadOnly)) {
             report.errors << QStringLiteral("%1: cannot open").arg(name);
@@ -193,15 +193,12 @@ void RuleSetLoader::loadRuleSets(const QString& configDir, LoadReport& report)
 void RuleSetLoader::loadLayouts(const QString& configDir, KeyMapper& mapper, LoadReport& report)
 {
     QDir dir(configDir + QStringLiteral("/layouts"));
-    if (!dir.exists())
-        return;
-
+    KeyMapper::Overrides overrides;
     const QStringList files = dir.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
     for (const QString& name : files) {
         // ".example.json" files are documentation, not configuration.
         if (name.contains(QStringLiteral(".example.")))
             continue;
-        diagnostics::milestone(QStringLiteral("    layout: ") + name);
 
         QFile file(dir.filePath(name));
         if (!file.open(QIODevice::ReadOnly)) {
@@ -226,12 +223,11 @@ void RuleSetLoader::loadLayouts(const QString& configDir, KeyMapper& mapper, Loa
             const std::u32string shift = toU32(entry.value(QStringLiteral("shift")).toString());
             if (plain.empty())
                 continue;
-            mapper.setOverride(keycode,
-                               KeyMapper::KeyChars{plain.front(),
-                                                   shift.empty() ? plain.front() : shift.front()});
+            overrides[keycode] = {plain.front(), shift.empty() ? plain.front() : shift.front()};
         }
         ++report.layouts;
     }
+    mapper.replaceOverrides(std::move(overrides));
 }
 
 GermanRuleEngine::ExceptionTable RuleSetLoader::loadGermanExceptions(const QString& configDir,

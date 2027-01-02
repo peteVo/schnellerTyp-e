@@ -69,7 +69,7 @@ FCITX_CONFIGURATION_CLASS(Config,
         "Exact program=mode ID pairs separated by semicolons (see the typing guide for mode IDs)", ""};
 
     void readSettings();
-    void writeSettings() const;
+    void writeSettings(const std::optional<EngineOptions>& updatedApplications) const;
 );
 
 } // namespace st::fcitx5

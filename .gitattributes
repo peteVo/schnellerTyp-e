@@ -1,0 +1,7 @@
+# Generator output and its byte-for-byte verification use LF on every OS.
+/src/core/auto/FrequencyData.inc text eol=lf
+/src/core/accent/FrequencyData.inc text eol=lf
+/src/core/auto/data/GermanSharpS.inc text eol=lf
+/src/core/auto/data/GermanAdjectives.inc text eol=lf
+/src/core/auto/data/GermanNouns.inc text eol=lf
+/src/core/auto/data/GermanContext.inc text eol=lf

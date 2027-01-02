@@ -1,0 +1,24 @@
+positive	El puente se construyo en mayo.	El puente se construyó en mayo.
+positive	Se compro una vivienda nueva.	Se compró una vivienda nueva.
+positive	Mi primo se caso en la playa.	Mi primo se casó en la playa.
+positive	El equipo se preparo con tiempo.	El equipo se preparó con tiempo.
+positive	El vaso se rompio en dos.	El vaso se rompió en dos.
+positive	El cielo se lleno de nubes.	El cielo se llenó de nubes.
+positive	El concierto se cancelo por lluvia.	El concierto se canceló por lluvia.
+positive	El tren se paro en el campo.	El tren se paró en el campo.
+positive	Se cerro la entrada principal.	Se cerró la entrada principal.
+positive	Se termino el plazo el viernes.	Se terminó el plazo el viernes.
+literal	The concert is on Friday evening.	The concert is on Friday evening.
+literal	El archivo se llama caso.txt en disco.	El archivo se llama caso.txt en disco.
+literal	Run the command with --output=termino now.	Run the command with --output=termino now.
+ambiguous	Yo preparo la cena en casa.	Yo preparo la cena en casa.
+ambiguous	Yo compro el pan a diario.	Yo compro el pan a diario.
+ambiguous	No paro de pensar en ello.	No paro de pensar en ello.
+ambiguous	El vaso sigue lleno.	El vaso sigue lleno.
+ambiguous	Mi caso es distinto.	Mi caso es distinto.
+disabled	Le ticket est valide trois jours.	Le ticket est valide trois jours.
+disabled	Er wohnt am Park.	Er wohnt am Park.
+disabled	Elle se repose un instant.	Elle se repose un instant.
+recovery	camino	camino
+recovery	escribio	escribio
+recovery	entrego	entrego

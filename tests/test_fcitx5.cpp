@@ -20,7 +20,9 @@
 
 #include <cstdio>
 #include <algorithm>
+#include <functional>
 #include <string>
+#include <utility>
 
 // An in-memory client exercises real Fcitx callbacks without connecting to a
 // display, owning the session bus, or sending keys to desktop applications.
@@ -38,12 +40,25 @@ public:
     std::string preedit;
     int cursor = 0;
     bool commitHadPreedit = false;
+    bool moveOnInsert = false;
+    bool sensitiveOnClear = false;
+    std::function<void()> onClear;
+    std::function<void()> onInsert;
+    std::string lastCommit;
 
 private:
     void commitStringImpl(const std::string &text) override
     {
         commitHadPreedit = !preedit.empty();
+        lastCommit = text;
         committed += text;
+        // Model a widget advancing focus inside its changed callback.
+        // A client that owns focus-out commits also inserts any preedit
+        // still visible at that moment.
+        if (moveOnInsert && capabilityFlags().test(fcitx::CapabilityFlag::ClientUnfocusCommit))
+            committed += preedit;
+        if (onInsert)
+            std::exchange(onInsert, nullptr)();
     }
     void deleteSurroundingTextImpl(int, unsigned int) override {}
     void forwardKeyImpl(const fcitx::ForwardKeyEvent &) override {}
@@ -51,6 +66,12 @@ private:
     {
         preedit = inputPanel().clientPreedit().toString();
         cursor = inputPanel().clientPreedit().cursor();
+        if (preedit.empty() && sensitiveOnClear) {
+            sensitiveOnClear = false;
+            setCapabilityFlags(capabilityFlags() | fcitx::CapabilityFlag::Sensitive);
+        }
+        if (preedit.empty() && onClear)
+            std::exchange(onClear, nullptr)();
     }
 };
 
@@ -109,6 +130,7 @@ int main(int argc, char **argv)
         fcitx::InputContextEvent event(&target, fcitx::EventType::InputContextReset);
         engine.reset(entry, event);
         target.committed.clear();
+        target.lastCommit.clear();
     };
     const auto key = [&](Client &target, const fcitx::Key &value, bool release = false) {
         fcitx::KeyEvent event(&target, value, release);
@@ -138,6 +160,82 @@ int main(int argc, char **argv)
     check("Space is consumed", key(client, fcitx::Key(FcitxKey_space)));
     check("commit precedes preedit clearing", client.commitHadPreedit);
     check("Space commits and clears preedit", client.committed == "hôm " && client.preedit.empty());
+    client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit)
+                              | fcitx::CapabilityFlag::ClientUnfocusCommit);
+    client.moveOnInsert = true;
+    for (const bool blocked : {false, true}) {
+        reset(client);
+        type(client, "hoom");
+        check("client retains preedit until explicit commit", client.preedit == "hôm"
+              && client.inputPanel().clientPreedit().toStringForCommit() == "hôm");
+        if (blocked) {
+            fcitx::InputContextEventBlocker blocker(&client);
+            key(client, fcitx::Key(FcitxKey_space));
+            check("blocked client has not received the commit", client.committed.empty());
+        } else {
+            key(client, fcitx::Key(FcitxKey_space));
+        }
+        check("focus inside insertion cannot duplicate the word", !client.commitHadPreedit
+              && client.committed == "hôm " && client.preedit.empty());
+    }
+    reset(client);
+    type(client, "tooi");
+    check("client-side focus Tab stays unhandled", !key(client, fcitx::Key(FcitxKey_Tab)));
+    check("client-side focus Tab commits once", client.committed == "tôi" && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.onClear = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+        type(client, "tooi");
+    };
+    check("reset during clear consumes the old boundary", key(client, fcitx::Key(FcitxKey_space)));
+    check("reset during clear cancels stale insertion", !client.onClear && client.committed.empty()
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("replacement preedit commits once", client.committed == "tôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextFocusOut);
+        engine.deactivate(entry, event);
+    };
+    check("deactivation inside insertion consumes the boundary", key(client, fcitx::Key(FcitxKey_space)));
+    check("deactivation leaves the client inactive", !client.onInsert && client.committed == "hôm "
+          && client.preedit.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    activate(client);
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] {
+        check("retiring session ignores keys", !key(client, fcitx::Key(FcitxKey_a)));
+        activate(client);
+        type(client, "tooi");
+    };
+    {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextFocusOut);
+        engine.deactivate(entry, event);
+    }
+    check("reactivation inside final commit keeps its preedit", !client.onInsert && client.committed == "hôm"
+          && client.preedit == "tôi");
+    check("reactivated session still accepts input", key(client, fcitx::Key(FcitxKey_space))
+          && client.committed == "hômtôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.sensitiveOnClear = true;
+    key(client, fcitx::Key(FcitxKey_space));
+    check("sensitive transition during preedit removal blocks insertion",
+          client.capabilityFlags().test(fcitx::CapabilityFlag::Sensitive)
+          && client.preedit.empty() && client.committed.empty());
+    client.moveOnInsert = false;
+    client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
+    reset(client);
+    type(client, "hoom");
+    client.onInsert = [&] { type(client, "tooi"); };
+    key(client, fcitx::Key(FcitxKey_space));
+    check("server-owned insertion preserves newer preedit", !client.onInsert && client.committed == "hôm "
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("new server-owned word commits once", client.committed == "hôm tôi " && client.preedit.empty());
     reset(client);
     type(client, "tooi ddeens Berlin und moechte coffee ");
     check("mixed-language sentence", client.committed == "tôi đến Berlin und möchte coffee ");
@@ -205,7 +303,16 @@ int main(int argc, char **argv)
     for (const auto flag : {fcitx::CapabilityFlag::Password, fcitx::CapabilityFlag::Sensitive, fcitx::CapabilityFlag::Disable}) {
         reset(client);
         type(client, "hoom");
+        bool bypassedOnClear = false;
+        client.onClear = [&] {
+            const bool accepted = key(client, fcitx::Key(FcitxKey_a));
+            const bool preview = !client.preedit.empty();
+            const bool committed = key(client, fcitx::Key(FcitxKey_space));
+            bypassedOnClear = !accepted && !preview && !committed && client.committed.empty()
+                && engine.subModeLabel(entry, client) == "RAW";
+        };
         client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit) | flag);
+        check("keys pass through inside the sensitive preedit clear", bypassedOnClear);
         check("sensitive transition discards composition", client.preedit.empty() && client.committed.empty());
         check("sensitive keys pass through", !key(client, fcitx::Key(FcitxKey_a))
               && client.preedit.empty() && client.committed.empty());
@@ -243,6 +350,56 @@ int main(int argc, char **argv)
     fcitx::RawConfig update;
     update.setValueByPath("Mode", "Automatic (Vietnamese + English)");
     update.setValueByPath("Method", "Telex");
+    reset(client);
+    client.setCapabilityFlags(fcitx::CapabilityFlags(fcitx::CapabilityFlag::Preedit)
+                              | fcitx::CapabilityFlag::ClientUnfocusCommit);
+    type(client, "to6i");
+    check("reload starts with the old VNI preedit", client.preedit == "tôi");
+    client.onClear = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+        check("reset cannot type into a retiring session", !key(client, fcitx::Key(FcitxKey_a)));
+    };
+    engine.setConfig(update);
+    check("reset during reload cancels old insertion", !client.onClear && client.committed.empty()
+          && client.preedit.empty());
+    type(client, "hoom ");
+    check("same field accepts new Telex after reset during reload", client.committed == "hôm ");
+    reset(client);
+    type(client, "hoom");
+    client.onClear = [&] { engine.deactivate(entry, deactivate); };
+    engine.setConfig(update);
+    check("deactivation during reload cancels both insertion and restart", !client.onClear
+          && client.committed.empty() && client.preedit.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    activate(client);
+    type(client, "hoom");
+    client.onClear = [&] {
+        activate(client);
+        type(client, "tooi");
+    };
+    engine.setConfig(update);
+    check("reactivation supersedes the pending reload", !client.onClear && client.committed.empty()
+          && client.preedit == "tôi");
+    key(client, fcitx::Key(FcitxKey_space));
+    check("reactivated preedit survives the outer reload", client.committed == "tôi " && client.preedit.empty());
+    reset(client);
+    type(client, "hoom");
+    client.sensitiveOnClear = true;
+    engine.setConfig(update);
+    check("sensitive reload suppresses pending text and bypasses keys",
+          client.capabilityFlags().test(fcitx::CapabilityFlag::Sensitive) && client.preedit.empty()
+          && client.committed.empty() && !key(client, fcitx::Key(FcitxKey_a)));
+    client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
+    type(client, "hoom");
+    check("ordinary field resumes after sensitive reload", client.preedit == "hôm");
+    client.onInsert = [&] {
+        fcitx::InputContextEvent event(&client, fcitx::EventType::InputContextReset);
+        engine.reset(entry, event);
+    };
+    engine.setConfig(update);
+    type(client, "tooi ");
+    check("server-owned reload survives reset inside insertion", !client.onInsert
+          && client.committed == "hômtôi " && client.preedit.empty());
     engine.setConfig(update);
     reset(client);
     type(client, "heens nuawx ww New York Strasse ");
@@ -361,6 +518,22 @@ int main(int argc, char **argv)
     engine.setConfig(update);
     modes = st::Settings().applicationModes();
     check("unsupported app mode rejected", modes.contains("test.editor") && modes.at("test.editor") == "literal");
+    update.setValueByPath("ApplicationModes", "test.\x01" "editor=fr");
+    engine.setConfig(update);
+    check("control characters in app IDs cannot replace saved rules", st::Settings{}.applicationModes() == modes);
+    const auto rulesKey = QStringLiteral("applications/modes");
+    const QVariantMap unsupported{{QStringLiteral("legacy.editor"), QStringLiteral("unavailable")}};
+    isolation.setValue(rulesKey, unsupported);
+    isolation.sync();
+    update = fcitx::RawConfig();
+    update.setValueByPath("Enabled", "True");
+    engine.setConfig(update);
+    check("unrelated edit preserves rules the chooser cannot display", isolation.value(rulesKey).toMap() == unsupported);
+    update.setValueByPath("ApplicationModes", "");
+    engine.setConfig(update);
+    check("empty chooser cannot erase unsupported rules", isolation.value(rulesKey).toMap() == unsupported);
+    check("restore private application rules", settings.setApplicationModes(modes));
+    settings.sync();
     settings.setLanguageId(QStringLiteral("custom-profile"));
     settings.sync();
     activate(client);
@@ -379,9 +552,13 @@ int main(int argc, char **argv)
     reset(client);
     type(client, "hoom");
     check("AltGr modifier does not finish composition", !key(client, fcitx::Key(FcitxKey_ISO_Level3_Shift)) && client.preedit == "hôm");
-    key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5));
+    check("AltGr does not clear pending preedit on release", !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5), true)
+          && client.preedit == "hôm");
+    check("AltGr printable symbol commits together with pending text",
+          key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+          && client.lastCommit == "hôm€" && client.preedit.empty());
     key(client, fcitx::Key(FcitxKey_space));
-    check("AltGr printable symbol survives", client.committed.find("€") != std::string::npos);
+    check("AltGr printable symbol survives in typing order", client.committed == "hôm€ ");
     reset(client);
     key(client, fcitx::Key(FcitxKey_udiaeresis));
     key(client, fcitx::Key(FcitxKey_space));
@@ -447,17 +624,32 @@ int main(int argc, char **argv)
 
         reset(client);
         type(client, "`");
-        check("standalone AltGr is passed through after committing the prefix",
-              !key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
-              && client.committed == "`" && client.preedit.empty());
+        check("standalone AltGr and compose prefix commit together",
+              key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+              && client.lastCommit == "`€" && client.preedit.empty());
+
+        reset(client);
+        type(client, std::string(sample.raw) + " ");
+        check("AltGr between two spaces commits before the second space",
+              key(client, fcitx::Key(FcitxKey_EuroSign, fcitx::KeyState::Mod5))
+              && client.lastCommit == "€" && client.preedit.empty());
+        key(client, fcitx::Key(FcitxKey_space));
+        check("standalone AltGr keeps the spacing in typing order",
+              client.committed == std::string(sample.restored) + " € ");
 
         reset(client);
         type(client, sample.raw);
-        check("AltGr address separator makes prior native preedit literal before forwarding",
-              !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
-              && client.committed == sample.raw && client.preedit.empty());
+        check("Ctrl+AltGr shortcut is passed through after committing preedit",
+              !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyStates(fcitx::KeyState::Mod5) | fcitx::KeyState::Ctrl))
+              && client.lastCommit == sample.restored && client.preedit.empty());
+
+        reset(client);
+        type(client, sample.raw);
+        check("AltGr address separator commits with the original literal prefix",
+              key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
+              && client.lastCommit == std::string(sample.raw) + '@' && client.preedit.empty());
         type(client, std::string(sample.raw) + " ");
-        check("standalone address suffix stays literal", client.committed == std::string(sample.raw) + sample.raw + " ");
+        check("standalone address suffix stays literal", client.committed == std::string(sample.raw) + '@' + sample.raw + " ");
 
         reset(client);
         type(client, sample.raw);
@@ -467,6 +659,7 @@ int main(int argc, char **argv)
             check("standalone sensitive capability bypasses compose",
                   !key(client, fcitx::Key(FcitxKey_grave))
                   && !key(client, fcitx::Key(FcitxKey_z, controlAlt))
+                  && !key(client, fcitx::Key(FcitxKey_at, fcitx::KeyState::Mod5))
                   && client.preedit.empty() && client.committed.empty());
             client.setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
         }

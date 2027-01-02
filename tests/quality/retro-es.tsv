@@ -1,0 +1,434 @@
+# Retro Workstation independent synthetic expansion, frozen before scoring.
+positive	La habitacion queda al final del pasillo. Leave your bag by the door.	La habitación queda al final del pasillo. Leave your bag by the door.
+positive	El telefono no funciona desde ayer. Send a note instead.	El teléfono no funciona desde ayer. Send a note instead.
+positive	La reunion empieza en unos minutos. Bring the printed plan.	La reunión empieza en unos minutos. Bring the printed plan.
+positive	Una cancion nueva suena en el patio. Listen from the stairs.	Una canción nueva suena en el patio. Listen from the stairs.
+positive	El camion llegará antes de las seis. Clear the loading area.	El camión llegará antes de las seis. Clear the loading area.
+positive	La estacion está a dos calles de aquí. Walk toward the park.	La estación está a dos calles de aquí. Walk toward the park.
+positive	La direccion aparece en el último renglón. Check the number.	La dirección aparece en el último renglón. Check the number.
+positive	El arbol del fondo necesita agua. Use the small hose.	El árbol del fondo necesita agua. Use the small hose.
+positive	Hay un pajaro en el tejado. Look near the chimney.	Hay un pájaro en el tejado. Look near the chimney.
+positive	El oceano se ve desde el mirador. Stop for a photo.	El océano se ve desde el mirador. Stop for a photo.
+positive	La montana queda al otro lado del valle. Follow the river.	La montaña queda al otro lado del valle. Follow the river.
+positive	El oceano estaba en calma por la mañana. Keep the forecast nearby.	El océano estaba en calma por la mañana. Keep the forecast nearby.
+positive	Mueve el sofa lejos de la ventana. Leave room for the curtains.	Mueve el sofá lejos de la ventana. Leave room for the curtains.
+positive	Te espero junto al autobus de las ocho. Call when you arrive.	Te espero junto al autobús de las ocho. Call when you arrive.
+positive	La pelicula empieza después de la cena. Set out a few chairs.	La película empieza después de la cena. Set out a few chairs.
+positive	Se necesita una solucion antes del lunes. Send your draft first.	Se necesita una solución antes del lunes. Send your draft first.
+positive	La decision llegará después de la votación. Keep the meeting open.	La decisión llegará después de la votación. Keep the meeting open.
+positive	Un medico vive cerca del parque. Ask about the opening hours.	Un médico vive cerca del parque. Ask about the opening hours.
+positive	El ejercito regresó antes de la lluvia. Read the rest of the report.	El ejército regresó antes de la lluvia. Read the rest of the report.
+positive	El sabado habrá dos visitas. Set an early alarm.	El sábado habrá dos visitas. Set an early alarm.
+positive	Nos vemos el miercoles por la tarde. Bring the samples.	Nos vemos el miércoles por la tarde. Bring the samples.
+positive	Necesito una explicacion antes de firmar. Include the figures.	Necesito una explicación antes de firmar. Include the figures.
+positive	La matricula se cierra el viernes. Take a copy of the form.	La matrícula se cierra el viernes. Take a copy of the form.
+positive	La musica viene de una casa vecina. Shut the window if it gets loud.	La música viene de una casa vecina. Shut the window if it gets loud.
+positive	El publico entró por la puerta lateral. Keep that route open.	El público entró por la puerta lateral. Keep that route open.
+positive	Tu opinion cambió tras leer el informe. Write it down.	Tu opinión cambió tras leer el informe. Write it down.
+positive	La pagina tiene un dibujo al margen. Do not mark the original.	La página tiene un dibujo al margen. Do not mark the original.
+positive	El titulo está al pie de la foto. Compare it with the list.	El título está al pie de la foto. Compare it with the list.
+positive	El capitulo narra el regreso al pueblo. Read it on the train.	El capítulo narra el regreso al pueblo. Read it on the train.
+positive	Un circulo rojo señala el lugar. Check the paper map.	Un círculo rojo señala el lugar. Check the paper map.
+positive	El termometro está junto al fregadero. Leave it on the shelf.	El termómetro está junto al fregadero. Leave it on the shelf.
+positive	La tecnica funciona mejor con madera seca. Repeat the test tomorrow.	La técnica funciona mejor con madera seca. Repeat the test tomorrow.
+positive	El metodo es el mismo que usamos ayer. Read the notes first.	El método es el mismo que usamos ayer. Read the notes first.
+positive	La practica empieza con una escala sencilla. Start at a slow tempo.	La práctica empieza con una escala sencilla. Start at a slow tempo.
+positive	El modulo pesa demasiado para esa mesa. Ask for help.	El módulo pesa demasiado para esa mesa. Ask for help.
+positive	La leccion se divide en cuatro partes. Pause after each one.	La lección se divide en cuatro partes. Pause after each one.
+positive	La poblacion crece cerca del puerto. Check the smaller towns too.	La población crece cerca del puerto. Check the smaller towns too.
+positive	La educacion ocupa la mitad del informe. Start at that section.	La educación ocupa la mitad del informe. Start at that section.
+positive	La creacion del mural duró tres semanas. Thank the volunteers.	La creación del mural duró tres semanas. Thank the volunteers.
+positive	La produccion se detuvo por una avería. Check the spare parts.	La producción se detuvo por una avería. Check the spare parts.
+positive	La revision del motor tardará una hora. Keep the key here.	La revisión del motor tardará una hora. Keep the key here.
+positive	La investigacion analiza varios casos. Read the second example.	La investigación analiza varios casos. Read the second example.
+positive	La organizacion encargó otras cajas. Check where they will arrive.	La organización encargó otras cajas. Check where they will arrive.
+positive	La informacion se actualiza cada tarde. Check again at five.	La información se actualiza cada tarde. Check again at five.
+positive	La comunicacion se perdió al entrar en el túnel. Wait at the exit.	La comunicación se perdió al entrar en el túnel. Wait at the exit.
+positive	La senal no se ve desde la carretera. Move it under the lamp.	La señal no se ve desde la carretera. Move it under the lamp.
+positive	El tamano del paquete aparece en la etiqueta. Measure it again.	El tamaño del paquete aparece en la etiqueta. Measure it again.
+positive	La compania abrirá una oficina en junio. Find the announcement.	La compañía abrirá una oficina en junio. Find the announcement.
+positive	La cabana tiene un techo de madera. Bring a ladder.	La cabaña tiene un techo de madera. Bring a ladder.
+positive	Pon la pina en el cajón de abajo. Leave room for the apples.	Pon la piña en el cajón de abajo. Leave room for the apples.
+positive	Un panuelo rojo quedó sobre el banco. Take it to the reception desk.	Un pañuelo rojo quedó sobre el banco. Take it to the reception desk.
+positive	El diseno cambió tras la primera prueba. Open the latest file.	El diseño cambió tras la primera prueba. Open the latest file.
+positive	Revisa el codigo antes de enviarlo. Leave a short comment.	Revisa el código antes de enviarlo. Leave a short comment.
+positive	El numero está pintado en la puerta. Compare it with the note.	El número está pintado en la puerta. Compare it with the note.
+positive	Una maquina nueva ocupa el rincón. Keep the path free.	Una máquina nueva ocupa el rincón. Keep the path free.
+positive	La fabrica cerró antes de las cinco. Wait across the road.	La fábrica cerró antes de las cinco. Wait across the road.
+positive	Buscan un puesto en la administracion. Read the notice carefully.	Buscan un puesto en la administración. Read the notice carefully.
+positive	La economia local depende del puerto. Check the historical data.	La economía local depende del puerto. Check the historical data.
+positive	La politica de devolución cambió en marzo. Read it before ordering.	La política de devolución cambió en marzo. Read it before ordering.
+positive	La energia solar se acumula en la batería. Monitor the voltage.	La energía solar se acumula en la batería. Monitor the voltage.
+positive	La camara graba desde la azotea. Do not move the tripod.	La cámara graba desde la azotea. Do not move the tripod.
+positive	La fotografia aparece en la última página. Scan it separately.	La fotografía aparece en la última página. Scan it separately.
+positive	El jardin está abierto hasta las siete. Take a walk before dinner.	El jardín está abierto hasta las siete. Take a walk before dinner.
+positive	El avion salió a tiempo pese a la niebla. Check the arrival board.	El avión salió a tiempo pese a la niebla. Check the arrival board.
+positive	La mision termina cuando llega el relevo. Wait for the signal.	La misión termina cuando llega el relevo. Wait for the signal.
+positive	Hay un limon junto a los vasos. Slice half of it.	Hay un limón junto a los vasos. Slice half of it.
+positive	Deja el melon fuera de la nevera. It needs another day.	Deja el melón fuera de la nevera. It needs another day.
+positive	La victima pidió ayuda desde el portal. Write down the location.	La víctima pidió ayuda desde el portal. Write down the location.
+positive	La decada terminó con varias reformas. Look at the timeline.	La década terminó con varias reformas. Look at the timeline.
+positive	El angulo de la rampa resulta incómodo. Measure it with the tool.	El ángulo de la rampa resulta incómodo. Measure it with the tool.
+positive	Llegaron a la conclusion tras dos reuniones. File both sets of notes.	Llegaron a la conclusión tras dos reuniones. File both sets of notes.
+positive	La operacion requiere dos personas. Ask a colleague to help.	La operación requiere dos personas. Ask a colleague to help.
+positive	La atencion al cliente sigue en la planta baja. Use the main stairs.	La atención al cliente sigue en la planta baja. Use the main stairs.
+positive	La coleccion incluye dibujos y cartas. Keep the folders in order.	La colección incluye dibujos y cartas. Keep the folders in order.
+positive	El periodico publicó la corrección hoy. Save both versions.	El periódico publicó la corrección hoy. Save both versions.
+positive	El parrafo termina con una pregunta. Answer it on a separate page.	El párrafo termina con una pregunta. Answer it on a separate page.
+positive	La formula permite calcular el área. Check it with a small example.	La fórmula permite calcular el área. Check it with a small example.
+positive	Un camino rapido lleva al paseo marítimo. Take it before the sun sets.	Un camino rápido lleva al paseo marítimo. Take it before the sun sets.
+positive	Compramos el cafe en la tienda de la esquina. Keep a little for tomorrow.	Compramos el café en la tienda de la esquina. Keep a little for tomorrow.
+positive	En el texto aparece « habitacion ». Keep the written version.	En el texto aparece « habitación ». Keep the written version.
+positive	En el texto aparece « telefono ». Keep the written version.	En el texto aparece « teléfono ». Keep the written version.
+positive	En el texto aparece « reunion ». Keep the written version.	En el texto aparece « reunión ». Keep the written version.
+positive	En el texto aparece « cancion ». Keep the written version.	En el texto aparece « canción ». Keep the written version.
+positive	En el texto aparece « CAMION ». Keep the written version.	En el texto aparece « CAMIÓN ». Keep the written version.
+positive	En el texto aparece « estacion ». Keep the written version.	En el texto aparece « estación ». Keep the written version.
+positive	En el texto aparece « direccion ». Keep the written version.	En el texto aparece « dirección ». Keep the written version.
+positive	En el texto aparece « arbol ». Keep the written version.	En el texto aparece « árbol ». Keep the written version.
+positive	En el texto aparece « pajaro ». Keep the written version.	En el texto aparece « pájaro ». Keep the written version.
+positive	En el texto aparece « OCEANO ». Keep the written version.	En el texto aparece « OCÉANO ». Keep the written version.
+positive	En el texto aparece « montana ». Keep the written version.	En el texto aparece « montaña ». Keep the written version.
+positive	En el texto aparece « sofa ». Keep the written version.	En el texto aparece « sofá ». Keep the written version.
+positive	En el texto aparece « autobus ». Keep the written version.	En el texto aparece « autobús ». Keep the written version.
+positive	En el texto aparece « pelicula ». Keep the written version.	En el texto aparece « película ». Keep the written version.
+positive	En el texto aparece « SOLUCION ». Keep the written version.	En el texto aparece « SOLUCIÓN ». Keep the written version.
+positive	En el texto aparece « decision ». Keep the written version.	En el texto aparece « decisión ». Keep the written version.
+positive	En el texto aparece « medico ». Keep the written version.	En el texto aparece « médico ». Keep the written version.
+positive	En el texto aparece « ejercito ». Keep the written version.	En el texto aparece « ejército ». Keep the written version.
+positive	En el texto aparece « sabado ». Keep the written version.	En el texto aparece « sábado ». Keep the written version.
+positive	En el texto aparece « MIERCOLES ». Keep the written version.	En el texto aparece « MIÉRCOLES ». Keep the written version.
+positive	En el texto aparece « explicacion ». Keep the written version.	En el texto aparece « explicación ». Keep the written version.
+positive	En el texto aparece « matricula ». Keep the written version.	En el texto aparece « matrícula ». Keep the written version.
+positive	En el texto aparece « musica ». Keep the written version.	En el texto aparece « música ». Keep the written version.
+positive	En el texto aparece « publico ». Keep the written version.	En el texto aparece « público ». Keep the written version.
+positive	En el texto aparece « OPINION ». Keep the written version.	En el texto aparece « OPINIÓN ». Keep the written version.
+positive	En el texto aparece « pagina ». Keep the written version.	En el texto aparece « página ». Keep the written version.
+positive	En el texto aparece « titulo ». Keep the written version.	En el texto aparece « título ». Keep the written version.
+positive	En el texto aparece « capitulo ». Keep the written version.	En el texto aparece « capítulo ». Keep the written version.
+positive	En el texto aparece « circulo ». Keep the written version.	En el texto aparece « círculo ». Keep the written version.
+positive	En el texto aparece « TERMOMETRO ». Keep the written version.	En el texto aparece « TERMÓMETRO ». Keep the written version.
+positive	En el texto aparece « tecnica ». Keep the written version.	En el texto aparece « técnica ». Keep the written version.
+positive	En el texto aparece « metodo ». Keep the written version.	En el texto aparece « método ». Keep the written version.
+positive	En el texto aparece « practica ». Keep the written version.	En el texto aparece « práctica ». Keep the written version.
+positive	En el texto aparece « modulo ». Keep the written version.	En el texto aparece « módulo ». Keep the written version.
+positive	En el texto aparece « LECCION ». Keep the written version.	En el texto aparece « LECCIÓN ». Keep the written version.
+positive	En el texto aparece « poblacion ». Keep the written version.	En el texto aparece « población ». Keep the written version.
+positive	En el texto aparece « educacion ». Keep the written version.	En el texto aparece « educación ». Keep the written version.
+positive	En el texto aparece « creacion ». Keep the written version.	En el texto aparece « creación ». Keep the written version.
+positive	En el texto aparece « produccion ». Keep the written version.	En el texto aparece « producción ». Keep the written version.
+positive	En el texto aparece « REVISION ». Keep the written version.	En el texto aparece « REVISIÓN ». Keep the written version.
+positive	En el texto aparece « investigacion ». Keep the written version.	En el texto aparece « investigación ». Keep the written version.
+positive	En el texto aparece « organizacion ». Keep the written version.	En el texto aparece « organización ». Keep the written version.
+positive	En el texto aparece « informacion ». Keep the written version.	En el texto aparece « información ». Keep the written version.
+positive	En el texto aparece « comunicacion ». Keep the written version.	En el texto aparece « comunicación ». Keep the written version.
+positive	En el texto aparece « SENAL ». Keep the written version.	En el texto aparece « SEÑAL ». Keep the written version.
+positive	En el texto aparece « tamano ». Keep the written version.	En el texto aparece « tamaño ». Keep the written version.
+positive	En el texto aparece « compania ». Keep the written version.	En el texto aparece « compañía ». Keep the written version.
+positive	En el texto aparece « cabana ». Keep the written version.	En el texto aparece « cabaña ». Keep the written version.
+positive	En el texto aparece « pina ». Keep the written version.	En el texto aparece « piña ». Keep the written version.
+positive	En el texto aparece « PANUELO ». Keep the written version.	En el texto aparece « PAÑUELO ». Keep the written version.
+positive	En el texto aparece « diseno ». Keep the written version.	En el texto aparece « diseño ». Keep the written version.
+positive	En el texto aparece « codigo ». Keep the written version.	En el texto aparece « código ». Keep the written version.
+positive	En el texto aparece « numero ». Keep the written version.	En el texto aparece « número ». Keep the written version.
+positive	En el texto aparece « maquina ». Keep the written version.	En el texto aparece « máquina ». Keep the written version.
+positive	En el texto aparece « FABRICA ». Keep the written version.	En el texto aparece « FÁBRICA ». Keep the written version.
+positive	En el texto aparece « administracion ». Keep the written version.	En el texto aparece « administración ». Keep the written version.
+positive	En el texto aparece « economia ». Keep the written version.	En el texto aparece « economía ». Keep the written version.
+positive	En el texto aparece « politica ». Keep the written version.	En el texto aparece « política ». Keep the written version.
+positive	En el texto aparece « energia ». Keep the written version.	En el texto aparece « energía ». Keep the written version.
+positive	En el texto aparece « CAMARA ». Keep the written version.	En el texto aparece « CÁMARA ». Keep the written version.
+positive	En el texto aparece « fotografia ». Keep the written version.	En el texto aparece « fotografía ». Keep the written version.
+positive	En el texto aparece « jardin ». Keep the written version.	En el texto aparece « jardín ». Keep the written version.
+positive	En el texto aparece « avion ». Keep the written version.	En el texto aparece « avión ». Keep the written version.
+positive	En el texto aparece « mision ». Keep the written version.	En el texto aparece « misión ». Keep the written version.
+positive	En el texto aparece « LIMON ». Keep the written version.	En el texto aparece « LIMÓN ». Keep the written version.
+positive	En el texto aparece « melon ». Keep the written version.	En el texto aparece « melón ». Keep the written version.
+positive	En el texto aparece « victima ». Keep the written version.	En el texto aparece « víctima ». Keep the written version.
+positive	En el texto aparece « decada ». Keep the written version.	En el texto aparece « década ». Keep the written version.
+positive	En el texto aparece « angulo ». Keep the written version.	En el texto aparece « ángulo ». Keep the written version.
+positive	En el texto aparece « CONCLUSION ». Keep the written version.	En el texto aparece « CONCLUSIÓN ». Keep the written version.
+positive	En el texto aparece « operacion ». Keep the written version.	En el texto aparece « operación ». Keep the written version.
+positive	En el texto aparece « atencion ». Keep the written version.	En el texto aparece « atención ». Keep the written version.
+positive	En el texto aparece « coleccion ». Keep the written version.	En el texto aparece « colección ». Keep the written version.
+positive	En el texto aparece « periodico ». Keep the written version.	En el texto aparece « periódico ». Keep the written version.
+positive	En el texto aparece « PARRAFO ». Keep the written version.	En el texto aparece « PÁRRAFO ». Keep the written version.
+positive	En el texto aparece « formula ». Keep the written version.	En el texto aparece « fórmula ». Keep the written version.
+positive	En el texto aparece « rapido ». Keep the written version.	En el texto aparece « rápido ». Keep the written version.
+positive	En el texto aparece « cafe ». Keep the written version.	En el texto aparece « café ». Keep the written version.
+literal	The clerk left the invoice beside the register.	The clerk left the invoice beside the register.
+literal	Choose a size that will fit the narrow shelf.	Choose a size that will fit the narrow shelf.
+literal	The trail bends sharply beyond the field.	The trail bends sharply beyond the field.
+literal	Bring the latest report to the morning meeting.	Bring the latest report to the morning meeting.
+literal	The editor marked three lines for review.	The editor marked three lines for review.
+literal	We left the keys on the dining room table.	We left the keys on the dining room table.
+literal	The cat slept through the alarm.	The cat slept through the alarm.
+literal	The rain forced us to move lunch indoors.	The rain forced us to move lunch indoors.
+literal	The team will share an updated draft soon.	The team will share an updated draft soon.
+literal	Please count the empty seats before opening the doors.	Please count the empty seats before opening the doors.
+literal	The new switch sits behind the larger panel.	The new switch sits behind the larger panel.
+literal	The lamp needs a fresh battery.	The lamp needs a fresh battery.
+literal	They waited for the driver near the east gate.	They waited for the driver near the east gate.
+literal	The parcel arrived just before noon.	The parcel arrived just before noon.
+literal	Your first question was the easiest.	Your first question was the easiest.
+literal	The board settled on a shorter schedule.	The board settled on a shorter schedule.
+literal	She spoke to the customer in a calm voice.	She spoke to the customer in a calm voice.
+literal	The last train leaves after the football match.	The last train leaves after the football match.
+literal	I had to replace the seal around the window.	I had to replace the seal around the window.
+literal	A blue label distinguishes the newer jars.	A blue label distinguishes the newer jars.
+literal	Leave the fresh fruit on the counter.	Leave the fresh fruit on the counter.
+literal	Raise one hand when you need more time.	Raise one hand when you need more time.
+literal	We expect a cold spell late this week.	We expect a cold spell late this week.
+literal	There is a second entrance around the side.	There is a second entrance around the side.
+literal	The writer revised the ending two days ago.	The writer revised the ending two days ago.
+literal	Choose the files that belong in the archive.	Choose the files that belong in the archive.
+literal	The staff will review every signed form.	The staff will review every signed form.
+literal	Open the door before the cart comes through.	Open the door before the cart comes through.
+literal	The old trail crosses the stream at the bend.	The old trail crosses the stream at the bend.
+literal	Please send the figures before the end of the day.	Please send the figures before the end of the day.
+literal	The highest shelf cannot hold these boxes.	The highest shelf cannot hold these boxes.
+literal	Their short lesson uses a folding map.	Their short lesson uses a folding map.
+literal	The dry leaves crackled under the stroller.	The dry leaves crackled under the stroller.
+literal	Put the spare cable in the top drawer.	Put the spare cable in the top drawer.
+literal	Each visitor gets a card with a number.	Each visitor gets a card with a number.
+literal	The first panel held up in the wind.	The first panel held up in the wind.
+literal	The restaurant serves lunch on the terrace.	The restaurant serves lunch on the terrace.
+literal	We missed the turn outside the station.	We missed the turn outside the station.
+literal	We can track the parcel from the receipt.	We can track the parcel from the receipt.
+literal	The new class begins with a simple exercise.	The new class begins with a simple exercise.
+literal	Toss the torn envelope after you copy the address.	Toss the torn envelope after you copy the address.
+literal	Adjust the width before printing the final label.	Adjust the width before printing the final label.
+literal	I saw the flash from across the parking lot.	I saw the flash from across the parking lot.
+literal	Turn the key slowly to avoid bending it.	Turn the key slowly to avoid bending it.
+literal	Their team solved the problem on Friday.	Their team solved the problem on Friday.
+literal	Every sample was stored in a separate bag.	Every sample was stored in a separate bag.
+literal	The woman at the counter offered to help.	The woman at the counter offered to help.
+literal	We bought a second lock for the back gate.	We bought a second lock for the back gate.
+literal	The class needs the larger room next week.	The class needs the larger room next week.
+literal	The last page includes a chart and a short table.	The last page includes a chart and a short table.
+literal	The town council voted before the storm arrived.	The town council voted before the storm arrived.
+literal	The seal rests on a rock near the harbor.	The seal rests on a rock near the harbor.
+literal	The die rolled under the desk.	The die rolled under the desk.
+literal	The gross total includes shipping.	The gross total includes shipping.
+literal	We will resume the workshop at noon.	We will resume the workshop at noon.
+literal	The cafe takes cash and cards.	The cafe takes cash and cards.
+literal	The old brass lamp still works.	The old brass lamp still works.
+literal	The lease is due at the end of the month.	The lease is due at the end of the month.
+literal	The menu lists a salad and a sandwich.	The menu lists a salad and a sandwich.
+literal	The mail carrier stopped at the corner.	The mail carrier stopped at the corner.
+literal	The report includes a map of the surrounding area.	The report includes a map of the surrounding area.
+literal	There is a loose tile in the shower.	There is a loose tile in the shower.
+literal	His hat was dry when he reached the station.	His hat was dry when he reached the station.
+literal	Keep the hose away from the electrical cord.	Keep the hose away from the electrical cord.
+literal	The mouse ran through a gap in the fence.	The mouse ran through a gap in the fence.
+literal	The drawer holds pencils and two blue rulers.	The drawer holds pencils and two blue rulers.
+literal	The coach brought an extra whistle.	The coach brought an extra whistle.
+literal	The survey crew left yellow marks on the road.	The survey crew left yellow marks on the road.
+literal	I went to school by bus today.	I went to school by bus today.
+literal	The printed copy has a wide margin.	The printed copy has a wide margin.
+literal	The pilot checked both gauges after landing.	The pilot checked both gauges after landing.
+literal	They set the chairs in two rows.	They set the chairs in two rows.
+literal	Can you lend me a spare charger until Friday?	Can you lend me a spare charger until Friday?
+literal	The new jacket has pockets inside the lining.	The new jacket has pockets inside the lining.
+literal	The leaves covered half the parking space.	The leaves covered half the parking space.
+literal	The meter is at the back of the building.	The meter is at the back of the building.
+literal	The plan works as long as everyone has a key.	The plan works as long as everyone has a key.
+literal	Fold the map along the black lines.	Fold the map along the black lines.
+literal	The wool scarf kept her warm in the wind.	The wool scarf kept her warm in the wind.
+literal	Her cousin takes the later bus on Wednesdays.	Her cousin takes the later bus on Wednesdays.
+literal	https://example.test/fevrier?view=actif#cafe	https://example.test/fevrier?view=actif#cafe
+literal	https://example.test/manana/?next=pagina	https://example.test/manana/?next=pagina
+literal	https://example.test/strasse/ueberblick?format=pdf	https://example.test/strasse/ueberblick?format=pdf
+literal	https://docs.example.test/naive/resume	https://docs.example.test/naive/resume
+literal	http://127.0.0.1:8080/etudiant?test=1	http://127.0.0.1:8080/etudiant?test=1
+literal	https://example.test/Schluessel/thumb.png	https://example.test/Schluessel/thumb.png
+literal	https://example.test/pinguino/espanol#opciones	https://example.test/pinguino/espanol#opciones
+literal	https://example.test/securite/verifier.json	https://example.test/securite/verifier.json
+literal	https://example.test/maerchen?preview=true	https://example.test/maerchen?preview=true
+literal	https://example.test/corazon.xml?version=3	https://example.test/corazon.xml?version=3
+literal	https://example.test/cafe%20de%20paris/	https://example.test/cafe%20de%20paris/
+literal	https://user@example.test/notes	https://user@example.test/notes
+literal	info.manana@example.org	info.manana@example.org
+literal	equipe+reunion@example.org	equipe+reunion@example.org
+literal	strasse.post@example.org	strasse.post@example.org
+literal	service-vehicule@example.org	service-vehicule@example.org
+literal	reparacion+tecnica@example.org	reparacion+tecnica@example.org
+literal	buero.geraete@example.org	buero.geraete@example.org
+literal	ecole@universite.test	ecole@universite.test
+literal	oviedo@ejemplo.test	oviedo@ejemplo.test
+literal	messgroesse@beispiel.test	messgroesse@beispiel.test
+literal	/tmp/hopital/arrivee.csv	/tmp/hopital/arrivee.csv
+literal	/var/log/estacion/numero.log	/var/log/estacion/numero.log
+literal	/etc/accent/fruehling.d/platform.conf	/etc/accent/fruehling.d/platform.conf
+literal	/home/demo/Accents/etudiant.pdf	/home/demo/Accents/etudiant.pdf
+literal	/home/demo/Work/manana.sh	/home/demo/Work/manana.sh
+literal	/opt/demo/Faehre/settings.ini	/opt/demo/Faehre/settings.ini
+literal	/usr/local/share/prenom/catalog.tsv	/usr/local/share/prenom/catalog.tsv
+literal	/tmp/politica/region-02.json	/tmp/politica/region-02.json
+literal	/tmp/Schluessel/datei.txt	/tmp/Schluessel/datei.txt
+literal	./docs/electricite.md	./docs/electricite.md
+literal	../cache/tecnica.bak	../cache/tecnica.bak
+literal	./worte/Fuesse.csv	./worte/Fuesse.csv
+literal	C:\Demo\cafe\equipe.txt	C:\Demo\cafe\equipe.txt
+literal	D:\Work\manana\camion.json	D:\Work\manana\camion.json
+literal	C:\Test\Tuer\Buecher.ini	C:\Test\Tuer\Buecher.ini
+literal	notes/PROPRIETAIRE.TXT	notes/PROPRIETAIRE.TXT
+literal	partes/maquina-v2.txt	partes/maquina-v2.txt
+literal	arbeit/SchuelerListe.tsv	arbeit/SchuelerListe.tsv
+literal	donnees/reunion[03].json	donnees/reunion[03].json
+literal	fecha_manana[1]	fecha_manana[1]
+literal	select_groesse()	select_groesse()
+literal	temperature_celsius	temperature_celsius
+literal	guardar_numero	guardar_numero
+literal	TuerPhase2	TuerPhase2
+literal	precise_value	precise_value
+literal	estacion_id42	estacion_id42
+literal	datei_schluessel	datei_schluessel
+literal	make_electricite()	make_electricite()
+literal	pagina.count()	pagina.count()
+literal	Array_Gemuese.size	Array_Gemuese.size
+literal	obj.reponse[0]	obj.reponse[0]
+literal	pinguino_total[4]	pinguino_total[4]
+literal	Oeffnung::create()	Oeffnung::create()
+literal	reunionKey=abc123	reunionKey=abc123
+literal	manana_time=09:30	manana_time=09:30
+literal	WaendeColor=#FAFAFA	WaendeColor=#FAFAFA
+literal	--format=securite	--format=securite
+literal	--accent=francais	--accent=francais
+literal	--name=montana	--name=montana
+literal	--quelle=fruehling	--quelle=fruehling
+literal	git checkout -- src/reponse_test.cpp	git checkout -- src/reponse_test.cpp
+literal	copy C:\Demo\strasse.txt D:\Share	copy C:\Demo\strasse.txt D:\Share
+literal	grep -n manana notes.txt	grep -n manana notes.txt
+literal	cat ./donnees/cafe.csv	cat ./donnees/cafe.csv
+literal	ls -al ./grossstadt	ls -al ./grossstadt
+literal	export education_mode=demo	export education_mode=demo
+literal	set OPERACION_ID=137	set OPERACION_ID=137
+literal	return resultat[3]	return resultat[3]
+literal	curl https://example.test/tecnica/v1	curl https://example.test/tecnica/v1
+literal	Keep the written name José in the minutes.	Keep the written name José in the minutes.
+literal	The Café sign is already printed.	The Café sign is already printed.
+literal	Check the heading Größen before publishing.	Check the heading Größen before publishing.
+literal	Retain the filename mañana.txt in the archive.	Retain the filename mañana.txt in the archive.
+literal	Leave étudiant in this example.	Leave étudiant in this example.
+literal	Keep mañana as it appears in the source.	Keep mañana as it appears in the source.
+literal	Retain größer in the copied text.	Retain größer in the copied text.
+literal	The notes list oeufs and œufs separately.	The notes list oeufs and œufs separately.
+literal	The terminal showed Schlüssel.txt without the suffix.	The terminal showed Schlüssel.txt without the suffix.
+literal	We referenced café and cafe identifiers separately.	We referenced café and cafe identifiers separately.
+literal	The field AlreadyAccented_été should stay unchanged.	The field AlreadyAccented_été should stay unchanged.
+literal	Keep the label « pingüino » as it appears on the box.	Keep the label « pingüino » as it appears on the box.
+ambiguous	Si tienes tiempo, llama antes de salir.	Si tienes tiempo, llama antes de salir.
+ambiguous	El gato duerme junto a la ventana.	El gato duerme junto a la ventana.
+ambiguous	Tu abrigo está detrás de la puerta.	Tu abrigo está detrás de la puerta.
+ambiguous	Te espero junto a la entrada principal.	Te espero junto a la entrada principal.
+ambiguous	Quiso salir, mas la lluvia se lo impidió.	Quiso salir, mas la lluvia se lo impidió.
+ambiguous	Solo necesitamos una mesa.	Solo necesitamos una mesa.
+ambiguous	Esta calle termina en la plaza.	Esta calle termina en la plaza.
+ambiguous	Este tren no para en la estación pequeña.	Este tren no para en la estación pequeña.
+ambiguous	Estos libros son para la clase.	Estos libros son para la clase.
+ambiguous	Fue con su hermano a la tienda.	Fue con su hermano a la tienda.
+ambiguous	No se vende fruta los domingos.	No se vende fruta los domingos.
+ambiguous	Me gusta el pan caliente.	Me gusta el pan caliente.
+ambiguous	Voy para casa después del trabajo.	Voy para casa después del trabajo.
+ambiguous	La casa está al final del camino.	La casa está al final del camino.
+ambiguous	El sol calienta la terraza.	El sol calienta la terraza.
+ambiguous	Si ves el sobre, guárdalo.	Si ves el sobre, guárdalo.
+ambiguous	Tu teléfono suena en la cocina.	Tu teléfono suena en la cocina.
+ambiguous	Te entrego el informe mañana.	Te entrego el informe mañana.
+ambiguous	Era muy tarde, mas pudimos cenar.	Era muy tarde, mas pudimos cenar.
+ambiguous	El faro se ve desde el puerto.	El faro se ve desde el puerto.
+ambiguous	Este pan se hizo esta mañana.	Este pan se hizo esta mañana.
+ambiguous	Esta silla parece muy cómoda.	Esta silla parece muy cómoda.
+ambiguous	El vaso de agua está vacío.	El vaso de agua está vacío.
+ambiguous	El bote volvió antes de la tormenta.	El bote volvió antes de la tormenta.
+ambiguous	Su hermana se quedó en el jardín.	Su hermana se quedó en el jardín.
+ambiguous	No me dijo nada del cambio.	No me dijo nada del cambio.
+ambiguous	Si puedes, trae una carpeta.	Si puedes, trae una carpeta.
+ambiguous	Tu cuaderno quedó sobre el banco.	Tu cuaderno quedó sobre el banco.
+ambiguous	Te mando los dibujos el lunes.	Te mando los dibujos el lunes.
+ambiguous	El árbol da sombra en la tarde.	El árbol da sombra en la tarde.
+ambiguous	Solo queda un turno para el viernes.	Solo queda un turno para el viernes.
+ambiguous	La casa tiene una puerta roja.	La casa tiene una puerta roja.
+ambiguous	El patio se cierra a las siete.	El patio se cierra a las siete.
+ambiguous	Esta tarde vendemos fruta en la plaza.	Esta tarde vendemos fruta en la plaza.
+ambiguous	Deja ese vaso junto a la jarra.	Deja ese vaso junto a la jarra.
+ambiguous	Fue al cine con la vecina.	Fue al cine con la vecina.
+ambiguous	No se puede entrar por esa puerta.	No se puede entrar por esa puerta.
+ambiguous	Voy para el centro esta noche.	Voy para el centro esta noche.
+ambiguous	Tu nombre aparece en la primera página.	Tu nombre aparece en la primera página.
+ambiguous	Te dejé el sobre en el cajón.	Te dejé el sobre en el cajón.
+ambiguous	Si hace calor, abrimos la ventana.	Si hace calor, abrimos la ventana.
+ambiguous	El niño espera el autobús.	El niño espera el autobús.
+ambiguous	Estas cajas son para la oficina.	Estas cajas son para la oficina.
+ambiguous	Este libro tiene muchas fotos.	Este libro tiene muchas fotos.
+ambiguous	El jardín está al otro lado.	El jardín está al otro lado.
+ambiguous	Estaba listo, mas no llegó el autobús.	Estaba listo, mas no llegó el autobús.
+ambiguous	Solo faltan dos personas.	Solo faltan dos personas.
+ambiguous	El queso se guarda en la nevera.	El queso se guarda en la nevera.
+ambiguous	Tu camisa está en la silla.	Tu camisa está en la silla.
+ambiguous	Te llamo cuando acabe la reunión.	Te llamo cuando acabe la reunión.
+disabled	Die Tuer zum Lager steht offen. Check the latch.	Die Tuer zum Lager steht offen. Check the latch.
+disabled	Für die Kueche fehlt noch das Regal. Measure the wall.	Für die Kueche fehlt noch das Regal. Measure the wall.
+disabled	Die alte Bruecke ist im Winter gesperrt. Take the other road.	Die alte Bruecke ist im Winter gesperrt. Take the other road.
+disabled	Mein Schluessel steckt im Schloss. Leave it there.	Mein Schluessel steckt im Schloss. Leave it there.
+disabled	Im Garten stehen zwei Baeume. Water both this week.	Im Garten stehen zwei Baeume. Water both this week.
+disabled	Im Fruehling bauen wir den Zaun. Save the spare posts.	Im Fruehling bauen wir den Zaun. Save the spare posts.
+disabled	Der Zug fährt puenktlich ab. Be at the platform early.	Der Zug fährt puenktlich ab. Be at the platform early.
+disabled	Beim Fruehstueck ist noch Brot übrig. Put it in a bag.	Beim Fruehstueck ist noch Brot übrig. Put it in a bag.
+disabled	Die Blaetter kommen in den Kompost. Bring a rake.	Die Blaetter kommen in den Kompost. Bring a rake.
+disabled	Ich bleibe heute laenger im Büro. Eat without me.	Ich bleibe heute laenger im Büro. Eat without me.
+disabled	Die Bremsen waren schwaecher als gestern. Check the pads.	Die Bremsen waren schwaecher als gestern. Check the pads.
+disabled	Der Rucksack ist etwas groesser als gedacht. Measure the compartment.	Der Rucksack ist etwas groesser als gedacht. Measure the compartment.
+disabled	La reunion commence après le déjeuner. Bring the agenda.	La reunion commence après le déjeuner. Bring the agenda.
+disabled	Une equipe se charge de la fermeture. Leave them the keys.	Une equipe se charge de la fermeture. Leave them the keys.
+disabled	Ce probleme revient chaque lundi. Save a copy of the report.	Ce probleme revient chaque lundi. Save a copy of the report.
+disabled	Le benefice couvre les frais de livraison. Check the estimate.	Le benefice couvre les frais de livraison. Check the estimate.
+disabled	Le depart est prévu au lever du jour. Set the alarm.	Le depart est prévu au lever du jour. Set the alarm.
+disabled	Le reveil sonne trop tôt dans la chambre. Move it away from the bed.	Le reveil sonne trop tôt dans la chambre. Move it away from the bed.
+disabled	Une visite medicale est prévue jeudi. Mark it on the calendar.	Une visite medicale est prévue jeudi. Mark it on the calendar.
+disabled	Une etagere manque au-dessus du lavabo. Measure the gap.	Une etagere manque au-dessus du lavabo. Measure the gap.
+disabled	Les pieces détachées sont dans la petite boîte. Count them first.	Les pieces détachées sont dans la petite boîte. Count them first.
+disabled	Deux eleves attendent le bus devant l'école. Call the driver.	Deux eleves attendent le bus devant l'école. Call the driver.
+disabled	L'hopital ouvre une nouvelle aile au printemps. Read the notice.	L'hopital ouvre une nouvelle aile au printemps. Read the notice.
+disabled	La chaine est trop courte pour ce vélo. Order another link.	La chaine est trop courte pour ce vélo. Order another link.
+disabled	Tooi muoons ddeens nhaf ngay.	Tooi muoons ddeens nhaf ngay.
+disabled	Hoom nay troiwf ddejp.	Hoom nay troiwf ddejp.
+disabled	Ban ddang ddojc sachs.	Ban ddang ddojc sachs.
+disabled	Con meof dang ngu.	Con meof dang ngu.
+disabled	Nguowif ddos ddang noif chuyeejn.	Nguowif ddos ddang noif chuyeejn.
+disabled	Muwa ruwng ddang tanh.	Muwa ruwng ddang tanh.
+disabled	Chuungs tooi ddang vieets.	Chuungs tooi ddang vieets.
+disabled	Vieejc ddos khoong khoos.	Vieejc ddos khoong khoos.
+recovery	habitacion	habitacion
+recovery	telefono	telefono
+recovery	reunion	reunion
+recovery	cancion	cancion
+recovery	camion	camion
+recovery	estacion	estacion
+recovery	direccion	direccion
+recovery	arbol	arbol
+recovery	pajaro	pajaro
+recovery	oceano	oceano
+recovery	montana	montana
+recovery	sofa	sofa
+recovery	autobus	autobus
+recovery	pelicula	pelicula
+recovery	solucion	solucion
+recovery	decision	decision
+recovery	medico	medico
+recovery	ejercito	ejercito
+recovery	sabado	sabado
+recovery	miercoles	miercoles
+recovery	explicacion	explicacion
+recovery	matricula	matricula
+recovery	musica	musica
+recovery	publico	publico
+recovery	opinion	opinion
+recovery	pagina	pagina
+recovery	titulo	titulo
+recovery	capitulo	capitulo
+recovery	circulo	circulo
+recovery	termometro	termometro
+recovery	tecnica	tecnica
+recovery	metodo	metodo

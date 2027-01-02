@@ -1,0 +1,40 @@
+positive	Sie oeffnet das kleine Fenster.	Sie öffnet das kleine Fenster.
+positive	Wir hoeren den Regen.	Wir hören den Regen.
+positive	Die Huehner laufen durch den Garten.	Die Hühner laufen durch den Garten.
+positive	Morgen beginnt die Pruefung.	Morgen beginnt die Prüfung.
+positive	Der Kaese liegt im Korb.	Der Käse liegt im Korb.
+positive	Das Gebaeude steht am Fluss.	Das Gebäude steht am Fluss.
+positive	Die Fuehrung endet um vier.	Die Führung endet um vier.
+positive	Ein starker Wind blaest.	Ein starker Wind bläst.
+positive	Der Besucher fragt nach der Groesse.	Der Besucher fragt nach der Größe.
+positive	Die Strasse bleibt offen.	Die Straße bleibt offen.
+positive	Ein Gruss aus Berlin.	Ein Gruß aus Berlin.
+positive	Die Fuesse sind kalt.	Die Füße sind kalt.
+literal	The boat crossed the channel.	The boat crossed the channel.
+literal	Inspect the raw file groesse.csv first.	Inspect the raw file groesse.csv first.
+literal	A new issue was reported yesterday.	A new issue was reported yesterday.
+literal	Use the address kontakt@gruss.example now.	Use the address kontakt@gruss.example now.
+literal	The guide found a narrow passage.	The guide found a narrow passage.
+literal	Keep the string pruefung_1 intact.	Keep the string pruefung_1 intact.
+ambiguous	Die Kasse ist noch offen.	Die Kasse ist noch offen.
+ambiguous	Wir kennen die Masse des Steins.	Wir kennen die Masse des Steins.
+ambiguous	Die Flosse bleibt unter Wasser.	Die Flosse bleibt unter Wasser.
+ambiguous	Viele Busse kommen aus dem Norden.	Viele Busse kommen aus dem Norden.
+ambiguous	Im Erdgeschoss ist Licht.	Im Erdgeschoss ist Licht.
+ambiguous	Die Schiffe verlassen den Hafen.	Die Schiffe verlassen den Hafen.
+ambiguous	Das Wasser floss nach Westen.	Das Wasser floss nach Westen.
+ambiguous	Ein Kuss zum Abschied.	Ein Kuss zum Abschied.
+ambiguous	Der Schlosspark ist geschlossen.	Der Schlosspark ist geschlossen.
+ambiguous	Diese Gasse ist schmal.	Diese Gasse ist schmal.
+ambiguous	Die Messung beginnt am Morgen.	Die Messung beginnt am Morgen.
+ambiguous	Die Klasse reist nach Bonn.	Die Klasse reist nach Bonn.
+disabled	Le bateau quitte le port.	Le bateau quitte le port.
+disabled	El tren llega muy tarde.	El tren llega muy tarde.
+disabled	On peut tuer le temps ici.	On peut tuer le temps ici.
+disabled	Su casa tiene tres ventanas.	Su casa tiene tres ventanas.
+disabled	Le soleil reste visible.	Le soleil reste visible.
+disabled	Hay un bosque cerca.	Hay un bosque cerca.
+recovery	buecherregal	buecherregal
+recovery	luftgekuehlt	luftgekuehlt
+recovery	loeffel	loeffel
+recovery	verkaeuferin	verkaeuferin

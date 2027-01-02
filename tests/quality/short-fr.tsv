@@ -1,0 +1,26 @@
+positive	Le car part a midi. Bring lunch.	Le car part à midi. Bring lunch.
+positive	Rendez-vous a la bibliothèque.	Rendez-vous à la bibliothèque.
+positive	Le parc est situé a Lyon.	Le parc est situé à Lyon.
+positive	On rentre a pied.	On rentre à pied.
+positive	Le train va a Nantes.	Le train va à Nantes.
+positive	Merci a tous pour votre aide.	Merci à tous pour votre aide.
+positive	Une tarte a la crème, please.	Une tarte à la crème, please.
+positive	La table est près de la fenetre.	La table est près de la fenêtre.
+positive	Dis-moi ou tu habites.	Dis-moi où tu habites.
+positive	Tout est prêt des le matin.	Tout est prêt dès le matin.
+literal	Pick a number from the list.	Pick a number from the list.
+literal	The face a child draws is round.	The face a child draws is round.
+literal	Copiez le lien https://a.example/ou	Copiez le lien https://a.example/ou
+literal	Un café à emporter, merci.	Un café à emporter, merci.
+ambiguous	Le chat a faim ce matin.	Le chat a faim ce matin.
+ambiguous	Elle a le temps de venir.	Elle a le temps de venir.
+ambiguous	Ce client a déjà payé.	Ce client a déjà payé.
+ambiguous	La fenêtre a deux vitres.	La fenêtre a deux vitres.
+ambiguous	Il choisit le bleu ou le vert.	Il choisit le bleu ou le vert.
+ambiguous	La rue est calme la nuit.	La rue est calme la nuit.
+disabled	Voy a salir temprano.	Voy a salir temprano.
+disabled	Necesito mas tiempo para leer.	Necesito mas tiempo para leer.
+disabled	Wir sind schon zu Hause.	Wir sind schon zu Hause.
+disabled	Ein gutes Buch fuer dich.	Ein gutes Buch fuer dich.
+recovery	Une matinee	Une matinee
+recovery	Un elephant	Un elephant

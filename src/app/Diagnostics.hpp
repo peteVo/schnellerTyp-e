@@ -2,13 +2,8 @@
 //
 // Startup diagnostics.
 //
-// schnellerTyp-e is a Windows-subsystem binary with no console and no main
-// window, which makes an early crash almost opaque: the process disappears and
-// the only evidence is the host telling you it "terminated abnormally". This
-// installs a Qt message handler that mirrors every message to a file that is
-// flushed on every write, so the last line before a crash survives it.
-//
-// The log lives next to the settings, and its path is printed at startup.
+// The primary instance records startup stages, Qt warning levels and crash
+// locations next to the settings. Keep user data out of this local log.
 
 #pragma once
 
@@ -16,16 +11,13 @@
 
 namespace st::diagnostics {
 
-/// Install the message handler. Call once, immediately after the
-/// QApplication exists and before anything else can log or crash.
+/// Install after acquiring the instance lock to avoid truncating an active log.
 void install();
 
 /// Absolute path of the log file. Empty when it could not be opened.
 [[nodiscard]] QString logFilePath();
 
-/// Record a startup milestone. These are deliberately unconditional: the whole
-/// point is that they are present in a build that crashes on a machine we
-/// cannot attach a debugger to.
+/// Only pass fixed, nonpersonal stage descriptions or aggregate counts.
 void milestone(const QString& what);
 
 } // namespace st::diagnostics

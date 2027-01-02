@@ -1,0 +1,68 @@
+positive	La recolte nourrit tout le village.	La récolte nourrit tout le village.
+positive	Une entree donne sur le jardin.	Une entrée donne sur le jardin.
+positive	Les reponses arrivent demain matin.	Les réponses arrivent demain matin.
+positive	Son epaule touche le rideau.	Son épaule touche le rideau.
+positive	La peche ouvre au printemps.	La pêche ouvre au printemps.
+positive	Ce detail change notre budget.	Ce détail change notre budget.
+positive	Le reglement tient en trois pages.	Le règlement tient en trois pages.
+positive	Les reserves du refuge sont vides.	Les réserves du refuge sont vides.
+positive	Un temoin attend devant le palais.	Un témoin attend devant le palais.
+positive	Des employes arrivent en car.	Des employés arrivent en car.
+positive	Une epreuve commence dans une heure.	Une épreuve commence dans une heure.
+positive	Ma mere garde les enfants.	Ma mère garde les enfants.
+positive	Le remede reste dans le tiroir.	Le remède reste dans le tiroir.
+positive	Le cafe refroidit trop vite.	Le café refroidit trop vite.
+positive	La livraison a coute vingt euros.	La livraison a coûté vingt euros.
+positive	Il repete le refrain en boucle.	Il répète le refrain en boucle.
+positive	Elle prepare un discours bref.	Elle prépare un discours bref.
+positive	Nous avons termine nos travaux.	Nous avons terminé nos travaux.
+positive	Elles ont achete quatre lampes.	Elles ont acheté quatre lampes.
+positive	Il prefere marcher sous la pluie.	Il préfère marcher sous la pluie.
+positive	Un medecin passe chaque samedi.	Un médecin passe chaque samedi.
+positive	Le musee ouvre le dimanche.	Le musée ouvre le dimanche.
+positive	Check my note. Une fenetre reste ouverte.	Check my note. Une fenêtre reste ouverte.
+positive	Chloe a repare le moteur.	Chloé a réparé le moteur.
+positive	L'etape suivante commence ici.	L'étape suivante commence ici.
+positive	La lumiere traverse cette vitre.	La lumière traverse cette vitre.
+positive	Un arret suffit pour changer de rame.	Un arrêt suffit pour changer de rame.
+positive	Les pieces du moteur sont propres.	Les pièces du moteur sont propres.
+literal	The public preview runs offline.	The public preview runs offline.
+literal	Use the archive at ftp://files.test/resume.tar	Use the archive at ftp://files.test/resume.tar
+literal	Please accept the invitation today.	Please accept the invitation today.
+literal	Read the label on the bass case.	Read the label on the bass case.
+literal	The agent signed a paper copy.	The agent signed a paper copy.
+literal	An ordinary meeting can wait.	An ordinary meeting can wait.
+literal	Parse user_aeoeue42 before release.	Parse user_aeoeue42 before release.
+literal	The report is in C:\work\publico\index.c	The report is in C:\work\publico\index.c
+literal	Submit it to alpha+reunion@example.net	Submit it to alpha+reunion@example.net
+literal	Run git switch -c feature/strasse	Run git switch -c feature/strasse
+literal	Try --name=manana for this test.	Try --name=manana for this test.
+literal	Use camelCase and keep ASCII.	Use camelCase and keep ASCII.
+ambiguous	Le juge ferme le dossier.	Le juge ferme le dossier.
+ambiguous	Elle montre la suite.	Elle montre la suite.
+ambiguous	Il marche sans bruit.	Il marche sans bruit.
+ambiguous	On demande un conseil.	On demande un conseil.
+ambiguous	Le compte reste ouvert.	Le compte reste ouvert.
+ambiguous	La porte donne sur un parc.	La porte donne sur un parc.
+ambiguous	Un livre vaut dix euros.	Un livre vaut dix euros.
+ambiguous	Le jardin manque de place.	Le jardin manque de place.
+ambiguous	Une aide suffit parfois.	Une aide suffit parfois.
+ambiguous	La ferme est en vente.	La ferme est en vente.
+ambiguous	Elle donne son avis.	Elle donne son avis.
+ambiguous	La visite commence demain.	La visite commence demain.
+disabled	La musica llega desde lejos.	La musica llega desde lejos.
+disabled	Die Gaeste kommen zum Essen.	Die Gaeste kommen zum Essen.
+disabled	El transito exige mucha paciencia.	El transito exige mucha paciencia.
+disabled	Die Voegel schlafen im Wald.	Die Voegel schlafen im Wald.
+disabled	La practica dura tres horas.	La practica dura tres horas.
+disabled	Der Fuss tut noch weh.	Der Fuss tut noch weh.
+disabled	La perdida fue menor de lo previsto.	La perdida fue menor de lo previsto.
+disabled	Ein Stueck reicht vollkommen.	Ein Stueck reicht vollkommen.
+recovery	eblouissant	eblouissant
+recovery	debordement	debordement
+recovery	legumier	legumier
+recovery	devotion	devotion
+recovery	autorite	autorite
+recovery	prerequis	prerequis
+recovery	realiser	realiser
+recovery	agrement	agrement

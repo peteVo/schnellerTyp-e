@@ -5,11 +5,39 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <cstdio>
+
+namespace {
+int refusedWrites = 0;
+int writeAttempts = 0;
+
+bool readProfile(QIODevice& file, QSettings::SettingsMap& values)
+{
+    const auto data = QJsonDocument::fromJson(file.readAll());
+    if (!data.isObject())
+        return false;
+    values = data.toVariant().toMap();
+    return true;
+}
+
+bool writeProfile(QIODevice& file, const QSettings::SettingsMap& values)
+{
+    ++writeAttempts;
+    if (refusedWrites > 0) {
+        --refusedWrites;
+        return false;
+    }
+    const auto data = QJsonDocument::fromVariant(values).toJson();
+    return file.write(data) == data.size();
+}
+} // namespace
 
 int main(int argc, char** argv)
 {
@@ -38,11 +66,13 @@ int main(int argc, char** argv)
         }
     };
     st::Settings settings;
+    check("empty settings qualify for the first-launch guide", settings.isNewProfile());
     auto engine = st::loadNativeEngine();
     check("new-install defaults to Automatic", engine && engine->id() == "auto");
 
     settings.setEnabled(false);
     settings.sync();
+    check("existing profiles retain tray startup", !st::Settings{}.isNewProfile());
     check("disabled native input passes through", !st::loadNativeEngine());
 
     settings.setEnabled(true);
@@ -76,6 +106,34 @@ int main(int argc, char** argv)
     check("invalid app mode rejected", !settings.setApplicationModes({{"editor", "custom"}}));
     check("invalid app ID rejected", !settings.setApplicationModes({{"bad name", "auto"}}));
     check("rejected map preserves preferences", settings.applicationModes().at("editor") == "literal");
+    const auto priorRules = settings.applicationModes();
+    bool invalidRejected = true;
+    for (int byte = 0; byte <= 255; ++byte) {
+        // An isolated non-ASCII byte between ASCII characters is invalid UTF-8.
+        if (byte > 32 && byte < 127 && byte != '=' && byte != ';')
+            continue;
+        const auto id = std::string("client") + static_cast<char>(byte) + "suffix";
+        if (settings.setApplicationModes({{id, "de"}}))
+            invalidRejected = false;
+    }
+    check("invalid bytes and delimiters cannot alter saved application IDs",
+          invalidRejected && settings.applicationModes() == priorRules);
+    // With '=de' and '; ' each row occupies 512 bytes. The final row has
+    // no delimiter, so two extra ASCII bytes bring the list to 64 KiB.
+    st::EngineOptions limit;
+    const auto prefix = QString(168, QChar(0x6e2c)).toStdString();
+    for (int i = 100; i < 228; ++i)
+        limit.emplace(prefix + std::to_string(i) + (i == 100 ? "ab" : ""), "de");
+    check("128 Unicode application rules fit exactly at the native byte limit",
+          settings.setApplicationModes(limit));
+    settings.sync();
+    check("Unicode application rule IDs roundtrip byte for byte", st::Settings{}.applicationModes() == limit);
+    auto oversized = limit;
+    oversized.erase(oversized.begin());
+    oversized.emplace(prefix + "100abc", "de");
+    check("an extra byte cannot create a rule set that the native adapter cannot reload",
+          !settings.setApplicationModes(oversized) && settings.applicationModes() == limit);
+    check("restore the private rule fixture", settings.setApplicationModes(priorRules));
     settings.setLanguageId(QStringLiteral("auto"));
     settings.setEngineOptions(QStringLiteral("auto"), {{"literalWords", ""}});
     check("literal word saves", settings.addLiteralWord(QStringLiteral("hoom")));
@@ -193,6 +251,116 @@ int main(int argc, char** argv)
     check("European per-app override wins over the experimental global selection",
           engine && engine->id() == "auto-european");
 
+    check("transactional engine preferences save",
+          settings.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "true"}})
+          && st::Settings{}.engineOptions(QStringLiteral("fr")).at("restoreAccents") == "true"
+          && settings.engineOptions(QStringLiteral("fr")).at("composePrefix") == "~");
+    QTemporaryDir blocked(temporary.path() + QStringLiteral("/blocked-XXXXXX"));
+    QFile obstruction(blocked.filePath(QStringLiteral("schnellerTyp-e")));
+    const bool ready = blocked.isValid() && obstruction.open(QIODevice::WriteOnly);
+    check("prepare an isolated blocked settings path", ready);
+    if (ready) {
+        obstruction.close();
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, blocked.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, blocked.path());
+        st::Settings unavailable;
+        unavailable.stageEnabled(false);
+        unavailable.stageLanguageId(QStringLiteral("fr"));
+        unavailable.stageCycleChord(QStringLiteral("none"));
+        unavailable.stageEngineOption(QStringLiteral("vi"), QStringLiteral("method"), QStringLiteral("vni"));
+        check("blocked immediate preferences stay out of the saved profile",
+              !unavailable.saveSessionChanges() && unavailable.enabled()
+              && unavailable.languageId() == QStringLiteral("auto")
+              && unavailable.cycleChord() == QStringLiteral("ctrl+shift")
+              && unavailable.engineOptions(QStringLiteral("vi")).empty());
+        check("engine preferences report a blocked write and retain old values",
+              !unavailable.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "false"}})
+              && unavailable.engineOptions(QStringLiteral("fr")).empty());
+        check("appearance reports a blocked write and retains System",
+              !unavailable.setAppearance(QStringLiteral("retro-dark"))
+              && unavailable.appearance() == QStringLiteral("system"));
+        const QVariantMap rules{{QStringLiteral("scratch-editor.exe"), QStringLiteral("literal")}};
+        check("application rules reject a blocked write without exposing the draft",
+              !unavailable.saveWindowsApplicationRules(rules) && unavailable.windowsApplicationRules().isEmpty());
+        check("remove the private settings obstruction", obstruction.remove());
+        unavailable.stageLanguageId(QStringLiteral("es"));
+        check("retry saves only the latest changes after repair",
+              unavailable.saveSessionChanges() && !st::Settings{}.enabled()
+              && st::Settings{}.languageId() == QStringLiteral("es")
+              && st::Settings{}.cycleChord() == QStringLiteral("none")
+              && st::Settings{}.engineOptions(QStringLiteral("vi")) == st::EngineOptions{{"method", "vni"}});
+        st::Settings other;
+        other.setLanguageId(QStringLiteral("de"));
+        other.sync();
+        check("successful retry clears previously pending values",
+              unavailable.saveSessionChanges() && st::Settings{}.languageId() == QStringLiteral("de"));
+        check("appearance can be retried on the same settings object",
+              unavailable.setAppearance(QStringLiteral("retro-dark"))
+              && st::Settings{}.appearance() == QStringLiteral("retro-dark"));
+        check("engine preferences can be retried on the same settings object",
+              unavailable.saveEngineOptions(QStringLiteral("fr"), {{"restoreAccents", "false"}, {"composePrefix", "~"}})
+              && st::Settings{}.engineOptions(QStringLiteral("fr")) == st::EngineOptions{
+                  {"restoreAccents", "false"}, {"composePrefix", "~"}});
+        check("application rules can be retried on the same settings object",
+              unavailable.saveWindowsApplicationRules(rules) && st::Settings{}.windowsApplicationRules() == rules);
+    }
+
+    QTemporaryDir malformed(temporary.path() + QStringLiteral("/malformed-XXXXXX"));
+    if (malformed.isValid()) {
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, malformed.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, malformed.path());
+        QSettings profile(QSettings::IniFormat, QSettings::UserScope,
+                          QStringLiteral("schnellerTyp-e"), QStringLiteral("schnellerTyp-e"));
+        QFile file(profile.fileName());
+        const QByteArray broken = "[presentation]\nappearance=retro-light\nbad entry\n";
+        const bool prepared = QDir().mkpath(QFileInfo(file).absolutePath()) && file.open(QIODevice::WriteOnly)
+            && file.write(broken) == broken.size() && file.flush();
+        file.close();
+        check("prepare isolated malformed settings", prepared);
+        check("checked save preserves a malformed settings file",
+              prepared && !st::Settings{}.setAppearance(QStringLiteral("retro-dark"))
+              && file.open(QIODevice::ReadOnly) && file.readAll() == broken);
+    } else {
+        check("prepare isolated malformed settings", false);
+    }
+
+    // Fail an actual atomic QSettings write after a successful preflight.
+    // Read the file directly as a separate check on the process-wide cache.
+    const auto format = QSettings::registerFormat(QStringLiteral("testprefs"), readProfile, writeProfile);
+    if (format == QSettings::InvalidFormat)
+        return 1;
+    QSettings::setPath(format, QSettings::UserScope, temporary.path());
+    QSettings::setPath(format, QSettings::SystemScope, temporary.path());
+    QSettings::setDefaultFormat(format);
+    QSettings profile(format, QSettings::UserScope, QStringLiteral("schnellerTyp-e"), QStringLiteral("schnellerTyp-e"));
+    if (!profile.fileName().startsWith(temporary.path()))
+        return 1;
+    const auto persisted = [&](bool enabled) {
+        QFile file(profile.fileName());
+        QSettings::SettingsMap values;
+        return file.open(QIODevice::ReadOnly) && readProfile(file, values)
+            && values.value(QStringLiteral("app/enabled")) == QVariant(enabled)
+            && values.value(QStringLiteral("app/language")) == QStringLiteral("es");
+    };
+    st::Settings sessionSettings;
+    sessionSettings.setEnabled(false);
+    sessionSettings.setLanguageId(QStringLiteral("es"));
+    sessionSettings.sync();
+    check("prepare isolated preference fixture on disk", persisted(false));
+    writeAttempts = 0;
+    refusedWrites = 1;
+    sessionSettings.stageEnabled(true);
+    check("one transient write error recovers the complete preference change",
+          sessionSettings.saveSessionChanges() && writeAttempts == 2 && sessionSettings.enabled() && persisted(true));
+    writeAttempts = 0;
+    refusedWrites = 100;
+    sessionSettings.stageEnabled(false);
+    check("persistent write errors leave the last confirmed state visible",
+          !sessionSettings.saveSessionChanges() && writeAttempts > 0 && writeAttempts < 10
+          && sessionSettings.enabled() && persisted(true));
+    refusedWrites = 0;
+    check("explicit retry after persistent failure keeps the pending change",
+          sessionSettings.saveSessionChanges() && !sessionSettings.enabled() && persisted(false));
     std::printf("%d native settings checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

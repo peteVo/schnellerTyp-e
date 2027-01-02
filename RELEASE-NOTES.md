@@ -1,4 +1,32 @@
-# schnellerTyp-e Linux 0.6.1
+# schnellerTyp-e 0.7.0 campaign candidate
+
+- The Windows workbench includes Typing, Languages, Preferences, Applications,
+  Diagnostics and About. Try a mode independently in the offline typing
+  laboratory. Light, dark and system colors use shared appearance settings.
+- Optional Windows per-application rules match a manually entered executable
+  basename. Queued edits require the same focused window and control. Native
+  password-style controls and higher-integrity targets are bypassed. See the
+  compatibility limits for browser and other toolkit fields.
+- The native Linux Fcitx settings surface retains its source, setup and
+  per-application controls. The experimental five-language profile stays hidden.
+
+This is the proposed version for local verification. See [verification](VERIFICATION.md)
+and the [Windows upgrade and rollback steps](RELEASE.md#upgrade-from-windows-040).
+
+### Release blockers
+
+- Asynchronous GTK 3 input on Wayland can apply a shortcut after replacement
+  text has started. Private tests lost the start of an email address and
+  duplicated words. Wait for selection or deletion to finish before typing.
+  Check the text before committing any important change.
+- German, French, Spanish and European Automatic profiles miss the
+  independent 95% conversion target. Spanish also changed one French word.
+  Escape restores the current word before commit. Choose a literal rule for
+  an application where changes would be risky.
+- Windows live scratch, taskbar, assistive technology and clean-machine
+  testing, two physical Linux sessions and macOS registration remain open.
+
+## Published Linux 0.6.1
 
 The Arch and Omarchy package now opens a dedicated **schnellerTyp-e** app
 from the application launcher.

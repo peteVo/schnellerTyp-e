@@ -1,0 +1,446 @@
+# Original December 19 synthetic evaluation. Frozen before scoring.
+# category	typed text	expected text before final Space
+positive	Mon frere revient lundi.	Mon frère revient lundi.
+positive	The label reads Une tasse de the noir	The label reads Une tasse de thé noir
+positive	Le salon reste ferme.	Le salon reste fermé.
+positive	La lumiere vient du nord.	La lumière vient du nord.
+positive	Un diner entre voisins	Un dîner entre voisins
+positive	Je prefere le train.	Je préfère le train.
+positive	La mer est agitee.	La mer est agitée.
+positive	Une reponse par courrier	Une réponse par courrier
+positive	La riviere traverse le bois.	La rivière traverse le bois.
+positive	Le marche du dimanche	Le marché du dimanche
+positive	Cette idee me plait.	Cette idée me plaît.
+positive	Le bus est deja parti.	Le bus est déjà parti.
+positive	UNE FETE DANS LA COUR	UNE FÊTE DANS LA COUR
+positive	Les enfants jouent dehors en ete.	Les enfants jouent dehors en été.
+positive	Please add this. Du pain a partager	Please add this. Du pain à partager
+positive	La gare est tres loin.	La gare est très loin.
+positive	Il fait frais a l'ombre.	Il fait frais à l'ombre.
+positive	Une foret de pins	Une forêt de pins
+positive	Le debut du concert	Le début du concert
+positive	Les eleves rentrent seuls.	Les élèves rentrent seuls.
+positive	Un cafe sans sucre	Un café sans sucre
+positive	Le bebe dort encore.	Le bébé dort encore.
+positive	Un arret de tram	Un arrêt de tram
+positive	Mon pere parle italien.	Mon père parle italien.
+positive	La meteo annonce du vent.	La météo annonce du vent.
+positive	Le magasin ouvre tot.	Le magasin ouvre tôt.
+positive	Des legumes de saison	Des légumes de saison
+positive	She wrote Une chambre avec fenetre	She wrote Une chambre avec fenêtre
+positive	La journee sera longue.	La journée sera longue.
+positive	Un billet pour le theatre	Un billet pour le théâtre
+positive	Nous avons change de banque.	Nous avons changé de banque.
+positive	Voici la derniere version.	Voici la dernière version.
+positive	Je cherche un medecin.	Je cherche un médecin.
+positive	Le chateau domine le lac.	Le château domine le lac.
+positive	Une equipe de nuit	Une équipe de nuit
+positive	Les cles sont ici.	Les clés sont ici.
+positive	Ce fauteuil est leger.	Ce fauteuil est léger.
+positive	Du fromage au dejeuner	Du fromage au déjeuner
+positive	Un hotel sur la plage	Un hôtel sur la plage
+positive	La voiture demarre bien.	La voiture démarre bien.
+positive	One more line. Le metro arrive.	One more line. Le métro arrive.
+positive	Un canape rouge	Un canapé rouge
+positive	Il manque une piece.	Il manque une pièce.
+positive	La pluie tombe sur la tete.	La pluie tombe sur la tête.
+positive	Un cote du mur	Un côté du mur
+positive	Une soupe de legumes	Une soupe de légumes
+positive	La creme au citron	La crème au citron
+positive	Ce gateau est excellent.	Ce gâteau est excellent.
+positive	Les resultats sont bons.	Les résultats sont bons.
+positive	UNE BELLE SOIREE	UNE BELLE SOIRÉE
+positive	La reunion commence dans une heure.	La réunion commence dans une heure.
+positive	Un probleme de taille	Un problème de taille
+positive	Un peu de patience, s'il vous plait.	Un peu de patience, s'il vous plaît.
+positive	The label reads Ce livre coute cher.	The label reads Ce livre coûte cher.
+positive	Une chanson pour Noel	Une chanson pour Noël
+positive	Le train s'arrete ici.	Le train s'arrête ici.
+positive	La porte est ouverte a tous.	La porte est ouverte à tous.
+positive	Un ruisseau derriere la maison	Un ruisseau derrière la maison
+positive	La premiere page du journal	La première page du journal
+positive	Un bateau de peche	Un bateau de pêche
+positive	Le reglement du club	Le règlement du club
+positive	Les fenetres donnent sur le parc.	Les fenêtres donnent sur le parc.
+positive	Ce jardin attire les guepes.	Ce jardin attire les guêpes.
+positive	Un arret imprevu	Un arrêt imprévu
+positive	Une ecole de musique	Une école de musique
+positive	Je connais le coeur du quartier.	Je connais le cœur du quartier.
+positive	Please add this. Une enquete de terrain	Please add this. Une enquête de terrain
+positive	La boite aux lettres est vide.	La boîte aux lettres est vide.
+positive	Les touristes visitent le musee.	Les touristes visitent le musée.
+positive	Il y a de la fumee.	Il y a de la fumée.
+positive	Un depart pour Lyon	Un départ pour Lyon
+positive	La semaine prochaine, conge jeudi.	La semaine prochaine, congé jeudi.
+positive	Une copie du contrat signe	Une copie du contrat signé
+positive	La bibliotheque de quartier	La bibliothèque de quartier
+positive	La pluie a cesse.	La pluie a cessé.
+positive	Une piste cyclable protegee	Une piste cyclable protégée
+positive	Des travaux pres du pont	Des travaux près du pont
+positive	Un chateau de sable	Un château de sable
+positive	Le dejeuner est pret.	Le déjeuner est prêt.
+positive	She wrote Un morceau de pate	She wrote Un morceau de pâté
+positive	Le guichet est occupe.	Le guichet est occupé.
+positive	Une cuillere en bois	Une cuillère en bois
+positive	Le vent s'est leve.	Le vent s'est levé.
+positive	Un bon moyen de se detendre	Un bon moyen de se détendre
+positive	Quelle heure est-il a Paris ?	Quelle heure est-il à Paris ?
+positive	On monte au deuxieme etage.	On monte au deuxième étage.
+positive	UN CHEMIN ENTRE LES PRES	UN CHEMIN ENTRE LES PRÉS
+positive	Il manque la moitie du texte.	Il manque la moitié du texte.
+positive	Un trajet en velo	Un trajet en vélo
+positive	Le chien a trouve sa balle.	Le chien a trouvé sa balle.
+positive	La recette de ma grand-mere	La recette de ma grand-mère
+positive	Un sejour en famille	Un séjour en famille
+positive	One more line. Le capitaine verifie la carte.	One more line. Le capitaine vérifie la carte.
+positive	La visite est gratuite le samedi apres-midi.	La visite est gratuite le samedi après-midi.
+positive	Je voudrais une entree.	Je voudrais une entrée.
+positive	Le billet inclut le diner.	Le billet inclut le dîner.
+positive	Un collegue de Lille	Un collègue de Lille
+positive	La liste des invites	La liste des invités
+positive	Ce message est prive.	Ce message est privé.
+positive	Une nouvelle experience	Une nouvelle expérience
+positive	La camera filme la route.	La caméra filme la route.
+positive	Un espace de travail partage	Un espace de travail partagé
+positive	Le papier est recycle.	Le papier est recyclé.
+positive	Une etoile dans le ciel	Une étoile dans le ciel
+positive	La maison est a vendre.	La maison est à vendre.
+positive	The label reads Un numero de dossier	The label reads Un numéro de dossier
+positive	Une annee sans voiture	Une année sans voiture
+positive	La bouteille est cassee.	La bouteille est cassée.
+positive	Une bonne nouvelle pour la region	Une bonne nouvelle pour la région
+positive	Le bebe a grandi cet ete.	Le bébé a grandi cet été.
+positive	Une lecon de danse	Une leçon de danse
+positive	La mairie est a gauche.	La mairie est à gauche.
+positive	Les deux voisins ont demenage.	Les deux voisins ont déménagé.
+positive	Un repas compose de fruits	Un repas composé de fruits
+positive	Une veste tres chaude	Une veste très chaude
+positive	La saison des peches	La saison des pêches
+positive	Je termine mes etudes.	Je termine mes études.
+positive	La seance du matin	La séance du matin
+positive	Please add this. Le coureur semble epuise.	Please add this. Le coureur semble épuisé.
+positive	Des fleurs pour la maitresse	Des fleurs pour la maîtresse
+positive	Le medecin examine le bras.	Le médecin examine le bras.
+positive	Un arret pres de la mairie	Un arrêt près de la mairie
+positive	Une regle en bois	Une règle en bois
+positive	LA PROCHAINE ETAPE DU VOYAGE	LA PROCHAINE ÉTAPE DU VOYAGE
+positive	Des dessins sur le cote	Des dessins sur le côté
+positive	Un petit dejeuner sucre	Un petit déjeuner sucré
+positive	Une journee a la campagne	Une journée à la campagne
+positive	Le chantier est termine.	Le chantier est terminé.
+positive	Un rendez-vous annule	Un rendez-vous annulé
+positive	Le couloir est eclaire.	Le couloir est éclairé.
+positive	Une petite ile au large	Une petite île au large
+positive	She wrote Ce texte merite une relecture.	She wrote Ce texte mérite une relecture.
+positive	La piece est vide.	La pièce est vide.
+positive	Une erreur de calcul corrigee	Une erreur de calcul corrigée
+positive	Le pave est glissant.	Le pavé est glissant.
+positive	Une soiree sans telephone	Une soirée sans téléphone
+positive	Un livre de poesie	Un livre de poésie
+positive	Le toit a ete refait.	Le toit a été refait.
+positive	La foret abrite des ecureuils.	La forêt abrite des écureuils.
+positive	Une cle de secours	Une clé de secours
+positive	La chaudiere fait du bruit.	La chaudière fait du bruit.
+positive	Une etagere en verre	Une étagère en verre
+positive	L'aeroport ferme ce soir.	L'aéroport ferme ce soir.
+positive	Un sentier borde de roses	Un sentier bordé de roses
+positive	One more line. La facade est en pierre.	One more line. La façade est en pierre.
+positive	Une question de securite	Une question de sécurité
+positive	La reunion est reportee.	La réunion est reportée.
+positive	Il prefere voyager seul.	Il préfère voyager seul.
+positive	Une equipe experimentee	Une équipe expérimentée
+positive	Le courrier est arrive.	Le courrier est arrivé.
+positive	Une specialite de la ville	Une spécialité de la ville
+positive	Une fenetre sur la riviere	Une fenêtre sur la rivière
+positive	Le car s'arrete au chateau.	Le car s'arrête au château.
+positive	La reparation semble difficile.	La réparation semble difficile.
+positive	Un changement de proprietaire	Un changement de propriétaire
+positive	Les voisins ont apporte du the.	Les voisins ont apporté du thé.
+positive	Un velo electrique neuf	Un vélo électrique neuf
+positive	The label reads Une ceremonie de quartier	The label reads Une cérémonie de quartier
+positive	La mere du marie	La mère du marié
+positive	Un theatre en plein air	Un théâtre en plein air
+literal	Leave the ledger open.	Leave the ledger open.
+literal	My team will resume work at noon.	My team will resume work at noon.
+literal	A simple test of the microphone	A simple test of the microphone
+literal	Can you repair the cable?	Can you repair the cable?
+literal	We are still in the queue.	We are still in the queue.
+literal	Check the date on the notice.	Check the date on the notice.
+literal	The new release looks stable.	The new release looks stable.
+literal	Tell us what happened.	Tell us what happened.
+literal	Please close the menu.	Please close the menu.
+literal	Where is the nearest cafe?	Where is the nearest cafe?
+literal	The annual budget report	The annual budget report
+literal	Bring the spare parts.	Bring the spare parts.
+literal	Turn right at the station.	Turn right at the station.
+literal	I like this version more.	I like this version more.
+literal	Our clients pay by card.	Our clients pay by card.
+literal	A quiet place to read	A quiet place to read
+literal	The test was easy to repeat.	The test was easy to repeat.
+literal	This photo looks great.	This photo looks great.
+literal	Buy a ticket for the concert.	Buy a ticket for the concert.
+literal	The train leaves in an hour.	The train leaves in an hour.
+literal	We can open an account.	We can open an account.
+literal	Use a private channel.	Use a private channel.
+literal	He sent me a file.	He sent me a file.
+literal	A map of the area	A map of the area
+literal	The phone is on silent.	The phone is on silent.
+literal	Save the changes to disk.	Save the changes to disk.
+literal	The speaker gave a short talk.	The speaker gave a short talk.
+literal	Check for a second copy.	Check for a second copy.
+literal	The final result was a draw.	The final result was a draw.
+literal	We need a break from work.	We need a break from work.
+literal	The school offers music classes.	The school offers music classes.
+literal	A casual dinner at home	A casual dinner at home
+literal	The table is near the door.	The table is near the door.
+literal	We left a message at reception.	We left a message at reception.
+literal	The shop sells spare batteries.	The shop sells spare batteries.
+literal	It was a warm afternoon.	It was a warm afternoon.
+literal	A strong wind from the west	A strong wind from the west
+literal	Our next meeting is on Friday.	Our next meeting is on Friday.
+literal	Open the file in another window.	Open the file in another window.
+literal	Everyone can join the game.	Everyone can join the game.
+literal	The painting is on loan.	The painting is on loan.
+literal	A small glass of water	A small glass of water
+literal	Take care on the road.	Take care on the road.
+literal	The evening show sold out.	The evening show sold out.
+literal	This book is hard to find.	This book is hard to find.
+literal	The order arrived on time.	The order arrived on time.
+literal	The engine stopped again.	The engine stopped again.
+literal	We saw an old castle.	We saw an old castle.
+literal	My brother likes to cook.	My brother likes to cook.
+literal	The concert begins at six.	The concert begins at six.
+literal	The page has no title.	The page has no title.
+literal	They moved into a new apartment.	They moved into a new apartment.
+literal	Add a dash of salt.	Add a dash of salt.
+literal	The dress is blue.	The dress is blue.
+literal	The hotel is fully booked.	The hotel is fully booked.
+literal	A question about the schedule	A question about the schedule
+literal	Call me in the morning.	Call me in the morning.
+literal	This picture is a classic.	This picture is a classic.
+literal	The post office opens late.	The post office opens late.
+literal	A better way to learn	A better way to learn
+literal	An update from the team	An update from the team
+literal	The camera has a timer.	The camera has a timer.
+literal	The student took notes.	The student took notes.
+literal	Set a reminder for tomorrow.	Set a reminder for tomorrow.
+literal	The garden needs water.	The garden needs water.
+literal	Their presentation was clear.	Their presentation was clear.
+literal	The children have a new toy.	The children have a new toy.
+literal	One last round of applause	One last round of applause
+literal	Run a second check.	Run a second check.
+literal	The plane lands after dark.	The plane lands after dark.
+literal	A list of common errors	A list of common errors
+literal	Install the local copy.	Install the local copy.
+literal	The door is locked.	The door is locked.
+literal	Print the invoice again.	Print the invoice again.
+literal	A basic exercise in logic	A basic exercise in logic
+literal	Use the latest edition.	Use the latest edition.
+literal	My jacket is in the car.	My jacket is in the car.
+literal	The screen looks bright.	The screen looks bright.
+literal	The next station is central.	The next station is central.
+literal	No extra charge for luggage	No extra charge for luggage
+literal	The letter is in the mail.	The letter is in the mail.
+literal	Join the class on time.	Join the class on time.
+literal	This service is free.	This service is free.
+literal	A week in the country	A week in the country
+literal	A walk through the forest	A walk through the forest
+literal	The nurse wrote a report.	The nurse wrote a report.
+literal	The photo shows a bridge.	The photo shows a bridge.
+literal	We found another route.	We found another route.
+literal	A new sign by the gate	A new sign by the gate
+literal	The meeting starts at nine.	The meeting starts at nine.
+literal	Use a smaller brush.	Use a smaller brush.
+literal	The gallery is closed today.	The gallery is closed today.
+literal	Check your email address.	Check your email address.
+literal	Send the parcel next week.	Send the parcel next week.
+literal	The car is ready to go.	The car is ready to go.
+literal	Fill in the blank space.	Fill in the blank space.
+literal	A ticket for the museum	A ticket for the museum
+literal	We met in the park.	We met in the park.
+literal	Please wait near the entrance.	Please wait near the entrance.
+literal	The garden is full of roses.	The garden is full of roses.
+literal	ResumeBuilder.run()	ResumeBuilder.run()
+literal	cafe_config_v3	cafe_config_v3
+literal	api/v1/manana?id=44	api/v1/manana?id=44
+literal	ueber-view.test	ueber-view.test
+literal	grossTotal += tax	grossTotal += tax
+literal	nino@example.net	nino@example.net
+literal	francois.demo@invalid.example	francois.demo@invalid.example
+literal	mueller+qa@example.org	mueller+qa@example.org
+literal	https://example.org/cafe/te?x=5	https://example.org/cafe/te?x=5
+literal	C:\Sandbox\facade\notes.md	C:\Sandbox\facade\notes.md
+literal	/var/tmp/senor/README	/var/tmp/senor/README
+literal	.github/workflows/resume.yaml	.github/workflows/resume.yaml
+literal	cargo test --release --quiet	cargo test --release --quiet
+literal	gcc -O2 -Wall main.c	gcc -O2 -Wall main.c
+literal	git switch feature/ueber	git switch feature/ueber
+literal	python -m http.server 8100	python -m http.server 8100
+literal	const char *label = "qa_03";	const char *label = "qa_03";
+literal	SELECT id FROM users WHERE active=1	SELECT id FROM users WHERE active=1
+literal	draft_ano_08.pdf	draft_ano_08.pdf
+literal	CMakeCache.txt.old	CMakeCache.txt.old
+literal	editor.language = "de-DE"	editor.language = "de-DE"
+literal	./bin/strasse_test	./bin/strasse_test
+literal	cancionFinal.xml	cancionFinal.xml
+literal	$HOME/Downloads/musica	$HOME/Downloads/musica
+literal	nuevaVersion2	nuevaVersion2
+literal	resume.css:92	resume.css:92
+literal	#francais2026	#francais2026
+literal	@technico_dev	@technico_dev
+literal	strg+shift+ue	strg+shift+ue
+literal	manana.todo	manana.todo
+literal	fixup! cafe-service	fixup! cafe-service
+literal	build-test_03.tar.gz	build-test_03.tar.gz
+literal	C:\dev\uebung\log.txt	C:\dev\uebung\log.txt
+literal	demo://sample.invalid/garcon	demo://sample.invalid/garcon
+literal	/home/demo/eleve/tool	/home/demo/eleve/tool
+literal	git log --oneline -5	git log --oneline -5
+literal	export LANG=es_ES.UTF-8	export LANG=es_ES.UTF-8
+literal	docs/uber/notes.rst	docs/uber/notes.rst
+literal	hotel_espana.zip	hotel_espana.zip
+literal	report-final_v4.docx	report-final_v4.docx
+literal	Please ask Rene about the order.	Please ask Rene about the order.
+literal	Jose called last Friday.	Jose called last Friday.
+literal	Andre needs a ticket.	Andre needs a ticket.
+literal	My friend Zoë lives here.	My friend Zoë lives here.
+literal	The sign says déjà vu.	The sign says déjà vu.
+literal	Read the résumé carefully.	Read the résumé carefully.
+literal	A piñata at the party	A piñata at the party
+literal	A glass of rosé wine	A glass of rosé wine
+literal	A walk through München	A walk through München
+literal	Café and tea are available.	Café and tea are available.
+literal	A story by García	A story by García
+literal	Send it to François today.	Send it to François today.
+literal	The word is Straße.	The word is Straße.
+literal	A note for Sofía	A note for Sofía
+literal	Two tickets to Bogotá	Two tickets to Bogotá
+literal	The team from Québec	The team from Québec
+literal	The town of Liège	The town of Liège
+literal	A portrait of Anaïs	A portrait of Anaïs
+literal	A letter from Düsseldorf	A letter from Düsseldorf
+literal	A message from Zürich	A message from Zürich
+literal	Café and tea are available.	Café and tea are available.
+literal	A story by García	A story by García
+literal	Send it to François today.	Send it to François today.
+literal	A note for Sofía	A note for Sofía
+literal	Two tickets to Bogotá	Two tickets to Bogotá
+literal	The team from Québec	The team from Québec
+literal	The town of Liège	The town of Liège
+literal	A portrait of Anaïs	A portrait of Anaïs
+literal	A letter from Düsseldorf	A letter from Düsseldorf
+literal	A message from Zürich	A message from Zürich
+ambiguous	Mon ami a un chat.	Mon ami a un chat.
+ambiguous	Il a une voiture rouge.	Il a une voiture rouge.
+ambiguous	Elle a fini hier.	Elle a fini hier.
+ambiguous	On a le choix.	On a le choix.
+ambiguous	Un livre ou deux	Un livre ou deux
+ambiguous	Du pain ou du riz	Du pain ou du riz
+ambiguous	Avec ou sans sucre	Avec ou sans sucre
+ambiguous	Le vent est sur la mer.	Le vent est sur la mer.
+ambiguous	Le chat dort sur le tapis.	Le chat dort sur le tapis.
+ambiguous	Un papier sur la table	Un papier sur la table
+ambiguous	Il est du matin.	Il est du matin.
+ambiguous	La fin du travail	La fin du travail
+ambiguous	Le prix du pain	Le prix du pain
+ambiguous	Un peu de sel	Un peu de sel
+ambiguous	Le premier jour de mai	Le premier jour de mai
+ambiguous	Je parle de la ville.	Je parle de la ville.
+ambiguous	La maison de mon ami	La maison de mon ami
+ambiguous	Il se lave les mains.	Il se lave les mains.
+ambiguous	Le magasin se trouve ici.	Le magasin se trouve ici.
+ambiguous	Il se fait tard.	Il se fait tard.
+ambiguous	Le jeune voisin arrive.	Le jeune voisin arrive.
+ambiguous	Un jeune homme court.	Un jeune homme court.
+ambiguous	Les jeunes jouent au ballon.	Les jeunes jouent au ballon.
+ambiguous	Je marche dans le parc.	Je marche dans le parc.
+ambiguous	Elle marche vite.	Elle marche vite.
+ambiguous	Une marche en bois	Une marche en bois
+ambiguous	Le livre est ici.	Le livre est ici.
+ambiguous	Je livre le colis.	Je livre le colis.
+ambiguous	Il ferme la boutique.	Il ferme la boutique.
+ambiguous	Nous visitons une ferme.	Nous visitons une ferme.
+ambiguous	Je reste au bureau.	Je reste au bureau.
+ambiguous	Il reste deux places.	Il reste deux places.
+ambiguous	La porte du salon	La porte du salon
+ambiguous	Il porte un manteau.	Il porte un manteau.
+ambiguous	Elle aime le chocolat.	Elle aime le chocolat.
+ambiguous	Il mange une pomme.	Il mange une pomme.
+ambiguous	Je range les livres.	Je range les livres.
+ambiguous	Le train passe par ici.	Le train passe par ici.
+ambiguous	Il parle avec son ami.	Il parle avec son ami.
+ambiguous	Elle joue du piano.	Elle joue du piano.
+ambiguous	Il coupe le pain.	Il coupe le pain.
+ambiguous	La coupe du monde	La coupe du monde
+ambiguous	Le mur du fond	Le mur du fond
+ambiguous	Un mur en pierre	Un mur en pierre
+ambiguous	Notre voisin est absent.	Notre voisin est absent.
+ambiguous	Votre voiture est ici.	Votre voiture est ici.
+ambiguous	Des amis de longue date	Des amis de longue date
+ambiguous	Le texte des messages	Le texte des messages
+ambiguous	Un autre son de cloche	Un autre son de cloche
+ambiguous	Il finit son repas.	Il finit son repas.
+disabled	El avion sale temprano.	El avion sale temprano.
+disabled	La comida esta lista.	La comida esta lista.
+disabled	Un poco de azucar	Un poco de azucar
+disabled	El rio cruza el valle.	El rio cruza el valle.
+disabled	Una tarde de musica	Una tarde de musica
+disabled	Se busca un tecnico.	Se busca un tecnico.
+disabled	La proxima semana	La proxima semana
+disabled	She wrote Una mesa de plastico	She wrote Una mesa de plastico
+disabled	El menu del domingo	El menu del domingo
+disabled	Un viaje por America	Un viaje por America
+disabled	La calle esta vacia.	La calle esta vacia.
+disabled	Una tienda de ropa para bebes	Una tienda de ropa para bebes
+disabled	Un vaso de agua fria	Un vaso de agua fria
+disabled	El hotel tiene piscina y balcon.	El hotel tiene piscina y balcon.
+disabled	Los pajaros cantan.	Los pajaros cantan.
+disabled	Un camino de montana	Un camino de montana
+disabled	Wir muessen los.	Wir muessen los.
+disabled	Die Gaeste kommen morgen.	Die Gaeste kommen morgen.
+disabled	Zwei Glaeser Wein	Zwei Glaeser Wein
+disabled	Es wird schon dunkel im Maerz.	Es wird schon dunkel im Maerz.
+disabled	Der neue Kuehlschrank ist leise.	Der neue Kuehlschrank ist leise.
+disabled	Ein grosser Hund	Ein grosser Hund
+disabled	Die Buecher stehen im Regal.	Die Buecher stehen im Regal.
+disabled	She wrote Ein Brief fuer die Eltern	She wrote Ein Brief fuer die Eltern
+disabled	Die Kinder moechten Eis.	Die Kinder moechten Eis.
+disabled	Wir gehen zurueck.	Wir gehen zurueck.
+disabled	Das Maedchen wartet.	Das Maedchen wartet.
+disabled	Der Saenger kommt aus Wien.	Der Saenger kommt aus Wien.
+disabled	Die Haeuser am Hang	Die Haeuser am Hang
+disabled	Ich hoere gern Musik.	Ich hoere gern Musik.
+disabled	Das Fruehstueck ist fertig.	Das Fruehstueck ist fertig.
+disabled	Ein gruener Apfel	Ein gruener Apfel
+recovery	Try frere	Try frere
+recovery	Draft ferme	Draft ferme
+recovery	Note lumiere	Note lumiere
+recovery	Skip diner	Skip diner
+recovery	Try prefere	Try prefere
+recovery	Draft agitee	Draft agitee
+recovery	Note reponse	Note reponse
+recovery	Skip riviere	Skip riviere
+recovery	Try marche	Try marche
+recovery	Draft idee	Draft idee
+recovery	Note plait	Note plait
+recovery	Skip deja	Skip deja
+recovery	Try fete	Try fete
+recovery	Draft tres	Draft tres
+recovery	Note foret	Note foret
+recovery	Skip debut	Skip debut
+recovery	Try eleves	Try eleves
+recovery	Draft cafe	Draft cafe
+recovery	Note bebe	Note bebe
+recovery	Skip arret	Skip arret
+recovery	Try pere	Try pere
+recovery	Draft meteo	Draft meteo
+recovery	Note legumes	Note legumes
+recovery	Skip fenetre	Skip fenetre
+recovery	Try journee	Try journee
+recovery	Draft theatre	Draft theatre
+recovery	Note change	Note change
+recovery	Skip derniere	Skip derniere
+recovery	Try medecin	Try medecin
+recovery	Draft chateau	Draft chateau
+recovery	Note equipe	Note equipe
+recovery	Skip cles	Skip cles

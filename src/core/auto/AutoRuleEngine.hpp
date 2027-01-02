@@ -45,6 +45,37 @@ private:
     Candidate choose(bool final);
     Candidate chooseVietnameseFirst(std::u32string_view word, bool final);
     Candidate chooseEuropean(bool final);
+    enum class Cue {
+        None, SentenceStart, FrenchSubject, FrenchAuxiliary, FrenchPassive, FrenchContextPassive,
+        FrenchDeterminer, FrenchPluralPassive, SharedArticle, SpanishDeterminer, SpanishModifier, SpanishReflexive,
+        DisabledFrench, DisabledSpanish, DisabledGerman, DisabledFrenchOrSpanish, GermanAdjective,
+        FrenchPhrase, SpanishPhrase, GermanPhrase, GermanConnector,
+        DistinctiveFrench, DistinctiveSpanish, FrenchOrSpanishContext,
+        FrenchContraction, SpanishContraction, FrenchObject, FrenchArticle, FrenchModifiedParticiple
+    };
+    enum class FunctionCue {
+        None, FrenchPar, FrenchPreposition, FrenchCopula, FrenchPassiveLink, FrenchPluralArticle,
+        FrenchSubject, FrenchClitic, FrenchFinite, FrenchArticleLink, FrenchFeminine, FrenchTout, FrenchAdverb,
+        FrenchExpression, FrenchHave, GermanNounContext,
+        SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
+        SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject, SpanishNounSubject,
+        SpanishConsonantSubject, SpanishNegatedSubject,
+        SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
+        SpanishFeminineArticle, SpanishInitialFeminine, SpanishInitialMasculine, SharedEn, SpanishLocativeArticle,
+        SpanishSingularPossessive, SpanishInitialPossessive, SpanishPluralPossessive,
+        DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
+    };
+    [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
+    [[nodiscard]] bool spanishMasculineArticle() const;
+    [[nodiscard]] bool spanishSubject() const;
+    enum class Gender { Unknown, Masculine, Feminine };
+    enum class SupportVerb { None, Faire, Lieu };
+    [[nodiscard]] SupportVerb frenchSupportVerb(const Candidate& candidate) const;
+    [[nodiscard]] Gender nextFrenchSubject(const Candidate& candidate, FunctionCue next) const;
+    [[nodiscard]] FunctionCue frenchFunctionCue(const Candidate& candidate) const;
+    [[nodiscard]] FunctionCue spanishFunctionCue(const Candidate& candidate) const;
+    [[nodiscard]] Cue nextCue(const Candidate& candidate) const;
+    [[nodiscard]] bool keepDisabledSpelling(std::u32string_view word, const Candidate& proposed) const;
     Candidate germanCandidate(std::u32string_view word, bool final);
     EngineResult processEuropeanCharacter(const KeyEvent& event);
     EngineResult finishWord(const KeyEvent& event);
@@ -66,6 +97,11 @@ private:
     std::u32string raw_;
     std::u32string emitted_;
     AutoLanguage context_ = AutoLanguage::Literal;
+    Cue cue_ = Cue::SentenceStart;
+    FunctionCue functionCue_ = FunctionCue::None;
+    Gender frenchSubject_ = Gender::Unknown;
+    SupportVerb supportVerb_ = SupportVerb::None;
+    bool literalArgument_ = false;
     bool literal_ = false;
     bool overflow_ = false;
     bool forcedVietnamese_ = false;

@@ -1,0 +1,29 @@
+positive	Es parte de la tradicion local.	Es parte de la tradición local.
+positive	Paseamos por la montana.	Paseamos por la montaña.
+positive	El barco llego a la isla.	El barco llegó a la isla.
+positive	Mi amiga vive en un pais vecino.	Mi amiga vive en un país vecino.
+positive	El camion llega pronto.	El camión llega pronto.
+positive	Mi hermana estudia medicina en Leon.	Mi hermana estudia medicina en León.
+positive	Merci beaucoup. Una cancion alegre.	Merci beaucoup. Una canción alegre.
+positive	Bonjour, la reunion empieza ahora.	Bonjour, la reunión empieza ahora.
+literal	Attach a copy of the final version here.	Attach a copy of the final version here.
+literal	Keep the file at /tmp/accion.ini for now.	Keep the file at /tmp/accion.ini for now.
+literal	Open the URL https://nino.example.org now.	Open the URL https://nino.example.org now.
+ambiguous	La calle se llama Primavera.	La calle se llama Primavera.
+ambiguous	En la mesa hay una copa de vino.	En la mesa hay una copa de vino.
+ambiguous	La capital del reino queda lejos.	La capital del reino queda lejos.
+disabled	Pour la premiere fois je suis ici.	Pour la premiere fois je suis ici.
+disabled	Le chef de la section vient demain.	Le chef de la section vient demain.
+disabled	Nous parlons de la protection du public.	Nous parlons de la protection du public.
+disabled	Chaque annee la saison commence en mai.	Chaque annee la saison commence en mai.
+disabled	Je regarde la television le soir.	Je regarde la television le soir.
+disabled	Les enfants de la region sortent ensemble.	Les enfants de la region sortent ensemble.
+disabled	Voici la derniere edition du journal.	Voici la derniere edition du journal.
+disabled	Il cherche une solution simple.	Il cherche une solution simple.
+disabled	Avec un peu de chance il sera pret.	Avec un peu de chance il sera pret.
+disabled	La sortie de la station est fermee.	La sortie de la station est fermee.
+disabled	Nous allons vers la destination finale.	Nous allons vers la destination finale.
+disabled	Elle regarde un film sur la nature.	Elle regarde un film sur la nature.
+recovery	galeria	galeria
+recovery	envio	envio
+recovery	buzon	buzon
