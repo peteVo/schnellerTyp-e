@@ -943,6 +943,24 @@ Capture stayed stopped. All 204 screenshot pairs matched.
 | MinGW | 78 | 45,624,051 | `1837c6e143f0ddfdff72591bda398f43f604f71e0714cd4deb20231cba753880` |
 | MSVC | 82 | 50,852,726 | `a154b25a483ea6c5e74d93602d5e69db4ac9f92228251009948740b16706a63e` |
 
+### Round fifty-five development
+
+Check forms of avoir and donner before lieu and a location or time.
+For Spanish, use independently attested singular and plural forms to
+identify a subject at sentence start. Allow one adjacent negation.
+Keep the evidence for the copula separate from the comparative after
+a masculine consonant stem. An implied verb followed by a demonstrative
+can still share the same prefix.
+
+Relative to 1b9d0b6, replay three preceding words on the public
+training data. On 236,679 French words, French/English gained four
+and European three, without losses. On 287,534 Spanish words, both
+applicable modes gained 22 and lost five. All five losses have
+Typo=Yes and CorrectForm matching the new output. Count all five as
+losses against the original text. Neither pairwise mode changed
+the other language. None of these modes changed any of the 189,810
+German or 149,271 English words. Development counts stayed the same.
+
 ### Everyday writing results
 
 At `3c34789` the strict runner exited 1 on all three builds. It passed
@@ -2471,6 +2489,25 @@ counts while the editor checks exact text. In the private module
 comparison also require the actual preedit and commit delivery route.
 Navigation here follows a clear. The separate queued Tab assertions
 still require a pending word and its corresponding delivery route.
+
+At `27642cc` the [branch](https://github.com/peteVo/schnellerTyp-e/actions/runs/53208500522)
+and [PR](https://github.com/peteVo/schnellerTyp-e/actions/runs/53208507995)
+each passed seven of eight jobs. Replaying all four Linux artifacts
+confirmed 180 GTK transitions with redacted input records. Each Ubuntu
+job passed 15 with the installed client and addon, 15 with plain Fcitx
+and 15 per private route. Each Arch job passed 15 per private route.
+The private totals per job were 312 serialized and 177 batched checks.
+Both Ubuntu jobs also passed 424 desktop checks, 30 ordered Qt
+transitions and 14 clears after each of pause and resume.
+
+The separate installed GTK burst still failed. The branch job
+retained only `@example.org` in place of the first address. The
+PR job retained `manaexample.org` and also began composing before
+selection in the rapid replay. The unchanged upstream comparison
+reproduced the ordering failure on both. At fe50a24 and 1b9d0b6
+each Ubuntu artifact also confirmed 424 desktop checks and all
+28 Qt clears, but installed GTK failed. Arch at 1b9d0b6 also
+duplicated part of the word on push.
 
 ### Private GTK 3 frontend comparison
 

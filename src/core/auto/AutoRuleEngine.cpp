@@ -656,7 +656,7 @@ bool spanishSingularNoun(std::u32string_view word, bool feminine)
         && exactFormScore(language, stem + U'n') >= 300)
         return false;
     return spanishNumberPair(word, false)
-        || (std::u32string_view(U"dlmnr").find(word.back()) != std::u32string_view::npos
+        || (std::u32string_view(U"djlmnr").find(word.back()) != std::u32string_view::npos
             && exactFormScore(language, stem + U"es") >= 325);
 }
 
@@ -1249,16 +1249,15 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::nextFunctionCue(const Candidate& can
         }
     }
     const bool french = candidate.language == AutoLanguage::French;
+    // The verb may be a bare "a" whose language was ambiguous.
+    if (supportVerb_ == SupportVerb::Lieu && french && word == U"lieu" && word == raw_)
+        return FunctionCue::FrenchExpression;
     // The English and French scores of "face" almost tie. The preceding
     // verb can resolve the phrase without resolving that noun in isolation.
-    if (context_ == AutoLanguage::French && word == raw_) {
-        if (supportVerb_ == SupportVerb::Faire
-            && ((french && (word == U"appel" || word == U"suite"))
-                || (word == U"face" && candidate.language == AutoLanguage::Literal)))
-            return FunctionCue::FrenchExpression;
-        if (supportVerb_ == SupportVerb::Lieu && french && word == U"lieu")
-            return FunctionCue::FrenchExpression;
-    }
+    if (context_ == AutoLanguage::French && word == raw_ && supportVerb_ == SupportVerb::Faire
+        && ((french && (word == U"appel" || word == U"suite"))
+            || (word == U"face" && candidate.language == AutoLanguage::Literal)))
+        return FunctionCue::FrenchExpression;
     const auto dialect = french ? accent::Language::French : accent::Language::Spanish;
     if ((french || candidate.language == AutoLanguage::Spanish)
         && (context_ == candidate.language || context_ == frenchOrSpanish)
@@ -1287,7 +1286,11 @@ AutoRuleEngine::SupportVerb AutoRuleEngine::frenchSupportVerb(const Candidate& c
 {
     // Independent of the direct preposition cue (donner à, donner lieu à).
     const auto& word = candidate.text;
-    if (candidate.language != AutoLanguage::French || word.size() < 2 || word.size() > 7
+    // The bare article can tie avoir. Require an established French
+    // context and consume the hint only on an adjacent French noun.
+    if (word == U"a" && context_ == AutoLanguage::French)
+        return SupportVerb::Lieu;
+    if (candidate.language != AutoLanguage::French || word.size() < 2 || word.size() > 8
         || std::any_of(word.begin() + 1, word.end(), unicode::isAsciiUpper))
         return SupportVerb::None;
     const auto verb = lower(word);
@@ -1295,8 +1298,11 @@ AutoRuleEngine::SupportVerb AutoRuleEngine::frenchSupportVerb(const Candidate& c
     if (verb == U"faire" || verb == U"fait" || verb == U"fais"
         || verb == U"faisant" || (word == U"font" && context_ == AutoLanguage::French))
         return SupportVerb::Faire;
-    if (verb == U"donner" || verb == U"donne" || verb == U"donné"
-        || verb == U"avoir" || verb == U"ont" || verb == U"eu")
+    if (verb == U"donner" || verb == U"donne" || verb == U"donné" || verb == U"donnant"
+        || verb == U"avoir" || verb == U"ont" || verb == U"eu" || verb == U"avait"
+        || verb == U"avaient" || verb == U"aurait" || verb == U"auraient" || verb == U"auront"
+        || verb == U"eut" || verb == U"ait" || verb == U"aient"
+        || (verb == U"aura" && context_ == AutoLanguage::French))
         return SupportVerb::Lieu;
     return SupportVerb::None;
 }
@@ -1418,6 +1424,18 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::frenchFunctionCue(const Candidate& c
     return FunctionCue::None;
 }
 
+bool AutoRuleEngine::spanishMasculineArticle() const
+{
+    return functionCue_ == FunctionCue::SpanishSingularArticle
+        || functionCue_ == FunctionCue::SpanishInitialMasculine;
+}
+
+bool AutoRuleEngine::spanishSubject() const
+{
+    return functionCue_ == FunctionCue::SpanishSubject || functionCue_ == FunctionCue::SpanishNounSubject
+        || functionCue_ == FunctionCue::SpanishConsonantSubject;
+}
+
 AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& candidate) const
 {
     const auto& word = candidate.text;
@@ -1434,7 +1452,7 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
     const bool feminineArticle = functionCue_ == FunctionCue::SpanishFeminineArticle
         || functionCue_ == FunctionCue::SpanishInitialFeminine;
     const bool article = functionCue_ == FunctionCue::SpanishNeuter
-        || functionCue_ == FunctionCue::SpanishSingularArticle
+        || spanishMasculineArticle()
         || functionCue_ == FunctionCue::SpanishPluralArticle
         || feminineArticle;
     if (article && word == U"que")
@@ -1451,12 +1469,18 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         return cue_ == Cue::SentenceStart ? FunctionCue::SpanishInitialFeminine : FunctionCue::SpanishFeminineArticle;
     if (candidate.language != AutoLanguage::Spanish)
         return FunctionCue::None;
+    if (word == U"no" && spanishSubject())
+        return FunctionCue::SpanishNegatedSubject;
     if (word == U"del" || word == U"al")
         return FunctionCue::SpanishContraction;
     const bool feminine = feminineArticle || functionCue_ == FunctionCue::SpanishLocativeArticle;
     const bool possessive = functionCue_ == FunctionCue::SpanishSingularPossessive
         || functionCue_ == FunctionCue::SpanishInitialPossessive;
     const bool possessivePlural = functionCue_ == FunctionCue::SpanishPluralPossessive;
+    const bool initial = functionCue_ == FunctionCue::SpanishInitialFeminine
+        || functionCue_ == FunctionCue::SpanishInitialMasculine
+        || functionCue_ == FunctionCue::SpanishInitialPossessive;
+    const auto nounCue = initial ? FunctionCue::SpanishNounSubject : FunctionCue::SpanishDegree;
     // Singular -ión loses its accent in the plural. Only infer a subject
     // at sentence start. Elsewhere allow just the comparative más.
     if ((feminineArticle || possessive)
@@ -1465,21 +1489,25 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         && (word == raw_ || (!frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
                              && !foldedScore(accent::Language::French, raw_)))
         && exactFormScore(accent::Language::Spanish, word.substr(0, word.size() - 2) + U"ones") >= 325) {
-        const bool initial = functionCue_ == FunctionCue::SpanishInitialFeminine
-            || functionCue_ == FunctionCue::SpanishInitialPossessive;
-        return initial ? FunctionCue::SpanishNounSubject : FunctionCue::SpanishDegree;
+        return nounCue;
     }
-    if ((feminine || possessivePlural || possessive)
+    const bool masculine = functionCue_ == FunctionCue::SpanishInitialMasculine && !word.ends_with(U'a');
+    if ((feminine || possessivePlural || possessive || masculine)
         && candidate.score >= 375 && !frequency(kEnglishWords, raw_) && !frequency(kGermanWords, raw_)
         && !foldedScore(accent::Language::French, raw_)) {
         // A shared article needs a Spanish noun. Only use the singular
         // when its plural is also attested, including ciudad / ciudades.
-        if (possessivePlural ? spanishCountedPlural(word) : spanishSingularNoun(word, feminine))
-            return FunctionCue::SpanishDegree;
+        if (possessivePlural ? spanishCountedPlural(word) : spanishSingularNoun(word, feminine)) {
+            // After el, a consonant + es pair supports the copula only.
+            // Keep the existing vowel + s requirement for comparative más.
+            if (masculine && !word.ends_with(U'o') && !word.ends_with(U'e'))
+                return FunctionCue::SpanishConsonantSubject;
+            return nounCue;
+        }
     }
     const bool cardinal = functionCue_ == FunctionCue::SpanishCardinal;
     const bool plural = functionCue_ == FunctionCue::SpanishPluralArticle;
-    const bool singular = functionCue_ == FunctionCue::SpanishSingularArticle
+    const bool singular = spanishMasculineArticle()
         || (functionCue_ == FunctionCue::SpanishSharedArticle && word.ends_with(U'o'))
         || functionCue_ == FunctionCue::SpanishCountOrDegree;
     if ((cardinal || plural || singular)
@@ -1524,6 +1552,8 @@ AutoRuleEngine::FunctionCue AutoRuleEngine::spanishFunctionCue(const Candidate& 
         // Both "una más" and "una vez más" are valid.
         if (normalized == U"otra" || normalized == U"una")
             return FunctionCue::SpanishCountOrDegree;
+        if (normalized == U"el" && cue_ == Cue::SentenceStart)
+            return FunctionCue::SpanishInitialMasculine;
         if (spanishDeterminer(normalized))
             return normalized.ends_with(U's') ? FunctionCue::SpanishPluralArticle
                                               : FunctionCue::SpanishSingularArticle;
@@ -1740,8 +1770,8 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                     entry.agreement = true;
                 }
                 if (dialect == accent::Language::Spanish && word == U"esta" && accents.accented == "está"
-                    && (functionCue_ == FunctionCue::SpanishSubject
-                        || functionCue_ == FunctionCue::SpanishNounSubject
+                    && (spanishSubject()
+                        || functionCue_ == FunctionCue::SpanishNegatedSubject
                         || functionCue_ == FunctionCue::SpanishRelativeClitic))
                     entry.verifiedVerb = true;
             }
@@ -1771,7 +1801,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                     // Only lowercase contractions supply additional evidence.
                     // Al and Del can introduce names and English phrases.
                     const bool contracted = functionCue_ == FunctionCue::SpanishContraction;
-                    const bool masculine = contracted || functionCue_ == FunctionCue::SpanishSingularArticle;
+                    const bool masculine = contracted || spanishMasculineArticle();
                     const bool adjective = functionCue_ == FunctionCue::SpanishAdjective
                         || functionCue_ == FunctionCue::SpanishCopula || functionCue_ == FunctionCue::SpanishLocation;
                     entry.agreement = (adjective && !en.literal && !de.literal && spanishAdjective(word, accents))
@@ -1835,7 +1865,7 @@ AutoRuleEngine::Candidate AutoRuleEngine::chooseEuropean(bool final)
                 || functionCue_ == FunctionCue::SpanishCopula
                 || functionCue_ == FunctionCue::SpanishCountOrDegree
                 || functionCue_ == FunctionCue::SpanishPluralArticle
-                || functionCue_ == FunctionCue::SpanishSingularArticle;
+                || spanishMasculineArticle();
             const bool preposition = functionCue_ == FunctionCue::FrenchPreposition
                 || functionCue_ == FunctionCue::FrenchFinite
                 || functionCue_ == FunctionCue::FrenchCopula;

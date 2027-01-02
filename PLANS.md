@@ -122,7 +122,13 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Evaluate German noun families and European selection. Guard against the surname regression found on training.
 - [x] Replay round fifty-four on frozen data, public test and both Windows kits. One more German restoration per applicable mode. Frozen scores unchanged.
 - [x] Extend the GTK comparison to repeated synthetic sensitive-field transitions with trace redaction checks. Replay the checks on archived private runs.
-- [ ] Inspect installed GTK and both private routes on the new dummy-field test. Check remaining Linux jobs.
+- [x] Inspect installed GTK and both private routes. All 180 GTK dummy-field transitions passed. The separate installed burst lost or changed address text on both Ubuntu jobs.
+
+## January 2 follow-up
+
+- [x] Extend French support verbs and Spanish singular subject agreement. Compare negative forms and check that copula evidence cannot change existing comparative decisions.
+- [ ] Replay round fifty-five on the frozen reports and public test. Check both kits and CI.
+- [ ] Review visible labels and keyboard focus for the Preferences selectors at minimum size.
 
 ## December 22 follow-up
 
@@ -180,8 +186,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 | R07 | Application profiles and configuration integrity | R06 | Application reload, target switches and sensitive transitions replayed against the real queue. Physical focus pending |
 | R08 | Diagnostics, onboarding and recovery | R04,R07 | First use, denied access, nested requests, retry, redaction and rollback verified. Hosted native repair and Undo pass |
 | R09 | Windows hook safety and real delivery | R01,R06 | Simulated late keys, tagged events, pause, chord and partial-send checks pass. Live scratch pending |
-| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private module passed 267/267 serialized and 132/132 batched checks on Ubuntu and Arch at fcc365b. Installed gate remains open |
-| R11 | Language correctness and technical literals | R01,R05 | 17/58 strict files passed at 89900f1, including 14/54 independent files. All literal and recovery rows passed |
+| R10 | Omarchy settings retro parity and Linux regression | R01,R03,R05–R08 | Private module passed 312/312 serialized and 177/177 batched checks on Ubuntu and Arch at 27642cc. Installed gate remains open |
+| R11 | Language correctness and technical literals | R01,R05 | 17/58 strict files passed at 1b9d0b6, including 14/54 independent files. All literal and recovery rows passed |
 | R12 | Experimental arbitration, opt-in evaluation | R11 | Measured decision; experiment remains hidden |
 | R13 | Accessibility, DPI and polished interactions | R04–R08,R10 | Disabled controls and prerequisite labels verified on both Windows kits. Physical tools pending |
 | R14 | Performance, privacy and maintainability | R09–R13 | Matched Windows metrics, Clang sanitizers and startup privacy canaries verified |

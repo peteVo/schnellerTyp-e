@@ -971,6 +971,16 @@ void testCombinedProfiles()
           U"Il fait appel à nous. Faire face à la mer. Il fait suite à cela. ", *french);
     check("European French support verb and noun", U"Faire appel a lui. Cela donne lieu a un vote. ",
           U"Faire appel à lui. Cela donne lieu à un vote. ", *western);
+    check("French location after avoir lieu", U"Elle a lieu a midi. La rencontre avait lieu a Lyon. ",
+          U"Elle a lieu à midi. La rencontre avait lieu à Lyon. ", *french);
+    check("European future location", U"La rencontre aura lieu a Dijon. Cela aurait lieu a Nice. ",
+          U"La rencontre aura lieu à Dijon. Cela aurait lieu à Nice. ", *western);
+    check("French nominal subject before avoir lieu", U"La rencontre a lieu a Dijon. Cela a lieu a Nice. ",
+          U"La rencontre a lieu à Dijon. Cela a lieu à Nice. ", *western);
+    check("French location needs an adjacent verb", U"Elle a  lieu a. Elle a lieu  a. Le lieu a change. ",
+          U"Elle a  lieu a. Elle a lieu  a. Le lieu a changé. ", *french);
+    check("English article does not start a French phrase", U"Try a lieu a. Choose a lieu a. ",
+          U"Try a lieu a. Choose a lieu a. ", *western);
     check("French support verb also takes a direct preposition", U"Il faut donner a tous. Il faut donner lieu a un vote. ",
           U"Il faut donner à tous. Il faut donner lieu à un vote. ", *western);
     check("French support verb needs an adjacent noun", U"Il fait  appel a. Faire face  a. ",
@@ -1267,6 +1277,20 @@ void testCombinedProfiles()
           U"La estación está. Su canción está. ", *spanish);
     check("European singular accented subject", U"La estacion esta. Su cancion esta. ",
           U"La estación está. Su canción está. ", *western);
+    check("Spanish singular noun with attested plural", U"La ciudad esta lejos. Mi hermana esta bien. ",
+          U"La ciudad está lejos. Mi hermana está bien. ", *spanish);
+    check("Spanish initial masculine subject", U"El perro esta fuera. El reloj no esta roto. ",
+          U"El perro está fuera. El reloj no está roto. ", *spanish);
+    check("Spanish embedded and plural subjects", U"Con el perro esta noche. Los perros esta vez. ",
+          U"Con el perro esta noche. Los perros esta vez. ", *western);
+    check("European noun subject with negation", U"La puerta no esta abierta. Ella no esta aqui. ",
+          U"La puerta no está abierta. Ella no está aquí. ", *western);
+    check("Spanish demonstrative after a preposition", U"En la ciudad esta noche. Con mi hermana esta tarde. ",
+          U"En la ciudad esta noche. Con mi hermana esta tarde. ", *spanish);
+    check("Spanish singular subject needs adjacency", U"La ciudad  esta. Ella no  esta. Ella no no esta. ",
+          U"La ciudad  esta. Ella no  esta. Ella no no esta. ", *spanish);
+    check("Spanish subjects protect technical suffixes", U"La puerta esta.json Ella no esta.txt ",
+          U"La puerta esta.json Ella no esta.txt ", *western);
     check("Spanish explicit accent and plural evidence", U"La región esta. La versión mas reciente. ",
           U"La región está. La versión más reciente. ", *spanish);
     check("Spanish needs adjacent singular", U"La región. esta. La región  esta. Las regiones esta. ",

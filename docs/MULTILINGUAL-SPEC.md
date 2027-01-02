@@ -269,6 +269,13 @@ noun already has its written accent. Only infer the subject of
 `está` when the determiner begins the sentence. Keep the postposed
 demonstrative possible inside longer phrases.
 
+For other singular subjects after sentence-initial `la`, `el` or a
+singular possessive, require the noun and its plural to be attested
+and rule out competing English, French and German spellings. After
+`el`, a consonant plus `-es` supports `está` alone. A recognized
+subject can carry this cue through one adjacent lowercase `no`.
+A demonstrative with an implied verb can still have the same prefix.
+
 In Spanish, an article or neuter `lo` followed by `que` supports
 comparative `más`, even when French and Spanish share both preceding
 words in European mode. Keep the relative available for the existing
@@ -288,7 +295,8 @@ frequent plural without inferring an adjective from an isolated verb.
 For French prepositions, track a support verb for one space independently
 of the direct verb cue. Both `donner à` and `donner lieu à` are possible.
 Allow `faire` with `face`, `appel` or `suite` and forms of `avoir` or
-`donner` with `lieu`. The noun alone cannot supply the cue. Keep the
+`donner` with `lieu`. Require prior French context for `a` or `aura`
+before `lieu`. The noun alone cannot supply the cue. Keep the
 English phrase `font face` literal without prior French evidence. Spanish
 `hace` and `durante` can introduce a comparison of duration with `más`.
 The ordinary spelling margin and adjacency rules still apply.

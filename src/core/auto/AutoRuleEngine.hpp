@@ -59,12 +59,15 @@ private:
         FrenchExpression, FrenchHave, GermanNounContext,
         SpanishCopula, SpanishCount, SpanishCountOrDegree, SpanishCardinal, SpanishSharedArticle,
         SpanishDegree, SpanishAdjective, SpanishSingularArticle, SpanishPluralArticle, SpanishSubject, SpanishNounSubject,
+        SpanishConsonantSubject, SpanishNegatedSubject,
         SpanishNeuter, SpanishRelative, SpanishArticleRelative, SpanishRelativeClitic, SpanishLocation, SpanishContraction,
-        SpanishFeminineArticle, SpanishInitialFeminine, SharedEn, SpanishLocativeArticle,
+        SpanishFeminineArticle, SpanishInitialFeminine, SpanishInitialMasculine, SharedEn, SpanishLocativeArticle,
         SpanishSingularPossessive, SpanishInitialPossessive, SpanishPluralPossessive,
         DisabledWord, DisabledFrenchLink, DisabledSpanishLink, DisabledFrenchArticle, DisabledSpanishArticle
     };
     [[nodiscard]] FunctionCue nextFunctionCue(const Candidate& candidate) const;
+    [[nodiscard]] bool spanishMasculineArticle() const;
+    [[nodiscard]] bool spanishSubject() const;
     enum class Gender { Unknown, Masculine, Feminine };
     enum class SupportVerb { None, Faire, Lieu };
     [[nodiscard]] SupportVerb frenchSupportVerb(const Candidate& candidate) const;

@@ -265,6 +265,12 @@
 - [GTK transition](../VERIFICATION.md#repeated-gtk-dummy-fields) adds 15 repetitions per installed engine and per private route. Replayed 160 synthetic redaction intervals and 144 queued route checks plus eight profile runs at 5534d5a and f26f88c. Python 62/62, Bash syntax and workflow YAML parse passed. Preserved the failed-path diagnostic for a Tab returned without committing the pending word.
 - Next check hosted GTK results, including the installed queued clear. The intermittent Qt exit, typing thresholds and physical gates remain open. No real passwords, live hook, system change, merge or publication.
 
+### 2027-01-02 — R01 GTK results and R11 round fifty-five
+
+- Parent `27642cc2257b336bf59d5ffaf69f64ebef3100e1` verified on origin. Draft #9 updated, #8 still open. Replayed [GTK dummy fields](../VERIFICATION.md#repeated-gtk-dummy-fields) on four CI artifacts. Both Ubuntu jobs passed 424 desktop checks and failed the installed queued clear. Both runs passed 7/8 jobs. No changes to either stash, other worktrees or unrelated files.
+- [Round fifty-five development](../VERIFICATION.md#round-fifty-five-development). Reproduced missing French locations and Spanish verbs. Fixed the new control's expected participle in `Le lieu a changé`. The first masculine subject rule broke the existing nonverbal ending test. Separated consonant subject evidence from comparative evidence. All existing tests retained.
+- MinGW Release Werror 775/775 engine, 16/16 core, Python 62/62. Three paired passes per profile at 139,360 keys, highest median candidate p99 6.2 µs and nine checksums matching R00. Next verify frozen data, public test, both kits and CI. Review visible Preferences labels. Strict, installed GTK, intermittent Qt and physical gates remain open. No live hook, merge or publication.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.
