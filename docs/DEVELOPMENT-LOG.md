@@ -295,6 +295,12 @@
 - At 66be734 both workflows passed six jobs. Installed GTK failed on Ubuntu and Arch. Verified 424 desktop checks per Ubuntu job and all 180 GTK dummy transitions. Across four jobs each private comparison passed 312 serialized and 177 batched checks. At 607317a the Arch push stopped before Tab, while the Arch PR passed.
 - [GTK source clearing](../VERIFICATION.md#gtk-source-clear-before-tab). Tested settled replacement and coalescing with the extracted C++ callback and fake event loop. Python 63/63. Next inspect native traces, expand the DPI matrix and check language coverage. No live hook or publication. Installed GTK, intermittent Qt, strict language targets and physical gates remain open.
 
+### 2027-01-02 — R13 Windows palette and scaling coverage
+
+- Parent `ad67021af38230e7de3bd2009ad2b6b0a4ab0885` verified on origin. GTK trace checks running. Both 5609158 Ubuntu native suites passed. The desktop matrix failure on the push needs the completed job log.
+- Extended the Windows CTest profiles to cover light, dark and synthetic high-contrast system colors at each of 100%, 125%, 150% and 200%. Release MinGW Werror 35/35. Each standard run passed 436 checks and each system color run 438. Verified 288 page image dimensions across four window sizes. Inspected minimum-size language selection, Preferences, Applications, failed save, typing and confirmation. No clipping observed in the reviewed controls. Offscreen only, capture stopped.
+- Next compare both packages, inspect Linux traces and continue Spanish and European evaluation. No live hook, merge or publication. Installed GTK, intermittent Qt, strict language targets and physical gates remain open.
+
 ## 2026-11-28 — handoff from GitHub consolidation
 - Baseline integration/unified c7907cc8a23bd70df501433a9a9352e8073dd358 before these planning documents. PR #5 draft; master 76176b6 unchanged. All original branch history preserved.
 - Verified GitHub Actions push run 46194320528 and PR run 46194325294 both concluded success. Historical code baseline evidence, not proof for future feature changes.

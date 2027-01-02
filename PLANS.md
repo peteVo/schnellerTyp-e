@@ -136,7 +136,8 @@ Resume with one Codex session. Prioritize asynchronous GTK/Fcitx delivery, then 
 - [x] Check the native capability tests on both Ubuntu runs and round fifty-six on both Windows kits at 5609158.
 - [x] Trace the missing second-field clear before Tab on the 607317a Arch push. Preserve the immediate focus and empty-field assertions.
 - [ ] Inspect the 5609158 Ubuntu push desktop failure and verify the new GTK source trace on both distributions.
-- [ ] Run all three Windows palettes at 100%, 125%, 150% and 200% in isolated desktop tests.
+- [x] Run all three Windows palettes at 100%, 125%, 150% and 200% in isolated MinGW desktop tests. Verified 288 page image sizes and all 35 suites.
+- [ ] Compare the expanded Windows display tests and both archives on the same revision. Inspect Ubuntu and Arch GTK traces on the updated probe.
 
 ## December 22 follow-up
 
